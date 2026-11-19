@@ -8,6 +8,7 @@ interface AuthContextType {
   login: (phone: string, country: string, password: string) => Promise<void>;
   register: (data: {
     fullName: string;
+    email: string;
     phone: string;
     country: string;
     password: string;

@@ -29,6 +29,7 @@ export type Translations = {
   referralCode: string;
   terms: string;
   errInvalidPhone: string;
+  errInvalidEmail: string;
   errPasswordRequired: string;
   errMinPassword: string;
   errConfirmPassword: string;
@@ -45,6 +46,7 @@ export type Translations = {
   languageLabel: string;
   selectCountry: string;
   authPhoneLabel: string;
+  authEmailLabel: string;
   authPasswordLabel: string;
   authPinLabel: string;
   withdrawalPinIncorrect: string;
@@ -716,6 +718,7 @@ const fr: Translations = {
     referralCode:       "code de parrainage",
     terms:              "En cochant cette case, vous acceptez les Conditions Générales d'Utilisation d’Axiom",
     errInvalidPhone:    "Numéro de téléphone invalide",
+    errInvalidEmail:    "Saisissez une adresse e-mail valide",
     errPasswordRequired:"Le mot de passe est requis",
     errMinPassword:     "Au moins 6 caractères",
     errConfirmPassword: "Confirmez le mot de passe",
@@ -732,6 +735,7 @@ const fr: Translations = {
     languageLabel:      "Langue",
     selectCountry:      "Sélectionnez un pays",
     authPhoneLabel:     "Téléphone",
+    authEmailLabel:     "Adresse e-mail",
     authPasswordLabel:  "Mot de passe",
     authPinLabel:       "Code PIN de sécurité",
     withdrawalPinIncorrect: "Code PIN incorrect",
@@ -1353,6 +1357,8 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
     repeatPassword: "repeat password",
     referralCode: "referral code",
     selectCountry: "Select a country",
+    errInvalidEmail: "Enter a valid email address",
+    authEmailLabel: "Email address",
     phonePlaceholder: "Enter your phone number",
     passwordPlaceholder: "Enter your password",
     confirmPasswordPlaceholder: "Confirm your password",
@@ -1432,6 +1438,8 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
   },
   ar: {
     languageLabel: "اللغة",
+    errInvalidEmail: "أدخل عنوان بريد إلكتروني صالحًا",
+    authEmailLabel: "البريد الإلكتروني",
     yourNumber: "رقم هاتفك",
     yourPassword: "كلمة المرور",
     rememberMe: "تذكرني",
@@ -1532,6 +1540,8 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
   },
   zh: {
     languageLabel: "语言",
+    errInvalidEmail: "请输入有效的电子邮件地址",
+    authEmailLabel: "电子邮件地址",
     yourNumber: "您的手机号",
     yourPassword: "您的密码",
     rememberMe: "记住我",

@@ -688,6 +688,7 @@ export async function registerRoutes(
 
       const user = await storage.createUser({
         fullName: data.fullName,
+        email: data.email,
         phone: data.phone,
         country: data.country,
         password: data.password,

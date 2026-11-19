@@ -50,6 +50,7 @@ export default function RegisterPage() {
   });
 
   const registerSchema = z.object({
+    email: z.string().trim().toLowerCase().email(t.errInvalidEmail),
     phone: z.string().min(8, t.errInvalidPhone),
     country: z.string().refine(isCountryCode, t.selectCountry),
     password: z.string().min(6, t.errMinPassword),
@@ -70,6 +71,7 @@ export default function RegisterPage() {
   const form = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
+      email: "",
       phone: "",
       country: "",
       password: "",
@@ -103,6 +105,7 @@ export default function RegisterPage() {
     try {
       await register({
         fullName: `User_${data.phone}`,
+        email: data.email,
         phone: data.phone,
         country: data.country,
         password: data.password,
@@ -156,6 +159,19 @@ export default function RegisterPage() {
           </p>
         )}
         {form.formState.errors.phone && <p className="auth-form-error" role="alert">{form.formState.errors.phone.message}</p>}
+
+        <div className="auth-input">
+          <input
+            {...form.register("email")}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            aria-label={t.authEmailLabel}
+            placeholder={t.authEmailLabel}
+            data-testid="input-email"
+          />
+        </div>
+        {form.formState.errors.email && <p className="auth-form-error" role="alert">{form.formState.errors.email.message}</p>}
 
         <div className="auth-input">
           <input

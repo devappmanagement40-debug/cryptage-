@@ -34,6 +34,7 @@ test("country metadata remains available while every country uses the global mar
 test("registration and login accept phone countries worldwide and reject invalid codes", () => {
   const registration = {
     fullName: "Test Account",
+    email: "test@example.com",
     phone: "0123456789",
     password: "strongpass",
     captchaCode: "abc123",
@@ -57,6 +58,24 @@ test("registration and login accept phone countries worldwide and reject invalid
   equal(loginSchema.safeParse({ ...login, country: "US" }).success, true);
   equal(loginSchema.safeParse({ ...login, country: "CIV" }).success, false);
   equal(loginSchema.safeParse({ ...login, country: "ZZ" }).success, false);
+});
+
+test("registration requires and normalizes a valid email address", () => {
+  const registration = {
+    fullName: "Test Account",
+    phone: "0123456789",
+    country: "CI",
+    password: "strongpass",
+    captchaCode: "abc123",
+  };
+
+  equal(registerSchema.safeParse({ ...registration, email: "test@example.com" }).success, true);
+  equal(registerSchema.safeParse(registration).success, false);
+  equal(registerSchema.safeParse({ ...registration, email: "not-an-email" }).success, false);
+
+  const normalized = registerSchema.safeParse({ ...registration, email: "  TEST@Example.com  " });
+  equal(normalized.success, true);
+  if (normalized.success) equal(normalized.data.email, "test@example.com");
 });
 
 test("authentication country catalog includes international names and calling prefixes", () => {

@@ -21,6 +21,7 @@ export const countries = pgTable("countries", {
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   fullName: text("full_name").notNull(),
+  email: text("email"),
   phone: text("phone").notNull(),
   country: text("country").notNull(),
   password: text("password").notNull(),
@@ -576,6 +577,7 @@ export const insertCountrySchema = createInsertSchema(countries).omit({ id: true
 
 export const registerSchema = z.object({
   fullName: z.string().min(2, "Le nom complet est requis"),
+  email: z.string().trim().toLowerCase().email("Adresse e-mail invalide"),
   phone: z.string().min(8, "Numéro de téléphone invalide"),
   country: z.string().refine(isCountryCode, "Le pays ou territoire est invalide."),
   password: z.string().min(6, "Le mot de passe doit avoir au moins 6 caractères"),
