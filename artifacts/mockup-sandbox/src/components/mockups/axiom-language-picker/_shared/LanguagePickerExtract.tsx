@@ -182,7 +182,7 @@ export function LanguagePickerExtract({
                       : "flex h-[58px] w-full items-center justify-between px-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#222] focus-visible:outline-offset-[-2px]"}
                     style={{
                       borderBottom: index < LANGUAGES.length - 1 ? `1px solid ${refinedAuth ? "#edf0f3" : "#d1d5db"}` : "none",
-                      background: isSelected ? (refinedAuth ? "#f3f5f7" : "#eeeeee") : "transparent",
+                      background: isSelected ? (refinedAuth ? "#ffffff" : "#eeeeee") : "transparent",
                       color: refinedAuth ? "#191c27" : "#354e5c",
                       fontFamily: "Arial, Roboto, sans-serif",
                       fontSize: refinedAuth ? 16 : 18,

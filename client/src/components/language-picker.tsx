@@ -14,6 +14,7 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
   const panelRef = useRef<HTMLDivElement>(null);
   const selectedLanguage = LANGUAGES.find((language) => language.code === lang) ?? LANGUAGES[0];
   const selectedLabel = lang === "fr" ? "sélectionné" : lang === "ar" ? "محدد" : lang === "zh" ? "已选" : "selected";
+  const compactAuth = variant === "auth";
 
   const close = useCallback(() => {
     setOpen(false);
@@ -108,7 +109,7 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[80] bg-black/50" onMouseDown={close}>
+        <div className={`fixed inset-0 z-[80] ${compactAuth ? "bg-black/35" : "bg-black/50"}`} onMouseDown={close}>
           <div
             ref={panelRef}
             role="menu"
@@ -131,22 +132,29 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
                 first.focus();
               }
             }}
-            className="absolute w-[min(250px,calc(100vw-24px))] overflow-hidden border-[2px] border-[#111] bg-[#f9fafb] font-sans text-[#354e5c] shadow-[0_12px_30px_rgba(0,0,0,.35)] outline-none"
+            className={compactAuth
+              ? "absolute w-[min(230px,calc(100vw-24px))] overflow-hidden rounded-[14px] border border-[#e1e5eb] bg-white font-sans text-[#191c27] shadow-[0_18px_44px_rgba(0,0,0,.24)] outline-none"
+              : "absolute w-[min(250px,calc(100vw-24px))] overflow-hidden border-[2px] border-[#111] bg-[#f9fafb] font-sans text-[#354e5c] shadow-[0_12px_30px_rgba(0,0,0,.35)] outline-none"}
             style={{
-              top: variant === "home" ? 56 : 62,
-              right: "max(12px, calc((100vw - 480px) / 2 + 16px))",
+              top: compactAuth ? 50 : variant === "home" ? 56 : 62,
+              right: compactAuth ? 14 : "max(12px, calc((100vw - 480px) / 2 + 16px))",
               borderRadius: 14,
-              maxHeight: "calc(100vh - 76px)",
+              maxHeight: compactAuth ? "calc(100dvh - 64px)" : "calc(100vh - 76px)",
               fontFamily: "Arial, Roboto, sans-serif",
             }}
           >
-            <div className="flex h-[54px] items-center justify-between border-b-2 border-[#111] bg-[#f9fafb] px-4">
-              <div className="flex items-center gap-2 text-[#354e5c]">
-                <Globe2 size={21} color="#5d6064" />
-                <span className="text-[18px] font-normal">{t.languageLabel}</span>
+            <div className={compactAuth
+              ? "flex h-[46px] items-center justify-between border-b border-[#e7e9ee] bg-white px-3.5"
+              : "flex h-[54px] items-center justify-between border-b-2 border-[#111] bg-[#f9fafb] px-4"}
+            >
+              <div className={compactAuth ? "flex items-center gap-2 text-[#191c27]" : "flex items-center gap-2 text-[#354e5c]"}>
+                <Globe2 size={compactAuth ? 18 : 21} color={compactAuth ? "#191c27" : "#5d6064"} />
+                <span className={compactAuth ? "text-[16px] font-semibold" : "text-[18px] font-normal"}>{t.languageLabel}</span>
               </div>
-              <button type="button" onClick={close} className="flex h-8 w-8 items-center justify-center rounded-full text-[#5d6064] hover:bg-[#eeeeee]" aria-label={t.cancel}>
-                <X size={20} />
+              <button type="button" onClick={close} className={compactAuth
+                ? "flex h-7 w-7 items-center justify-center rounded-full text-[#4b5563] transition-colors hover:bg-[#f2f4f7]"
+                : "flex h-8 w-8 items-center justify-center rounded-full text-[#5d6064] hover:bg-[#eeeeee]"} aria-label={t.cancel}>
+                <X size={compactAuth ? 17 : 20} />
               </button>
             </div>
             <div role="listbox" aria-label={t.languageLabel}>
@@ -162,24 +170,41 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
                       setLang(language.code as Lang);
                       close();
                     }}
-                    className="flex h-[58px] w-full items-center justify-between px-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#222] focus-visible:outline-offset-[-2px]"
+                    className={compactAuth
+                      ? "flex h-[50px] w-full items-center justify-between px-3.5 text-left transition-colors hover:bg-[#f8f9fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#191c27] focus-visible:outline-offset-[-2px]"
+                      : "flex h-[58px] w-full items-center justify-between px-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#222] focus-visible:outline-offset-[-2px]"}
                     style={{
-                      borderBottom: index < LANGUAGES.length - 1 ? "1px solid #d1d5db" : "none",
-                      background: isSelected ? "#eeeeee" : "transparent",
-                      color: "#354e5c",
+                      borderBottom: index < LANGUAGES.length - 1 ? `1px solid ${compactAuth ? "#edf0f3" : "#d1d5db"}` : "none",
+                      background: isSelected ? (compactAuth ? "#ffffff" : "#eeeeee") : "transparent",
+                      color: compactAuth ? "#191c27" : "#354e5c",
                       fontFamily: "Arial, Roboto, sans-serif",
-                      fontSize: 18,
-                      fontWeight: 400,
+                      fontSize: compactAuth ? 16 : 18,
+                      fontWeight: compactAuth && isSelected ? 600 : 400,
                     }}
                     data-testid={`language-option-${language.code}`}
                   >
                     <span className="flex items-center gap-3">
-                      <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center text-[23px] leading-none">
+                      <span aria-hidden="true" className={compactAuth
+                        ? "flex h-7 w-7 items-center justify-center text-[21px] leading-none"
+                        : "flex h-8 w-8 items-center justify-center text-[23px] leading-none"}
+                      >
                         {language.flag}
                       </span>
-                      <span className="text-[18px] font-normal text-[#354e5c]">{language.nativeName}</span>
+                      <span className={compactAuth
+                        ? "text-[16px] font-medium text-[#191c27]"
+                        : "text-[18px] font-normal text-[#354e5c]"}
+                      >
+                        {language.nativeName}
+                      </span>
                     </span>
-                    {isSelected && <Check size={22} strokeWidth={2.7} color="#666" aria-label={`${language.nativeName} ${selectedLabel}`} />}
+                    {isSelected && (
+                      <Check
+                        size={compactAuth ? 18 : 22}
+                        strokeWidth={2.7}
+                        color={compactAuth ? "#191c27" : "#666"}
+                        aria-label={`${language.nativeName} ${selectedLabel}`}
+                      />
+                    )}
                   </button>
                 );
               })}
