@@ -139,11 +139,15 @@ process.on("uncaughtException", (err) => {
     }
   };
   
-  // Run immediately on startup
-  setTimeout(processEarningsInterval, 5000);
-  
-  // Then run every 5 minutes to ensure timely earnings processing
-  setInterval(processEarningsInterval, 5 * 60 * 1000);
+  if (process.env.NODE_ENV === "development") {
+    console.info("[background-jobs] Earnings processing is disabled in development.");
+  } else {
+    // Run immediately on startup
+    setTimeout(processEarningsInterval, 5000);
+
+    // Then run every 5 minutes to ensure timely earnings processing
+    setInterval(processEarningsInterval, 5 * 60 * 1000);
+  }
 
   // Clean up deposit screenshots: approved/rejected deposits lose their image after 24h
   const cleanupScreenshots = async () => {
@@ -154,8 +158,10 @@ process.on("uncaughtException", (err) => {
       console.error("Error cleaning up deposit screenshots:", error);
     }
   };
-  setTimeout(cleanupScreenshots, 10000);
-  setInterval(cleanupScreenshots, 60 * 60 * 1000); // every hour
+  if (process.env.NODE_ENV !== "development") {
+    setTimeout(cleanupScreenshots, 10000);
+    setInterval(cleanupScreenshots, 60 * 60 * 1000); // every hour
+  }
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
