@@ -32,10 +32,10 @@ export default function GiftCodePage() {
   const groupLink = settings?.channelLink || settings?.groupLink || "";
   const headerTitle = getContent(settings, "content_giftcode_headerTitle", "Code cadeau");
   const infoLine1 = getContent(settings, "content_giftcode_infoLine1", "Entrez votre code cadeau pour recevoir votre récompense.");
-  const infoLine2 = getContent(settings, "content_giftcode_infoLine2", "Les codes sont publiés sur les canaux officiels DIAMANT.");
+  const infoLine2 = getContent(settings, "content_giftcode_infoLine2", "Les codes sont publiés sur les canaux officiels Axiom.");
   const groupLabel = getContent(settings, "content_giftcode_howToTitle", "Comment obtenir des codes ?");
-  const step1 = getContent(settings, "content_giftcode_step1", "Rejoignez un canal officiel DIAMANT.");
-  const step2 = getContent(settings, "content_giftcode_step2", "Suivez les annonces publiées par DIAMANT.");
+  const step1 = getContent(settings, "content_giftcode_step1", "Rejoignez un canal officiel Axiom.");
+  const step2 = getContent(settings, "content_giftcode_step2", "Suivez les annonces publiées par Axiom.");
   const step3 = getContent(settings, "content_giftcode_step3", "Copiez le code et utilisez-le avant son expiration.");
 
   const claimMutation = useMutation({
@@ -84,7 +84,7 @@ export default function GiftCodePage() {
             style={{ color: LOGO_GREEN }}
             aria-label="any"
           >
-             DIAMANT
+             Axiom
           </span>
           <h1
             className="ielp-gift-title absolute right-[10%] top-[80px] whitespace-nowrap text-[18px] font-normal leading-none max-[380px]:right-5 max-[380px]:text-[16px]"
@@ -131,7 +131,7 @@ export default function GiftCodePage() {
             <SiTelegram className="h-[27px] w-[27px] text-white max-[380px]:h-6 max-[380px]:w-6" />
           </span>
           <span className="ml-[19px] flex-1 whitespace-nowrap text-[24px] font-normal leading-none text-[#292929] max-[380px]:ml-[10px] max-[380px]:text-[15px]">
-            {groupLink ? "Canal officiel DIAMANT" : "Canal officiel non configuré"}
+            {groupLink ? "Canal officiel Axiom" : "Canal officiel non configuré"}
           </span>
           <ChevronRight className="h-7 w-7 shrink-0 text-[#8e979f] max-[380px]:h-5 max-[380px]:w-5" strokeWidth={1.8} />
         </button>

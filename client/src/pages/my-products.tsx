@@ -44,9 +44,9 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 function getDisplayName(name: string | undefined, index: number) {
-  const value = rebrandText(name || `DIAMANT GreenRide ${index + 1}`);
+  const value = rebrandText(name || `Axiom GreenRide ${index + 1}`);
   const vipMatch = value.match(/^VIP\s*(\d+)$/i);
-  return vipMatch ? `VIP${vipMatch[1]} DIAMANT GreenRide` : value;
+  return vipMatch ? `VIP${vipMatch[1]} Axiom GreenRide` : value;
 }
 
 function PageHeader() {

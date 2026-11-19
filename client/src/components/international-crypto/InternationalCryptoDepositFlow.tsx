@@ -71,7 +71,7 @@ function buildPaymentNotes({
     `2. Envoyez exactement ${payment.payAmount} ${token}, sans arrondir ni modifier le montant affiché pour cette demande.`,
     `3. Le minimum créditable sur le compte est de ${minimumDepositUsdt} USDT. Le minimum technique de cet instrument est de ${methodMinimumText}; le système peut demander davantage selon le montant et le réseau.`,
     "4. N’envoyez pas un autre actif ni depuis un autre réseau. Un réseau incorrect ou un montant différent peut retarder la confirmation et nécessiter une vérification.",
-    `5. Après confirmation, ${creditedAmount} USDT seront crédités sur votre solde de dépôts. DIAMANT prend en charge les frais de traitement; les frais réseau de votre portefeuille restent séparés.`,
+    `5. Après confirmation, ${creditedAmount} USDT seront crédités sur votre solde de dépôts. Axiom prend en charge les frais de traitement; les frais réseau de votre portefeuille restent séparés.`,
     "6. Le délai dépend des confirmations de la blockchain. Ne renvoyez pas le paiement. Revenez vérifier le statut de cette même demande.",
   ].join("\n");
 }

@@ -355,7 +355,7 @@ export default function WithdrawalPage() {
           <ChevronLeft className="h-7 w-7" strokeWidth={2.2} aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1 text-center">
-          <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[#85818f]">DIAMANT</span>
+          <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[#85818f]">Axiom</span>
           <h1 className="mt-0.5 truncate text-[18px] font-semibold leading-tight text-[#202124]">{t.withdrawTitle}</h1>
         </div>
         <button

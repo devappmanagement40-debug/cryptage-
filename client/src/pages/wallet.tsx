@@ -237,7 +237,7 @@ export default function WalletPage() {
                     </div>
                     <div className="absolute left-5 top-5 flex items-center gap-2 text-[13px] font-semibold tracking-[.12em] text-white/90">
                       <CreditCard className="h-5 w-5" strokeWidth={1.7} />
-                      DIAMANT
+                      Axiom
                     </div>
                     <div className="absolute bottom-5 left-5 flex items-center gap-2 text-[12px] text-white/75">
                       <Wifi className="h-4 w-4 rotate-90" />

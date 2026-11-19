@@ -215,9 +215,9 @@ export function CiMobileMoneyCheckout({
         <section className="ci-wave-card" aria-label={copy.paymentDetails}>
           <header className="ci-wave-header">
             <div className="ci-wave-identity">
-              <div className="ci-wave-brand" aria-label="DIAMANT">
+              <div className="ci-wave-brand" aria-label="Axiom">
                 <Gem size={21} strokeWidth={2.4} aria-hidden="true" />
-                <span>DIAMANT</span>
+                <span>Axiom</span>
               </div>
               <div className="ci-wave-country" aria-label="Côte d’Ivoire">
                 <img src={ciFlagAsset} alt="" />

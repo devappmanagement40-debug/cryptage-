@@ -335,7 +335,7 @@ export default function AdminSupportInbox() {
       <div className="sc-admin-heading">
         <div>
           <h2>Messages du support</h2>
-          <p>Répondez aux membres depuis leur conversation DIAMANT.</p>
+          <p>Répondez aux membres depuis leur conversation Axiom.</p>
         </div>
       </div>
       <div className="sc-admin-shell" data-thread-open={selectedUserId !== null}>

@@ -164,7 +164,7 @@ export default function RewardsPage() {
         </div>
 
       </div>
-      <img src={landscapeImg} alt="DIAMANT" className="w-full object-cover object-top" style={{ maxHeight: 220 }} />
+      <img src={landscapeImg} alt="Axiom" className="w-full object-cover object-top" style={{ maxHeight: 220 }} />
     </div>
   );
 }

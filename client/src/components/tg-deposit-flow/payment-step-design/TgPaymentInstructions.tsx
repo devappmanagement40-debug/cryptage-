@@ -146,8 +146,8 @@ export function TgPaymentInstructions({
     <main className="tg-payment-step">
       <header className="tg-payment-hero">
         <div className="tg-payment-hero-top">
-          <div className="tg-payment-brand" aria-label="DIAMANT">
-            <img src="/diamant-mark.svg" alt="" />
+          <div className="tg-payment-brand" aria-label="Axiom">
+            <img src="/axiom-mark.png" alt="" />
           </div>
 
           <div className="tg-payment-quick-controls">

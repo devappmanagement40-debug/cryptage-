@@ -3,8 +3,8 @@ import { FloatingSupport } from "@/components/floating-support";
 
 export function AuthBrand() {
   return (
-    <header className="auth-brand" aria-label="DIAMANT">
-      <img className="auth-brand__logo" src="/diamant-logo-dark.png" alt="DIAMANT" />
+    <header className="auth-brand" aria-label="Axiom">
+      <img className="auth-brand__logo" src="/axiom-wordmark.png" alt="Axiom" />
     </header>
   );
 }

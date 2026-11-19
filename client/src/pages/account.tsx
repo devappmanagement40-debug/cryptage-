@@ -113,11 +113,11 @@ const COPY: Record<Lang, AccountCopy> = {
     securityPin: "PIN de retrait",
     adminAccessPin: "Changer le PIN administrateur",
     support: "Soutien",
-    companyDetails: "Détails de l'entreprise DIAMANT",
+    companyDetails: "Détails de l'entreprise Axiom",
     application: "Application",
     logout: "DÉCONNEXION",
     accountMenu: "Mon compte",
-    member: "Membre DIAMANT",
+    member: "Membre Axiom",
     installing: "Installation…",
     installHint: "Utilisez le menu de votre navigateur pour installer l’application.",
     installSuccess: "Application installée.",
@@ -150,11 +150,11 @@ const COPY: Record<Lang, AccountCopy> = {
     securityPin: "Withdrawal PIN",
     adminAccessPin: "Change admin access PIN",
     support: "Support",
-    companyDetails: "DIAMANT company details",
+    companyDetails: "Axiom company details",
     application: "App",
     logout: "LOG OUT",
     accountMenu: "My account",
-    member: "DIAMANT member",
+    member: "Axiom member",
     installing: "Installing…",
     installHint: "Use your browser menu to install the app.",
     installSuccess: "App installed.",
@@ -187,11 +187,11 @@ const COPY: Record<Lang, AccountCopy> = {
     securityPin: "رمز PIN للسحب",
     adminAccessPin: "تغيير رمز دخول الإدارة",
     support: "الدعم",
-    companyDetails: "تفاصيل شركة DIAMANT",
+    companyDetails: "تفاصيل شركة Axiom",
     application: "التطبيق",
     logout: "تسجيل الخروج",
     accountMenu: "حسابي",
-    member: "عضو DIAMANT",
+    member: "عضو Axiom",
     installing: "جارٍ التثبيت…",
     installHint: "استخدم قائمة المتصفح لتثبيت التطبيق.",
     installSuccess: "تم تثبيت التطبيق.",
@@ -224,11 +224,11 @@ const COPY: Record<Lang, AccountCopy> = {
     securityPin: "提现 PIN",
     adminAccessPin: "更改管理员访问 PIN",
     support: "支持",
-    companyDetails: "DIAMANT 公司详情",
+    companyDetails: "Axiom 公司详情",
     application: "应用",
     logout: "退出登录",
     accountMenu: "我的账户",
-    member: "DIAMANT 会员",
+    member: "Axiom 会员",
     installing: "正在安装…",
     installHint: "使用浏览器菜单安装应用。",
     installSuccess: "应用已安装。",
@@ -405,7 +405,7 @@ export default function AccountPage() {
     <main className="ielp-home-page ielp-account-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="ielp-home-shell ielp-account-shell">
         <header className="ielp-home-header">
-          <a className="ielp-home-brand" href="#/" aria-label="DIAMANT accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
+          <a className="ielp-home-brand" href="#/" aria-label="Axiom accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
             <DiamantBrand variant="on-dark" markSize={36} className="diamant-home-brand" />
           </a>
           <div className="ielp-home-header__actions">
@@ -464,7 +464,7 @@ export default function AccountPage() {
                 </span>
               </button>
               <div className="ielp-account-profile-copy">
-                <h1 className="ielp-account-name">DIAMANT</h1>
+                <h1 className="ielp-account-name">Axiom</h1>
                 <div className="ielp-account-identity-meta">
                   <span className="ielp-account-member-badge">{copy.memberId}</span>
                   <button

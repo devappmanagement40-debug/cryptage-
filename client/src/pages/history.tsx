@@ -110,7 +110,7 @@ function ActivityCard({ item }: { item: HistoryItem }) {
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(item.createdAt));
-  const sourceDescription = item.description || (lang === "en" ? "DIAMANT earnings" : "Gain DIAMANT");
+  const sourceDescription = item.description || (lang === "en" ? "Axiom earnings" : "Gain Axiom");
   const localizedDescription = lang === "en"
     ? sourceDescription.replace(/crédité directement sur votre solde/gi, "credited directly to your balance")
     : sourceDescription;

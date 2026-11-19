@@ -113,7 +113,7 @@ export default function DepositOrdersPage() {
       </div>
       <img
         src={landscapeImg}
-        alt="DIAMANT"
+        alt="Axiom"
         loading="lazy"
         height={220}
         className="mt-auto h-[220px] w-full object-cover object-top"

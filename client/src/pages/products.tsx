@@ -64,7 +64,7 @@ const INVEST_COPY: Record<Lang, {
   fr: {
     ...PRODUCT_CARD_COPY.fr,
     tabs: ["Explore", "Parcours", "Offres"],
-    overview: "Découvrez les produits d’investissement DIAMANT",
+    overview: "Découvrez les produits d’investissement Axiom",
     investNow: "Acheter",
     soldOut: "Épuisé",
     unavailable: "Bientôt disponible",
@@ -96,7 +96,7 @@ const INVEST_COPY: Record<Lang, {
   en: {
     ...PRODUCT_CARD_COPY.en,
     tabs: ["Stability", "Wellness", "Activity"],
-    overview: "Explore DIAMANT investment products",
+    overview: "Explore Axiom investment products",
     investNow: "Buy",
     soldOut: "Sold out",
     unavailable: "Unavailable",
@@ -128,7 +128,7 @@ const INVEST_COPY: Record<Lang, {
   ar: {
     ...PRODUCT_CARD_COPY.ar,
     tabs: ["الاستقرار", "العافية", "النشاط"],
-    overview: "اكتشف منتجات DIAMANT الاستثمارية",
+    overview: "اكتشف منتجات Axiom الاستثمارية",
     investNow: "شراء",
     soldOut: "نفد المخزون",
     unavailable: "غير متاح",
@@ -160,7 +160,7 @@ const INVEST_COPY: Record<Lang, {
   zh: {
     ...PRODUCT_CARD_COPY.zh,
     tabs: ["稳健", "健康", "活力"],
-    overview: "探索 DIAMANT 投资产品",
+    overview: "探索 Axiom 投资产品",
     investNow: "购买",
     soldOut: "已售罄",
     unavailable: "暂不可用",
@@ -341,7 +341,7 @@ export default function ProductsPage() {
     <main className="ielp-home-page diamant-invest-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="ielp-home-shell diamant-invest-shell">
         <header className="ielp-home-header diamant-invest-header">
-          <Link className="diamant-invest-brand" href="/" aria-label="DIAMANT">
+          <Link className="diamant-invest-brand" href="/" aria-label="Axiom">
             <DiamantBrand variant="on-dark" markSize={33} />
           </Link>
           <div className="ielp-home-header__actions">
@@ -462,7 +462,7 @@ export default function ProductsPage() {
               </div>
               <div className="diamant-purchase-dialog__body">
                 <div className="diamant-purchase-dialog__heading">
-                  <div><span>DIAMANT / {copy.totalAmount}</span><h2>{getDisplayName(confirmProduct)}</h2></div>
+                  <div><span>Axiom / {copy.totalAmount}</span><h2>{getDisplayName(confirmProduct)}</h2></div>
                   <strong data-testid="purchase-total">{formatMoney(totalPurchase)}<small> {accountCurrency}</small></strong>
                 </div>
                 <p className="diamant-purchase-dialog__hint">{copy.purchaseHint}</p>

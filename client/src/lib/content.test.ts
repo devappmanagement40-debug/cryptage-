@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatSettingPlaceholders, getContent, hasObsoletePaymentCopy } from "./content";
+import { formatSettingPlaceholders, getContent, hasObsoletePaymentCopy, rebrandText } from "./content";
+
+test("legacy brand names are updated at display time", () => {
+  assert.equal(rebrandText("Bienvenue sur DIAMANT"), "Bienvenue sur Axiom");
+});
 
 test("home announcement replaces stored legacy currency and payment-method copy", () => {
   const settings = {

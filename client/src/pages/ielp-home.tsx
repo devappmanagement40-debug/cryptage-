@@ -314,7 +314,7 @@ function HomePage() {
     <main className="ielp-home-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="ielp-home-shell">
         <header className="ielp-home-header">
-          <a className="ielp-home-brand" href="#/" aria-label="DIAMANT accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
+          <a className="ielp-home-brand" href="#/" aria-label="Axiom accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
             <DiamantBrand variant="on-dark" markSize={36} className="diamant-home-brand" />
           </a>
           <div className="ielp-home-header__actions">

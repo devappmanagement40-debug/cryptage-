@@ -1,58 +1,58 @@
 /*
- * DIAMANT public/member color harmonization.
- * Apply this class only to routes using the violet DIAMANT palette;
+ * Axiom public/member color harmonization.
+ * Apply this class only to routes using the Axiom palette;
  * keeping the palette on html/body also themes Radix portals without touching
  * the application-wide tokens or the excluded admin/banker routes.
  */
 html.ielp-route-theme {
-  --ielp-primary-start: #7041f2;
-  --ielp-primary-end: #8c46df;
-  --ielp-primary: #a994ff;
-  --ielp-surface: #101c49;
-  --ielp-surface-raised: #172b5b;
-  --background: 230 82% 8%;
-  --foreground: 218 40% 95%;
-  --border: 222 39% 28%;
-  --card: 224 54% 15%;
-  --card-foreground: 218 40% 95%;
-  --card-border: 222 39% 27%;
-  --popover: 224 54% 14%;
-  --popover-foreground: 218 40% 95%;
-  --popover-border: 222 39% 29%;
-  --primary: 257 86% 60%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 222 44% 22%;
-  --secondary-foreground: 218 40% 95%;
-  --muted: 222 39% 20%;
-  --muted-foreground: 216 24% 76%;
-  --accent: 226 46% 24%;
-  --accent-foreground: 218 40% 97%;
-  --input: 222 38% 30%;
-  --ring: 257 86% 64%;
-  --sidebar: 229 78% 9%;
-  --sidebar-foreground: 218 40% 95%;
-  --sidebar-primary: 257 86% 62%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 222 44% 22%;
-  --sidebar-accent-foreground: 218 40% 95%;
-  --sidebar-border: 222 39% 25%;
-  --sidebar-ring: 257 86% 64%;
+  --ielp-primary-start: #191c27;
+  --ielp-primary-end: #303644;
+  --ielp-primary: #ffffff;
+  --ielp-surface: #1e222d;
+  --ielp-surface-raised: #252a36;
+  --background: 227 22% 13%;
+  --foreground: 0 0% 96%;
+  --border: 227 15% 27%;
+  --card: 227 18% 16%;
+  --card-foreground: 0 0% 96%;
+  --card-border: 227 15% 27%;
+  --popover: 227 18% 15%;
+  --popover-foreground: 0 0% 96%;
+  --popover-border: 227 15% 29%;
+  --primary: 0 0% 96%;
+  --primary-foreground: 227 22% 13%;
+  --secondary: 227 17% 24%;
+  --secondary-foreground: 0 0% 96%;
+  --muted: 227 17% 21%;
+  --muted-foreground: 220 10% 76%;
+  --accent: 227 17% 25%;
+  --accent-foreground: 0 0% 97%;
+  --input: 227 15% 30%;
+  --ring: 0 0% 96%;
+  --sidebar: 227 22% 13%;
+  --sidebar-foreground: 0 0% 96%;
+  --sidebar-primary: 0 0% 96%;
+  --sidebar-primary-foreground: 227 22% 13%;
+  --sidebar-accent: 227 17% 24%;
+  --sidebar-accent-foreground: 0 0% 96%;
+  --sidebar-border: 227 15% 25%;
+  --sidebar-ring: 0 0% 96%;
 }
 
 html.ielp-route-theme,
 body.ielp-route-theme {
-  background-color: #050923;
+  background-color: #191c27;
   color: #edf3ff;
   color-scheme: dark;
 }
 
 body.ielp-route-theme {
-  background-image: linear-gradient(180deg, #050923 0%, #07113a 45%, #08285f 100%);
+  background-image: linear-gradient(180deg, #191c27 0%, #202530 55%, #252a36 100%);
 }
 
 body.ielp-route-theme main {
   color: #edf3ff;
-  background-color: #07113a !important;
+  background-color: #202530 !important;
 }
 
 body.ielp-route-theme main.spin-wheel-page {
@@ -61,15 +61,15 @@ body.ielp-route-theme main.spin-wheel-page {
 
 body.ielp-route-theme [class*="min-h-screen"] {
   color: #edf3ff !important;
-  background-color: #050923 !important;
+  background-color: #191c27 !important;
 }
 
 body.ielp-route-theme .app-shell {
   color: #edf3ff;
-  background-color: #050923;
+  background-color: #191c27;
 }
 
-/* Neutral white/gray page surfaces become cool blue surfaces, preserving layout. */
+/* Neutral white/gray page surfaces become charcoal surfaces, preserving layout. */
 body.ielp-route-theme .bg-white,
 body.ielp-route-theme .bg-black,
 body.ielp-route-theme .bg-gray-50,
@@ -112,11 +112,11 @@ body.ielp-route-theme [class~="bg-[#f7fcf8]"],
 body.ielp-route-theme [class~="bg-[#e4f6e9]"],
 body.ielp-route-theme [class~="bg-[#eaf7ee]"],
 body.ielp-route-theme [class~="bg-[#e2f4e7]"] {
-  background-image: linear-gradient(180deg, #07113a, #08285f) !important;
+  background-image: linear-gradient(180deg, #252a36, #303644) !important;
 }
 
 body.ielp-route-theme [class~="bg-[#087a38]"] {
-  background-color: #050923 !important;
+  background-color: #191c27 !important;
   background-image: none !important;
 }
 
@@ -224,7 +224,7 @@ body.ielp-route-theme .bottom-nav:not(.bottom-nav--ielp) button {
 }
 
 body.ielp-route-theme .bottom-nav:not(.bottom-nav--ielp) button[aria-current="page"] {
-  color: #a994ff !important;
+  color: #ffffff !important;
 }
 
 /* Brand actions are addressed by stable component identifiers. Semantic status
@@ -254,13 +254,13 @@ body.ielp-route-theme [data-testid="button-collect-final"]:not(:disabled) {
 
 body.ielp-route-theme [data-testid="button-select-wallet"] {
   color: #fff !important;
-  background: linear-gradient(135deg, #07113a 0%, #08285f 55%, #075486 100%) !important;
+  background: linear-gradient(135deg, #191c27 0%, #252a36 55%, #303644 100%) !important;
 }
 
 body.ielp-route-theme [data-testid^="wallet-card-"],
 body.ielp-route-theme [data-testid^="balance-card-"],
 body.ielp-route-theme [data-testid="income-summary-card"] {
-  background: linear-gradient(135deg, #07113a 0%, #08285f 55%, #075486 100%) !important;
+  background: linear-gradient(135deg, #191c27 0%, #252a36 55%, #303644 100%) !important;
 }
 
 body.ielp-route-theme [data-testid^="button-set-default-"],
@@ -269,7 +269,7 @@ body.ielp-route-theme [data-testid="button-deposit-issue"] {
 }
 
 body.ielp-route-theme [data-testid="text-balance"] {
-  color: #a994ff !important;
+  color: #ffffff !important;
 }
 
 body.ielp-route-theme input[data-testid^="input-"] {
@@ -280,16 +280,16 @@ body.ielp-route-theme .ielp-service-header,
 body.ielp-route-theme .ielp-change-password-header,
 body.ielp-route-theme .ielp-about-header,
 body.ielp-route-theme .ielp-rules-header {
-  background: #050923 !important;
+  background: #191c27 !important;
   border-color: rgba(178, 202, 255, .16) !important;
 }
 
 body.ielp-route-theme .ielp-service-hero {
-  background: linear-gradient(160deg, #08285f 0%, #07113a 100%) !important;
+  background: linear-gradient(160deg, #303644 0%, #191c27 100%) !important;
 }
 
 body.ielp-route-theme .ielp-service-hours {
-  background: linear-gradient(135deg, #172b5b, #08285f) !important;
+  background: linear-gradient(135deg, #252a36, #303644) !important;
 }
 
 body.ielp-route-theme .ielp-gift-title,
@@ -303,7 +303,7 @@ body.ielp-route-theme .ielp-brand-marker {
 }
 
 body.ielp-route-theme .ielp-task-hero {
-  background: linear-gradient(105deg, #07113a 0%, #08285f 60%, #075486 100%) !important;
+  background: linear-gradient(105deg, #191c27 0%, #252a36 60%, #303644 100%) !important;
 }
 
 body.ielp-route-theme [data-testid^="task-item-"] > div:first-child {
@@ -336,7 +336,7 @@ body.ielp-route-theme .ielp-checkin-page [data-testid="button-pointer"] {
 body.ielp-route-theme .ielp-deposit-page,
 body.ielp-route-theme .ielp-withdrawal-page {
   color: #edf3ff !important;
-  background-color: #050923 !important;
+  background-color: #191c27 !important;
 }
 
 body.ielp-route-theme .ielp-checkin-caption {
@@ -409,7 +409,7 @@ body.ielp-route-theme .ielp-qr-code-surface {
 }
 
 body.ielp-route-theme .ielp-withdrawal-card {
-  background: linear-gradient(135deg, #07113a 0%, #08285f 55%, #075486 100%) !important;
+  background: linear-gradient(135deg, #191c27 0%, #252a36 55%, #303644 100%) !important;
 }
 
 body.ielp-route-theme .ielp-about-heading,
@@ -430,7 +430,7 @@ body.ielp-route-theme .ielp-member-products-progress {
 }
 
 body.ielp-route-theme [class~="border-[#00a651]"] {
-  border-color: #8c46df !important;
+  border-color: #ffffff !important;
 }
 
 body.ielp-route-theme [class~="border-[#cfe5d5]"],
@@ -446,15 +446,15 @@ body.ielp-route-theme [class~="border-[#e5efe7]"] {
 body.ielp-route-theme [class~="hover:bg-[#f7fcf8]"]:hover,
 body.ielp-route-theme [class~="hover:bg-[#eaf7ee]"]:hover,
 body.ielp-route-theme [class~="active:bg-[#eaf8ee]"]:active {
-  background-color: #172b5b !important;
+  background-color: #303644 !important;
 }
 
 body.ielp-route-theme [class~="bg-black"] {
-  background-color: #07113a !important;
+  background-color: #202530 !important;
 }
 
 body.ielp-route-theme main header[class~="bg-[#087a38]"] {
-  background-color: #050923 !important;
+  background-color: #191c27 !important;
   background-image: none !important;
 }
 
@@ -465,7 +465,7 @@ body.ielp-route-theme [data-radix-select-content],
 body.ielp-route-theme [data-radix-dropdown-menu-content] {
   color: #edf3ff !important;
   border-color: rgba(180, 202, 255, .2) !important;
-  background-color: #101c49 !important;
+  background-color: #1e222d !important;
 }
 
 body.ielp-route-theme [data-radix-portal] [class~="bg-white"],
@@ -479,7 +479,7 @@ body.ielp-route-theme [data-radix-portal] [class~="bg-[#f3faf5]"] {
 body.ielp-route-theme ol[data-radix-toast-viewport] li {
   color: #edf3ff !important;
   border: 1px solid rgba(178, 202, 255, .2) !important;
-  background: #101c49 !important;
+  background: #1e222d !important;
   box-shadow: 0 8px 28px rgba(1, 5, 25, .38) !important;
 }
 
@@ -488,12 +488,12 @@ body.ielp-route-theme ol[data-radix-toast-viewport] li * {
 }
 
 body.ielp-route-theme :focus-visible {
-  outline-color: #a994ff !important;
+  outline-color: #ffffff !important;
 }
 
 body.ielp-route-theme .ielp-deposit-main {
   color: #edf3ff !important;
-  background: linear-gradient(180deg, #07113a 0%, #050923 100%) !important;
+  background: linear-gradient(180deg, #252a36 0%, #191c27 100%) !important;
 }
 
 .pwa-standalone .ielp-deposit-main {
@@ -505,7 +505,7 @@ body.ielp-route-theme .ielp-deposit-main {
 }
 
 body.ielp-route-theme .ielp-deposit-main__header {
-  background: rgba(5, 9, 35, .98);
+  background: rgba(25, 28, 39, .98);
   border-bottom: 1px solid rgba(178, 202, 255, .16);
   box-shadow: 0 6px 18px rgba(1, 5, 25, .2);
 }
@@ -513,11 +513,11 @@ body.ielp-route-theme .ielp-deposit-main__header {
 body.ielp-route-theme .ielp-deposit-main__header-button {
   color: #dce8ff;
   border: 1px solid rgba(178, 202, 255, .2);
-  background: #101c49;
+  background: #1e222d;
 }
 
 body.ielp-route-theme .ielp-deposit-main__brand {
-  color: #b9a8ff;
+  color: #ffffff;
 }
 
 body.ielp-route-theme .ielp-deposit-main__title {
@@ -526,7 +526,7 @@ body.ielp-route-theme .ielp-deposit-main__title {
 
 body.ielp-route-theme .ielp-deposit-main__card {
   border-color: rgba(178, 202, 255, .18);
-  background: linear-gradient(165deg, #101c49 0%, #0c173d 100%);
+  background: linear-gradient(165deg, #252a36 0%, #1e222d 100%);
   box-shadow: 0 10px 24px rgba(1, 5, 25, .2);
 }
 
@@ -538,12 +538,12 @@ body.ielp-route-theme .ielp-deposit-main .ielp-deposit-section-title {
 }
 
 body.ielp-route-theme .ielp-deposit-main .ielp-brand-marker {
-  background: linear-gradient(180deg, #8c6bff, #7041f2) !important;
+  background: linear-gradient(180deg, #ffffff, #d5d7dd) !important;
 }
 
 body.ielp-route-theme .ielp-deposit-main__amount {
   border-color: rgba(178, 202, 255, .22);
-  background: #08112f;
+  background: #191c27;
 }
 
 body.ielp-route-theme .ielp-deposit-main__amount > span {
@@ -552,7 +552,7 @@ body.ielp-route-theme .ielp-deposit-main__amount > span {
 
 body.ielp-route-theme .ielp-deposit-main__amount input {
   color: #fff;
-  caret-color: #a994ff !important;
+  caret-color: #ffffff !important;
 }
 
 body.ielp-route-theme .ielp-deposit-main .ielp-deposit-preset {
@@ -593,18 +593,18 @@ body.ielp-route-theme .ielp-deposit-main__channel-option {
   color: #dce8ff;
   border: 1px solid rgba(178, 202, 255, .2);
   border-radius: 12px;
-  background: #08112f;
+  background: #191c27;
   text-align: left;
   transition: border-color .15s ease, background-color .15s ease;
 }
 
 body.ielp-route-theme .ielp-deposit-main__channel-option:hover {
-  background: #172b5b;
+  background: #303644;
 }
 
 body.ielp-route-theme .ielp-deposit-main__channel-option[data-selected="true"] {
-  border-color: #a994ff;
-  background: rgba(112, 65, 242, .2);
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, .08);
 }
 
 body.ielp-route-theme .ielp-deposit-main__channel-icon {
@@ -614,9 +614,9 @@ body.ielp-route-theme .ielp-deposit-main__channel-icon {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  color: #b9a8ff;
+  color: #ffffff;
   border-radius: 9px;
-  background: rgba(169, 148, 255, .12);
+  background: rgba(255, 255, 255, .1);
 }
 
 body.ielp-route-theme .ielp-deposit-main__channel-name {
@@ -641,7 +641,7 @@ body.ielp-route-theme .ielp-deposit-main__channel-radio > span {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #a994ff;
+  background: #ffffff;
 }
 
 body.ielp-route-theme .ielp-deposit-main__channel-status,

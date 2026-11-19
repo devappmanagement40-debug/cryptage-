@@ -11,16 +11,16 @@ export function DiamantBrand({
   className = "",
   showWordmark = true,
 }: DiamantBrandProps) {
-  const wordmarkColor = variant === "on-dark" ? "#f4f2ff" : "#08285f";
+  const wordmarkColor = variant === "on-dark" ? "#ffffff" : "#191c27";
 
   return (
     <span
       className={`inline-flex items-center justify-center gap-2 ${className}`.trim()}
       role="img"
-      aria-label="DIAMANT"
+      aria-label="Axiom"
     >
       <img
-        src="/diamant-mark.svg"
+        src="/axiom-mark.png"
         alt=""
         aria-hidden="true"
         width={markSize}
@@ -32,7 +32,7 @@ export function DiamantBrand({
           className="font-bold uppercase tracking-[0.16em]"
           style={{ color: wordmarkColor }}
         >
-          DIAMANT
+          Axiom
         </span>
       )}
     </span>

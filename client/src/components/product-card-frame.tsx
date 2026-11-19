@@ -64,7 +64,7 @@ export function ProductCardFrame({
               <ImageIcon size={34} aria-hidden="true" />
             </div>
           )}
-          <span>DIAMANT</span>
+          <span>Axiom</span>
         </div>
       </div>
       <div className="diamant-invest-product-footer">{footer}</div>

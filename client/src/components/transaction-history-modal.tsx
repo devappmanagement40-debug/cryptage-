@@ -83,7 +83,7 @@ function formatTransactionDescription(description: string | null | undefined, la
     if (match) return rebrandText(labels[lang].replace("{name}", match[1]));
   }
 
-  return rebrandText(description || "Gain DIAMANT");
+  return rebrandText(description || "Gain Axiom");
 }
 
 export default function TransactionHistoryModal({ open, onClose }: TransactionHistoryModalProps) {

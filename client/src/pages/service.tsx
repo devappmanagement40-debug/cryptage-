@@ -137,7 +137,7 @@ export default function ServicePage() {
         <div className="diamant-service-hero-art">
           <img
             src={customerServiceIcon}
-            alt="Conseillère DIAMANT du service client"
+            alt="Conseillère Axiom du service client"
             draggable={false}
           />
           <span className="diamant-service-hero-laptop" aria-hidden="true">
@@ -170,7 +170,7 @@ export default function ServicePage() {
         <Link
           href="/support-chat"
           className="diamant-service-card diamant-service-hours-card diamant-service-chat-card"
-          aria-label="Ouvrir le chat du service client DIAMANT"
+          aria-label="Ouvrir le chat du service client Axiom"
           data-testid="link-service-chat"
         >
           <div className="diamant-service-icon diamant-service-icon-hours" aria-hidden="true">
@@ -201,12 +201,12 @@ export default function ServicePage() {
             <h2>Telegram</h2>
             <p>
               Suivez notre chaîne officielle Telegram pour obtenir les dernières nouvelles
-              et recevoir les avantages de DIAMANT.
+              et recevoir les avantages d’Axiom.
             </p>
             {links.length > 0 && (
               <div className="diamant-service-links">
                 {links.map((link) => {
-                  const label = rebrandText(link.label || "Support DIAMANT");
+                  const label = rebrandText(link.label || "Support Axiom");
                   const handle = label.startsWith("@") ? label : `@${label}`;
                   return (
                     <button
@@ -232,10 +232,10 @@ export default function ServicePage() {
             <h2 id="service-security-title">Conseils de sécurité</h2>
           </div>
           <ol>
-            <li>Pour toute question, utilisez uniquement les liens DIAMANT publiés sur cette page.</li>
+            <li>Pour toute question, utilisez uniquement les liens Axiom publiés sur cette page.</li>
             <li>Ne partagez jamais votre mot de passe, vos codes de validation ou vos informations de portefeuille.</li>
-            <li>Le support officiel DIAMANT ne vous demandera jamais vos codes confidentiels.</li>
-            <li>Méfiez-vous des comptes qui prétendent représenter DIAMANT sans lien publié ici.</li>
+            <li>Le support officiel Axiom ne vous demandera jamais vos codes confidentiels.</li>
+            <li>Méfiez-vous des comptes qui prétendent représenter Axiom sans lien publié ici.</li>
           </ol>
         </section>
       </main>
@@ -244,7 +244,7 @@ export default function ServicePage() {
         <button
           type="button"
           className="diamant-service-fab"
-          aria-label="Contacter le service client DIAMANT"
+          aria-label="Contacter le service client Axiom"
           onClick={() => {
             document.querySelector(".diamant-service-content")?.scrollIntoView({
               behavior: "smooth",

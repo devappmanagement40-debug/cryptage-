@@ -63,7 +63,7 @@ export default function InformationArticlesAdmin({ settings }: InformationArticl
       setDirty(false);
       await queryClient.invalidateQueries({ queryKey: ["/api/admin/settings"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
-      toast({ title: "Informations DIAMANT enregistrées" });
+      toast({ title: "Informations Axiom enregistrées" });
     },
     onError: (error: Error) => {
       toast({ title: error.message, variant: "destructive" });
@@ -102,7 +102,7 @@ export default function InformationArticlesAdmin({ settings }: InformationArticl
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
           <FileText className="h-5 w-5 text-primary" />
-          Informations de l’accueil — DIAMANT
+          Informations de l’accueil — Axiom
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           Les trois cartes sont visibles sur l’accueil. Choisissez une image et modifiez le titre, le résumé ou l’article dans chaque langue.

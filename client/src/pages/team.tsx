@@ -247,7 +247,7 @@ export default function TeamPage() {
     }
     if (navigator.share) {
       try {
-        await navigator.share({ title: "DIAMANT", text: copy.sharePrompt, url: referralLink });
+        await navigator.share({ title: "Axiom", text: copy.sharePrompt, url: referralLink });
       } catch {
         // The user can dismiss the native share sheet without an error.
       }
@@ -263,7 +263,7 @@ export default function TeamPage() {
           <a
             className="ielp-home-brand"
             href="#/"
-            aria-label="DIAMANT accueil"
+            aria-label="Axiom accueil"
             onClick={(event) => {
               event.preventDefault();
               navigate("/");

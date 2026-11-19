@@ -751,7 +751,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
             <ArrowLeft size={24} strokeWidth={2} />
           </button>
           <div className="flex-1 pr-11 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">DIAMANT · DÉPÔT</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">Axiom · DÉPÔT</p>
             <h1 className="mt-0.5 text-[19px] font-semibold">Envoyer le paiement</h1>
           </div>
         </header>
@@ -894,7 +894,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
             <ArrowLeft size={24} strokeWidth={2} />
           </button>
           <div className="flex-1 pr-11 text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">DIAMANT · DÉPÔT</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">Axiom · DÉPÔT</p>
           <h1 className="mt-0.5 text-[19px] font-semibold">Choisissez un moyen de dépôt</h1>
           </div>
         </header>
@@ -1098,7 +1098,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
             <ArrowLeft size={24} strokeWidth={2} />
           </button>
           <div className="flex-1 pr-11 text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">DIAMANT · DÉPÔT</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">Axiom · DÉPÔT</p>
             <h1 className="mt-0.5 text-[19px] font-semibold">
               Mobile Money{mobileMoneyCountry ? ` — ${mobileMoneyCountry.name}` : ""}
             </h1>
@@ -1382,7 +1382,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
   const depositGuidance = [
     {
       key: "content_deposit_infoText",
-      fallback: "Les dépôts DIAMANT sont acceptés uniquement en crypto USDT, sur le réseau affiché pendant la création du dépôt. Le crédit intervient après confirmation du paiement.",
+      fallback: "Les dépôts Axiom sont acceptés uniquement en crypto USDT, sur le réseau affiché pendant la création du dépôt. Le crédit intervient après confirmation du paiement.",
     },
     {
       key: "content_deposit_instruction1",
@@ -1431,7 +1431,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
           </button>
         </Link>
         <div className="min-w-0 flex-1 text-center">
-          <p className="ielp-deposit-main__brand text-[10px] font-semibold uppercase tracking-[0.18em]">DIAMANT</p>
+          <p className="ielp-deposit-main__brand text-[10px] font-semibold uppercase tracking-[0.18em]">Axiom</p>
           <h1 className="ielp-deposit-main__title mt-0.5 text-[18px] font-semibold">RECHARGE</h1>
         </div>
         <Link href="/deposit-history">

@@ -196,7 +196,7 @@ export default function SupportChatPage() {
 
   return (
     <main className="sc-page" data-testid="support-chat-page">
-      <section className="sc-chat-shell" aria-label="Conversation avec le support DIAMANT">
+      <section className="sc-chat-shell" aria-label="Conversation avec le support Axiom">
         <header className="sc-topbar">
           <button className="sc-icon-button" type="button" onClick={() => navigate("/service")} aria-label="Retour" data-testid="button-support-back">
             <ArrowLeft size={21} aria-hidden="true" />
@@ -208,7 +208,7 @@ export default function SupportChatPage() {
         <div className="sc-support-banner">
           <span className="sc-support-avatar"><img src={customerServiceIcon} alt="" /></span>
           <div className="sc-support-copy">
-            <strong>DIAMANT</strong>
+            <strong>Axiom</strong>
             <span>Écrivez-nous à tout moment</span>
           </div>
         </div>
@@ -235,7 +235,7 @@ export default function SupportChatPage() {
           {!messagesQuery.isLoading && !messagesQuery.isError && messages.length === 0 && (
             <div className="sc-thread-state">
               <div className="sc-state-card">
-                <strong>Votre équipe DIAMANT vous répond ici</strong>
+                <strong>Votre équipe Axiom vous répond ici</strong>
                 <p>Écrivez-nous pour toute question sur votre compte ou vos opérations.</p>
               </div>
             </div>

@@ -3,11 +3,15 @@ name: Axiom brand identity
 description: Use Axiom's supplied logo and dark palette across interfaces while preserving product behavior and data.
 ---
 
-Use Axiom across all visible interface branding, including admin and banker screens. Replace DIAMANT and other legacy company names in user-facing UI, including legacy text loaded from settings. Use the user's supplied Axiom logo, with its dark charcoal background color (#191C27) and white mark as the new brand foundation. The user authorized a full visual rebrand, so update existing brand colors while preserving semantic status colors, page structure, business rules, stored database content, API contracts, stable identifiers, and payment records. Format legacy visible text at presentation time rather than rewriting historical records.
+Use Axiom across all visible interface branding, including admin and banker screens. Replace DIAMANT and other legacy company names in user-facing UI, including legacy text loaded from settings. Use the user's supplied Axiom logo, with its dark charcoal background color (#191C27) and white mark as the new brand foundation. The user authorized a full visual rebrand, so update existing brand colors while preserving semantic status colors, page structure, business rules, stored database content, API contracts, stable identifiers, and payment records. Format legacy visible text at presentation time rather than rewriting historical records. Leave DIAMANT's company history and mining articles unchanged for a later copy review; do not reattribute them to Axiom.
 
 **Why:** On 2026-11-19 the user supplied the Axiom logo and confirmed that Axiom replaces DIAMANT throughout the project. Earlier DIAMANT-only brand decisions are superseded.
 
 **How to apply:** Update visible logos, titles, public metadata, install assets, copy, defaults, and dynamic display formatting. Keep existing records and external identifiers unchanged. Do not reuse company history or claims previously supplied for DIAMANT as facts about Axiom unless the user confirms them.
+
+**Why:** On 2026-11-19 the user said to retain the old company content for later and focus first on the Axiom colors and sign-in/sign-up pages.
+
+**How to apply:** Branding work should not rewrite, delete, or transfer the historical company and mining copy; handle that content in a separate user-requested pass.
 
 ## Profile identity privacy
 

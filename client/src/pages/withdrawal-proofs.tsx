@@ -166,7 +166,7 @@ export default function WithdrawalProofsPage() {
             <ArrowLeft size={21} strokeWidth={2.8} />
           </button>
           <div className="withdrawal-proofs-header__copy">
-            <span className="withdrawal-proofs-eyebrow">DIAMANT · COMMUNAUTÉ</span>
+            <span className="withdrawal-proofs-eyebrow">Axiom · COMMUNAUTÉ</span>
             <h1>Preuves de retrait</h1>
           </div>
           <span className="withdrawal-proofs-header__mark" aria-hidden="true"><ShieldCheck size={21} strokeWidth={2.8} /></span>
@@ -313,7 +313,7 @@ export default function WithdrawalProofsPage() {
                   <div className="withdrawal-proof-card__top">
                     <div className="withdrawal-proof-card__member">
                        <span className="withdrawal-proof-card__avatar" aria-hidden="true">
-                         <img src="/diamant-mark.svg" alt="" />
+                         <img src="/axiom-mark.png" alt="" />
                        </span>
                        <span><strong data-no-static-translation>{item.maskedPhone}</strong><small data-no-static-translation><Clock3 size={13} strokeWidth={2.6} /> {formatDate(item.createdAt, locale)}</small></span>
                     </div>

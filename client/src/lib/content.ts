@@ -68,7 +68,9 @@ export function displayCurrencyText(value: string): string {
 }
 
 export function rebrandText(value: string): string {
-  return displayCurrencyText(value.replace(/\b(?:TGOOD|TGOOG|IELP)\b/gi, "DIAMANT"));
+  return displayCurrencyText(
+    value.replace(/\b(?:TGOOD|TGOOG|IELP|DIAMANT)\b/gi, "Axiom"),
+  );
 }
 
 export function hasObsoletePaymentCopy(value: string): boolean {

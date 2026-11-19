@@ -101,7 +101,7 @@ function BannedMessage() {
 function AuthLoadingScreen() {
   return (
     <div style={{
-      position: "fixed", inset: 0, background: "#f4f7f5",
+      position: "fixed", inset: 0, background: "#191c27",
       display: "flex", flexDirection: "column",
       alignItems: "center", justifyContent: "center", zIndex: 9999,
     }}>

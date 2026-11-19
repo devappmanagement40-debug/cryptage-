@@ -23,7 +23,7 @@
   flex-shrink: 0;
 }
 
-/* LIGHT MODE - DIAMANT Theme */
+/* LIGHT MODE - Axiom neutral charcoal theme */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
@@ -33,28 +33,28 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  --background: 140 22% 96%;
-  --foreground: 150 30% 10%;
-  --border: 140 18% 84%;
+  --background: 220 14% 97%;
+  --foreground: 227 22% 13%;
+  --border: 220 12% 86%;
 
   --card: 0 0% 100%;
   --card-foreground: 0 0% 10%;
   --card-border: 0 0% 90%;
 
-  --sidebar: 142 80% 29%;
+  --sidebar: 227 22% 13%;
   --sidebar-foreground: 0 0% 100%;
-  --sidebar-border: 142 72% 22%;
+  --sidebar-border: 227 22% 10%;
   --sidebar-primary: 0 0% 100%;
-  --sidebar-primary-foreground: 142 80% 29%;
-  --sidebar-accent: 142 72% 39%;
+  --sidebar-primary-foreground: 227 22% 13%;
+  --sidebar-accent: 227 18% 22%;
   --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-ring: 142 80% 29%;
+  --sidebar-ring: 227 22% 13%;
 
   --popover: 0 0% 100%;
   --popover-foreground: 0 0% 10%;
   --popover-border: 0 0% 90%;
 
-  --primary: 142 80% 33%;
+  --primary: 227 22% 13%;
   --primary-foreground: 0 0% 100%;
 
   --secondary: 0 0% 96%;
@@ -63,15 +63,15 @@
   --muted: 0 0% 94%;
   --muted-foreground: 0 0% 45%;
 
-  --accent: 142 55% 92%;
-  --accent-foreground: 142 80% 27%;
+  --accent: 220 16% 92%;
+  --accent-foreground: 227 22% 13%;
 
   --destructive: 0 75% 55%;
   --destructive-foreground: 0 0% 100%;
 
   --input: 0 0% 85%;
-  --ring: 142 80% 33%;
-  --chart-1: 142 80% 33%;
+  --ring: 227 22% 13%;
+  --chart-1: 227 22% 13%;
   --chart-2: 166 64% 35%;
   --chart-3: 190 70% 40%;
   --chart-4: 280 65% 55%;
@@ -134,18 +134,18 @@
   --sidebar: 0 0% 5%;
   --sidebar-foreground: 0 0% 95%;
   --sidebar-border: 0 0% 15%;
-  --sidebar-primary: 142 80% 45%;
-  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-primary: 0 0% 94%;
+  --sidebar-primary-foreground: 227 22% 13%;
   --sidebar-accent: 0 0% 15%;
   --sidebar-accent-foreground: 0 0% 95%;
-  --sidebar-ring: 142 80% 45%;
+  --sidebar-ring: 0 0% 94%;
 
   --popover: 0 0% 10%;
   --popover-foreground: 0 0% 95%;
   --popover-border: 0 0% 18%;
 
-  --primary: 142 80% 45%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 0 0% 94%;
+  --primary-foreground: 227 22% 13%;
 
   --secondary: 0 0% 18%;
   --secondary-foreground: 0 0% 95%;
@@ -153,15 +153,15 @@
   --muted: 0 0% 15%;
   --muted-foreground: 0 0% 55%;
 
-  --accent: 142 70% 36%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 227 18% 24%;
+  --accent-foreground: 0 0% 96%;
 
   --destructive: 0 70% 50%;
   --destructive-foreground: 0 0% 100%;
 
   --input: 0 0% 22%;
-  --ring: 142 80% 45%;
-  --chart-1: 142 80% 45%;
+  --ring: 0 0% 94%;
+  --chart-1: 0 0% 94%;
   --chart-2: 166 64% 40%;
   --chart-3: 190 70% 50%;
   --chart-4: 280 65% 55%;
@@ -185,7 +185,7 @@
   html {
     /* Empêche le pull-to-refresh natif du navigateur (cercle orange/jaune Android) */
     overscroll-behavior-y: none;
-    /* Le fond initial doit rester cohérent avec le thème clair DIAMANT. */
+    /* Keep the initial page background aligned with the Axiom light theme. */
     background-color: hsl(var(--background));
   }
 
@@ -203,8 +203,8 @@
   }
 
   .auth-field:focus-within {
-    border-color: rgba(0, 166, 81, 0.65) !important;
-    box-shadow: 0 5px 18px rgba(0, 166, 81, 0.2), 0 0 0 3px rgba(0, 166, 81, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.62) !important;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.22), 0 0 0 3px rgba(255, 255, 255, 0.08) !important;
   }
 
   .auth-reference-field {
@@ -234,8 +234,8 @@
     width: 100%;
     overflow: hidden;
     color: #fff;
-    background-color: #02071d;
-    background-image: url("/auth-night-sky.svg");
+    background-color: #191c27;
+    background-image: none;
     background-size: 100% 100%;
     background-position: center top;
     background-repeat: no-repeat;
@@ -252,8 +252,8 @@
 
   .auth-brand__logo {
     display: block;
-    width: min(200px, 58vw);
-    height: 141px;
+    width: min(210px, 68vw);
+    height: 180px;
     flex: none;
     object-fit: contain;
   }
@@ -286,16 +286,16 @@
     min-width: 0;
     padding: 0 17px;
     gap: 9px;
-    border: 1px solid rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.12);
     border-radius: 10px;
-    background: rgba(173, 188, 225, .23);
+    background: rgba(255, 255, 255, .09);
     box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
     transition: background-color 150ms ease, box-shadow 150ms ease;
   }
 
   .auth-input:focus-within,
   .auth-captcha-field:focus-within {
-    background: rgba(184, 197, 231, .29);
+    background: rgba(255, 255, 255, .14);
     box-shadow: 0 0 0 2px rgba(255,255,255,.16);
   }
 
@@ -378,13 +378,13 @@
     flex: none;
     border: 1px solid rgba(255,255,255,.9);
     border-radius: 50%;
-    background: rgba(4, 18, 57, .15);
+    background: rgba(255, 255, 255, .05);
     color: #fff;
   }
 
   .auth-remember input:checked + .auth-remember__check {
     border-color: #fff;
-    background: rgba(104, 66, 255, .75);
+    background: #ffffff;
   }
 
   .auth-remember input:checked + .auth-remember__check::after {
@@ -392,7 +392,7 @@
     width: 7px;
     height: 11px;
     margin-top: -2px;
-    border: solid #fff;
+    border: solid #191c27;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
@@ -406,12 +406,12 @@
     width: 100%;
     height: 63px;
     margin-top: 18px;
-    border: 2px solid #a693ff;
-    border-bottom: 5px solid #3e22b4;
+    border: 2px solid rgba(255, 255, 255, .88);
+    border-bottom: 5px solid #11131b;
     border-radius: 14px;
     color: #fff;
-    background: #653de9;
-    box-shadow: 0 5px 0 #351c9b, 0 10px 18px rgba(14, 17, 63, .3);
+    background: #191c27;
+    box-shadow: 0 5px 0 #11131b, 0 10px 18px rgba(0, 0, 0, .3);
     font-size: 20px;
     font-weight: 800;
     line-height: 1;
@@ -420,8 +420,8 @@
   }
 
   .auth-submit:hover:not(:disabled) {
-    background: #704cff;
-    box-shadow: 0 5px 0 #3b20ad, 0 11px 20px rgba(14, 17, 63, .36);
+    background: #303644;
+    box-shadow: 0 5px 0 #11131b, 0 11px 20px rgba(0, 0, 0, .36);
   }
 
   .auth-screen .auth-submit:focus-visible {
@@ -432,8 +432,8 @@
   .auth-screen .auth-submit:active:not(:disabled) {
     transform: translateY(3px);
     border-bottom-width: 2px;
-    background: #5632d3;
-    box-shadow: 0 2px 0 #351c9b, 0 5px 9px rgba(14, 17, 63, .3);
+    background: #11131b;
+    box-shadow: 0 2px 0 #08090d, 0 5px 9px rgba(0, 0, 0, .3);
   }
 
   .auth-submit:disabled {
@@ -492,7 +492,7 @@
 
   .auth-account-switch button {
     padding: 0;
-    color: #0879d4;
+    color: #ffffff;
     font-size: inherit;
     line-height: inherit;
   }
@@ -761,16 +761,16 @@ ol[data-radix-toast-viewport] li * {
 
 /* IELP reference homepage: all presentation stays scoped to the home route. */
 .ielp-home-app-shell {
-  --diamant-auth-night: #02071d;
-  --diamant-auth-midnight: #020b2e;
-  --diamant-auth-blue: #06336c;
-  --diamant-auth-blue-end: #07518b;
-  --diamant-auth-violet: #653de9;
-  --diamant-auth-violet-hover: #704cff;
-  --diamant-auth-violet-active: #5632d3;
-  --diamant-auth-violet-highlight: #a693ff;
-  --diamant-auth-violet-bevel: #3e22b4;
-  --diamant-auth-violet-shadow: #351c9b;
+  --diamant-auth-night: #191c27;
+  --diamant-auth-midnight: #252a36;
+  --diamant-auth-blue: #252a36;
+  --diamant-auth-blue-end: #303644;
+  --diamant-auth-violet: #191c27;
+  --diamant-auth-violet-hover: #303644;
+  --diamant-auth-violet-active: #11131b;
+  --diamant-auth-violet-highlight: #ffffff;
+  --diamant-auth-violet-bevel: #11131b;
+  --diamant-auth-violet-shadow: #11131b;
   min-height: 100vh;
   padding: 0;
   background: var(--diamant-auth-night);
@@ -1952,12 +1952,12 @@ ol[data-radix-toast-viewport] li * {
   }
 }
 
-/* Keep page-level back navigation on the DIAMANT violet across all sections. */
+/* Keep page-level back navigation on the Axiom charcoal across all sections. */
 button[data-testid*="back"] svg,
 a[data-testid*="back"] svg,
 button[aria-label*="Retour"] svg,
 a[aria-label*="Retour"] svg,
 button[aria-label*="Back"] svg,
 a[aria-label*="Back"] svg {
-  color: #653de9;
+  color: #191c27;
 }
