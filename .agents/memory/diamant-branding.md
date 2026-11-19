@@ -1,34 +1,26 @@
 ---
-name: DIAMANT brand identity
-description: Current interface brand scope and compatibility constraints.
+name: Axiom brand identity
+description: Use Axiom's supplied logo and dark palette across interfaces while preserving product behavior and data.
 ---
 
-Use DIAMANT across all visible interface branding, including admin and banker screens. Replace visible ELP/IELP and TGOOD names with DIAMANT, including legacy text loaded from settings. The logo uses the platform's violet/blue palette. Preserve existing page palettes and semantic status colors unless a visual reskin is explicitly requested. Rebranding must not alter stored database content, API contracts, stable identifiers, or payment records; format legacy visible text at presentation time.
+Use Axiom across all visible interface branding, including admin and banker screens. Replace DIAMANT and other legacy company names in user-facing UI, including legacy text loaded from settings. Use the user's supplied Axiom logo, with its dark charcoal background color (#191C27) and white mark as the new brand foundation. The user authorized a full visual rebrand, so update existing brand colors while preserving semantic status colors, page structure, business rules, stored database content, API contracts, stable identifiers, and payment records. Format legacy visible text at presentation time rather than rewriting historical records.
 
-**Why:** On 2026-09-30 the user requested a full DIAMANT rebrand, including admin and banker screens, while requiring existing technical and payment compatibility. On 2026-10-02 the user reiterated that visible ELP/IELP and TGOOD mentions must use DIAMANT.
+**Why:** On 2026-11-19 the user supplied the Axiom logo and confirmed that Axiom replaces DIAMANT throughout the project. Earlier DIAMANT-only brand decisions are superseded.
 
-**How to apply:** Update visible logos, copy, defaults, and dynamic display formatting. Keep existing records and external identifiers unchanged, and do not recolor screens as part of a name/logo-only brand update.
-
-## Company founding statement
-
-Present DIAMANT as founded in China in 2000 when describing the company's history.
-
-**Why:** the user supplied this founding detail for the company presentation.
-
-**How to apply:** Use the founding date and country as stated; do not extend it into unsupported claims about permits, assets, scale, returns, or operating history.
+**How to apply:** Update visible logos, titles, public metadata, install assets, copy, defaults, and dynamic display formatting. Keep existing records and external identifiers unchanged. Do not reuse company history or claims previously supplied for DIAMANT as facts about Axiom unless the user confirms them.
 
 ## Profile identity privacy
 
-Keep the member's phone masked throughout the profile view, showing only the first and last two digits with the middle hidden. The profile heading should use the DIAMANT platform name when requested, without changing the stored member name.
+Keep the member's phone masked throughout the profile view, showing only the first and last two digits with the middle hidden. The profile heading should use the Axiom platform name without changing the stored member name.
 
-**Why:** The user asked for the profile to match a reference that masks the phone number and displays DIAMANT in place of the heading text.
+**Why:** The user asked for the profile to mask phone numbers, and has since replaced DIAMANT with Axiom as the visible brand.
 
 **How to apply:** Treat this as presentation-only: never alter the stored phone or user name to achieve the profile design.
 
 ## Deposit page presentation
 
-Preserve the deposit page's existing layout and colors when changing payment options. Channel work should add or remove configured choices without redesigning the page.
+Preserve the deposit page's existing layout and behavior when changing payment options. Apply the Axiom brand palette as part of the authorized full rebrand; channel work itself should not introduce unrelated redesigns.
 
-**Why:** The user explicitly asked that adding Mobile Money country channels and USDT must not alter the deposit page design or colors.
+**Why:** The user previously wanted payment-channel changes to preserve the deposit page, and has now explicitly authorized a project-wide visual rebrand.
 
-**How to apply:** Keep visual changes limited to the existing channel list and its selection states unless the user explicitly requests a redesign.
+**How to apply:** Keep payment behavior and page structure intact while applying Axiom colors and logo consistently.
