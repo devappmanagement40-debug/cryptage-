@@ -96,14 +96,6 @@ function resolveWestpay(settings: Record<string, string>) {
   return {
     slug:        pick("westpayMerchantSlug",  "WESTPAY_MERCHANT_SLUG"),
     secret:      pickSecret("westpayWebhookSecret", "WESTPAY_WEBHOOK_SECRET"),
-    apiKey: {
-      CI: pick("westpayApiKey_CI", "WESTPAY_API_KEY_CI"),
-      BF: pick("westpayApiKey_BF", "WESTPAY_API_KEY_BF"),
-      BJ: pick("westpayApiKey_BJ", "WESTPAY_API_KEY_BJ"),
-      TG: pick("westpayApiKey_TG", "WESTPAY_API_KEY_TG"),
-      CM: pick("westpayApiKey_CM", "WESTPAY_API_KEY_CM"),
-      ML: pick("westpayApiKey_ML", "WESTPAY_API_KEY_ML"),
-    } as Record<string, string>,
   };
 }
 
@@ -2448,122 +2440,10 @@ export async function registerRoutes(
   });
 
   // ── WestPay : initiate hosted payment ──────────────────────────────────
-  app.post("/api/deposits/westpay/initiate", requireAuth, async (req, res) => {
+  app.post("/api/deposits/westpay/initiate", requireAuth, (_req, res) => {
     return res.status(410).json({
       message: "Les dépôts Mobile Money ont été supprimés. Utilisez le dépôt crypto en USDT.",
     });
-    try {
-      const { amount, channelId } = req.body;
-      if (!amount || Number(amount) <= 0)
-        return res.status(400).json({ message: "Montant invalide" });
-
-      const user = (await storage.getUser(req.session.userId!))!;
-      if (!user) return res.status(401).json({ message: "Non authentifié" });
-      if (getCustomerMarket(user.country) !== "legacy") {
-        return res.status(403).json({ message: "Les comptes internationaux utilisent les dépôts crypto en USDT." });
-      }
-
-      let westpayChannelName: string | null = null;
-      if (user.country === "CI") {
-        const channel = channelId
-          ? await storage.getDepositChannel(Number(channelId))
-          : undefined;
-        const selectedChannel = channel!;
-        if (!selectedChannel || !selectedChannel.isActive || selectedChannel.country !== user.country || selectedChannel.name !== "Canal 1") {
-          return res.status(400).json({ message: "En Côte d'Ivoire, WestPay est disponible via le Canal 1." });
-        }
-        westpayChannelName = selectedChannel.name;
-      }
-
-      const settings = await storage.getSettings();
-      const minDeposit = parseInt(settings.minDeposit || String(DEFAULT_MIN_DEPOSIT_XOF));
-      if (Number(amount) < minDeposit)
-        return res.status(400).json({
-          message: `Montant minimum : ${minDeposit.toLocaleString()} XOF`,
-        });
-
-      // Résolution DB → env var pour tous les paramètres WestPay
-      const wp = resolveWestpay(settings);
-      if (!wp.slug)
-        return res.status(500).json({
-          message: "WestPay non configuré. Ajoutez le slug marchand dans les paramètres admin.",
-        });
-
-      // Map internal country code → WestPay country name
-      const countryMap: Record<string, string> = {
-        CI: "Cote d'Ivoire",
-        BF: "Burkina Faso",
-        ML: "Mali",
-        BJ: "Benin",
-        SN: "Senegal",
-        TG: "Togo",
-        CM: "Cameroun",
-        GN: "Guinée",
-        NE: "Niger",
-        CG: "Congo Brazzaville",
-        CD: "Congo RDC",
-        GA: "Gabon",
-        KE: "Kenya",
-        GH: "Ghana",
-        NG: "Nigeria",
-      };
-      const wpCountry = countryMap[user.country];
-      if (!wpCountry) {
-        return res.status(400).json({ message: "WestPay n’est pas configuré pour ce pays." });
-      }
-
-      // Create a processing deposit record to track this payment
-      const deposit = await storage.createDeposit({
-        userId: user.id,
-        amount: Number(amount),
-        accountName: user.fullName || user.phone,
-        accountNumber: user.phone,
-        country: user.country,
-        paymentMethod: "WestPay",
-        channelName: westpayChannelName,
-        status: "processing",
-        reference: null,
-      });
-      notifyAdminTelegram({
-        kind: "deposit_created",
-        id: deposit.id,
-        userId: deposit.userId,
-        amount: deposit.amount,
-        country: deposit.country,
-        paymentMethod: deposit.paymentMethod,
-        reference: deposit.reference,
-        status: deposit.status,
-      });
-
-      // Build the WestPay hosted-payment URL
-      const appBase = getConfiguredAppUrl()!;
-      if (!appBase) {
-        throw new Error("APP_URL doit être configurée dans l'environnement Plesk");
-      }
-      const redirectUrl = new URL(
-        `/deposit?wp_deposit=${deposit.id}&wp_return=1`,
-        appBase.endsWith("/") ? appBase : `${appBase}/`,
-      ).toString();
-
-      const payUrl = new URL("https://westpay.cfd/pay");
-      payUrl.searchParams.set("merchant", wp.slug);
-      payUrl.searchParams.set("amount",   String(Math.round(Number(amount))));
-      payUrl.searchParams.set("country",  wpCountry);
-      payUrl.searchParams.set("redirect", redirectUrl);
-      // Clé API par pays (DB → env var) — ajoutée si disponible
-      const apiKey = wp.apiKey[user.country];
-      if (apiKey) payUrl.searchParams.set("api_key", apiKey);
-
-      res.json({ depositId: deposit.id, payUrl: payUrl.toString() });
-    } catch (error: any) {
-      notifyAdminTelegram({
-        kind: "payment_error",
-        provider: "WestPay",
-        stage: "deposit",
-        code: "initiation_failed",
-      });
-      res.status(500).json({ message: error.message });
-    }
   });
 
   // Verify deposit status
