@@ -3,6 +3,28 @@ import App from "./App";
 import "./index.css";
 import { getCanonicalInitialUrl } from "./lib/opaque-routes";
 
+if ("serviceWorker" in navigator) {
+  if (import.meta.env.PROD) {
+    window.addEventListener("load", () => {
+      void navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error("Service worker registration failed:", error);
+      });
+    });
+  } else {
+    void navigator.serviceWorker.getRegistrations()
+      .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+      .then(() => ("caches" in window ? window.caches.keys() : []))
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith("axiom-"))
+          .map((key) => window.caches.delete(key)),
+      ))
+      .catch((error) => {
+        console.warn("Could not clear the development service-worker cache:", error);
+      });
+  }
+}
+
 // Convert old direct and hash-based page URLs to the /index/... routes.
 // Invitations now use /index?invite=CODE, while older root links are redirected.
 (function normalizeInitialAppUrl() {
