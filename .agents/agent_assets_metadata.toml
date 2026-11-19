@@ -168,3 +168,17 @@ mtime_ms = 1790770958464
 storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:cd23e460-5276-4000-8eaa-346da89077e6/8fa4c7e1-d931-4045-b1e5-bb15f28aa648/77f807fa-b70f-4f94-8f9f-1b54930154ba"
 storage_version_token = "1791386224572607"
 content_type = "image/svg+xml"
+
+[[outputs]]
+id = "kJrDB9rrk0KkVEFQsIPb9"
+uri = "file://attached_assets/generated_images/axiom-asian-customer-service-avatar.jpg"
+type = "image"
+title = "Portrait du service client"
+description = "Portrait optimisé de la conseillère asiatique utilisé sur les pages de connexion et d’inscription."
+logical_id = "ccced829-fb67-4e74-b30f-d10aeb1d82de"
+content_hash = "sha256:155ea1c6b5dfef6766bf82d9eb6d46527001160b7cf23f82c41f0053a3dafd4f"
+size = 40381
+mtime_ms = 1795083994170
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:c5646d21-8ec6-45d8-841d-4104677d9266/ccced829-fb67-4e74-b30f-d10aeb1d82de/0ff8d21d-d66d-4bbc-a94f-9b26d9e7abde"
+storage_version_token = "1795084075128254"
+content_type = "image/jpeg"
