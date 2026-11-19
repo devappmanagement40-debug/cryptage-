@@ -11,6 +11,7 @@ if ("serviceWorker" in navigator) {
       });
     });
   } else {
+    const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
     void navigator.serviceWorker.getRegistrations()
       .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
       .then(() => ("caches" in window ? window.caches.keys() : []))
@@ -19,6 +20,13 @@ if ("serviceWorker" in navigator) {
           .filter((key) => key.startsWith("axiom-"))
           .map((key) => window.caches.delete(key)),
       ))
+      .then(() => {
+        const reloadKey = "axiom-dev-sw-cleared";
+        if (hadServiceWorkerController && !window.sessionStorage.getItem(reloadKey)) {
+          window.sessionStorage.setItem(reloadKey, "1");
+          window.location.reload();
+        }
+      })
       .catch((error) => {
         console.warn("Could not clear the development service-worker cache:", error);
       });
