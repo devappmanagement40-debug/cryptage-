@@ -3,11 +3,11 @@ name: Axiom brand identity
 description: Use Axiom's supplied logo and dark palette across interfaces while preserving product behavior and data.
 ---
 
-Use Axiom across all visible interface branding, including admin and banker screens. Replace DIAMANT and other legacy company names in user-facing UI, including legacy text loaded from settings. Use the user's supplied Axiom logo, with its dark charcoal background color (#191C27) and white mark as the new brand foundation. The user authorized a full visual rebrand, so update existing brand colors while preserving semantic status colors, page structure, business rules, stored database content, API contracts, stable identifiers, and payment records. Format legacy visible text at presentation time rather than rewriting historical records. Leave DIAMANT's company history and mining articles unchanged for a later copy review; do not reattribute them to Axiom.
+Use Axiom across all visible interface branding, including admin and banker screens. Replace DIAMANT and other legacy company names in user-facing UI, including legacy text loaded from settings. The latest identity is the supplied Axiom Group logo with blue/cyan lettering and a lime-green accent; this supersedes the earlier charcoal-and-white logo for future requested brand work. The user asked to start by applying this identity to registration and login; leave other screens unchanged until that work is requested. Preserve semantic status colors, page structure, business rules, stored database content, API contracts, stable identifiers, and payment records. Format legacy visible text at presentation time rather than rewriting historical records. Leave DIAMANT's company history and mining articles unchanged for a later copy review; do not reattribute them to Axiom.
 
-**Why:** On 2026-11-19 the user supplied the Axiom logo and confirmed that Axiom replaces DIAMANT throughout the project. Earlier DIAMANT-only brand decisions are superseded.
+**Why:** On 2026-11-19 the user supplied the first Axiom logo and confirmed that Axiom replaces DIAMANT throughout the project. On 2026-11-21 the user supplied the newer Axiom Group logo and blue/green palette, asking to apply it to registration and login first.
 
-**How to apply:** Update visible logos, titles, public metadata, install assets, copy, defaults, and dynamic display formatting. Keep existing records and external identifiers unchanged. Do not reuse company history or claims previously supplied for DIAMANT as facts about Axiom unless the user confirms them.
+**How to apply:** When the user requests further brand work, use the latest logo and palette. Keep existing records and external identifiers unchanged. Do not reuse company history or claims previously supplied for DIAMANT as facts about Axiom unless the user confirms them.
 
 **Why:** On 2026-11-19 the user said to retain the old company content for later and focus first on the Axiom colors and sign-in/sign-up pages.
 

@@ -1,4 +1,4 @@
-- [Axiom brand identity](diamant-branding.md) — use Axiom and its supplied dark logo palette across interfaces; preserve data and stable API/payment identifiers.
+- [Axiom brand identity](diamant-branding.md) — use the latest Axiom Group blue/green identity, starting with auth pages; preserve data and stable API/payment identifiers.
 - [TGOOD partner section](tgood-partners.md) — preserve the existing partner presentation during brand cleanup.
 - [TGOOD purchase balance priority](tgood-purchase-balance-priority.md) — product purchases consume deposit balance first, then earnings balance; withdrawals use earnings only.
 - [Global USDT currency migration](rdc-only-market.md) — one USDT catalog; keep legacy XOF archived but hidden in the site, with manual credits only.
