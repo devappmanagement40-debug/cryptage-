@@ -188,7 +188,7 @@ export async function seed() {
   // Seed credentials are for initial account creation. Existing admin access
   // credentials are managed explicitly and must not be reset on every startup.
   const adminPassword = process.env.ADMIN_PASSWORD;
-  const adminPin = process.env.ADMIN_PIN || "1990";
+  const adminPin = process.env.ADMIN_PIN;
 
   if (!existingAdmin && existingCiAccount) {
     // Never promote an unrelated account just because it occupies the
@@ -198,31 +198,31 @@ export async function seed() {
       "Initial super admin was not created because the reserved CI phone is already assigned to an account.",
     );
   } else if (!existingAdmin) {
-    const hashedPassword = await bcrypt.hash(adminPassword || "44605058", 12);
-    await db.insert(users).values({
-      fullName: "Super Admin",
-      phone: adminPhone,
-      country: "CI",
-      password: hashedPassword,
-      referralCode: "ADMIN1",
-      balance: "0",
-      isAdmin: true,
-      isSuperAdmin: true,
-      adminPin: await bcrypt.hash(adminPin, 12),
-    });
-    console.log("Super admin created");
-  } else {
-    // Only update the identified admin account. Preserve its current country
-    // so a country change cannot collide with another account's phone.
-    const adminUpdate: {
-      isAdmin: boolean;
-      isSuperAdmin: boolean;
-      password?: string;
-    } = { isAdmin: true, isSuperAdmin: true };
-    if (adminPassword) {
-      adminUpdate.password = await bcrypt.hash(adminPassword, 12);
+    if (!adminPassword || !adminPin) {
+      console.warn(
+        "Initial super admin was not created; ADMIN_PASSWORD and ADMIN_PIN secrets are required.",
+      );
+    } else {
+      await db.insert(users).values({
+        fullName: "Super Admin",
+        phone: adminPhone,
+        country: "CI",
+        password: await bcrypt.hash(adminPassword, 12),
+        referralCode: "ADMIN1",
+        balance: "0",
+        isAdmin: true,
+        isSuperAdmin: true,
+        adminPin: await bcrypt.hash(adminPin, 12),
+      });
+      console.log("Super admin created");
     }
-    await db.update(users).set(adminUpdate).where(eq(users.id, existingAdmin.id));
+  } else {
+    // Do not let startup credentials replace an existing administrator's
+    // password or PIN. Credential changes belong to an explicit admin flow.
+    await db
+      .update(users)
+      .set({ isAdmin: true, isSuperAdmin: true })
+      .where(eq(users.id, existingAdmin.id));
     console.log("Super admin updated");
   }
 
