@@ -17,8 +17,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Axiom" />
     
-    <link rel="icon" type="image/png" sizes="192x192" href="/axiom-mark-192.png" />
-    <link rel="apple-touch-icon" href="/axiom-mark-192.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/axiom-group-favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/axiom-group-favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/axiom-group-favicon-192.png" />
+    <link rel="shortcut icon" href="/favicon.ico?v=axiom-group" />
+    <link rel="apple-touch-icon" href="/axiom-group-favicon-192.png" />
     <link rel="manifest" href="/manifest.json" />
     <script>
       (function() {
@@ -41,7 +44,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,700;1,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,700;1,900&display=swap" rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <style>
       html, body {
         margin: 0;
@@ -53,7 +56,29 @@
     <title>Axiom</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="app-boot" role="status" style="min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:#fff;font:16px Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
+        <img src="/axiom-group-favicon-192.png" alt="Axiom Group" width="144" height="144" />
+        <p id="app-boot-message">Chargement de votre espace…</p>
+        <button id="app-boot-retry" type="button" hidden onclick="window.location.reload()" style="border:0;border-radius:8px;padding:14px 24px;background:#a8cf3f;color:#08283d;font-weight:700;cursor:pointer">Réessayer</button>
+      </div>
+    </div>
+    <script>
+      // Show feedback even before the JavaScript modules finish downloading.
+      (function () {
+        function showBootFailure() {
+          var message = document.getElementById("app-boot-message");
+          var retry = document.getElementById("app-boot-retry");
+          if (message) message.textContent = "Le chargement prend plus de temps que prévu. Vérifiez votre connexion ou réessayez.";
+          if (retry) retry.hidden = false;
+        }
+        window.setTimeout(showBootFailure, 20000);
+        window.addEventListener("error", function (event) {
+          if (event.target && event.target.tagName === "SCRIPT") showBootFailure();
+        }, true);
+      })();
+    </script>
+    <noscript>Activez JavaScript dans votre navigateur pour accéder à Axiom Group.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

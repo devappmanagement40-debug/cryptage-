@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation, Redirect, Router } from "wouter";
-import { useState, useEffect, useCallback } from "react";
+import { lazy, Suspense, useState, useEffect, useCallback } from "react";
 import { getSearchFromLocation, internalPathFromLocation, toIndexPath } from "@/lib/opaque-routes";
 
 // Use readable /index/... page URLs instead of hash-based navigation.
@@ -46,42 +46,43 @@ import { I18nProvider } from "@/lib/i18n";
 import BottomNav from "@/components/bottom-nav";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
-import HomePage from "@/pages/ielp-home";
-import TasksPage from "@/pages/tasks";
-import InvestPage from "@/pages/invest";
-import ProductsPage from "@/pages/products";
-import OrdersPage from "@/pages/orders";
-import TeamPage from "@/pages/team";
-import ShareInformationPage from "@/pages/share-information";
-import WithdrawalProofsPage from "@/pages/withdrawal-proofs";
-import AccountPage from "@/pages/account";
-import AdminPage, { SupportAgentPage } from "@/pages/admin";
-import AdminTeamPage from "@/pages/admin-team";
-import BankerPage from "@/pages/banker";
-import DepositPage from "@/pages/deposit";
-import WithdrawalPage from "@/pages/withdrawal";
-import DepositHistoryPage from "@/pages/deposit-history";
-import DepositsHistoryPage from "@/pages/deposit-history-real";
-import HistoryPage from "@/pages/history";
-import ServicePage from "@/pages/service";
-import SupportChatPage from "@/components/support-chat/SupportChatPage";
-import WalletPage from "@/pages/wallet";
-import ChangePasswordPage from "@/pages/change-password";
-import ChangeWithdrawalPinPage from "@/pages/change-withdrawal-pin";
-import ChangeAdminPinPage from "@/pages/change-admin-pin";
-import AboutPage from "@/pages/about";
-import RulesPage from "@/pages/rules";
-import GiftCodePage from "@/pages/gift-code";
-import TeamDetailsPage from "@/pages/team-details";
-import MembersPage from "@/pages/members";
-import EarningsPage from "@/pages/earnings";
-import CheckinPage from "@/pages/checkin";
-import WithdrawalHistoryPage from "@/pages/withdrawal-history";
-import DepositOrdersPage from "@/pages/deposit-orders";
-import DepositCallbackPage from "@/pages/deposit-callback";
-import SalaryBonusPage from "@/pages/salary-bonus";
-import NewsDetailPage from "@/pages/news-article";
-import SpinWheelPage from "@/pages/spin-wheel";
+// Do not download the member/admin application before displaying sign-in.
+const HomePage = lazy(() => import("@/pages/ielp-home"));
+const TasksPage = lazy(() => import("@/pages/tasks"));
+const ProductsPage = lazy(() => import("@/pages/products"));
+const OrdersPage = lazy(() => import("@/pages/orders"));
+const TeamPage = lazy(() => import("@/pages/team"));
+const ShareInformationPage = lazy(() => import("@/pages/share-information"));
+const WithdrawalProofsPage = lazy(() => import("@/pages/withdrawal-proofs"));
+const AccountPage = lazy(() => import("@/pages/account"));
+const AdminPage = lazy(() => import("@/pages/admin"));
+const SupportAgentPage = lazy(() => import("@/pages/admin").then((module) => ({ default: module.SupportAgentPage })));
+const AdminTeamPage = lazy(() => import("@/pages/admin-team"));
+const BankerPage = lazy(() => import("@/pages/banker"));
+const DepositPage = lazy(() => import("@/pages/deposit"));
+const WithdrawalPage = lazy(() => import("@/pages/withdrawal"));
+const DepositHistoryPage = lazy(() => import("@/pages/deposit-history"));
+const DepositsHistoryPage = lazy(() => import("@/pages/deposit-history-real"));
+const HistoryPage = lazy(() => import("@/pages/history"));
+const ServicePage = lazy(() => import("@/pages/service"));
+const SupportChatPage = lazy(() => import("@/components/support-chat/SupportChatPage"));
+const WalletPage = lazy(() => import("@/pages/wallet"));
+const ChangePasswordPage = lazy(() => import("@/pages/change-password"));
+const ChangeWithdrawalPinPage = lazy(() => import("@/pages/change-withdrawal-pin"));
+const ChangeAdminPinPage = lazy(() => import("@/pages/change-admin-pin"));
+const AboutPage = lazy(() => import("@/pages/about"));
+const RulesPage = lazy(() => import("@/pages/rules"));
+const GiftCodePage = lazy(() => import("@/pages/gift-code"));
+const TeamDetailsPage = lazy(() => import("@/pages/team-details"));
+const MembersPage = lazy(() => import("@/pages/members"));
+const EarningsPage = lazy(() => import("@/pages/earnings"));
+const CheckinPage = lazy(() => import("@/pages/checkin"));
+const WithdrawalHistoryPage = lazy(() => import("@/pages/withdrawal-history"));
+const DepositOrdersPage = lazy(() => import("@/pages/deposit-orders"));
+const DepositCallbackPage = lazy(() => import("@/pages/deposit-callback"));
+const SalaryBonusPage = lazy(() => import("@/pages/salary-bonus"));
+const NewsDetailPage = lazy(() => import("@/pages/news-article"));
+const SpinWheelPage = lazy(() => import("@/pages/spin-wheel"));
 import NotFound from "@/pages/not-found";
 import { Loader2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -476,7 +477,9 @@ function App() {
         <TooltipProvider>
           <AuthProvider>
             <Router hook={useIndexPath} searchHook={useIndexSearch}>
-              <RouterComponent />
+              <Suspense fallback={<AuthLoadingScreen />}>
+                <RouterComponent />
+              </Suspense>
             </Router>
             <Toaster />
             <NavigationLoader />

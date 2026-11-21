@@ -1,7 +1,11 @@
-const CACHE_NAME = "axiom-v2";
+const CACHE_NAME = "axiom-group-favicon-v3";
 const STATIC_ASSETS = [
   "/",
   "/manifest.json",
+  "/axiom-group-favicon-16.png",
+  "/axiom-group-favicon-32.png",
+  "/axiom-group-favicon-192.png",
+  "/favicon.ico?v=axiom-group",
   "/axiom-logo.png",
   "/axiom-wordmark.png",
   "/axiom-mark.png",
