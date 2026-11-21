@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { formatSettingPlaceholders, getContent, hasObsoletePaymentCopy } from "@/lib/content";
 
+const LEGACY_COMPANY_COPY = /\b(?:DIAMANT|TGOOD|TGOOG|IELP)\b|entreprise\s+minière|secteur\s+minier|mining\s+company/i;
+
 const POPUP_LINE_FALLBACKS = [
   "Dépôts en USDT crypto uniquement. Utilisez le réseau indiqué sur la page de dépôt.",
   "Dépôt minimum : {{minDeposit}} USDT.",
@@ -22,15 +24,18 @@ export default function HomeAnnouncementModal() {
   const [open, setOpen] = useState(true);
   const { data: settings = {} } = useQuery<Record<string, string>>({ queryKey: ["/api/settings"] });
 
-  const legacyTitle = settings.popupTitle?.trim() || "DIAMANT";
-  const safeLegacyTitle = hasObsoletePaymentCopy(legacyTitle) ? "DIAMANT" : legacyTitle;
+  const legacyTitle = settings.popupTitle?.trim() || "Axiom Group";
+  const safeLegacyTitle =
+    hasObsoletePaymentCopy(legacyTitle) || LEGACY_COMPANY_COPY.test(legacyTitle)
+      ? "Axiom Group"
+      : legacyTitle;
   const configuredTitle = getContent(settings, "content_home_popupTitle", safeLegacyTitle);
-  const titleName = configuredTitle.replace(/^annonce\s+/i, "").trim() || "DIAMANT";
+  const titleName = configuredTitle.replace(/^annonce\s+/i, "").trim() || "Axiom Group";
   const popupTitle = /^bienvenue sur\b/i.test(titleName) ? titleName : `Bienvenue sur ${titleName}`;
   const popupIntro = getContent(
     settings,
     "content_home_popupLine1",
-    "Bienvenue sur la plateforme DIAMANT.",
+    "Bienvenue sur la plateforme.",
   );
   const popupLines = POPUP_LINE_FALLBACKS.map((fallback, index) =>
     formatSettingPlaceholders(
@@ -40,11 +45,16 @@ export default function HomeAnnouncementModal() {
   );
   const confirmLabel = settings.popupConfirmLabel?.trim();
   const popupConfirmLabel =
-    confirmLabel && confirmLabel.toLowerCase() !== "thankyou" && !hasObsoletePaymentCopy(confirmLabel)
+    confirmLabel
+      && confirmLabel.toLowerCase() !== "thankyou"
+      && !hasObsoletePaymentCopy(confirmLabel)
+      && !LEGACY_COMPANY_COPY.test(confirmLabel)
       ? confirmLabel
       : "OK";
   const configuredButtonValue = settings.popupButtonLabel?.trim();
-  const configuredButtonLabel = configuredButtonValue && !hasObsoletePaymentCopy(configuredButtonValue)
+  const configuredButtonLabel = configuredButtonValue
+    && !hasObsoletePaymentCopy(configuredButtonValue)
+    && !LEGACY_COMPANY_COPY.test(configuredButtonValue)
     ? configuredButtonValue
     : "";
 
@@ -64,7 +74,7 @@ export default function HomeAnnouncementModal() {
             {popupTitle}
           </DialogTitle>
           <img
-            src="/images/diamant-welcome-astronaut.png"
+            src="/axiom-group-favicon-192.png"
             alt=""
             aria-hidden="true"
             className="absolute right-[3%] top-0 h-full w-[40%] object-cover object-center"

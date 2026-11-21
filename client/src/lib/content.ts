@@ -4,6 +4,7 @@ import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
 import { DEFAULT_MIN_DEPOSIT_USDT, DEFAULT_MIN_WITHDRAWAL_USDT } from "@shared/financial-settings";
 
 const NON_MINING_ABOUT_TERMS = /(électri|electr|énerg|energy|mobilit|mobility|vélo|velo|scooter|cyclomoteur|recharg|charging)/i;
+const LEGACY_COMPANY_COPY = /\b(?:DIAMANT|TGOOD|TGOOG|IELP)\b|entreprise\s+minière|secteur\s+minier|mining\s+company/i;
 const OBSOLETE_PAYMENT_COPY = /\b(?:XOF|FCFA)\b|mobile[\s-]?money|\b(?:wave|westpay)\b|orange\s+money|moov\s+money|tmoney/i;
 const FINANCIAL_INSTRUCTION_KEYS = new Set([
   "content_rules_section1Body",
@@ -92,6 +93,8 @@ export function getContent(
     key.startsWith("content_about_") &&
     displayValue !== undefined &&
     NON_MINING_ABOUT_TERMS.test(displayValue);
+  const containsLegacyCompanyCopy =
+    displayValue !== undefined && LEGACY_COMPANY_COPY.test(displayValue);
   const isFinancialInstructionKey =
     FINANCIAL_INSTRUCTION_KEYS.has(key) ||
     key.startsWith("content_deposit_") ||
@@ -101,7 +104,7 @@ export function getContent(
     isFinancialInstructionKey &&
     displayValue !== undefined &&
     hasObsoletePaymentCopy(displayValue);
-  return rebrandText(displayValue && !containsOutOfScopeAboutCopy && !containsObsoleteFinancialCopy ? displayValue : fallback);
+  return rebrandText(displayValue && !containsOutOfScopeAboutCopy && !containsLegacyCompanyCopy && !containsObsoleteFinancialCopy ? displayValue : fallback);
 }
 
 const DEFAULT_SETTING_PLACEHOLDERS = {

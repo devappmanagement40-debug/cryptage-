@@ -821,7 +821,7 @@ ol[data-radix-toast-viewport] li * {
   overflow-x: clip;
   color: #f7f8ff;
   background-color: var(--diamant-auth-night);
-  background-image: url("/auth-night-sky.svg");
+  background-image: linear-gradient(160deg, #142438 0%, #103d55 58%, #183b2d 100%);
   background-position: center top;
   background-repeat: no-repeat;
   background-size: 100% 100%;

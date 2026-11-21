@@ -81,7 +81,6 @@ const WithdrawalHistoryPage = lazy(() => import("@/pages/withdrawal-history"));
 const DepositOrdersPage = lazy(() => import("@/pages/deposit-orders"));
 const DepositCallbackPage = lazy(() => import("@/pages/deposit-callback"));
 const SalaryBonusPage = lazy(() => import("@/pages/salary-bonus"));
-const NewsDetailPage = lazy(() => import("@/pages/news-article"));
 const SpinWheelPage = lazy(() => import("@/pages/spin-wheel"));
 import NotFound from "@/pages/not-found";
 import { Loader2 } from "lucide-react";
@@ -435,13 +434,6 @@ function RouterComponent() {
       <Route path="/spin-wheel">
         <ProtectedRoute>
           <SpinWheelPage />
-        </ProtectedRoute>
-      </Route>
-      <Route path="/news/:id">
-        <ProtectedRoute>
-          <AppLayout>
-            <NewsDetailPage />
-          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/support-agent">

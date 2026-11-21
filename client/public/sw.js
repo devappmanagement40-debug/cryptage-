@@ -1,16 +1,12 @@
-const CACHE_NAME = "axiom-group-favicon-v3";
+const CACHE_NAME = "axiom-group-favicon-v4";
 const STATIC_ASSETS = [
   "/",
   "/manifest.json",
   "/axiom-group-favicon-16.png",
   "/axiom-group-favicon-32.png",
   "/axiom-group-favicon-192.png",
+  "/axiom-group-favicon-512.png",
   "/favicon.ico?v=axiom-group",
-  "/axiom-logo.png",
-  "/axiom-wordmark.png",
-  "/axiom-mark.png",
-  "/axiom-mark-192.png",
-  "/axiom-mark-512.png",
 ];
 
 self.addEventListener("install", (event) => {

@@ -12,7 +12,6 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Link } from "wouter";
 import { BarChart3, ChevronLeft, FileText, Share2 } from "lucide-react";
 import { displayCurrencyText } from "@/lib/content";
-import wheelBackground from "@assets/generated_images/spin-wheel-palace-bg-optimized.jpg";
 import {
   DEFAULT_SPIN_WHEEL_INVITE_HIGHLIGHT,
   DEFAULT_SPIN_WHEEL_INVITE_TEXT,
@@ -578,12 +577,9 @@ export default function SpinWheelPage() {
         className="spin-wheel-page relative min-h-[100dvh] overflow-x-clip pb-10"
         style={{
           paddingTop: "calc(45px + env(safe-area-inset-top))",
-          backgroundColor: "#ff745d",
-          backgroundImage: `linear-gradient(180deg, rgba(255, 59, 43, .72) 0%, rgba(255, 112, 83, .34) 34%, rgba(255, 211, 173, .16) 52%, rgba(255, 83, 67, .50) 100%), url("${wheelBackground}")`,
-          backgroundSize: "100% max(760px, 82dvh)",
-          backgroundPosition: "center top",
-          backgroundRepeat: "no-repeat",
-          color: "#481d18",
+          backgroundColor: "#eaf4ed",
+          backgroundImage: "linear-gradient(180deg, #087bb5 0%, #168fc0 36%, #edf6ef 100%)",
+          color: "#17324a",
         }}
       >
         <div className="relative z-10 mx-auto w-full max-w-[480px]">

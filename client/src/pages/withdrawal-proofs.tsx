@@ -313,7 +313,7 @@ export default function WithdrawalProofsPage() {
                   <div className="withdrawal-proof-card__top">
                     <div className="withdrawal-proof-card__member">
                        <span className="withdrawal-proof-card__avatar" aria-hidden="true">
-                         <img src="/axiom-mark.png" alt="" />
+                         <img src="/axiom-group-favicon-192.png" alt="" />
                        </span>
                        <span><strong data-no-static-translation>{item.maskedPhone}</strong><small data-no-static-translation><Clock3 size={13} strokeWidth={2.6} /> {formatDate(item.createdAt, locale)}</small></span>
                     </div>

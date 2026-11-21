@@ -28,6 +28,13 @@ import {
   DEFAULT_MIN_WITHDRAWAL_USDT,
 } from "@shared/financial-settings";
 
+const LEGACY_COMPANY_COPY = /\b(?:DIAMANT|TGOOD|TGOOG|IELP)\b|entreprise\s+minière|secteur\s+minier|mining\s+company/i;
+
+function getCurrentPopupText(value: string | undefined, fallback: string): string {
+  const text = value?.trim();
+  return !text || LEGACY_COMPANY_COPY.test(text) ? fallback : rebrandText(text);
+}
+
 const commissionRateSchema = z.string()
   .trim()
   .min(1, "Commission requise")
@@ -336,16 +343,16 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       level1Commission:       settings.level1Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission,
       level2Commission:       settings.level2Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission,
       level3Commission:       settings.level3Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission,
-      popupTitle:             rebrandText(settings.popupTitle ?? ""),
+      popupTitle:             getCurrentPopupText(settings.popupTitle, "Axiom Group"),
       popupTelegramLabel:     settings.popupTelegramLabel     ?? "",
       popupConfirmLabel:      settings.popupConfirmLabel      ?? "",
-       popupLine1:             rebrandText(settings.popupLine1 || "🚀 DIAMANT RDC : lancement officiel le 03/09/2026 !"),
-       popupLine2:             rebrandText(settings.popupLine2 || "💚 Dépôts crypto en USDT disponibles"),
-       popupLine3:             rebrandText(settings.popupLine3 || "💚 Les frais de retrait sont affichés avant confirmation."),
-        popupLine4:             rebrandText(settings.popupLine4 ?? ""),
-       popupLine5:             rebrandText(settings.popupLine5 || "👥 Invitez vos amis et gagnez des commissions"),
-       popupLine6:             rebrandText(settings.popupLine6 || "🕘 Retraits et support disponibles de 09:00 à 17:00"),
-       popupLine7:             rebrandText(settings.popupLine7 || "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle"),
+       popupLine1:             getCurrentPopupText(settings.popupLine1, "Bienvenue sur la plateforme."),
+       popupLine2:             getCurrentPopupText(settings.popupLine2, "Dépôts crypto en USDT disponibles."),
+       popupLine3:             getCurrentPopupText(settings.popupLine3, "Les frais de retrait sont affichés avant confirmation."),
+         popupLine4:             getCurrentPopupText(settings.popupLine4, ""),
+        popupLine5:             getCurrentPopupText(settings.popupLine5, "Invitez vos amis et gagnez des commissions."),
+        popupLine6:             getCurrentPopupText(settings.popupLine6, "Retraits et support disponibles de 09:00 à 17:00."),
+        popupLine7:             getCurrentPopupText(settings.popupLine7, "Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle."),
       westpayMerchantSlug:    settings.westpayMerchantSlug    ?? "",
       westpayWebhookSecret:   settings.westpayWebhookSecret   ?? "",
       westpayApiKey_CI:       settings.westpayApiKey_CI       ?? "",
@@ -991,7 +998,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
               )} />
             ))}
             {([
-              { name: "popupLine1" as const, label: "Ligne 1 — Date de lancement", placeholder: "🚀 DIAMANT RDC : lancement officiel le 03/09/2026 !" },
+              { name: "popupLine1" as const, label: "Ligne 1 — Introduction", placeholder: "Bienvenue sur la plateforme." },
               { name: "popupLine2" as const, label: "Ligne 2 — Informations sur le dépôt", placeholder: "🤝 Dépôts crypto en USDT — utilisez le réseau indiqué à l’écran" },
               { name: "popupLine3" as const, label: "Ligne 3 — Frais de retrait", placeholder: "💚 Les frais de retrait sont affichés avant confirmation." },
               { name: "popupLine4" as const, label: "Ligne 4 — Message complémentaire", placeholder: "Message d'information complémentaire" },

@@ -1,7 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import helmet from "helmet";
 import { registerRoutes } from "./routes";
-import { serveStatic } from "./static";
+import { registerPublicIndexingRoutes, serveStatic } from "./static";
 import { createServer } from "http";
 import { seed } from "./seed";
 import { storage } from "./storage";
@@ -175,6 +175,8 @@ process.on("uncaughtException", (err) => {
 
     return res.status(status).json({ message });
   });
+
+  registerPublicIndexingRoutes(app);
 
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route

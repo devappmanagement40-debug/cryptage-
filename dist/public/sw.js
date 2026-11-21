@@ -1,13 +1,12 @@
-const CACHE_NAME = "diamant-v4";
+const CACHE_NAME = "axiom-group-favicon-v4";
 const STATIC_ASSETS = [
   "/",
   "/manifest.json",
-  "/favicon.svg",
-  "/diamant-mark.svg",
-  "/diamant-mark-192.png",
-  "/diamant-mark-512.png",
-  "/diamant-logo-dark.png",
-  "/diamant-logo-light.png",
+  "/axiom-group-favicon-16.png",
+  "/axiom-group-favicon-32.png",
+  "/axiom-group-favicon-192.png",
+  "/axiom-group-favicon-512.png",
+  "/favicon.ico?v=axiom-group",
 ];
 
 self.addEventListener("install", (event) => {

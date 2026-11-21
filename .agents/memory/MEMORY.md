@@ -1,5 +1,4 @@
 - [Axiom brand identity](diamant-branding.md) — use the latest Axiom Group blue/green identity, starting with auth pages; preserve data and stable API/payment identifiers.
-- [TGOOD partner section](tgood-partners.md) — preserve the existing partner presentation during brand cleanup.
 - [TGOOD purchase balance priority](tgood-purchase-balance-priority.md) — product purchases consume deposit balance first, then earnings balance; withdrawals use earnings only.
 - [Global USDT currency migration](rdc-only-market.md) — one USDT catalog; keep legacy XOF archived but hidden in the site, with manual credits only.
 - [NOWPayments payout integrity](nowpayments-payout-integrity.md) — ambiguous provider responses require reconciliation, never automatic refund; payout states must be monotonic.
@@ -34,7 +33,6 @@
 - [DIAMANT home announcement popup](diamant-home-announcement-popup.md) — yellow illustration, numbered admin-managed copy, Telegram CTA, and OK button; don't copy BeMine financial claims.
 - [DIAMANT referral commissions](diamant-referral-commissions.md) — admin-editable rates apply on every paid product purchase by a referred user.
 - [DIAMANT production reliability](diamant-production-reliability.md) — treat features as part of a large production app; prioritize resilient flows and data integrity.
-- [DIAMANT mining articles](diamant-mining-articles.md) — keep gold, diamond and copper articles aspirational, with images and all copy editable from a clear admin entry.
 - [DIAMANT account application entry](diamant-account-application-entry.md) — replace the duplicate About item with an Application entry for installing the user-facing app.
 - [DIAMANT support-agent access](diamant-support-agent-access.md) — support staff are existing member accounts with a separate role limited to support conversations, never admin tools.
 - [Supabase account migration](supabase-account-migration.md) — Supabase is the current account database for Replit and Plesk; Replit PostgreSQL remains legacy; settings and sessions stay separate.

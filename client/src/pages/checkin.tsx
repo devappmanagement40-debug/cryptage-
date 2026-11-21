@@ -5,13 +5,9 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { getContent } from "@/lib/content";
 import { localeForLang, useI18n } from "@/lib/i18n";
-import { ChevronLeft, Loader2, RefreshCw } from "lucide-react";
+import { ChevronLeft, Coins, Loader2, RefreshCw } from "lucide-react";
 import { Link } from "wouter";
 import WheelResultModal from "@/components/wheel-result-modal";
-import checkinHeroArt from "@assets/generated_images/diamant-checkin-wheel-hero-visible-512.png";
-import checkinHeroBanner from "@assets/file_00000000ae808210815c1f6039a5245a_1791116645553.png";
-import checkinCoin from "@assets/generated_images/diamant-checkin-wheel-coin-128.png";
-import wheelBackground from "@assets/generated_images/spin-wheel-palace-bg-optimized.jpg";
 
 interface BonusStatus {
   canClaim: boolean;
@@ -156,12 +152,9 @@ export default function CheckinPage() {
         style={{
           maxWidth: 480,
           margin: "0 auto",
-          backgroundColor: "#ff745d",
-          backgroundImage: `linear-gradient(180deg, rgba(255,59,43,.72) 0%, rgba(255,112,83,.34) 34%, rgba(255,211,173,.16) 52%, rgba(255,83,67,.50) 100%), url("${wheelBackground}")`,
-          backgroundSize: "100% max(760px, 82dvh)",
-          backgroundPosition: "center top",
-          backgroundRepeat: "no-repeat",
-          color: "#713823",
+          backgroundColor: "#f7fafc",
+          backgroundImage: "linear-gradient(180deg, #f7fafc 0%, #eaf4ed 100%)",
+          color: "#17324a",
           fontFamily: "Roboto, Arial, sans-serif",
       }}
     >
@@ -169,42 +162,21 @@ export default function CheckinPage() {
         className="ielp-checkin-hero relative w-full overflow-hidden"
         style={{
           aspectRatio: isFrench ? "2081 / 755" : "576 / 310",
-          border: isFrench ? 0 : "5px solid #ffd2a5",
-          borderBottom: isFrench ? 0 : "7px solid #ffe3c8",
-          borderRadius: isFrench ? 0 : "0 0 34px 34px",
-          background: "radial-gradient(circle at 78% 25%, rgba(255,237,196,.28), transparent 35%), linear-gradient(180deg, #ff533d 0%, #f33328 78%, #ed271f 100%)",
-          boxShadow: "0 5px 14px rgba(66,29,17,.24)",
+          border: isFrench ? 0 : "1px solid rgba(32, 125, 173, .18)",
+          borderBottom: isFrench ? 0 : "4px solid #a6cf43",
+          borderRadius: isFrench ? 0 : "0 0 24px 24px",
+          background: "radial-gradient(circle at 80% 20%, rgba(166,207,67,.24), transparent 38%), linear-gradient(135deg, #087bb5 0%, #1798c9 55%, #84bb47 100%)",
+          boxShadow: "0 5px 14px rgba(12,74,104,.18)",
         }}
       >
-        {isFrench ? (
-          <img
-            src={checkinHeroBanner}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            className="absolute inset-0 h-full w-full"
-            style={{ zIndex: 1, objectFit: "cover", objectPosition: "center", pointerEvents: "none" }}
-          />
-        ) : (
-          <img
-            src={checkinHeroArt}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            className="absolute"
-            style={{
-              zIndex: 1,
-              right: "-2%",
-              bottom: "-11%",
-              width: "56%",
-              height: "94%",
-              objectFit: "contain",
-              objectPosition: "center bottom",
-              filter: "drop-shadow(0 6px 8px rgba(87,30,18,.28))",
-              pointerEvents: "none",
-            }}
-          />
-        )}
+        <img
+          src="/axiom-group-favicon-192.png"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="absolute right-[6%] top-[7%] h-[86%] w-[32%] object-contain"
+          style={{ zIndex: 1, pointerEvents: "none" }}
+        />
         <h1
           className={isFrench ? "sr-only" : "ielp-checkin-title absolute font-semibold"}
           style={isFrench ? undefined : {
@@ -527,18 +499,11 @@ export default function CheckinPage() {
                       >
                         {isClaimed ? formatReward(amount, locale) : "—"}
                       </span>
-                      <img
-                        src={checkinCoin}
-                        alt=""
+                      <Coins
                         aria-hidden="true"
-                        width={24}
-                        height={24}
-                        style={{
-                          width: 24,
-                          height: 24,
-                          objectFit: "contain",
-                          filter: isClaimed ? "none" : "grayscale(1) opacity(.55)",
-                        }}
+                        size={24}
+                        color={isClaimed ? "#8ebf3f" : "#9aa6ac"}
+                        strokeWidth={2.2}
                       />
                     </div>
                   );

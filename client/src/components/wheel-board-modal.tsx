@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import trophyImage from "@assets/generated_images/spin-wheel-ranking-trophy-300.png";
+import { Trophy } from "lucide-react";
 
 interface WheelBoardModalProps {
   open: boolean;
@@ -151,11 +151,8 @@ export default function WheelBoardModal({
           />
 
           {showTrophy && (
-            <img
-              src={trophyImage}
-              alt=""
+            <Trophy
               aria-hidden="true"
-              draggable={false}
               style={{
                 position: "absolute",
                 zIndex: 8,
@@ -163,7 +160,7 @@ export default function WheelBoardModal({
                 left: -18,
                 width: "clamp(82px, 23vw, 112px)",
                 height: "clamp(82px, 23vw, 112px)",
-                objectFit: "contain",
+                color: "#7baa35",
                 transform: "rotate(-8deg)",
                 filter: "drop-shadow(0 4px 3px rgba(117, 59, 19, .34))",
                 pointerEvents: "none",

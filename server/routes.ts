@@ -1544,7 +1544,7 @@ export async function registerRoutes(
         payCurrency: method.code,
         payAmount: exactStablecoinPayAmount,
         orderId: `diamant-int-${user.id}-${crypto.randomUUID()}`,
-        description: `Dépôt DIAMANT en USDT · ${method.label}`,
+        description: `Dépôt en USDT · ${method.label}`,
       });
       const paymentId = String(payment.payment_id || "");
       const payAddress = String(payment.pay_address || "");
@@ -1735,7 +1735,7 @@ export async function registerRoutes(
         priceCurrency,
         payCurrency: payCurrencyLower,
         orderId,
-        description: "Dépôt DIAMANT",
+        description: "Dépôt",
       });
 
       const payAddress = payment.pay_address!;
@@ -3965,7 +3965,7 @@ export async function registerRoutes(
             : withdrawal.netAmount,
         ),
         uniqueExternalId: withdrawal.nowPaymentsExternalId || externalId,
-        description: `Retrait DIAMANT #${withdrawal.id}`,
+        description: `Retrait #${withdrawal.id}`,
       });
       payoutMayExist = true;
       const payoutItem = payout.withdrawals?.[0];

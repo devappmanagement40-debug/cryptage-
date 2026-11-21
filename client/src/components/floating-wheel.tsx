@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
-import wheelIcon from "@assets/stickers-roue-de-la-fortune.jpg_1791017541674.jpg";
+import { Dices } from "lucide-react";
 
 interface FloatingWheelProps {
   bottomOffset?: number;
@@ -93,18 +93,7 @@ export function FloatingWheel({ bottomOffset = 24 }: FloatingWheelProps) {
           justifyContent: "center",
         }}
       >
-        <img
-          src={wheelIcon}
-          alt=""
-          draggable={false}
-          style={{
-            display: "block",
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            pointerEvents: "none",
-          }}
-        />
+        <Dices size={29} strokeWidth={2.2} aria-hidden="true" />
       </button>
     </>
   );

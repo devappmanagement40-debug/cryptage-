@@ -8,11 +8,7 @@
   min-height: 100vh;
   padding-bottom: calc(104px + env(safe-area-inset-bottom));
   color: var(--service-text);
-  background-color: #02071d;
-  background-image: url("/auth-night-sky.svg");
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background: linear-gradient(160deg, #142438 0%, #103d55 58%, #183b2d 100%);
   font-family: Roboto, Arial, sans-serif;
 }
 

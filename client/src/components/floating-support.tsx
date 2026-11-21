@@ -3,7 +3,6 @@ import { useI18n } from "@/lib/i18n";
 import { useLocation } from "wouter";
 import customerServiceIcon from "@assets/customer-service-icon-512.png";
 import authSupportAvatar from "@assets/generated_images/axiom-asian-customer-service-avatar.jpg";
-import supportAvatar from "@assets/generated_images/diamant-support-avatar-3d.png";
 import telegramIcon from "@/assets/images/telegram-icon.png";
 
 interface FloatingSupportProps {
@@ -158,7 +157,7 @@ export function FloatingSupport({
             }}
           >
             <img
-              src={supportAvatar}
+              src={authSupportAvatar}
               alt=""
               draggable={false}
               style={{

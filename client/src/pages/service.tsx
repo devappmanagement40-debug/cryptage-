@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { getContent, rebrandText } from "@/lib/content";
 import customerServiceIcon from "@assets/customer-service-icon-512.png";
 import cryptoDepositIcon from "@assets/Cryptocurrency_logos_1791696289715.jpg";
-import supportAvatar3D from "@assets/generated_images/diamant-support-avatar-3d.png";
+import supportAvatar3D from "@assets/generated_images/axiom-asian-customer-service-avatar.jpg";
 import "./service.css";
 
 interface LinksSettings {

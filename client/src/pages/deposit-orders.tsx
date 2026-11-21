@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import landscapeImg from "@assets/generated_images/diamant-charging-station-hero.jpg";
 import { useI18n } from "@/lib/i18n";
 import { isUsdtRecord } from "@/lib/usdt-records";
 
@@ -111,13 +110,6 @@ export default function DepositOrdersPage() {
           })
         )}
       </div>
-      <img
-        src={landscapeImg}
-        alt="Axiom"
-        loading="lazy"
-        height={220}
-        className="mt-auto h-[220px] w-full object-cover object-top"
-      />
     </div>
   );
 }

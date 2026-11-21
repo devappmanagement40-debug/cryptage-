@@ -1,28 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildRobotsTxt, buildSitemapXml } from "./static";
+import express from "express";
+import { registerPublicIndexingRoutes } from "./static";
 
-test("robots.txt is plain text, avoids API crawling, and uses only configured sitemap URL", () => {
-  assert.equal(
-    buildRobotsTxt("https://example.test/sitemap.xml"),
-    "User-agent: *\nDisallow: /api/\nSitemap: https://example.test/sitemap.xml\n",
-  );
-  assert.equal(
-    buildRobotsTxt(),
-    "User-agent: *\nDisallow: /api/\n",
-  );
-});
+test("robots.txt is minimal and the old sitemap URL is retired", async (t) => {
+  const app = express();
+  registerPublicIndexingRoutes(app);
+  const server = app.listen(0);
+  t.after(() => server.close());
 
-test("sitemap only lists public login and registration pages on the configured host", () => {
-  const xml = buildSitemapXml("https://example.test/old-path");
-  assert.match(xml, /<loc>https:\/\/example\.test\/index\/login<\/loc>/);
-  assert.match(xml, /<loc>https:\/\/example\.test\/index\/register<\/loc>/);
-  assert.doesNotMatch(xml, /old-path|\/api\/|\/index\/admin/);
-});
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const baseUrl = `http://127.0.0.1:${address.port}`;
 
-test("sitemap refuses non-HTTPS public URLs", () => {
-  assert.throws(
-    () => buildSitemapXml("http://example.test"),
-    /must use HTTPS/,
-  );
+  const robotsResponse = await fetch(`${baseUrl}/robots.txt`);
+  const robotsText = await robotsResponse.text();
+  assert.equal(robotsResponse.status, 200);
+  assert.equal(robotsText, "User-agent: *\nDisallow: /api/\n");
+  assert.doesNotMatch(robotsText, /sitemap|investment|investissement/i);
+
+  const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
+  assert.equal(sitemapResponse.status, 410);
+  assert.equal(await sitemapResponse.text(), "");
+  assert.equal(sitemapResponse.headers.get("x-robots-tag"), "noindex, nofollow");
 });

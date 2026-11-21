@@ -19,7 +19,7 @@ export function getTogoDevelopmentPreviewOperators(
   return [
     {
       id: -228001,
-      ownerName: "DIAMANT",
+      ownerName: "Compte de démonstration",
       phone: "+228 00 00 00 00",
       operatorName: "TMoney",
       country: "TG",
@@ -39,7 +39,7 @@ export function getTogoDevelopmentPreviewOperators(
     },
     {
       id: -228002,
-      ownerName: "DIAMANT",
+      ownerName: "Compte de démonstration",
       phone: "+228 11 11 11 11",
       operatorName: "Moov Money",
       country: "TG",

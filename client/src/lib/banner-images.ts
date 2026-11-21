@@ -7,13 +7,23 @@ function cleanImages(value: unknown): string[] {
     .map((image) => image.trim());
 }
 
+function isLegacyBrandImage(image: string): boolean {
+  let path = image;
+  try {
+    path = new URL(image, "https://local.invalid").pathname;
+  } catch {
+    // Keep valid relative paths even if they are not URL-shaped.
+  }
+  return /(?:^|[-_/])(?:diamant|tgood|tgoog|ielp)(?=[-_/]|$)|mining|minerai|mine-travaux|leadership-banner/i.test(path);
+}
+
 export function parseBannerImages(value: string | undefined, fallback: readonly string[]): string[] {
   if (typeof value !== "string" || !value.trim()) return [...fallback];
 
   try {
     const parsed: unknown = JSON.parse(value);
     if (Array.isArray(parsed)) {
-      const images = cleanImages(parsed);
+      const images = cleanImages(parsed).filter((image) => !isLegacyBrandImage(image));
       return images.length > 0 ? images : [...fallback];
     }
 
@@ -26,10 +36,12 @@ export function parseBannerImages(value: string | undefined, fallback: readonly 
       parsed.configured === true &&
       "images" in parsed
     ) {
-      return cleanImages(parsed.images);
+      const configuredImages = cleanImages(parsed.images);
+      const images = configuredImages.filter((image) => !isLegacyBrandImage(image));
+      return configuredImages.length > 0 && images.length === 0 ? [...fallback] : images;
     }
   } catch {
-    // Invalid or legacy values use the built-in banner images.
+    // Invalid values use the built-in default.
   }
 
   return [...fallback];

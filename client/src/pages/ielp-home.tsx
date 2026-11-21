@@ -24,7 +24,6 @@ import { ProductCatalogCard } from "@/components/product-catalog-card";
 import type { Product } from "@shared/schema";
 import { PRODUCT_CARD_COPY } from "@/lib/product-card-copy";
 import { rebrandText } from "@/lib/content";
-import { resolveInfoArticles } from "@/data/diamant-info-articles";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
 
@@ -53,8 +52,6 @@ type HomeCopy = {
   nextProduct: string;
   productsEmpty: string;
   productsError: string;
-  information: string;
-  informationEmpty: string;
 };
 
 const COPY: Record<Lang, HomeCopy> = {
@@ -78,8 +75,6 @@ const COPY: Record<Lang, HomeCopy> = {
     nextProduct: "Produit suivant",
     productsEmpty: "Aucun produit payant actif n’est disponible.",
     productsError: "Impossible de charger les produits.",
-    information: "Information",
-    informationEmpty: "Aucune information disponible.",
   },
   en: {
     chat: "Customer service",
@@ -101,8 +96,6 @@ const COPY: Record<Lang, HomeCopy> = {
     nextProduct: "Next product",
     productsEmpty: "No active paid products are available.",
     productsError: "Could not load the products.",
-    information: "Information",
-    informationEmpty: "No information is available.",
   },
   ar: {
     chat: "خدمة العملاء",
@@ -124,8 +117,6 @@ const COPY: Record<Lang, HomeCopy> = {
     nextProduct: "المنتج التالي",
     productsEmpty: "لا توجد منتجات مدفوعة نشطة متاحة.",
     productsError: "تعذر تحميل المنتجات.",
-    information: "المعلومات",
-    informationEmpty: "لا توجد معلومات متاحة.",
   },
   zh: {
     chat: "客户服务",
@@ -147,8 +138,6 @@ const COPY: Record<Lang, HomeCopy> = {
     nextProduct: "下一个产品",
     productsEmpty: "暂无启用的付费产品。",
     productsError: "无法加载产品。",
-    information: "信息",
-    informationEmpty: "暂无信息。",
   },
 };
 
@@ -200,7 +189,6 @@ function HomePage() {
   const { data: settings = {}, isLoading: isSettingsLoading } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
   });
-  const informationArticles = useMemo(() => resolveInfoArticles(settings), [settings]);
   const {
     data: catalogProducts = [],
     isLoading: isProductsLoading,
@@ -450,36 +438,6 @@ function HomePage() {
                   );
                 })}
               </div>
-            )}
-          </section>
-
-          <section className="ielp-home-info" aria-labelledby="ielp-home-info-title">
-            <h2 id="ielp-home-info-title">{copy.information}</h2>
-            {informationArticles.length ? (
-              <div className="ielp-home-info__articles">
-                {informationArticles.map((article) => {
-                  const articleCopy = article.copy[lang];
-                  return (
-                    <button
-                      className="ielp-home-info-card"
-                      type="button"
-                      key={article.id}
-                      dir={lang === "ar" ? "rtl" : "ltr"}
-                      onClick={() => navigate(`/news/${article.id}`)}
-                      aria-label={`${articleCopy.title}. ${articleCopy.summary}`}
-                      data-testid={`home-information-${article.id}`}
-                    >
-                      <span className="ielp-home-info-card__copy">
-                        <strong className="ielp-home-info-card__title">{articleCopy.title}</strong>
-                        <span className="ielp-home-info-card__summary">{articleCopy.summary}</span>
-                      </span>
-                      <img className="ielp-home-info-card__image" src={article.image} alt={`${articleCopy.title} — illustration`} loading="lazy" />
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="ielp-home-info__empty">{copy.informationEmpty}</p>
             )}
           </section>
 

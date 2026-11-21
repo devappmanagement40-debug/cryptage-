@@ -1,14 +1,6 @@
 import { useAuth } from "@/lib/auth";
 import { getCustomerMarket, getMarketCurrency } from "@shared/country-codes";
 import { useLocation } from "wouter";
-import rewardLevel01 from "@assets/generated_images/diamant-gift-reward-01.webp";
-import rewardLevel02 from "@assets/generated_images/diamant-gift-reward-02.webp";
-import rewardLevel03 from "@assets/generated_images/diamant-gift-reward-03.webp";
-import rewardLevel04 from "@assets/generated_images/diamant-gift-reward-04.webp";
-import rewardLevel05 from "@assets/generated_images/diamant-gift-reward-05.webp";
-import rewardLevel06 from "@assets/generated_images/diamant-gift-reward-06.webp";
-import rewardLevel07 from "@assets/generated_images/diamant-gift-reward-07.webp";
-import rewardLevel08 from "@assets/generated_images/diamant-gift-reward-08.webp";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, ChevronLeft, Gift } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -61,17 +53,6 @@ export default function SalaryBonusPage() {
     !task.isCompleted ||
     (task.claimedRewardCurrency || task.rewardCurrency || "USDT") === "USDT"
   );
-  const rewardIllustrations = [
-    rewardLevel01,
-    rewardLevel02,
-    rewardLevel03,
-    rewardLevel04,
-    rewardLevel05,
-    rewardLevel06,
-    rewardLevel07,
-    rewardLevel08,
-  ];
-
   return (
     <div className="flex flex-col min-h-screen" style={{ background: "#000000" }}>
 
@@ -157,10 +138,6 @@ export default function SalaryBonusPage() {
               : task.canClaim
                 ? { label: t.salaryUnlocked, className: "bg-amber-600" }
                 : { label: t.salaryIncomplete, className: "bg-gray-400" };
-            const illustration =
-              rewardIllustrations[index] ??
-              rewardIllustrations[rewardIllustrations.length - 1];
-
             return (
               <div
                 key={task.id}
@@ -175,12 +152,9 @@ export default function SalaryBonusPage() {
                 </span>
                 <div className="rounded-xl border border-gray-100 bg-white px-3 pb-3 pt-5 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <img
-                      src={illustration}
-                      alt=""
-                      loading="lazy"
-                      className="h-[72px] w-[72px] shrink-0 rounded-xl object-cover"
-                    />
+                    <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e8f5fa] to-[#edf5dc]">
+                      <Gift className="h-8 w-8 text-[#178ab8]" aria-hidden="true" />
+                    </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[12px] font-medium leading-snug text-gray-700 sm:text-[13px]">
                         {t.salaryRequiredInvites.replace("{0}", String(required))}

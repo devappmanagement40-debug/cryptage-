@@ -17,10 +17,10 @@ export function DiamantBrand({
     <span
       className={`inline-flex items-center justify-center gap-2 ${className}`.trim()}
       role="img"
-      aria-label="Axiom"
+      aria-label="Axiom Group"
     >
       <img
-        src="/axiom-mark.png"
+        src="/axiom-group-favicon-192.png"
         alt=""
         aria-hidden="true"
         width={markSize}

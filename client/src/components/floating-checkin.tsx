@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useLocation } from "wouter";
-import checkinIcon from "@assets/generated_images/checkin-wheel-style-icon-256.png";
+import { CalendarCheck2 } from "lucide-react";
 
 interface FloatingCheckinProps {
   label: string;
@@ -117,13 +117,7 @@ export function FloatingCheckin({
         userSelect: "none",
       }}
     >
-      <img
-        src={checkinIcon}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        style={{ display: "block", width: 40, height: 40, objectFit: "contain", pointerEvents: "none" }}
-      />
+      <CalendarCheck2 aria-hidden="true" size={27} strokeWidth={2.3} />
     </button>
   );
 }

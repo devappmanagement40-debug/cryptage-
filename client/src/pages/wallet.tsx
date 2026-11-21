@@ -7,7 +7,6 @@ import { ChevronLeft, Check, CreditCard, Loader2, Trash2, Wifi } from "lucide-re
 import { useLocation, useSearch } from "wouter";
 import type { WithdrawalWallet } from "@shared/schema";
 import { useI18n } from "@/lib/i18n";
-import withdrawalLandscape from "@/assets/images/diamant-withdrawal-method-landscape.png";
 
 const WITHDRAWAL_NETWORK = "USDT BEP20";
 
@@ -125,14 +124,10 @@ export default function WalletPage() {
 
   return (
     <div className="relative min-h-screen overflow-clip bg-white">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[570px] overflow-hidden bg-[#a5ebef]">
-        <img
-          src={withdrawalLandscape}
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-cover object-bottom"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#8de8ef]/35 via-transparent to-transparent" />
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[570px] overflow-hidden"
+        style={{ background: "linear-gradient(180deg, #d9f0f5 0%, #eaf4ed 62%, #ffffff 100%)" }}
+      >
       </div>
 
       <div className="relative z-10 mx-auto min-h-screen w-full max-w-[480px]">

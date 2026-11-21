@@ -12,7 +12,7 @@
   min-height: 0;
   overflow: hidden;
   color: #f7f5ff;
-  background: #050a24 url("/auth-night-sky.svg") center top / 100% 100% no-repeat;
+  background: linear-gradient(160deg, #142438 0%, #103d55 58%, #183b2d 100%);
   font-family: Arial, Roboto, sans-serif;
 }
 

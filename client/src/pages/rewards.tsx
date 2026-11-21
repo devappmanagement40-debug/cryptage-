@@ -8,9 +8,6 @@ import { ArrowLeft, HelpCircle, Users } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { displayCurrencyText } from "@/lib/content";
 
-import globeImg from "@assets/generated_images/diamant-city-grid.jpg";
-import landscapeImg from "@assets/generated_images/diamant-charging-station-hero.jpg";
-
 export default function RewardsPage() {
   const { user, refreshUser } = useAuth();
   const { t } = useI18n();
@@ -78,8 +75,7 @@ export default function RewardsPage() {
           </button>
           <h1 className="text-xl font-bold text-gray-900 mb-4">{t.rewardsTitle}</h1>
 
-          <div className="relative rounded-2xl overflow-hidden" style={{ backgroundColor: "#1a1a1a" }}>
-            <img src={globeImg} alt="" className="absolute inset-0 w-full h-full object-cover opacity-20" />
+          <div className="relative rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, #087bb5, #1798c9 58%, #83bb47)" }}>
             <div className="relative z-10 flex items-center justify-between px-5 py-5">
               <div>
                 <p className="text-white/80 text-sm">{currency}</p>
@@ -164,7 +160,6 @@ export default function RewardsPage() {
         </div>
 
       </div>
-      <img src={landscapeImg} alt="Axiom" className="w-full object-cover object-top" style={{ maxHeight: 220 }} />
     </div>
   );
 }

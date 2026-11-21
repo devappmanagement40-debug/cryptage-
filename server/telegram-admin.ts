@@ -421,7 +421,7 @@ export function parseNowPaymentsBalance(response: unknown): NowPaymentsBalanceRo
 
 function helpMessage(): string {
   return [
-    "<b>Commandes d’administration DIAMANT</b>",
+    "<b>Commandes d’administration</b>",
     "/stats — statistiques du site",
     "/solde — soldes agrégés et opérations ouvertes",
     "/pending — jusqu’à 10 dépôts et 10 retraits ouverts",
@@ -863,7 +863,7 @@ async function sendDailySummary(send: (text: string) => Promise<void>): Promise<
       databaseDataSource.getBalanceSummary(),
     ]);
     await send(
-      `<b>Résumé quotidien DIAMANT · ${escapeTelegramHtml(dateKey)}</b>\n${formatStatsMessage(stats, pending)}`,
+      `<b>Résumé quotidien · ${escapeTelegramHtml(dateKey)}</b>\n${formatStatsMessage(stats, pending)}`,
     );
     await storage.setSetting(DAILY_SUMMARY_SETTING, dateKey);
   } catch {

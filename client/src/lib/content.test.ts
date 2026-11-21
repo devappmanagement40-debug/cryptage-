@@ -6,6 +6,17 @@ test("legacy brand names are updated at display time", () => {
   assert.equal(rebrandText("Bienvenue sur DIAMANT"), "Bienvenue sur Axiom");
 });
 
+test("legacy company copy falls back instead of being presented as Axiom", () => {
+  assert.equal(
+    getContent(
+      { content_home_popupLine1: "DIAMANT, entreprise minière fondée en 2000." },
+      "content_home_popupLine1",
+      "Bienvenue sur la plateforme.",
+    ),
+    "Bienvenue sur la plateforme.",
+  );
+});
+
 test("home announcement replaces stored legacy currency and payment-method copy", () => {
   const settings = {
     content_home_popupLine2: "Dépôts par Mobile Money et USDT BEP20.",
