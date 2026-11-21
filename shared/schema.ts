@@ -587,11 +587,21 @@ export const registerSchema = z.object({
   captchaCode: z.string().trim().min(1, "Le code de vérification est requis"),
 });
 
-export const loginSchema = z.object({
+const phoneLoginSchema = z.object({
+  method: z.literal("phone").optional(),
   phone: z.string().min(8, "Numéro de téléphone invalide"),
   country: z.string().refine(isCountryCode, "Le pays ou territoire est invalide."),
   password: z.string().min(1, "Le mot de passe est requis"),
 });
+
+const emailLoginSchema = z.object({
+  method: z.literal("email"),
+  email: z.string().trim().toLowerCase().email("Adresse e-mail invalide"),
+  password: z.string().min(1, "Le mot de passe est requis"),
+});
+
+export const loginSchema = z.union([emailLoginSchema, phoneLoginSchema]);
+export type LoginPayload = z.infer<typeof loginSchema>;
 
 export const depositSchema = z.object({
   amount: z.number().min(1, "Le montant doit être supérieur à zéro"),

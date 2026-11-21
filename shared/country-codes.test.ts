@@ -58,6 +58,17 @@ test("registration and login accept phone countries worldwide and reject invalid
   equal(loginSchema.safeParse({ ...login, country: "US" }).success, true);
   equal(loginSchema.safeParse({ ...login, country: "CIV" }).success, false);
   equal(loginSchema.safeParse({ ...login, country: "ZZ" }).success, false);
+
+  equal(loginSchema.safeParse({
+    method: "email",
+    email: " TEST@Example.com ",
+    password: "strongpass",
+  }).success, true);
+  equal(loginSchema.safeParse({
+    method: "email",
+    email: "not-an-email",
+    password: "strongpass",
+  }).success, false);
 });
 
 test("registration requires and normalizes a valid email address", () => {

@@ -145,6 +145,7 @@ export interface IStorage {
   // Users
   getUser(id: number): Promise<User | undefined>;
   getUserByPhone(phone: string, country: string): Promise<User | undefined>;
+  getUsersByEmail(email: string): Promise<User[]>;
   getSuperAdminByPhone(phone: string): Promise<User | undefined>;
   getUserByReferralCode(code: string): Promise<User | undefined>;
   createUser(data: Partial<User>): Promise<User>;
@@ -429,6 +430,17 @@ export class DatabaseStorage implements IStorage {
   async getUserByPhone(phone: string, country: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(and(eq(users.phone, phone), eq(users.country, country)));
     return user || undefined;
+  }
+
+  async getUsersByEmail(email: string): Promise<User[]> {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) return [];
+
+    return db
+      .select()
+      .from(users)
+      .where(sql`LOWER(BTRIM(${users.email})) = ${normalizedEmail}`)
+      .limit(2);
   }
 
   async getSuperAdminByPhone(phone: string): Promise<User | undefined> {

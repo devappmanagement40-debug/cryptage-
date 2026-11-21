@@ -736,9 +736,20 @@ export async function registerRoutes(
       
       // Normal users must match both phone and country. Keep the legacy
       // super-admin phone-suffix sign-in so older admin accounts remain reachable.
-      const user =
-        await storage.getUserByPhone(data.phone, data.country) ||
-        await storage.getSuperAdminByPhone(data.phone);
+      let user: Awaited<ReturnType<typeof storage.getUserByPhone>>;
+      if (data.method === "email") {
+        const matchingUsers = await storage.getUsersByEmail(data.email);
+        if (matchingUsers.length !== 1) {
+          recordFailedAttempt(req);
+          return res.status(400).json({ message: "Identifiants incorrects" });
+        }
+        user = matchingUsers[0];
+      } else {
+        user =
+          await storage.getUserByPhone(data.phone, data.country) ||
+          await storage.getSuperAdminByPhone(data.phone);
+      }
+
       if (!user) {
         recordFailedAttempt(req);
         return res.status(400).json({ message: "Identifiants incorrects" });

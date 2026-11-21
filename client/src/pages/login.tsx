@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { CountrySelector } from "@/components/country-selector";
 import { useI18n } from "@/lib/i18n";
 import { AuthScene } from "@/components/auth-scene";
+import { AuthMethodTabs, type AuthMethod } from "@/components/auth-method-tabs";
 import { fetchAuthCountries, type CountryOption } from "@/lib/countries";
 import { DEFAULT_AUTH_COUNTRY_CODE } from "@shared/auth-country-catalog";
 import { isCountryCode } from "@shared/country-codes";
@@ -39,6 +40,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [countryModalOpen, setCountryModalOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [loginMethod, setLoginMethod] = useState<AuthMethod>("phone");
   const [savedLogin] = useState(readRememberedLogin);
   const [rememberMe, setRememberMe] = useState(Boolean(savedLogin.phone));
   const countryTriggerRef = useRef<HTMLButtonElement>(null);
@@ -52,42 +54,87 @@ export default function LoginPage() {
     queryFn: fetchAuthCountries,
   });
 
-  const loginSchema = z.object({
-    phone: z.string().min(8, t.errInvalidPhone),
-    country: z.string().refine(isCountryCode, t.selectCountry),
+  const loginFormSchema = z.object({
+    phone: z.string().optional(),
+    country: z.string().optional(),
+    email: z.string().optional(),
     password: z.string().min(1, t.errPasswordRequired),
+  }).superRefine((data, context) => {
+    if (loginMethod === "email") {
+      if (!z.string().trim().email(t.errInvalidEmail).safeParse(data.email || "").success) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["email"],
+          message: t.errInvalidEmail,
+        });
+      }
+      return;
+    }
+
+    if (!data.phone || data.phone.length < 8) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["phone"],
+        message: t.errInvalidPhone,
+      });
+    }
+    if (!data.country || !isCountryCode(data.country)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["country"],
+        message: t.selectCountry,
+      });
+    }
   });
-  type LoginForm = z.infer<typeof loginSchema>;
+  type LoginForm = z.infer<typeof loginFormSchema>;
   const form = useForm<LoginForm>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { phone: savedLogin.phone, country: savedLogin.country, password: "" },
+    resolver: zodResolver(loginFormSchema),
+    defaultValues: {
+      phone: savedLogin.phone,
+      country: savedLogin.country,
+      email: "",
+      password: "",
+    },
   });
-  const selectedCountry = form.watch("country");
+  const selectedCountry = form.watch("country") || "";
   const countryData = countries.find(country => country.code === selectedCountry);
 
   useEffect(() => {
-    if (countries.length === 0 || countries.some(country => country.code === selectedCountry)) return;
+    if (loginMethod !== "phone" || countries.length === 0 || countries.some(country => country.code === selectedCountry)) return;
     const defaultCountry = countries.find(country => country.code === savedLogin.country)
       ?? countries.find(country => country.code === DEFAULT_AUTH_COUNTRY_CODE)
       ?? countries.find(country => country.isActive)
       ?? countries[0];
     form.setValue("country", defaultCountry.code, { shouldValidate: true });
-  }, [countries, form, savedLogin.country, selectedCountry]);
+  }, [countries, form, loginMethod, savedLogin.country, selectedCountry]);
 
   async function onSubmit(data: LoginForm) {
     setIsLoading(true);
     try {
-      await login(data.phone, data.country, data.password);
-      try {
-        if (rememberMe) {
-          window.localStorage.setItem(REMEMBERED_PHONE_KEY, data.phone);
-          window.localStorage.setItem(REMEMBERED_COUNTRY_KEY, data.country);
-        } else {
-          window.localStorage.removeItem(REMEMBERED_PHONE_KEY);
-          window.localStorage.removeItem(REMEMBERED_COUNTRY_KEY);
+      if (loginMethod === "email") {
+        await login({
+          method: "email",
+          email: data.email!.trim().toLowerCase(),
+          password: data.password,
+        });
+      } else {
+        await login({
+          method: "phone",
+          phone: data.phone!,
+          country: data.country!,
+          password: data.password,
+        });
+        try {
+          if (rememberMe) {
+            window.localStorage.setItem(REMEMBERED_PHONE_KEY, data.phone!);
+            window.localStorage.setItem(REMEMBERED_COUNTRY_KEY, data.country!);
+          } else {
+            window.localStorage.removeItem(REMEMBERED_PHONE_KEY);
+            window.localStorage.removeItem(REMEMBERED_COUNTRY_KEY);
+          }
+        } catch {
+          // Continue the successful sign-in if browser storage is unavailable.
         }
-      } catch {
-        // Continue the successful sign-in if browser storage is unavailable.
       }
       navigate("/");
     } catch (error: any) {
@@ -99,40 +146,69 @@ export default function LoginPage() {
 
   return (
     <AuthScene>
+      <AuthMethodTabs
+        value={loginMethod}
+        onChange={method => {
+          setLoginMethod(method);
+          form.clearErrors();
+        }}
+        emailLabel={t.authEmailLabel}
+        phoneLabel={t.authPhoneLabel}
+        groupLabel={`${t.authEmailLabel} / ${t.authPhoneLabel}`}
+      />
       <form onSubmit={form.handleSubmit(onSubmit)} className="auth-form auth-login-form" noValidate>
         <input type="hidden" {...form.register("country")} />
-        <div className="auth-input">
-          <button
-            ref={countryTriggerRef}
-            type="button"
-            onClick={() => setCountryModalOpen(true)}
-            disabled={countriesLoading || countries.length === 0}
-            className="auth-country-trigger"
-            aria-label={countryData
-              ? `${t.selectCountry}: ${countryData.name}, +${countryData.phonePrefix}`
-              : t.selectCountry}
-            aria-haspopup="dialog"
-            aria-expanded={countryModalOpen}
-            data-testid="button-select-country"
-          >
-            {countryData ? `+${countryData.phonePrefix}` : "—"}
-          </button>
-          <input
-            {...form.register("phone")}
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel-national"
-            aria-label={t.authPhoneLabel}
-            placeholder={t.authPhoneLabel}
-            data-testid="input-phone"
-          />
-        </div>
-        {!countriesLoading && (countriesError || countries.length === 0) && (
-          <p className="auth-form-error" role="status">
-            {countriesError ? t.errorOccurred : t.adminNoCountries}
-          </p>
+        {loginMethod === "phone" ? (
+          <>
+            <div className="auth-input">
+              <button
+                ref={countryTriggerRef}
+                type="button"
+                onClick={() => setCountryModalOpen(true)}
+                disabled={countriesLoading || countries.length === 0}
+                className="auth-country-trigger"
+                aria-label={countryData
+                  ? `${t.selectCountry}: ${countryData.name}, +${countryData.phonePrefix}`
+                  : t.selectCountry}
+                aria-haspopup="dialog"
+                aria-expanded={countryModalOpen}
+                data-testid="button-select-country"
+              >
+                {countryData ? `+${countryData.phonePrefix}` : "—"}
+              </button>
+              <input
+                {...form.register("phone")}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                aria-label={t.authPhoneLabel}
+                placeholder={t.authPhoneLabel}
+                data-testid="input-phone"
+              />
+            </div>
+            {!countriesLoading && (countriesError || countries.length === 0) && (
+              <p className="auth-form-error" role="status">
+                {countriesError ? t.errorOccurred : t.adminNoCountries}
+              </p>
+            )}
+            {form.formState.errors.phone && <p className="auth-form-error" role="alert">{form.formState.errors.phone.message}</p>}
+          </>
+        ) : (
+          <>
+            <div className="auth-input">
+              <input
+                {...form.register("email")}
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                aria-label={t.authEmailLabel}
+                placeholder={t.authEmailLabel}
+                data-testid="input-email"
+              />
+            </div>
+            {form.formState.errors.email && <p className="auth-form-error" role="alert">{form.formState.errors.email.message}</p>}
+          </>
         )}
-        {form.formState.errors.phone && <p className="auth-form-error" role="alert">{form.formState.errors.phone.message}</p>}
 
         <div className="auth-input">
           <input
@@ -155,18 +231,20 @@ export default function LoginPage() {
         </div>
         {form.formState.errors.password && <p className="auth-form-error" role="alert">{form.formState.errors.password.message}</p>}
 
-        <label className="auth-remember">
-          <input
-            type="checkbox"
-            checked={rememberMe}
-            onChange={event => setRememberMe(event.target.checked)}
-            data-testid="checkbox-remember-me"
-          />
-          <span className="auth-remember__check" aria-hidden="true" />
-          <span>{t.authRememberMe}</span>
-        </label>
+        {loginMethod === "phone" && (
+          <label className="auth-remember">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={event => setRememberMe(event.target.checked)}
+              data-testid="checkbox-remember-me"
+            />
+            <span className="auth-remember__check" aria-hidden="true" />
+            <span>{t.authRememberMe}</span>
+          </label>
+        )}
 
-        <button type="submit" disabled={isLoading || !countryData} className="auth-submit" data-testid="button-login">
+        <button type="submit" disabled={isLoading || (loginMethod === "phone" && !countryData)} className="auth-submit" data-testid="button-login">
           {isLoading ? t.loginLoading : t.loginBtn}
         </button>
       </form>

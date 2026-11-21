@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { CountrySelector } from "@/components/country-selector";
 import { useI18n } from "@/lib/i18n";
 import { AuthScene } from "@/components/auth-scene";
+import { AuthMethodTabs, type AuthMethod } from "@/components/auth-method-tabs";
 import { fetchAuthCountries, type CountryOption } from "@/lib/countries";
 import { DEFAULT_AUTH_COUNTRY_CODE } from "@shared/auth-country-catalog";
 import { isCountryCode } from "@shared/country-codes";
@@ -28,6 +29,7 @@ export default function RegisterPage() {
   const [countryModalOpen, setCountryModalOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showPin, setShowPin] = useState(false);
+  const [registrationMethod, setRegistrationMethod] = useState<AuthMethod>("email");
   const countryTriggerRef = useRef<HTMLButtonElement>(null);
   const searchParams = new URLSearchParams(searchString);
   const refCode = (
@@ -100,6 +102,60 @@ export default function RegisterPage() {
     form.setValue("country", defaultCountry.code, { shouldValidate: true });
   }, [countries, form, selectedCountry]);
 
+  const phoneField = (
+    <>
+      <div className="auth-input">
+        <button
+          ref={countryTriggerRef}
+          type="button"
+          onClick={() => setCountryModalOpen(true)}
+          disabled={countriesLoading || countries.length === 0}
+          className="auth-country-trigger"
+          aria-label={countryData
+            ? `${t.selectCountry}: ${countryData.name}, +${countryData.phonePrefix}`
+            : t.selectCountry}
+          aria-haspopup="dialog"
+          aria-expanded={countryModalOpen}
+          data-testid="button-select-country"
+        >
+          {countryData ? `+${countryData.phonePrefix}` : "—"}
+        </button>
+        <input
+          {...form.register("phone")}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          aria-label={t.authPhoneLabel}
+          placeholder={t.authPhoneLabel}
+          data-testid="input-phone"
+        />
+      </div>
+      {!countriesLoading && (countriesError || countries.length === 0) && (
+        <p className="auth-form-error" role="status">
+          {countriesError ? t.errorOccurred : t.adminNoCountries}
+        </p>
+      )}
+      {form.formState.errors.phone && <p className="auth-form-error" role="alert">{form.formState.errors.phone.message}</p>}
+    </>
+  );
+
+  const emailField = (
+    <>
+      <div className="auth-input">
+        <input
+          {...form.register("email")}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          aria-label={t.authEmailLabel}
+          placeholder={t.authEmailLabel}
+          data-testid="input-email"
+        />
+      </div>
+      {form.formState.errors.email && <p className="auth-form-error" role="alert">{form.formState.errors.email.message}</p>}
+    </>
+  );
+
   async function onSubmit(data: RegisterForm) {
     setIsLoading(true);
     try {
@@ -125,53 +181,16 @@ export default function RegisterPage() {
 
   return (
     <AuthScene>
+      <AuthMethodTabs
+        value={registrationMethod}
+        onChange={setRegistrationMethod}
+        emailLabel={t.authEmailLabel}
+        phoneLabel={t.authPhoneLabel}
+        groupLabel={`${t.authEmailLabel} / ${t.authPhoneLabel}`}
+      />
       <form onSubmit={form.handleSubmit(onSubmit)} className="auth-form auth-register-form" noValidate>
         <input type="hidden" {...form.register("country")} />
-        <div className="auth-input">
-          <button
-            ref={countryTriggerRef}
-            type="button"
-            onClick={() => setCountryModalOpen(true)}
-            disabled={countriesLoading || countries.length === 0}
-            className="auth-country-trigger"
-            aria-label={countryData
-              ? `${t.selectCountry}: ${countryData.name}, +${countryData.phonePrefix}`
-              : t.selectCountry}
-            aria-haspopup="dialog"
-            aria-expanded={countryModalOpen}
-            data-testid="button-select-country"
-          >
-            {countryData ? `+${countryData.phonePrefix}` : "—"}
-          </button>
-          <input
-            {...form.register("phone")}
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel-national"
-            aria-label={t.authPhoneLabel}
-            placeholder={t.authPhoneLabel}
-            data-testid="input-phone"
-          />
-        </div>
-        {!countriesLoading && (countriesError || countries.length === 0) && (
-          <p className="auth-form-error" role="status">
-            {countriesError ? t.errorOccurred : t.adminNoCountries}
-          </p>
-        )}
-        {form.formState.errors.phone && <p className="auth-form-error" role="alert">{form.formState.errors.phone.message}</p>}
-
-        <div className="auth-input">
-          <input
-            {...form.register("email")}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            aria-label={t.authEmailLabel}
-            placeholder={t.authEmailLabel}
-            data-testid="input-email"
-          />
-        </div>
-        {form.formState.errors.email && <p className="auth-form-error" role="alert">{form.formState.errors.email.message}</p>}
+        {registrationMethod === "email" ? <>{emailField}{phoneField}</> : <>{phoneField}{emailField}</>}
 
         <div className="auth-input">
           <input

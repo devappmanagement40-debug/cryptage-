@@ -1,11 +1,11 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
-import type { User } from "@shared/schema";
+import type { LoginPayload, User } from "@shared/schema";
 import { apiRequest } from "./queryClient";
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
-  login: (phone: string, country: string, password: string) => Promise<void>;
+  login: (credentials: LoginPayload) => Promise<void>;
   register: (data: {
     fullName: string;
     email: string;
@@ -68,8 +68,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(interval);
   }, [user?.id, refreshUser]);
 
-  const login = async (phone: string, country: string, password: string) => {
-    const response = await apiRequest("POST", "/api/auth/login", { phone, country, password });
+  const login = async (credentials: LoginPayload) => {
+    const response = await apiRequest("POST", "/api/auth/login", credentials);
     const data = await response.json();
     if (!response.ok) {
       throw new Error(data.message || "Erreur de connexion");
