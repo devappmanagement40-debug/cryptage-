@@ -8,3 +8,9 @@ When diagnosing a black or stale Replit preview, test the exact current `REPLIT_
 **Why:** The app rendered locally while its external preview returned 502 after the Node process exhausted its 4 GB heap. The earlier unprefixed host also returned 404, so local rendering and an old link gave misleading signals.
 
 **How to apply:** Verify the current external page and module requests return 200, check the workflow remains running, and treat an anonymous `/api/auth/me` 401 as expected only when the public login page visibly renders.
+
+Do not append a new random query string to `/src/main.tsx` for each development page request. Vite keeps module-graph entries by URL, so per-request variants can accumulate and grow the long-running dev server's memory. The HTML response already uses `no-store`.
+
+**Why:** Every preview page request previously generated a unique entry-module URL; the development server later exhausted its 4 GB heap.
+
+**How to apply:** Keep the Vite entry URL stable in development and use normal Vite HMR/cache behavior.

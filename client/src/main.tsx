@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import AppErrorBoundary from "./components/app-error-boundary";
 import "./index.css";
 import { getCanonicalInitialUrl } from "./lib/opaque-routes";
 
@@ -56,4 +57,8 @@ document.addEventListener("dragstart", (e) => {
 });
 
 const root = createRoot(document.getElementById("root")!);
-root.render(<App />);
+root.render(
+  <AppErrorBoundary>
+    <App />
+  </AppErrorBoundary>,
+);
