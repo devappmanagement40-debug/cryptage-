@@ -232,9 +232,7 @@ export default function AccountPage() {
   const copy = COPY[lang];
   const depositAmount = Number(user?.balanceUsdt);
   const earningsAmount = Number(user?.totalEarningsUsdt);
-  const displayedBalance =
-    (Number.isFinite(depositAmount) ? depositAmount : 0) +
-    (Number.isFinite(earningsAmount) ? earningsAmount : 0);
+  const displayedBalance = Number.isFinite(earningsAmount) ? earningsAmount : 0;
   const [showPinModal, setShowPinModal] = useState(false);
   const [adminPin, setAdminPin] = useState("");
   const [installPrompt, setInstallPrompt] = useState<any>(null);

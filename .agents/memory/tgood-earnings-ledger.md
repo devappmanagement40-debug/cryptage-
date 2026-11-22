@@ -9,8 +9,8 @@ All new account activity is USDT. Deposits credit `balanceUsdt`; product earning
 
 **How to apply:** Write new USDT rewards to `totalEarningsUsdt`, write new deposits to `balanceUsdt`, and record the currency explicitly. Refresh authenticated user state after success. Never route new rewards into legacy XOF balances.
 
-The profile keeps a single “Mon solde” amount that combines the deposit balance and earnings balance, without a separate breakdown. This is display-only; withdrawal eligibility remains earnings-only.
+“Solde total (USDT)” is the earnings balance (`totalEarningsUsdt`); “Solde de dépôt (USDT)” is deposits only (`balanceUsdt`). The profile and home cards must display them separately and must not add them together. Withdrawals use the total/earnings balance only.
 
-**Why:** The user wants the existing profile presentation preserved while its one displayed amount includes both balances.
+**Why:** The user clarified that total balance is where gains are credited, while the deposit balance contains only deposits.
 
-**How to apply:** Combine the values only for the profile display. Do not change purchase, withdrawal, or ledger rules.
+**How to apply:** Show `totalEarningsUsdt` as “Solde total” and `balanceUsdt` as “Solde de dépôt” on the profile and home cards. Keep withdrawal eligibility tied to `totalEarningsUsdt`; do not add an explanation about deposit withdrawals to the page unless requested.

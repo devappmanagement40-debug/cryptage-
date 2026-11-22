@@ -253,9 +253,7 @@ function HomePage() {
   const presentation = AXIOM_PRESENTATION[lang];
   const depositBalance = Number(user?.balanceUsdt);
   const earningsBalance = Number(user?.totalEarningsUsdt);
-  const totalBalance =
-    (Number.isFinite(depositBalance) ? depositBalance : 0) +
-    (Number.isFinite(earningsBalance) ? earningsBalance : 0);
+  const totalBalance = Number.isFinite(earningsBalance) ? earningsBalance : 0;
   const [videoError, setVideoError] = useState(false);
   const { data: settings = {} } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
