@@ -5,11 +5,34 @@ import viteConfig from "../vite.config";
 import fs from "fs";
 import path from "path";
 
+const workspaceRoot = path.resolve(import.meta.dirname, "..");
+const viteWatcherSourceRoots = [
+  path.join(workspaceRoot, "client"),
+  path.join(workspaceRoot, "attached_assets"),
+  path.join(workspaceRoot, "shared"),
+];
+
+function shouldIgnoreViteWatcherPath(candidatePath: string) {
+  const resolvedPath = path.resolve(candidatePath);
+  if (resolvedPath.split(path.sep).includes("node_modules")) return true;
+
+  return !viteWatcherSourceRoots.some(
+    (root) =>
+      resolvedPath === root ||
+      resolvedPath.startsWith(`${root}${path.sep}`),
+  );
+}
+
 export async function setupVite(server: Server, app: Express) {
   const serverOptions = {
     middlewareMode: true,
     hmr: { server, path: "/vite-hmr" },
     allowedHosts: true as const,
+    watch: {
+      // Watch only source roots. Dependency symlinks can resolve into Nix
+      // store trees and cause Chokidar to recurse until the dev server OOMs.
+      ignored: shouldIgnoreViteWatcherPath,
+    },
   };
 
   const vite = await createViteServer({

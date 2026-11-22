@@ -43,5 +43,5 @@
 - [PDF processing in the JS workspace](pdf-processing-js-workspace.md) — handle temporary Python/PDF tooling without leaving generated scaffolding or changing Replit settings.
 - [DIAMANT URL-only scope](diamant-url-only-scope.md) — URL changes must preserve page design, business rules, content, and stored data.
 - [Mobile startup reliability](mobile-startup.md) — keep sign-in independent of private-page downloads and external font availability.
-- [Replit preview verification](replit-preview-verification.md) — test the current external dev-domain link; local screenshots alone do not catch 502s or a crashed server.
+- [Replit preview verification](replit-preview-verification.md) — test the exact dev link and prevent Vite watcher OOM from dependency symlinks; a local screenshot alone is not enough.
 - [Axiom language support](axiom-language-support.md) — expose only French, English, Arabic, and Chinese until additional languages are fully translated.
