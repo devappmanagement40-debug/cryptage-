@@ -5,11 +5,7 @@ import { useLocation } from "wouter";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { isUsdtRecord } from "@/lib/usdt-records";
 import { FloatingSupport } from "@/components/floating-support";
-import {
-  ReceiptCard,
-  type ReceiptKind,
-  type ReceiptTransaction,
-} from "@/components/history-receipt";
+import type { ReceiptKind } from "@/components/history-receipt";
 import "./financial-history.css";
 
 interface HistoryItem {
@@ -37,6 +33,8 @@ const COPY: Record<Lang, {
   loadError: string;
   retry: string;
   back: string;
+  depositFallback: string;
+  withdrawalFallback: string;
 }> = {
   fr: {
     title: "Dossiers financiers",
@@ -46,6 +44,8 @@ const COPY: Record<Lang, {
     loadError: "Impossible de charger les dossiers financiers.",
     retry: "Réessayer",
     back: "Retour",
+    depositFallback: "Dépôt",
+    withdrawalFallback: "Retrait",
   },
   en: {
     title: "Financial records",
@@ -55,6 +55,8 @@ const COPY: Record<Lang, {
     loadError: "Financial records could not be loaded.",
     retry: "Retry",
     back: "Back",
+    depositFallback: "Deposit",
+    withdrawalFallback: "Withdrawal",
   },
   ar: {
     title: "السجلات المالية",
@@ -64,6 +66,8 @@ const COPY: Record<Lang, {
     loadError: "تعذر تحميل السجلات المالية.",
     retry: "إعادة المحاولة",
     back: "رجوع",
+    depositFallback: "إيداع",
+    withdrawalFallback: "سحب",
   },
   zh: {
     title: "财务记录",
@@ -73,23 +77,33 @@ const COPY: Record<Lang, {
     loadError: "无法加载财务记录。",
     retry: "重试",
     back: "返回",
+    depositFallback: "存款",
+    withdrawalFallback: "提现",
   },
 };
 
-function toReceipt(item: HistoryItem): ReceiptTransaction {
-  return {
-    id: item.id,
-    kind: item.category === "withdrawal" ? "withdrawal" : "deposit",
-    amount: item.amount,
-    currency: item.currency,
-    amountUsdt: item.amountUsdt,
-    status: item.status,
-    createdAt: item.createdAt,
-    paymentMethod: item.extra?.paymentMethod,
-    fees: item.extra?.fees,
-    netAmount: item.extra?.netAmount,
-    reference: item.extra?.reference,
-  };
+function formatRecordDate(value: string, lang: Lang) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const locale = lang === "en" ? "en-US" : lang === "ar" ? "ar" : lang === "zh" ? "zh-CN" : "fr-FR";
+  return new Intl.DateTimeFormat(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(date);
+}
+
+function formatRecordAmount(item: HistoryItem, lang: Lang) {
+  const amount = Math.abs(Number(item.amountUsdt ?? item.amount));
+  const locale = lang === "en" ? "en-US" : lang === "ar" ? "ar" : lang === "zh" ? "zh-CN" : "fr-FR";
+  const formatted = (Number.isFinite(amount) ? amount : 0).toLocaleString(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 8,
+  });
+  return `${item.category === "withdrawal" ? "-" : "+"}${formatted} USDT`;
 }
 
 function FinancialEmptyState({ text }: { text: string }) {
@@ -138,8 +152,7 @@ export default function HistoryPage() {
   });
 
   const visibleItems = items
-    .filter((item) => item.category === activeTab && isUsdtRecord(item))
-    .map(toReceipt);
+    .filter((item) => item.category === activeTab && isUsdtRecord(item));
 
   return (
     <main className="financial-history-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
@@ -197,9 +210,27 @@ export default function HistoryPage() {
               </div>
             ) : visibleItems.length > 0 ? (
               <div className="financial-history-list">
-                {visibleItems.map((item) => (
-                  <ReceiptCard key={item.id} transaction={item} />
-                ))}
+                {visibleItems.map((item) => {
+                  const isWithdrawal = item.category === "withdrawal";
+                  const label = item.description?.trim()
+                    || (isWithdrawal ? copy.withdrawalFallback : copy.depositFallback);
+                  return (
+                    <article
+                      className={`financial-history-record ${isWithdrawal ? "financial-history-record--withdrawal" : "financial-history-record--deposit"}`}
+                      key={item.id}
+                      data-testid={`financial-history-record-${item.id}`}
+                      data-kind={item.category}
+                    >
+                      <div className="financial-history-record__text">
+                        <p>{label}</p>
+                        <time dateTime={item.createdAt}>{formatRecordDate(item.createdAt, lang)}</time>
+                      </div>
+                      <p className="financial-history-record__amount">
+                        {formatRecordAmount(item, lang)}
+                      </p>
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               <FinancialEmptyState text={copy.empty} />

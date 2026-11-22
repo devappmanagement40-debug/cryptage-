@@ -213,8 +213,64 @@ body.ielp-route-theme main.financial-history-page {
 .financial-history-list {
   display: flex;
   flex-direction: column;
+  padding: 0 17px 14px;
+}
+
+.financial-history-record {
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 8px 10px 14px;
+  padding: 13px 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, .13);
+}
+
+.financial-history-record:last-child {
+  border-bottom: 0;
+}
+
+.financial-history-record__text {
+  min-width: 0;
+}
+
+.financial-history-record__text p {
+  margin: 0;
+  overflow: hidden;
+  color: #f3f4f7;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.financial-history-record__text time {
+  display: block;
+  margin-top: 5px;
+  color: #c2c5ce;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.financial-history-record__amount {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.financial-history-record--deposit .financial-history-record__amount {
+  color: var(--financial-accent);
+}
+
+.financial-history-record--withdrawal .financial-history-record__amount {
+  color: #f05252;
 }
 
 .financial-history-page[dir="rtl"] .financial-history-header button svg {
