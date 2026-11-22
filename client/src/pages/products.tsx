@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, CircleHelp, Image as ImageIcon, Loader2, MessageSquare, Minus, Plus, RefreshCw } from "lucide-react";
+import { AlertTriangle, CircleHelp, Image as ImageIcon, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -42,7 +42,6 @@ const INVEST_COPY: Record<Lang, {
   vipRequirement: string;
   vipRankAward: string;
   exploreRequired: string;
-  support: string;
   purchaseHint: string;
   multipleHint: string;
   purchaseLimit: string;
@@ -74,7 +73,6 @@ const INVEST_COPY: Record<Lang, {
     vipRequirement: "Niveau VIP minimum pour acheter : VIP {0}.",
     vipRankAward: "Après l’achat, ce produit attribue VIP {0} selon l’ordre Parcours.",
     exploreRequired: "Vous devez posséder au moins un produit Explore actif.",
-    support: "Assistance",
     purchaseHint: "Explore : gains crédités après chaque période complète de 24 h. Parcours et Offres : gains crédités à la fin du cycle.",
     multipleHint: "Vous pouvez acheter plusieurs produits pour augmenter vos revenus.",
     purchaseLimit: "Max. achats par utilisateur : {0}",
@@ -106,7 +104,6 @@ const INVEST_COPY: Record<Lang, {
     vipRequirement: "Minimum VIP level to purchase: VIP {0}.",
     vipRankAward: "After purchase, this product awards VIP {0} in the Parcours sequence.",
     exploreRequired: "You must own at least one active Explore product.",
-    support: "Support",
     purchaseHint: "Explore earnings are credited after each full 24-hour period. Parcours and Offres earnings are credited at the end of the cycle.",
     multipleHint: "You can purchase multiple products to increase your earnings.",
     purchaseLimit: "Maximum purchases per user: {0}",
@@ -138,7 +135,6 @@ const INVEST_COPY: Record<Lang, {
     vipRequirement: "الحد الأدنى لمستوى الشراء: VIP {0}.",
     vipRankAward: "بعد الشراء، يمنح هذا المنتج VIP {0} حسب ترتيب Parcours.",
     exploreRequired: "يجب امتلاك منتج Explore نشط واحد على الأقل.",
-    support: "الدعم",
     purchaseHint: "تُضاف أرباح Explore بعد كل فترة كاملة مدتها 24 ساعة. أما أرباح Parcours وOffres فتُضاف عند نهاية الدورة.",
     multipleHint: "يمكنك شراء عدة منتجات لزيادة أرباحك.",
     purchaseLimit: "الحد الأقصى للمشتريات لكل مستخدم: {0}",
@@ -170,7 +166,6 @@ const INVEST_COPY: Record<Lang, {
     vipRequirement: "购买所需最低 VIP 等级：VIP {0}。",
     vipRankAward: "购买后，此产品按 Parcours 顺序授予 VIP {0}。",
     exploreRequired: "您必须至少拥有一个有效的 Explore 产品。",
-    support: "客服",
     purchaseHint: "Explore 收益在每个完整的 24 小时后入账；Parcours 和 Offres 收益在周期结束时入账。",
     multipleHint: "您可以购买多个产品以增加收益。",
     purchaseLimit: "每位用户最多购买：{0}",
@@ -336,9 +331,6 @@ export default function ProductsPage() {
           </Link>
           <div className="ielp-home-header__actions">
             <LanguagePicker variant="home" />
-            <Link className="ielp-home-chat-top" href="/support-chat" aria-label={copy.support} data-testid="button-invest-support">
-              <MessageSquare size={20} aria-hidden="true" />
-            </Link>
           </div>
         </header>
 

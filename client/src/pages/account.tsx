@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Copy,
   BatteryCharging,
-  MessageSquare,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -65,7 +64,6 @@ type AccountCopy = {
   pinUnavailable: string;
   pinUnavailableHint: string;
   transferComing: string;
-  chat: string;
 };
 
 const COPY: Record<Lang, AccountCopy> = {
@@ -108,7 +106,6 @@ const COPY: Record<Lang, AccountCopy> = {
     pinUnavailable: "Code PIN non disponible",
     pinUnavailableHint: "Contactez le soutien pour toute question concernant votre code PIN.",
     transferComing: "La fonction de transfert sera ajoutée prochainement.",
-    chat: "Service client",
   },
   en: {
     deposit: "Deposit",
@@ -149,7 +146,6 @@ const COPY: Record<Lang, AccountCopy> = {
     pinUnavailable: "Security PIN unavailable",
     pinUnavailableHint: "Contact support for help with your security PIN.",
     transferComing: "The transfer feature will be added later.",
-    chat: "Customer service",
   },
   ar: {
     deposit: "إيداع",
@@ -190,7 +186,6 @@ const COPY: Record<Lang, AccountCopy> = {
     pinUnavailable: "رمز PIN غير متاح",
     pinUnavailableHint: "تواصل مع الدعم للمساعدة بشأن رمز PIN.",
     transferComing: "ستتم إضافة ميزة التحويل لاحقًا.",
-    chat: "خدمة العملاء",
   },
   zh: {
     deposit: "存款",
@@ -231,7 +226,6 @@ const COPY: Record<Lang, AccountCopy> = {
     pinUnavailable: "安全 PIN 不可用",
     pinUnavailableHint: "如需 PIN 帮助，请联系支持。",
     transferComing: "转账功能将在之后推出。",
-    chat: "客户服务",
   },
 };
 
@@ -351,15 +345,6 @@ export default function AccountPage() {
             <DiamantBrand variant="on-dark" markSize={36} className="diamant-home-brand" />
           </a>
           <div className="ielp-home-header__actions">
-            <button
-              className="ielp-home-chat-top"
-              type="button"
-              onClick={() => navigate("/support-chat")}
-              aria-label={copy.chat}
-              data-testid="button-account-chat"
-            >
-              <MessageSquare size={21} fill="white" strokeWidth={1.8} aria-hidden="true" />
-            </button>
             <LanguagePicker variant="home" />
           </div>
         </header>

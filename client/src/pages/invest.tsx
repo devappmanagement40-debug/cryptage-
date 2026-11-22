@@ -5,14 +5,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Image as ImageIcon, Loader2, AlertTriangle, Settings } from "lucide-react";
-import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { DiamantBrand } from "@/components/diamant-brand";
 import { rebrandText } from "@/lib/content";
 import type { Product } from "@shared/schema";
 import { getProductImageUrl } from "@/lib/product-visuals";
 
-import serviceIcon from "@assets/20260311_214852_1773265973964.png";
 
 interface ProductWithOwnership extends Product {
   isOwned: boolean;
@@ -23,7 +21,6 @@ export default function InvestPage() {
   const { user, refreshUser } = useAuth();
   const { t, lang } = useI18n();
   const { toast } = useToast();
-  const [, navigate] = useLocation();
   const [confirmProduct, setConfirmProduct] = useState<ProductWithOwnership | null>(null);
 
   const { data: products, isLoading } = useQuery<ProductWithOwnership[]>({
@@ -64,9 +61,6 @@ export default function InvestPage() {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 shadow-sm" style={{ background: "linear-gradient(135deg, #078438 0%, #034c25 100%)" }}>
         <DiamantBrand variant="on-dark" markSize={28} className="text-xs" />
-        <button onClick={() => navigate("/support-chat")} className="flex items-center justify-center" data-testid="button-service">
-          <img src={serviceIcon} alt={t.customerService} className="w-8 h-8 object-contain" />
-        </button>
       </div>
 
       {/* Products grid */}

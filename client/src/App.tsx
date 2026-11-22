@@ -429,7 +429,7 @@ function RouterComponent() {
       </Route>
       <Route path="/gift-code">
         <ProtectedRoute>
-          <AppLayout>
+          <AppLayout showNavigation={false}>
             <GiftCodePage />
           </AppLayout>
         </ProtectedRoute>
