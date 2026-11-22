@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { FloatingSupport } from "@/components/floating-support";
 import { DiamantBrand } from "@/components/diamant-brand";
+import { AuthSceneBackground } from "@/components/auth-scene";
 import { Link, useLocation } from "wouter";
 import bnbIcon from "@/assets/crypto/bnb.png";
 import ethereumIcon from "@/assets/crypto/ethereum.png";
@@ -244,9 +245,10 @@ export default function InternationalCryptoDepositFlow() {
 
   return (
     <main
-      className="ielp-deposit-page icx-stable flex min-h-screen flex-col pb-10 text-white"
-      style={{ background: "linear-gradient(180deg, #0f111d 0%, #191c27 58%, #0f111d 100%)" }}
+      className="ielp-deposit-page icx-stable relative isolate flex min-h-screen flex-col pb-10 text-white"
+      style={{ backgroundColor: "#030916" }}
     >
+      <AuthSceneBackground />
       <header className="icx-page-header sticky top-0 z-20 flex h-[52px] shrink-0 items-center gap-3 px-3 text-white shadow-[0_2px_8px_rgba(0,5,30,.28)]">
         <button
           type="button"
