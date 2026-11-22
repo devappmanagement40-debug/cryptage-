@@ -1,453 +1,286 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowDownToLine,
-  ChevronLeft,
-  ChevronRight,
-  FileCheck2,
-  MessageSquare,
+  ArrowRight,
+  CircleHelp,
+  CircleUserRound,
+  FileText,
+  Megaphone,
+  Play,
   UsersRound,
-  WalletCards,
-  type LucideIcon,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { LanguagePicker } from "@/components/language-picker";
-import { DiamantBrand } from "@/components/diamant-brand";
 import { FloatingSupport } from "@/components/floating-support";
 import { FloatingCheckin } from "@/components/floating-checkin";
 import { FloatingWheel } from "@/components/floating-wheel";
-import HomeAnnouncementModal from "@/components/home-announcement-modal";
 import BannerCarousel from "@/components/banner-carousel";
-import { ProductCatalogCard } from "@/components/product-catalog-card";
-import type { Product } from "@shared/schema";
-import { PRODUCT_CARD_COPY } from "@/lib/product-card-copy";
-import { rebrandText } from "@/lib/content";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
-
-type IncomeSummary = {
-  productEarningsUsdt?: number | string;
-  teamEarningsUsdt?: number | string;
-};
+import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
+import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
+import "./axiom-home.css";
 
 type HomeCopy = {
-  chat: string;
+  customerService: string;
   bannerLabel: string;
-  depositBalance: string;
-  withdrawalBalance: string;
-  productRevenue: string;
-  recharge: string;
-  withdraw: string;
-  team: string;
-  proofs: string;
+  announcement: string;
+  featureTitle: string;
+  featurePending: string;
+  profileTitle: string;
+  profilePending: string;
+  contentPending: string;
+  videoTitle: string;
+  videoPending: string;
+  videoError: string;
+  communityTitle: string;
+  communityPending: string;
+  communityAction: string;
+  informationTitle: string;
+  informationPending: string;
   checkinTitle: string;
-  loading: string;
-  retry: string;
-  retryLabel: string;
-  popularProducts: string;
-  viewProducts: string;
-  previousProduct: string;
-  nextProduct: string;
-  productsEmpty: string;
-  productsError: string;
 };
 
 const COPY: Record<Lang, HomeCopy> = {
   fr: {
-    chat: "Service client",
-    bannerLabel: "Bannière d’accueil",
-    depositBalance: "Solde de Recharge",
-    withdrawalBalance: "Solde de Retrait",
-    productRevenue: "Revenu total",
-    recharge: "Recharger",
-    withdraw: "Retirer",
-    team: "Équipe",
-    proofs: "Preuves",
-    checkinTitle: "Pointage",
-    loading: "Chargement",
-    retry: "Réessayer",
-    retryLabel: "Réessayer le chargement du revenu total",
-    popularProducts: "Produits populaires",
-    viewProducts: "Voir les produits",
-    previousProduct: "Produit précédent",
-    nextProduct: "Produit suivant",
-    productsEmpty: "Aucun produit payant actif n’est disponible.",
-    productsError: "Impossible de charger les produits.",
+    customerService: "Service client",
+    bannerLabel: "Bannière Axiom",
+    announcement: "Les annonces Axiom seront affichées ici après publication.",
+    featureTitle: "Axiom Group",
+    featurePending: "Présentation à compléter.",
+    profileTitle: "Présentation de l’entreprise",
+    profilePending: "Le texte officiel d’Axiom sera ajouté ici après validation.",
+    contentPending: "Contenu à compléter",
+    videoTitle: "Présentation de la plateforme",
+    videoPending: "La vidéo de présentation sera affichée ici après son téléversement.",
+    videoError: "Cette vidéo ne peut pas être lue sur cet appareil.",
+    communityTitle: "Communauté Axiom",
+    communityPending: "Les informations publiques de la communauté seront ajoutées après validation.",
+    communityAction: "Voir mon équipe",
+    informationTitle: "Informations officielles",
+    informationPending: "Les coordonnées et documents vérifiés seront ajoutés ici.",
+    checkinTitle: "Pointage quotidien",
   },
   en: {
-    chat: "Customer service",
-    bannerLabel: "Home banner",
-    depositBalance: "Deposit balance",
-    withdrawalBalance: "Withdrawal balance",
-    productRevenue: "Product revenue",
-    recharge: "Deposit",
-    withdraw: "Withdraw",
-    team: "Team",
-    proofs: "Proofs",
-    checkinTitle: "Daily Check-in",
-    loading: "Loading",
-    retry: "Retry",
-    retryLabel: "Retry loading product revenue",
-    popularProducts: "Popular products",
-    viewProducts: "View products",
-    previousProduct: "Previous product",
-    nextProduct: "Next product",
-    productsEmpty: "No active paid products are available.",
-    productsError: "Could not load the products.",
+    customerService: "Customer service",
+    bannerLabel: "Axiom banner",
+    announcement: "Axiom announcements will appear here after publication.",
+    featureTitle: "Axiom Group",
+    featurePending: "Presentation to be completed.",
+    profileTitle: "Company profile",
+    profilePending: "Approved Axiom company copy will be added here.",
+    contentPending: "Content pending",
+    videoTitle: "Platform presentation",
+    videoPending: "The presentation video will appear here after upload.",
+    videoError: "This video cannot be played on this device.",
+    communityTitle: "Axiom community",
+    communityPending: "Approved public community information will be added here.",
+    communityAction: "View my team",
+    informationTitle: "Official information",
+    informationPending: "Verified contact details and documents will be added here.",
+    checkinTitle: "Daily check-in",
   },
   ar: {
-    chat: "خدمة العملاء",
-    bannerLabel: "لافتة الصفحة الرئيسية",
-    depositBalance: "رصيد الإيداع",
-    withdrawalBalance: "رصيد السحب",
-    productRevenue: "أرباح المنتجات",
-    recharge: "إيداع",
-    withdraw: "سحب",
-    team: "الفريق",
-    proofs: "إثباتات",
-    checkinTitle: "تسجيل الحضور",
-    loading: "جارٍ التحميل",
-    retry: "إعادة المحاولة",
-    retryLabel: "إعادة تحميل أرباح المنتجات",
-    popularProducts: "المنتجات الشائعة",
-    viewProducts: "عرض المنتجات",
-    previousProduct: "المنتج السابق",
-    nextProduct: "المنتج التالي",
-    productsEmpty: "لا توجد منتجات مدفوعة نشطة متاحة.",
-    productsError: "تعذر تحميل المنتجات.",
+    customerService: "خدمة العملاء",
+    bannerLabel: "لافتة أكسيوم",
+    announcement: "ستظهر إعلانات أكسيوم هنا بعد نشرها.",
+    featureTitle: "مجموعة أكسيوم",
+    featurePending: "العرض قيد الإعداد.",
+    profileTitle: "نبذة عن الشركة",
+    profilePending: "ستُضاف المعلومات الرسمية عن أكسيوم هنا بعد اعتمادها.",
+    contentPending: "المحتوى قيد الإعداد",
+    videoTitle: "عرض المنصة",
+    videoPending: "سيظهر فيديو العرض هنا بعد رفعه.",
+    videoError: "تعذّر تشغيل هذا الفيديو على هذا الجهاز.",
+    communityTitle: "مجتمع أكسيوم",
+    communityPending: "ستُضاف معلومات المجتمع العامة بعد اعتمادها.",
+    communityAction: "عرض فريقي",
+    informationTitle: "المعلومات الرسمية",
+    informationPending: "ستُضاف بيانات الاتصال والوثائق المعتمدة هنا.",
+    checkinTitle: "تسجيل الحضور اليومي",
   },
   zh: {
-    chat: "客户服务",
-    bannerLabel: "首页横幅",
-    depositBalance: "充值余额",
-    withdrawalBalance: "提现余额",
-    productRevenue: "产品收益",
-    recharge: "充值",
-    withdraw: "提现",
-    team: "团队",
-    proofs: "凭证",
+    customerService: "客户服务",
+    bannerLabel: "Axiom 横幅",
+    announcement: "Axiom 公告将在发布后显示在这里。",
+    featureTitle: "Axiom Group",
+    featurePending: "介绍内容待补充。",
+    profileTitle: "企业介绍",
+    profilePending: "经确认的 Axiom 企业介绍将在此处发布。",
+    contentPending: "内容待补充",
+    videoTitle: "平台介绍",
+    videoPending: "介绍视频上传后将在此处播放。",
+    videoError: "此设备无法播放该视频。",
+    communityTitle: "Axiom 社区",
+    communityPending: "经确认的社区公开信息将在此处发布。",
+    communityAction: "查看我的团队",
+    informationTitle: "官方信息",
+    informationPending: "经核实的联系方式和文件将在此处发布。",
     checkinTitle: "每日签到",
-    loading: "加载中",
-    retry: "重试",
-    retryLabel: "重新加载产品收益",
-    popularProducts: "热门产品",
-    viewProducts: "查看产品",
-    previousProduct: "上一个产品",
-    nextProduct: "下一个产品",
-    productsEmpty: "暂无启用的付费产品。",
-    productsError: "无法加载产品。",
   },
 };
 
-const FALLBACK_BANNERS = HOME_BANNER_DEFAULT_IMAGES;
-const AMOUNT_FORMAT = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const QUICK_ACTIONS: {
-  id: "recharge" | "withdraw" | "team" | "proofs";
-  Icon: LucideIcon;
-  href: string;
-}[] = [
-  { id: "recharge", Icon: WalletCards, href: "/deposit" },
-  { id: "withdraw", Icon: ArrowDownToLine, href: "/withdrawal" },
-  { id: "team", Icon: UsersRound, href: "/team" },
-  { id: "proofs", Icon: FileCheck2, href: "/withdrawal-proofs" },
-];
-
-function formatMoney(value: unknown) {
-  const amount = Number(value);
-  return AMOUNT_FORMAT.format(Number.isFinite(amount) ? amount : 0);
-}
-
-function parseProductIds(value?: string) {
-  if (!value) return [];
-  try {
-    const parsed: unknown = JSON.parse(value);
-    if (!Array.isArray(parsed)) return [];
-    const productIds = parsed
-      .map((id) => Number(id))
-      .filter((id) => Number.isSafeInteger(id) && id > 0);
-    return productIds.filter((id, index) => productIds.indexOf(id) === index);
-  } catch {
-    return [];
-  }
-}
+const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
 
 function HomePage() {
-  const { user } = useAuth();
   const [, navigate] = useLocation();
   const { lang } = useI18n();
   const copy = COPY[lang];
-  const popularProductsRef = useRef<HTMLDivElement>(null);
-  const popularProductsPointerInsideRef = useRef(false);
-  const popularProductsFocusInsideRef = useRef(false);
-  const popularProductsManualPauseUntilRef = useRef(0);
-
-  const { data: settings = {}, isLoading: isSettingsLoading } = useQuery<Record<string, string>>({
+  const [videoError, setVideoError] = useState(false);
+  const { data: settings = {} } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
-  });
-  const {
-    data: catalogProducts = [],
-    isLoading: isProductsLoading,
-    isError: isProductsError,
-    refetch: refetchProducts,
-  } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
-    staleTime: 60_000,
-  });
-  const {
-    data: incomeSummary,
-    isLoading: isIncomeLoading,
-    isError: isIncomeError,
-    refetch: refetchIncome,
-  } = useQuery<IncomeSummary>({
-    queryKey: ["/api/user/income-summary"],
   });
 
   const bannerImages = useMemo(
-    () => parseBannerImages(settings.banner1Images, FALLBACK_BANNERS),
-    [settings.banner1Images],
+    () => parseBannerImages(settings.axiomHomeBannerImages, HOME_BANNER_DEFAULT_IMAGES),
+    [settings.axiomHomeBannerImages],
   );
-  const selectedPopularIds = useMemo(
-    () => parseProductIds(settings.specialProductIds),
-    [settings.specialProductIds],
-  );
-  const popularProducts = useMemo(() => {
-    const productsById = new Map(catalogProducts.map((product) => [product.id, product]));
-    if (selectedPopularIds.length > 0) {
-      return selectedPopularIds
-        .map((id) => productsById.get(id))
-        .filter((product): product is Product => Boolean(product && product.isActive && !product.isFree))
-        .slice(0, 4);
-    }
-    return catalogProducts
-      .filter((product) => product.isActive && !product.isFree)
-      .slice()
-      .sort((left, right) => left.sortOrder - right.sortOrder)
-      .slice(0, 4);
-  }, [catalogProducts, selectedPopularIds]);
-  const isAuthenticated = Boolean(user);
+  const configuredVideoUrl = settings.homePresentationVideoUrl || "";
+  const videoUrl = SAFE_HOME_VIDEO_URL.test(configuredVideoUrl) ? configuredVideoUrl : "";
 
   useEffect(() => {
-    const track = popularProductsRef.current;
-    if (!isAuthenticated || !track || popularProducts.length < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const intervalId = window.setInterval(() => {
-      if (
-        document.visibilityState !== "visible"
-        || popularProductsPointerInsideRef.current
-        || popularProductsFocusInsideRef.current
-        || Date.now() < popularProductsManualPauseUntilRef.current
-      ) {
-        return;
-      }
-
-      const trackBounds = track.getBoundingClientRect();
-      if (trackBounds.width === 0 || trackBounds.bottom <= 0 || trackBounds.top >= window.innerHeight) return;
-
-      const cards = Array.from(track.querySelectorAll<HTMLElement>(".diamant-invest-product-card"));
-      if (cards.length < 2) return;
-
-      const isRtl = lang === "ar";
-      let currentIndex = 0;
-      let closestDistance = Number.POSITIVE_INFINITY;
-      cards.forEach((card, index) => {
-        const cardBounds = card.getBoundingClientRect();
-        const distance = Math.abs(isRtl
-          ? cardBounds.right - trackBounds.right
-          : cardBounds.left - trackBounds.left);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          currentIndex = index;
-        }
-      });
-
-      cards[(currentIndex + 1) % cards.length].scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "start",
-      });
-    }, 4500);
-
-    return () => window.clearInterval(intervalId);
-  }, [isAuthenticated, lang, popularProducts.length]);
-
-  if (!user) return null;
-
-  function scrollPopularProducts(direction: -1 | 1) {
-    const track = popularProductsRef.current;
-    if (!track) return;
-    popularProductsManualPauseUntilRef.current = Date.now() + 5000;
-    const rtlFactor = lang === "ar" ? -1 : 1;
-    track.scrollBy({
-      left: direction * rtlFactor * Math.max(220, track.clientWidth * 0.78),
-      behavior: "smooth",
-    });
-  }
-
-  const accountCurrency = "USDT";
-  const depositBalance = user.balanceUsdt;
-  const earningsBalance = user.totalEarningsUsdt;
-  const displayedProductIncome = incomeSummary?.productEarningsUsdt;
-  const balances = [
-    { id: "deposit", label: copy.depositBalance, value: depositBalance },
-    { id: "withdrawal", label: copy.withdrawalBalance, value: earningsBalance },
-  ];
+    setVideoError(false);
+  }, [videoUrl]);
 
   return (
-    <main className="ielp-home-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
-      <div className="ielp-home-shell">
-        <header className="ielp-home-header">
-          <a className="ielp-home-brand" href="#/" aria-label="Axiom accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
-            <DiamantBrand variant="on-dark" markSize={36} className="diamant-home-brand" />
+    <main
+      className="ielp-home-page axiom-home-page"
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      data-testid="axiom-home-page"
+    >
+      <div className="ielp-home-shell axiom-home-shell">
+        <header className="ielp-home-header axiom-home-header">
+          <a
+            className="axiom-home-brand"
+            href="/"
+            aria-label="Axiom Group"
+            onClick={(event) => {
+              event.preventDefault();
+              navigate("/");
+            }}
+          >
+            <img src={axiomGroupLogo} alt="Axiom Group" />
           </a>
-          <div className="ielp-home-header__actions">
+          <div className="ielp-home-header__actions axiom-home-header__actions">
             <LanguagePicker variant="home" />
             <button
-              className="ielp-home-chat-top"
+              className="ielp-home-chat-top axiom-home-chat-top"
               type="button"
               onClick={() => navigate("/service")}
-              aria-label={copy.chat}
+              aria-label={copy.customerService}
               data-testid="button-home-chat"
             >
-              <MessageSquare size={21} fill="white" strokeWidth={1.8} aria-hidden="true" />
+              <CircleHelp size={21} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         </header>
 
-        <div className="ielp-home-content ielp-home-refresh">
-          <section className="ielp-home-refresh__carousel" aria-label={copy.bannerLabel}>
-            <BannerCarousel images={bannerImages} height={238} autoPlayMs={4200} rounded />
+        <div className="axiom-home-content">
+          <section className="axiom-home-banner" aria-label={copy.bannerLabel}>
+            <BannerCarousel images={bannerImages} height={202} autoPlayMs={4200} rounded />
           </section>
 
-          <section className="ielp-home-refresh__account" aria-label={copy.depositBalance}>
-            <div className="ielp-home-refresh__balances">
-              {balances.map(({ id, label, value }) => (
-                <div className="ielp-home-refresh__balance" key={id}>
-                  <span className="ielp-home-refresh__balance-label">{label}</span>
-                  <strong><small>{accountCurrency}</small> {formatMoney(value)}</strong>
-                </div>
-              ))}
-              <div className="ielp-home-refresh__balance">
-                <span className="ielp-home-refresh__balance-label">{copy.productRevenue}</span>
-                {isIncomeLoading ? (
-                  <span className="ielp-home-refresh__amount-skeleton" role="status" aria-label={copy.loading} />
-                ) : isIncomeError ? (
-                  <button
-                    className="ielp-home-refresh__retry"
-                    type="button"
-                    onClick={() => void refetchIncome()}
-                    aria-label={copy.retryLabel}
-                  >
-                    {copy.retry}
-                  </button>
-                ) : (
-                  <strong><small>{accountCurrency}</small> {formatMoney(displayedProductIncome)}</strong>
-                )}
-              </div>
+          <div className="axiom-home-announcement" aria-label={copy.announcement}>
+            <Megaphone size={18} aria-hidden="true" />
+            <span>{copy.announcement}</span>
+          </div>
+
+          <section className="axiom-home-feature" aria-labelledby="axiom-home-feature-title">
+            <div className="axiom-home-feature__copy">
+              <span className="axiom-home-eyebrow">AXIOM GROUP</span>
+              <h1 id="axiom-home-feature-title">{copy.featureTitle}</h1>
+              <p>{copy.featurePending}</p>
             </div>
-            <div className="ielp-home-refresh__actions">
-              {QUICK_ACTIONS.map(({ id, Icon, href }) => (
-                <button
-                  className="ielp-home-refresh__action"
-                  type="button"
-                  key={id}
-                  onClick={() => navigate(href)}
-                  data-testid={`home-action-${id}`}
-                >
-                  <span className="ielp-home-refresh__action-icon"><Icon size={25} strokeWidth={2} aria-hidden="true" /></span>
-                  <span>{copy[id]}</span>
-                </button>
-              ))}
-            </div>
+            <img
+              className="axiom-home-feature__image"
+              src={homeFeatureImage}
+              alt=""
+              aria-hidden="true"
+            />
           </section>
 
-          <section className="ielp-home-popular" aria-labelledby="ielp-home-popular-title">
-            <div className="ielp-home-section-heading">
-              <h2 id="ielp-home-popular-title">{copy.popularProducts}</h2>
-              <div className="ielp-home-popular__controls">
-                <button
-                  type="button"
-                  aria-label={copy.previousProduct}
-                  title={copy.previousProduct}
-                  onClick={() => scrollPopularProducts(-1)}
-                  disabled={popularProducts.length < 2}
-                >
-                  <ChevronLeft size={18} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={copy.nextProduct}
-                  title={copy.nextProduct}
-                  onClick={() => scrollPopularProducts(1)}
-                  disabled={popularProducts.length < 2}
-                >
-                  <ChevronRight size={18} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
+          <section className="axiom-home-profile" aria-labelledby="axiom-home-profile-title">
+            <div className="axiom-home-section-label">{copy.profileTitle}</div>
+            <h2 id="axiom-home-profile-title">Axiom Group</h2>
+            <p>{copy.profilePending}</p>
+            <span className="axiom-home-pending">{copy.contentPending}</span>
+          </section>
 
-            {isSettingsLoading || isProductsLoading ? (
-              <p className="ielp-home-popular__message" role="status">{copy.loading}</p>
-            ) : isProductsError ? (
-              <div className="ielp-home-popular__message">
-                <span>{copy.productsError}</span>
-                <button type="button" onClick={() => void refetchProducts()}>{copy.retry}</button>
-              </div>
-            ) : popularProducts.length === 0 ? (
-              <p className="ielp-home-popular__message">{copy.productsEmpty}</p>
+          <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">
+            <h2 id="axiom-home-video-title">{copy.videoTitle}</h2>
+            {videoUrl && !videoError ? (
+              <video
+                key={videoUrl}
+                className="axiom-home-video__player"
+                controls
+                playsInline
+                preload="metadata"
+                poster={homeFeatureImage}
+                aria-label={copy.videoTitle}
+                onError={() => setVideoError(true)}
+              >
+                <source
+                  src={videoUrl}
+                  type={videoUrl.endsWith(".webm") ? "video/webm" : "video/mp4"}
+                />
+              </video>
             ) : (
               <div
-                className="ielp-home-popular__track"
-                ref={popularProductsRef}
-                dir={lang === "ar" ? "rtl" : "ltr"}
-                role="region"
-                aria-label={copy.popularProducts}
-                tabIndex={0}
-                onPointerDown={() => {
-                  popularProductsManualPauseUntilRef.current = Date.now() + 5000;
-                }}
-                onPointerEnter={() => { popularProductsPointerInsideRef.current = true; }}
-                onPointerLeave={() => { popularProductsPointerInsideRef.current = false; }}
-                onFocusCapture={() => { popularProductsFocusInsideRef.current = true; }}
-                onBlurCapture={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-                    popularProductsFocusInsideRef.current = false;
-                  }
-                }}
+                className="axiom-home-video__empty"
+                role={videoError ? "alert" : "status"}
+                style={{ backgroundImage: `linear-gradient(rgba(5, 12, 23, .68), rgba(5, 12, 23, .78)), url("${homeFeatureImage}")` }}
               >
-                {popularProducts.map((product) => {
-                  const displayName = rebrandText(product.name);
-                  const openProducts = () => navigate("/invest");
-                  return (
-                    <ProductCatalogCard
-                      key={product.id}
-                      product={product}
-                      displayName={displayName}
-                      labels={PRODUCT_CARD_COPY[lang]}
-                      actionLabel={copy.viewProducts}
-                      actionAriaLabel={`${displayName} — ${copy.viewProducts}`}
-                      onAction={openProducts}
-                      onCardClick={openProducts}
-                      rootTestId={`home-popular-product-${product.id}`}
-                    />
-                  );
-                })}
+                <span className="axiom-home-video__play" aria-hidden="true">
+                  <Play size={19} fill="currentColor" />
+                </span>
+                <span>{videoError ? copy.videoError : copy.videoPending}</span>
               </div>
             )}
           </section>
 
+          <section className="axiom-home-community" aria-labelledby="axiom-home-community-title">
+            <h2 id="axiom-home-community-title">{copy.communityTitle}</h2>
+            <p className="axiom-home-community__intro">{copy.communityPending}</p>
+            <div className="axiom-home-community__list">
+              {[0, 1, 2].map((item) => (
+                <div className="axiom-home-community__row" key={item}>
+                  <span className="axiom-home-community__icon" aria-hidden="true">
+                    <CircleUserRound size={19} />
+                  </span>
+                  <span className="axiom-home-community__line" aria-hidden="true" />
+                  <span className="axiom-home-community__pending">{copy.contentPending}</span>
+                </div>
+              ))}
+            </div>
+            <button
+              className="axiom-home-community__action"
+              type="button"
+              onClick={() => navigate("/team")}
+            >
+              {copy.communityAction}
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </section>
+
+          <section className="axiom-home-information" aria-labelledby="axiom-home-information-title">
+            <h2 id="axiom-home-information-title">{copy.informationTitle}</h2>
+            <div className="axiom-home-information__card">
+              <FileText size={19} aria-hidden="true" />
+              <p>{copy.informationPending}</p>
+            </div>
+            <div className="axiom-home-footer">
+              <img src={axiomGroupLogo} alt="" aria-hidden="true" />
+              <span>Axiom Group</span>
+            </div>
+          </section>
         </div>
       </div>
 
       <FloatingSupport placement="home" />
       <FloatingWheel bottomOffset={84} />
       <FloatingCheckin label={copy.checkinTitle} bottomOffset={24} />
-      <HomeAnnouncementModal />
     </main>
   );
 }

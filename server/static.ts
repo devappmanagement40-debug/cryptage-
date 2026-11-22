@@ -39,6 +39,17 @@ export function serveStatic(app: Express) {
 
   // Product images uploaded from the admin panel must survive a rebuild,
   // which recreates dist/public on every production build.
+  const homeVideoPath = path.resolve(process.cwd(), "uploads", "home-videos");
+  app.use(
+    "/uploads/home-videos",
+    express.static(homeVideoPath, {
+      setHeaders: (response) => {
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      },
+    }),
+  );
+
   const uploadsPath = path.resolve(process.cwd(), "client", "public", "uploads");
   app.use(
     "/uploads",

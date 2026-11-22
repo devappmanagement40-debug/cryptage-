@@ -184,11 +184,11 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function AppLayout({ children, home = false, productListScroll = false }: { children: React.ReactNode; home?: boolean; productListScroll?: boolean }) {
+function AppLayout({ children, home = false, homeVariant = false, productListScroll = false }: { children: React.ReactNode; home?: boolean; homeVariant?: boolean; productListScroll?: boolean }) {
   return (
     <div className={`app-shell min-h-screen ${home ? "ielp-home-app-shell" : "bg-background pb-2"} ${productListScroll ? "diamant-invest-app-shell" : ""}`}>
       {children}
-      <BottomNav home={home} />
+      <BottomNav home={home} homeVariant={homeVariant} />
     </div>
   );
 }
@@ -254,7 +254,7 @@ function RouterComponent() {
         </Route>
         <Route path="/">
           <ProtectedRoute>
-            <AppLayout home>
+            <AppLayout home homeVariant>
               <HomePage />
             </AppLayout>
           </ProtectedRoute>

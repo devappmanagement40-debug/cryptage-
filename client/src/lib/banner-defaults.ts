@@ -1,4 +1,7 @@
-export const HOME_BANNER_DEFAULT_IMAGES: string[] = ["/axiom-group-favicon-192.png"];
+import homeBanner from "@assets/generated_images/axiom-home-banner.jpg";
+import homeFeature from "@assets/generated_images/axiom-home-feature.jpg";
+
+export const HOME_BANNER_DEFAULT_IMAGES: string[] = [homeBanner, homeFeature];
 
 export const ACCOUNT_BANNER_DEFAULT_POSTERS: {
   id: string;

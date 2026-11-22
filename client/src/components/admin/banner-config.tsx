@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Loader2, Save, Trash2, Image as ImageIcon, Star, CheckCircle2, Pencil } from "lucide-react";
 import ImageUploader from "@/components/admin/image-uploader";
+import AdminHomeVideoConfig from "@/components/admin/home-video-config";
 import type { Product } from "@shared/schema";
 import {
   ACCOUNT_BANNER_DEFAULT_IMAGES,
@@ -95,7 +96,7 @@ function BannerSlotEditor({
   defaultImages,
 }: {
   label: string;
-  settingKey: "banner1Images" | "accountBannerImages";
+  settingKey: "axiomHomeBannerImages" | "accountBannerImages";
   defaultImages: readonly string[];
 }) {
   const { toast } = useToast();
@@ -309,12 +310,13 @@ export default function AdminBannerConfig() {
       <div>
         <h2 className="text-lg font-bold">Bannières & Produits populaires</h2>
         <p className="text-sm text-muted-foreground">
-          Gérez séparément les images de la page d’accueil et de la page « Moi », puis choisissez les produits populaires.
+          Gérez les visuels de la page d’accueil, ajoutez la vidéo de présentation et réglez la bannière de la page « Moi ».
         </p>
       </div>
+      <AdminHomeVideoConfig />
       <BannerSlotEditor
         label="Bannière de la page d’accueil"
-        settingKey="banner1Images"
+        settingKey="axiomHomeBannerImages"
         defaultImages={HOME_BANNER_DEFAULT_IMAGES}
       />
       <BannerSlotEditor

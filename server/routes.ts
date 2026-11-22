@@ -38,6 +38,7 @@ import path from "path";
 import fs from "fs";
 import crypto from "crypto";
 import { getSafeRasterImageExtension } from "./public-image-validation";
+import { getSafeHomeVideoExtension } from "./home-video-validation";
 import { isSecureShareLink } from "./share-report-validation";
 import { supportChatEditMessageSchema, supportChatMessageSchema } from "./support-chat-validation";
 import { hasAdminPanelAccess, hasSupportInboxAccess } from "./authorization";
@@ -5560,6 +5561,10 @@ export async function registerRoutes(
   }
   const supportChatUploadsDir = path.join(process.cwd(), "uploads", "support-chat");
   if (!fs.existsSync(supportChatUploadsDir)) fs.mkdirSync(supportChatUploadsDir, { recursive: true });
+  const homeVideoUploadsDir = path.join(process.cwd(), "uploads", "home-videos");
+  const homeVideoStagingDir = path.join(process.cwd(), "uploads", "home-video-staging");
+  if (!fs.existsSync(homeVideoUploadsDir)) fs.mkdirSync(homeVideoUploadsDir, { recursive: true });
+  if (!fs.existsSync(homeVideoStagingDir)) fs.mkdirSync(homeVideoStagingDir, { recursive: true });
 
   const adminUploadLimits = {
     fileSize: 10 * 1024 * 1024,
@@ -5614,6 +5619,107 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Impossible de traiter l’image" });
       }
     });
+  });
+
+  const homeVideoUpload = multer({
+    storage: multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, homeVideoStagingDir),
+      filename: (_req, _file, cb) =>
+        cb(null, `home-video-${crypto.randomBytes(16).toString("hex")}.upload`),
+    }),
+    limits: { fileSize: 100 * 1024 * 1024, files: 1, fields: 0, parts: 1 },
+    fileFilter: (_req, file, cb) => {
+      if (file.mimetype === "video/mp4" || file.mimetype === "video/webm") {
+        cb(null, true);
+      } else {
+        cb(new Error("Choisissez une vidéo MP4 ou WebM."));
+      }
+    },
+  });
+
+  const removeStoredHomeVideo = async (url: string | null | undefined) => {
+    const match = /^\/uploads\/home-videos\/(home-video-[a-f0-9]{32}\.(?:mp4|webm))$/.exec(url || "");
+    if (!match) return;
+    await fs.promises.unlink(path.join(homeVideoUploadsDir, match[1])).catch(() => undefined);
+  };
+
+  app.post("/api/admin/home-video", requireAdmin, requireSameOrigin, (req: Request, res: Response) => {
+    homeVideoUpload.single("file")(req, res, async (error: any) => {
+      if (error) {
+        if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => undefined);
+        const tooLarge = error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE";
+        return res.status(tooLarge ? 413 : 400).json({
+          message: tooLarge ? "La vidéo dépasse la limite de 100 Mo." : error.message || "Impossible de recevoir la vidéo.",
+        });
+      }
+      if (!req.file) return res.status(400).json({ message: "Aucune vidéo reçue." });
+
+      let destination: string | undefined;
+      try {
+        const handle = await fs.promises.open(req.file.path, "r");
+        const header = Buffer.alloc(16);
+        let bytesRead = 0;
+        try {
+          ({ bytesRead } = await handle.read(header, 0, header.length, 0));
+        } finally {
+          await handle.close();
+        }
+
+        const extension = getSafeHomeVideoExtension(
+          req.file.mimetype,
+          header.subarray(0, bytesRead),
+        );
+        if (!extension) {
+          await fs.promises.unlink(req.file.path).catch(() => undefined);
+          return res.status(400).json({ message: "Le fichier n’est pas une vidéo MP4 ou WebM valide." });
+        }
+
+        const filename = `home-video-${crypto.randomBytes(16).toString("hex")}${extension}`;
+        destination = path.join(homeVideoUploadsDir, filename);
+        await fs.promises.rename(req.file.path, destination);
+
+        const previousUrl = await storage.getSetting("homePresentationVideoUrl");
+        const publicUrl = `/uploads/home-videos/${filename}`;
+        try {
+          await storage.setSetting("homePresentationVideoUrl", publicUrl, req.session.userId);
+        } catch (saveError) {
+          await fs.promises.unlink(destination).catch(() => undefined);
+          throw saveError;
+        }
+
+        await removeStoredHomeVideo(previousUrl);
+        void storage
+          .logAdminAction(req.session.userId!, "update_home_video", null, "Vidéo de présentation remplacée")
+          .catch(() => undefined);
+        return res.status(201).json({ url: publicUrl });
+      } catch (uploadError) {
+        await fs.promises.unlink(req.file.path).catch(() => undefined);
+        if (destination) await fs.promises.unlink(destination).catch(() => undefined);
+        console.error(
+          "[upload] Homepage video processing failed:",
+          uploadError instanceof Error ? uploadError.message : "Unknown error",
+        );
+        return res.status(500).json({ message: "Impossible d’enregistrer la vidéo." });
+      }
+    });
+  });
+
+  app.delete("/api/admin/home-video", requireAdmin, requireSameOrigin, async (req: Request, res: Response) => {
+    try {
+      const currentUrl = await storage.getSetting("homePresentationVideoUrl");
+      await storage.setSetting("homePresentationVideoUrl", "", req.session.userId);
+      await removeStoredHomeVideo(currentUrl);
+      void storage
+        .logAdminAction(req.session.userId!, "delete_home_video", null, "Vidéo de présentation supprimée")
+        .catch(() => undefined);
+      res.json({ success: true });
+    } catch (error) {
+      console.error(
+        "[upload] Homepage video removal failed:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+      res.status(500).json({ message: "Impossible de supprimer la vidéo." });
+    }
   });
 
   const supportChatFileRules: Record<string, { extension: string; type: "image" | "video" | "file" }> = {
