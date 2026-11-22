@@ -35,6 +35,13 @@ const COPY: Record<Lang, {
   back: string;
   depositFallback: string;
   withdrawalFallback: string;
+  filterLabel: string;
+  startDateTime: string;
+  endDateTime: string;
+  applyFilter: string;
+  resetFilter: string;
+  rangeRequired: string;
+  invalidRange: string;
 }> = {
   fr: {
     title: "Dossiers financiers",
@@ -46,6 +53,13 @@ const COPY: Record<Lang, {
     back: "Retour",
     depositFallback: "Dépôt",
     withdrawalFallback: "Retrait",
+    filterLabel: "Filtrer par date et heure",
+    startDateTime: "Date et heure de début",
+    endDateTime: "Date et heure de fin",
+    applyFilter: "Appliquer",
+    resetFilter: "Réinitialiser",
+    rangeRequired: "Sélectionnez une date et une heure de début et de fin.",
+    invalidRange: "La fin doit être après le début.",
   },
   en: {
     title: "Financial records",
@@ -57,6 +71,13 @@ const COPY: Record<Lang, {
     back: "Back",
     depositFallback: "Deposit",
     withdrawalFallback: "Withdrawal",
+    filterLabel: "Filter by date and time",
+    startDateTime: "Start date and time",
+    endDateTime: "End date and time",
+    applyFilter: "Apply",
+    resetFilter: "Reset",
+    rangeRequired: "Select both a start and end date and time.",
+    invalidRange: "The end must be after the start.",
   },
   ar: {
     title: "السجلات المالية",
@@ -68,6 +89,13 @@ const COPY: Record<Lang, {
     back: "رجوع",
     depositFallback: "إيداع",
     withdrawalFallback: "سحب",
+    filterLabel: "التصفية حسب التاريخ والوقت",
+    startDateTime: "تاريخ ووقت البداية",
+    endDateTime: "تاريخ ووقت النهاية",
+    applyFilter: "تطبيق",
+    resetFilter: "إعادة تعيين",
+    rangeRequired: "اختر تاريخ ووقت البداية والنهاية.",
+    invalidRange: "يجب أن يكون وقت النهاية بعد وقت البداية.",
   },
   zh: {
     title: "财务记录",
@@ -79,6 +107,13 @@ const COPY: Record<Lang, {
     back: "返回",
     depositFallback: "存款",
     withdrawalFallback: "提现",
+    filterLabel: "按日期和时间筛选",
+    startDateTime: "开始日期和时间",
+    endDateTime: "结束日期和时间",
+    applyFilter: "应用",
+    resetFilter: "重置",
+    rangeRequired: "请选择开始和结束日期及时间。",
+    invalidRange: "结束时间必须晚于开始时间。",
   },
 };
 
@@ -145,14 +180,49 @@ export default function HistoryPage() {
   const [, navigate] = useLocation();
   const copy = COPY[lang];
   const [activeTab, setActiveTab] = useState<ReceiptKind>("deposit");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filterStart, setFilterStart] = useState("");
+  const [filterEnd, setFilterEnd] = useState("");
+  const [appliedRange, setAppliedRange] = useState<{ start: string; end: string } | null>(null);
+  const [filterError, setFilterError] = useState("");
   const { data: items = [], isLoading, isError, refetch } = useQuery<HistoryItem[]>({
     queryKey: ["/api/history/all"],
     staleTime: 0,
     refetchOnMount: true,
   });
 
-  const visibleItems = items
-    .filter((item) => item.category === activeTab && isUsdtRecord(item));
+  const visibleItems = items.filter((item) => {
+    if (item.category !== activeTab || !isUsdtRecord(item)) return false;
+    if (!appliedRange) return true;
+    const createdAt = new Date(item.createdAt).getTime();
+    const start = new Date(appliedRange.start).getTime();
+    const end = new Date(appliedRange.end).getTime();
+    return Number.isFinite(createdAt) && createdAt >= start && createdAt <= end;
+  });
+
+  const applyDateRange = () => {
+    if (!filterStart || !filterEnd) {
+      setFilterError(copy.rangeRequired);
+      return;
+    }
+    const start = new Date(filterStart).getTime();
+    const end = new Date(filterEnd).getTime();
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+      setFilterError(copy.invalidRange);
+      return;
+    }
+    setAppliedRange({ start: filterStart, end: filterEnd });
+    setFilterError("");
+    setFilterOpen(false);
+  };
+
+  const resetDateRange = () => {
+    setFilterStart("");
+    setFilterEnd("");
+    setAppliedRange(null);
+    setFilterError("");
+    setFilterOpen(false);
+  };
 
   return (
     <main className="financial-history-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
@@ -191,9 +261,67 @@ export default function HistoryPage() {
               {copy.withdrawal}
             </button>
           </div>
-          <div className="financial-history-filter" aria-hidden="true">
-            <Filter size={14} strokeWidth={2.5} />
+          <div className="financial-history-filter">
+            <button
+              type="button"
+              className={`financial-history-filter__trigger${appliedRange ? " financial-history-filter__trigger--active" : ""}`}
+              aria-label={copy.filterLabel}
+              aria-expanded={filterOpen}
+              aria-controls="financial-date-range-filter"
+              onClick={() => {
+                setFilterOpen((open) => !open);
+                setFilterError("");
+              }}
+              data-testid="button-financial-history-filter"
+            >
+              <Filter size={14} strokeWidth={2.5} aria-hidden="true" />
+            </button>
           </div>
+          {filterOpen && (
+            <div
+              className="financial-date-filter"
+              id="financial-date-range-filter"
+              role="group"
+              aria-label={copy.filterLabel}
+              data-testid="financial-date-range-filter"
+            >
+              <label htmlFor="financial-history-start">{copy.startDateTime}</label>
+              <input
+                id="financial-history-start"
+                type="datetime-local"
+                step="60"
+                value={filterStart}
+                max={filterEnd || undefined}
+                onChange={(event) => {
+                  setFilterStart(event.target.value);
+                  setFilterError("");
+                }}
+                data-testid="input-financial-history-start"
+              />
+              <label htmlFor="financial-history-end">{copy.endDateTime}</label>
+              <input
+                id="financial-history-end"
+                type="datetime-local"
+                step="60"
+                value={filterEnd}
+                min={filterStart || undefined}
+                onChange={(event) => {
+                  setFilterEnd(event.target.value);
+                  setFilterError("");
+                }}
+                data-testid="input-financial-history-end"
+              />
+              {filterError && <p className="financial-date-filter__error" role="alert">{filterError}</p>}
+              <div className="financial-date-filter__actions">
+                <button type="button" onClick={applyDateRange} data-testid="button-apply-financial-filter">
+                  {copy.applyFilter}
+                </button>
+                <button type="button" onClick={resetDateRange} data-testid="button-reset-financial-filter">
+                  {copy.resetFilter}
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="financial-history-content" role="tabpanel" aria-live="polite">
             {isLoading ? (

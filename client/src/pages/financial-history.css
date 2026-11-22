@@ -75,6 +75,7 @@ body.ielp-route-theme main.financial-history-page {
 }
 
 .financial-history-panel {
+  position: relative;
   display: flex;
   min-height: 438px;
   flex-direction: column;
@@ -134,6 +135,104 @@ body.ielp-route-theme main.financial-history-page {
   justify-content: flex-end;
   padding-right: 17px;
   color: #f4f5f8;
+}
+
+.financial-history-filter__trigger {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: #f4f5f8;
+  background: transparent;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.financial-history-filter__trigger:active,
+.financial-history-filter__trigger--active {
+  color: var(--financial-accent);
+}
+
+.financial-history-filter__trigger:focus-visible,
+.financial-date-filter button:focus-visible,
+.financial-date-filter input:focus-visible {
+  outline: 2px solid var(--financial-accent);
+  outline-offset: 2px;
+}
+
+.financial-date-filter {
+  position: absolute;
+  top: 100px;
+  right: 14px;
+  z-index: 5;
+  display: flex;
+  width: min(310px, calc(100% - 28px));
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid rgba(168, 207, 63, .7);
+  border-radius: 9px;
+  color: #f3f4f7;
+  background: #191c27;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+}
+
+.financial-date-filter label {
+  margin-top: 2px;
+  color: #d3d5dc;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.financial-date-filter input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 9px;
+  border: 1px solid #626777;
+  border-radius: 5px;
+  color: #f5f6fa;
+  color-scheme: dark;
+  background: #25293a;
+  font: inherit;
+  font-size: 13px;
+}
+
+.financial-date-filter__error {
+  margin: 1px 0 0;
+  color: #ff7777;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.financial-date-filter__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.financial-date-filter__actions button {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #111522;
+  background: var(--financial-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.financial-date-filter__actions button + button {
+  border-color: #636878;
+  color: #f3f4f7;
+  background: #25293a;
 }
 
 .financial-history-content {

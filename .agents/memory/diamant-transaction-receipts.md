@@ -11,8 +11,8 @@ description: Scope, palette, and status rules for DIAMANT deposit and withdrawal
 
 ## Compact financial-record list
 
-On the member's Financial records page, show each deposit or withdrawal as a compact row with only its label, date/time, and signed USDT amount. Deposits use a leading plus sign and Axiom green; withdrawals use a leading minus sign and red. Do not show receipt details, fee breakdowns, references, or status cards in this list.
+On the member's Financial records page, show each deposit or withdrawal as a compact row with only its label, date/time, and signed USDT amount. Deposits use a leading plus sign and Axiom green; withdrawals use a leading minus sign and red. Do not show receipt details, fee breakdowns, references, or status cards in this list. The filter icon opens start/end date-time fields and filters only the currently selected deposit or withdrawal tab.
 
-**Why:** On 2026-11-22 the user provided a compact transaction-list reference and explicitly asked to remove the detailed fields, show deposits as positive green amounts, and withdrawals as negative red amounts.
+**Why:** On 2026-11-22 the user provided a compact transaction-list reference and explicitly asked to remove the detailed fields, show deposits as positive green amounts, withdrawals as negative red amounts, and filter the active tab by a selected start and end date/time.
 
-**How to apply:** Keep the detailed receipt components for the separate deposit/withdrawal receipt screens and modals, but use this compact format only in Financial records. Keep the Base account tab mapped to deposits and the Withdrawal account tab mapped to withdrawals.
+**How to apply:** Keep the detailed receipt components for the separate deposit/withdrawal receipt screens and modals, but use this compact format only in Financial records. Keep the Base account tab mapped to deposits and the Withdrawal account tab mapped to withdrawals. Never combine the two categories when filtering.
