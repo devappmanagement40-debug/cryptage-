@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   ChevronRight,
   Copy,
-  BatteryCharging,
+  Star,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -381,7 +381,7 @@ export default function AccountPage() {
               <div className="ielp-account-grade-row">
                 <span>{copy.grade}</span>
                 <strong>{currentVip.label}</strong>
-                <BatteryCharging size={18} strokeWidth={2.5} aria-hidden="true" />
+                <Star size={18} strokeWidth={2.5} aria-hidden="true" />
               </div>
             </div>
           </section>
