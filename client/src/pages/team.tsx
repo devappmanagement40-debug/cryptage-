@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { CalendarDays, MessageSquare, Send, UsersRound } from "lucide-react";
+import { Award, CalendarDays, Copy, MessageSquare, Send, UsersRound } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import { buildInvitationUrl } from "@/lib/opaque-routes";
 import { LanguagePicker } from "@/components/language-picker";
-import { DiamantBrand } from "@/components/diamant-brand";
 import { FloatingSupport } from "@/components/floating-support";
+import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
 import "./team.css";
 
 interface TeamStats {
@@ -27,7 +27,6 @@ interface TeamStats {
 }
 
 const COPY: Record<Lang, {
-  commissionDetails: string;
   invitationCode: string;
   sharePrompt: string;
   copy: string;
@@ -37,20 +36,20 @@ const COPY: Record<Lang, {
   share: string;
   chooseDate: string;
   clearDate: string;
+  selectionPeriod: string;
   teamSize: string;
-  commissions: string;
   deposits: string;
   withdrawals: string;
+  newMembers: string;
+  rechargedMembers: string;
   count: string;
-  valid: string;
+  levelRevenue: string;
   details: string;
-  levelBonus: string;
   referralRates: string;
   level: string;
   statsUnavailable: string;
 }> = {
   fr: {
-    commissionDetails: "Détails de la commission »»»",
     invitationCode: "Code d'invitation :",
     sharePrompt: "Partagez votre lien et gagnez",
     copy: "Copie",
@@ -60,20 +59,20 @@ const COPY: Record<Lang, {
     share: "Partager",
     chooseDate: "Choisissez une date",
     clearDate: "Effacer la date",
+    selectionPeriod: "Période de sélection",
     teamSize: "Taille de l'équipe",
-    commissions: "Commissions de référence",
-    deposits: "Dépôts d'équipe",
-    withdrawals: "Retraits d'équipes",
-    count: "Compter",
-    valid: "Valide",
+    deposits: "Recharge d'équipe",
+    withdrawals: "Retraits d'équipe",
+    newMembers: "Nouveaux membres",
+    rechargedMembers: "Membres rechargés",
+    count: "Inscrits / validés",
+    levelRevenue: "Revenu total",
     details: "Détails",
-    levelBonus: "Bonus parrainage",
-    referralRates: "Taux de parrainage",
+    referralRates: "Pourcentage de commission",
     level: "Niveau",
     statsUnavailable: "Impossible de charger les statistiques de l'équipe.",
   },
   en: {
-    commissionDetails: "Commission details »»»",
     invitationCode: "Invitation code:",
     sharePrompt: "Share your link and earn",
     copy: "Copy",
@@ -83,20 +82,20 @@ const COPY: Record<Lang, {
     share: "Share",
     chooseDate: "Choose a date",
     clearDate: "Clear date",
+    selectionPeriod: "Selected period",
     teamSize: "Team size",
-    commissions: "Referral commissions",
     deposits: "Team deposits",
     withdrawals: "Team withdrawals",
-    count: "Count",
-    valid: "Valid",
+    newMembers: "New members",
+    rechargedMembers: "Members who deposited",
+    count: "Registered / valid",
+    levelRevenue: "Total revenue",
     details: "Details",
-    levelBonus: "Referral bonus",
-    referralRates: "Referral rates",
+    referralRates: "Commission percentage",
     level: "Level",
     statsUnavailable: "Could not load team statistics.",
   },
   ar: {
-    commissionDetails: "تفاصيل العمولة »»»",
     invitationCode: "رمز الدعوة:",
     sharePrompt: "شارك رابطك واكسب",
     copy: "نسخ",
@@ -106,20 +105,20 @@ const COPY: Record<Lang, {
     share: "مشاركة",
     chooseDate: "اختر تاريخًا",
     clearDate: "مسح التاريخ",
+    selectionPeriod: "الفترة المحددة",
     teamSize: "حجم الفريق",
-    commissions: "عمولات الإحالة",
     deposits: "إيداعات الفريق",
     withdrawals: "سحوبات الفريق",
-    count: "العدد",
-    valid: "صالح",
+    newMembers: "أعضاء جدد",
+    rechargedMembers: "الأعضاء الذين أودعوا",
+    count: "مسجل / صالح",
+    levelRevenue: "إجمالي الإيرادات",
     details: "التفاصيل",
-    levelBonus: "مكافأة الإحالة",
-    referralRates: "نسب الإحالة",
+    referralRates: "نسبة العمولة",
     level: "المستوى",
     statsUnavailable: "تعذر تحميل إحصاءات الفريق.",
   },
   zh: {
-    commissionDetails: "佣金详情 »»»",
     invitationCode: "邀请码：",
     sharePrompt: "分享链接并赚取奖励",
     copy: "复制",
@@ -129,15 +128,16 @@ const COPY: Record<Lang, {
     share: "分享",
     chooseDate: "选择日期",
     clearDate: "清除日期",
+    selectionPeriod: "所选期间",
     teamSize: "团队规模",
-    commissions: "推荐佣金",
     deposits: "团队充值",
     withdrawals: "团队提现",
-    count: "人数",
-    valid: "有效",
+    newMembers: "新成员",
+    rechargedMembers: "已充值成员",
+    count: "已注册 / 有效",
+    levelRevenue: "总收入",
     details: "详情",
-    levelBonus: "推荐奖励",
-    referralRates: "推荐比例",
+    referralRates: "佣金比例",
     level: "级别",
     statsUnavailable: "无法加载团队统计。",
   },
@@ -184,6 +184,10 @@ export default function TeamPage() {
     queryKey: [statsUrl],
     staleTime: 60_000,
   });
+  const { data: allStats } = useQuery<TeamStats>({
+    queryKey: ["/api/team/stats"],
+    staleTime: 60_000,
+  });
   const { data: settings } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
     refetchInterval: 15_000,
@@ -215,11 +219,17 @@ export default function TeamPage() {
     { level: 2, value: settings?.level2Commission },
     { level: 3, value: settings?.level3Commission },
   ];
-  const totalUsers = levelCounts.reduce((total, count) => total + count, 0);
+  const totalUsers = [
+    allStats?.level1Count ?? stats?.level1Count ?? 0,
+    allStats?.level2Count ?? stats?.level2Count ?? 0,
+    allStats?.level3Count ?? stats?.level3Count ?? 0,
+  ].reduce((total, count) => total + count, 0);
+  const newMembers = levelCounts.reduce((total, count) => total + count, 0);
+  const rechargedMembers = levelValidCounts.reduce((total, count) => total + count, 0);
   const displayedDate = selectedDate
     ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric" })
       .format(new Date(`${selectedDate}T12:00:00`))
-    : copy.chooseDate;
+    : copy.selectionPeriod;
 
   async function copyValue(value: string, message: string) {
     try {
@@ -261,7 +271,7 @@ export default function TeamPage() {
       <div className="ielp-home-shell ielp-team-shell">
         <header className="ielp-home-header">
           <a
-            className="ielp-home-brand"
+            className="ielp-home-brand ielp-team-brand"
             href="#/"
             aria-label="Axiom accueil"
             onClick={(event) => {
@@ -269,7 +279,7 @@ export default function TeamPage() {
               navigate("/");
             }}
           >
-            <DiamantBrand variant="on-dark" markSize={36} className="diamant-home-brand" />
+            <img src={axiomGroupLogo} alt="Axiom Group" />
           </a>
           <div className="ielp-home-header__actions">
             <LanguagePicker variant="home" />
@@ -286,15 +296,6 @@ export default function TeamPage() {
         </header>
 
         <div className="ielp-team-content">
-          <button
-            className="ielp-team-commission-link"
-            type="button"
-            onClick={() => navigate("/team-details")}
-            data-testid="button-team-commission-details"
-          >
-            {copy.commissionDetails}
-          </button>
-
           <section className="ielp-team-invitation" aria-label={copy.invitationCode}>
             <p className="ielp-team-label">{copy.invitationCode}</p>
             <div className="ielp-team-code-row">
@@ -303,37 +304,37 @@ export default function TeamPage() {
                 type="button"
                 className="ielp-team-copy-button"
                 onClick={() => void copyValue(referralCode, copy.copiedCode)}
+                aria-label={`${copy.copy}: ${copy.invitationCode}`}
                 data-testid="button-copy-code"
               >
-                {copy.copy}
+                <Copy size={17} aria-hidden="true" />
               </button>
             </div>
 
             <div className="ielp-team-link-heading">
               <span>{copy.sharePrompt}</span>
+            </div>
+            <div className="ielp-team-link-row">
+              <button
+                type="button"
+                className="ielp-team-link-value"
+                onClick={() => void copyValue(referralLink, copy.copiedLink)}
+                aria-label={`${copy.copy}: ${referralLink}`}
+                data-testid="text-referral-link"
+              >
+                {referralLink}
+              </button>
               <button
                 type="button"
                 className="ielp-team-copy-button"
                 onClick={() => void copyValue(referralLink, copy.copiedLink)}
+                aria-label={`${copy.copy}: ${copy.copiedLink}`}
                 data-testid="button-copy-link"
               >
-                {copy.copy}
+                <Copy size={17} aria-hidden="true" />
               </button>
             </div>
-            <button
-              type="button"
-              className="ielp-team-link-value"
-              onClick={() => void copyValue(referralLink, copy.copiedLink)}
-              aria-label={`${copy.copy}: ${referralLink}`}
-              data-testid="text-referral-link"
-            >
-              {referralLink}
-            </button>
-          </section>
-
-          <section className="ielp-team-share" aria-label={copy.share}>
-            <h2>{copy.share}</h2>
-            <div className="ielp-home-socials ielp-team-socials">
+            <div className="ielp-home-socials ielp-team-socials" aria-label={copy.share}>
               {SOCIALS.map((social) => (
                 <button
                   type="button"
@@ -353,106 +354,102 @@ export default function TeamPage() {
             </div>
           </section>
 
-          <div className="ielp-team-date-row">
-            <label className="ielp-team-date-selector">
-              <CalendarDays size={21} strokeWidth={2.2} aria-hidden="true" />
-              <span>{displayedDate}</span>
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(event) => setSelectedDate(event.target.value)}
-                aria-label={copy.chooseDate}
-                data-testid="input-team-date"
-              />
-            </label>
-            {selectedDate && (
-              <button
-                type="button"
-                className="ielp-team-date-clear"
-                aria-label={copy.clearDate}
-                onClick={() => setSelectedDate("")}
-              >
-                ×
-              </button>
-            )}
-          </div>
-
           {isError && <p className="ielp-team-error" role="alert">{copy.statsUnavailable}</p>}
 
-          <section className="ielp-team-stats-grid" aria-label={copy.teamSize}>
-            <button
-              type="button"
-              className="ielp-team-stat-card"
-              onClick={() => navigate("/members")}
-              data-testid="button-total-users"
-            >
-              <span>{copy.teamSize}</span>
-              <strong>{totalUsers.toLocaleString(lang)}</strong>
-            </button>
-            <button
-              type="button"
-              className="ielp-team-stat-card"
-              onClick={() => navigate("/team-details")}
-              data-testid="button-total-rewards"
-            >
-              <span>{copy.commissions}</span>
-              <strong>{formatMoney(stats?.totalCommission)}</strong>
-            </button>
-            <article className="ielp-team-stat-card">
-              <span>{copy.deposits}</span>
-              <strong>{formatMoney(stats?.teamTotalDeposits)}</strong>
-            </article>
-            <article className="ielp-team-stat-card">
-              <span>{copy.withdrawals}</span>
-              <strong>{formatMoney(stats?.teamTotalWithdrawals)}</strong>
-            </article>
+          <section className="ielp-team-stats-card" aria-label={copy.selectionPeriod}>
+            <div className="ielp-team-period-row">
+              <label className="ielp-team-date-selector">
+                <CalendarDays size={20} strokeWidth={2.1} aria-hidden="true" />
+                <span>
+                  <strong>{copy.selectionPeriod}</strong>
+                  {selectedDate && <small>{displayedDate}</small>}
+                </span>
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(event) => setSelectedDate(event.target.value)}
+                  aria-label={copy.chooseDate}
+                  data-testid="input-team-date"
+                />
+              </label>
+              {selectedDate && (
+                <button
+                  type="button"
+                  className="ielp-team-date-clear"
+                  aria-label={copy.clearDate}
+                  onClick={() => setSelectedDate("")}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            <div className="ielp-team-metrics-grid">
+              <button
+                type="button"
+                className="ielp-team-metric ielp-team-metric--wide"
+                onClick={() => navigate("/members")}
+                data-testid="button-total-users"
+              >
+                <strong>{totalUsers.toLocaleString(lang)}</strong>
+                <span>{copy.teamSize}</span>
+              </button>
+              <article className="ielp-team-metric ielp-team-metric--wide">
+                <strong>{formatMoney(stats?.teamTotalDeposits)}</strong>
+                <span>{copy.deposits}</span>
+              </article>
+              <article className="ielp-team-metric">
+                <strong>{newMembers.toLocaleString(lang)}</strong>
+                <span>{copy.newMembers}</span>
+              </article>
+              <article className="ielp-team-metric">
+                <strong>{rechargedMembers.toLocaleString(lang)}</strong>
+                <span>{copy.rechargedMembers}</span>
+              </article>
+              <article className="ielp-team-metric">
+                <strong>{formatMoney(stats?.teamTotalWithdrawals)}</strong>
+                <span>{copy.withdrawals}</span>
+              </article>
+            </div>
           </section>
 
           <section className="ielp-team-levels" aria-label={copy.teamSize}>
-            {levelCards.map(({ level, count, valid, bonus }) => (
-              <article className="ielp-team-level-card" key={level}>
-                <h2>LEV {level}</h2>
-                <div className="ielp-team-level-metric">
-                  <span>{copy.count}</span>
-                  <strong>{count.toLocaleString(lang)}</strong>
-                </div>
-                <div className="ielp-team-level-metric ielp-team-level-metric--valid">
-                  <span>{copy.valid}</span>
-                  <strong>{valid.toLocaleString(lang)}</strong>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/team-details/${level}`)}
-                  data-testid={`button-team-level-${level}`}
-                >
-                  {copy.details} <span aria-hidden="true">›</span>
-                </button>
-                <div className="ielp-team-level-bonus" data-testid={`text-team-level-bonus-${level}`}>
-                  <span>{copy.levelBonus}</span>
-                  <strong>{formatMoney(bonus)}</strong>
-                </div>
-              </article>
-            ))}
-          </section>
-
-          <section
-            className="ielp-team-referral-rate-card"
-            aria-label={copy.referralRates}
-            data-testid="team-referral-rates"
-          >
-            <h2>{copy.referralRates}</h2>
-            <div className="ielp-team-referral-rate-items">
-              {referralRates.map(({ level, value }) => (
-                <div
-                  className="ielp-team-referral-rate-item"
-                  key={level}
-                  data-testid={`team-referral-rate-${level}`}
-                >
-                  <span>{copy.level} {level}</span>
-                  <strong>{formatPercentage(value, lang)}</strong>
-                </div>
-              ))}
-            </div>
+            {levelCards.map(({ level, count, valid, bonus }) => {
+              const rate = referralRates.find((item) => item.level === level)?.value;
+              return (
+                <article className="ielp-team-level-card" key={level}>
+                  <header className="ielp-team-level-header">
+                    <div className="ielp-team-level-heading">
+                      <Award size={22} strokeWidth={2.1} aria-hidden="true" />
+                      <h2>{copy.level} {level}</h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/team-details/${level}`)}
+                      data-testid={`button-team-level-${level}`}
+                    >
+                      {copy.details}<span aria-hidden="true">›</span>
+                    </button>
+                  </header>
+                  <div className="ielp-team-level-body">
+                    <div className="ielp-team-level-metric">
+                      <strong data-testid={`text-team-level-count-${level}`}>
+                        {valid.toLocaleString(lang)}/{count.toLocaleString(lang)}
+                      </strong>
+                      <span>{copy.count}</span>
+                    </div>
+                    <div className="ielp-team-level-metric ielp-team-level-metric--revenue">
+                      <strong data-testid={`text-team-level-bonus-${level}`}>{formatMoney(bonus)}</strong>
+                      <span>{copy.levelRevenue}</span>
+                    </div>
+                    <div className="ielp-team-level-rate" data-testid={`team-referral-rate-${level}`}>
+                      <strong>{formatPercentage(rate, lang)}</strong>
+                      <span>{copy.referralRates}</span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </section>
         </div>
       </div>

@@ -1,15 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ChevronLeft, FileText } from "lucide-react";
-import { useAuth } from "@/lib/auth";
-import { useI18n } from "@/lib/i18n";
+import { ChevronLeft } from "lucide-react";
+import { useI18n, type Lang } from "@/lib/i18n";
+import { FloatingSupport } from "@/components/floating-support";
+import "./team.css";
 
-/* ── Palette de la page ───────────────────────────── */
-const RED  = "#E8192C";
-const GRAY = "#f5f5f5";
-
-/* ── Types ──────────────────────────────────────────── */
 interface TeamMember {
   id: number;
   fullName: string;
@@ -31,270 +27,248 @@ interface TeamDetails {
   totalLevel3Invested: number;
 }
 
-/* ── Helpers ─────────────────────────────────────────── */
-function formatDate(dateStr: string): string {
-  if (!dateStr) return "-";
-  const d = new Date(dateStr);
-  const dd  = String(d.getDate()).padStart(2, "0");
-  const mm  = String(d.getMonth() + 1).padStart(2, "0");
-  const yy  = String(d.getFullYear()).slice(2);
-  const hh  = String(d.getHours()).padStart(2, "0");
-  const min = String(d.getMinutes()).padStart(2, "0");
-  return `${dd}/${mm}/${yy} ${hh}:${min}`;
+const COPY: Record<Lang, {
+  title: string;
+  back: string;
+  noData: string;
+  level: string;
+  registered: string;
+  commissionReceived: string;
+  total: string;
+  today: string;
+  date: string;
+  code: string;
+  totalDeposited: string;
+  commission: string;
+  loading: string;
+}> = {
+  fr: {
+    title: "Détails de l'équipe",
+    back: "Retour à l'équipe",
+    noData: "Pas de données",
+    level: "NIVEAU",
+    registered: "Nb. de filleuls",
+    commissionReceived: "Commission reçue",
+    total: "Total",
+    today: "Aujourd'hui",
+    date: "Date",
+    code: "Code",
+    totalDeposited: "Total rechargé",
+    commission: "Commission",
+    loading: "Chargement des détails",
+  },
+  en: {
+    title: "Team details",
+    back: "Back to team",
+    noData: "No data",
+    level: "LEVEL",
+    registered: "Referrals",
+    commissionReceived: "Commission received",
+    total: "Total",
+    today: "Today",
+    date: "Date",
+    code: "Code",
+    totalDeposited: "Total deposited",
+    commission: "Commission",
+    loading: "Loading team details",
+  },
+  ar: {
+    title: "تفاصيل الفريق",
+    back: "العودة إلى الفريق",
+    noData: "لا توجد بيانات",
+    level: "المستوى",
+    registered: "الإحالات",
+    commissionReceived: "العمولة المستلمة",
+    total: "الإجمالي",
+    today: "اليوم",
+    date: "التاريخ",
+    code: "الرمز",
+    totalDeposited: "إجمالي الإيداع",
+    commission: "العمولة",
+    loading: "جارٍ تحميل تفاصيل الفريق",
+  },
+  zh: {
+    title: "团队详情",
+    back: "返回团队",
+    noData: "暂无数据",
+    level: "级别",
+    registered: "推荐人数",
+    commissionReceived: "已收佣金",
+    total: "总计",
+    today: "今天",
+    date: "日期",
+    code: "代码",
+    totalDeposited: "充值总额",
+    commission: "佣金",
+    loading: "正在加载团队详情",
+  },
+};
+
+function formatDate(dateStr: string, lang: Lang): string {
+  if (!dateStr) return "—";
+  const date = new Date(dateStr);
+  return new Intl.DateTimeFormat(lang, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
 }
 
 function isToday(dateStr: string): boolean {
-  const d   = new Date(dateStr);
-  const now = new Date();
-  return (
-    d.getDate()     === now.getDate()    &&
-    d.getMonth()    === now.getMonth()   &&
-    d.getFullYear() === now.getFullYear()
-  );
+  const date = new Date(dateStr);
+  const today = new Date();
+  return date.toDateString() === today.toDateString();
 }
 
-function formatUsdt(value: number): string {
+function formatUsdt(value: number, lang: Lang): string {
   const amount = Number(value);
-  return `USDT ${(Number.isFinite(amount) ? amount : 0).toLocaleString(undefined, {
+  return `USDT ${(Number.isFinite(amount) ? amount : 0).toLocaleString(lang, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 }
 
-/* ── Empty state illustration ────────────────────────── */
-function EmptyState() {
+function EmptyState({ text }: { text: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20">
-      {/* Document stack SVG (fidèle à la capture) */}
-      <svg width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="18" y="22" width="44" height="54" rx="4" stroke="#ccc" strokeWidth="2" fill="#f9f9f9" />
-        <rect x="24" y="16" width="44" height="54" rx="4" stroke="#ccc" strokeWidth="2" fill="#fff" />
-        <line x1="32" y1="36" x2="60" y2="36" stroke="#ddd" strokeWidth="2" strokeLinecap="round" />
-        <line x1="32" y1="44" x2="60" y2="44" stroke="#ddd" strokeWidth="2" strokeLinecap="round" />
-        <line x1="32" y1="52" x2="50" y2="52" stroke="#ddd" strokeWidth="2" strokeLinecap="round" />
-        {/* petits + */}
-        <text x="10" y="22" fill="#ccc" fontSize="10" fontWeight="bold">+</text>
-        <text x="68" y="30" fill="#ccc" fontSize="10" fontWeight="bold">+</text>
-        <text x="14" y="60" fill="#ccc" fontSize="10" fontWeight="bold">+</text>
-        <text x="72" y="62" fill="#ccc" fontSize="10" fontWeight="bold">+</text>
-        {/* petits ○ */}
-        <circle cx="18" cy="50" r="3" stroke="#ddd" strokeWidth="1.5" fill="none" />
-        <circle cx="74" cy="44" r="3" stroke="#ddd" strokeWidth="1.5" fill="none" />
+    <div className="ielp-team-details-empty" data-testid="team-details-empty">
+      <svg
+        className="ielp-team-details-empty__illustration"
+        viewBox="0 0 200 156"
+        role="img"
+        aria-label={text}
+      >
+        <defs>
+          <linearGradient id="team-empty-building" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#d7d9df" />
+            <stop offset="1" stopColor="#666b78" />
+          </linearGradient>
+          <linearGradient id="team-empty-paper" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="1" stopColor="#c9ccd4" />
+          </linearGradient>
+        </defs>
+        <path d="M31 61h39v77H31z" fill="url(#team-empty-building)" />
+        <path d="M147 20h34v104h-34z" fill="url(#team-empty-building)" />
+        <path d="M45 53c-5-7 2-15 10-13 2-9 16-9 18 1 9 0 10 13 2 16H49c-2 0-3-1-4-4Z" fill="#9da1ab" />
+        <path d="M118 13c-5-7 2-15 10-13 2-9 16-9 18 1 9 0 10 13 2 16h-26c-2 0-3-1-4-4Z" fill="#9da1ab" transform="translate(-9 20)" />
+        <path d="M71 57h70v82H71z" fill="#151928" />
+        <path d="M79 50h68v78H79z" fill="url(#team-empty-paper)" />
+        <path d="M91 65h43v6H91zm0 15h43v6H91zm0 15h43v6H91z" fill="#d8dae0" />
+        <path d="M64 126h97v22H64z" fill="url(#team-empty-paper)" />
+        <path d="M91 134h42v6H91z" fill="#e8e9ed" />
       </svg>
-      <p style={{ color: "#aaa", fontSize: 14, marginTop: 10, fontWeight: 500 }}>
-        Aucun enregistrement
-      </p>
+      <p>{text}</p>
     </div>
   );
 }
 
-/* ── Main component ──────────────────────────────────── */
 export default function TeamDetailsPage() {
   const [activeLevel, setActiveLevel] = useState<1 | 2 | 3>(1);
-  const [location, navigate]  = useLocation();
-  const { user }      = useAuth();
-  const { t }         = useI18n();
-  const routeLevel = location.match(/^\/team-details\/([1-3])$/)?.[1];
-  const lockedLevel = routeLevel ? Number(routeLevel) as 1 | 2 | 3 : null;
-  const selectedLevel = lockedLevel ?? activeLevel;
-
+  const [location, navigate] = useLocation();
+  const { lang } = useI18n();
+  const copy = COPY[lang];
   const { data: team, isLoading } = useQuery<TeamDetails>({
     queryKey: ["/api/team/details"],
   });
 
+  const routeLevel = location.match(/^\/team-details\/([1-3])$/)?.[1];
+  const lockedLevel = routeLevel ? Number(routeLevel) as 1 | 2 | 3 : null;
+  const selectedLevel = lockedLevel ?? activeLevel;
   const levels = [
-    { num: 1 as const, label: "Niveau 1", members: team?.level1 || [] },
-    { num: 2 as const, label: "Niveau 2", members: team?.level2 || [] },
-    { num: 3 as const, label: "Niveau 3", members: team?.level3 || [] },
+    { num: 1 as const, label: `${copy.level} 1`, members: team?.level1 || [] },
+    { num: 2 as const, label: `${copy.level} 2`, members: team?.level2 || [] },
+    { num: 3 as const, label: `${copy.level} 3`, members: team?.level3 || [] },
   ];
-
-  const members     = levels[selectedLevel - 1].members;
-  const totalCount  = members.length;
-  const activeCount = members.filter(m => m.hasDeposited).length;
-
-  const todayMembers      = members.filter(m => m.createdAt && isToday(m.createdAt));
-  const todayCount        = todayMembers.length;
-  const todayActiveCount  = todayMembers.filter(m => m.hasDeposited).length;
-
-  const totalCommission = members.reduce((s, m) => s + (m.bonusFromMember || 0), 0);
-  const todayCommission = todayMembers.reduce((s, m) => s + (m.bonusFromMember || 0), 0);
-
+  const members = levels[selectedLevel - 1].members;
+  const totalCount = members.length;
+  const activeCount = members.filter((member) => member.hasDeposited).length;
+  const todayMembers = members.filter((member) => member.createdAt && isToday(member.createdAt));
+  const todayCount = todayMembers.length;
+  const todayActiveCount = todayMembers.filter((member) => member.hasDeposited).length;
+  const totalCommission = members.reduce((sum, member) => sum + (member.bonusFromMember || 0), 0);
+  const todayCommission = todayMembers.reduce((sum, member) => sum + (member.bonusFromMember || 0), 0);
   return (
-    <div className="flex flex-col min-h-screen" style={{ background: "#fff" }}>
-
-      {/* ══ HEADER ══ */}
-      <header
-        className="sticky top-0 z-[80] flex shrink-0 items-center bg-white px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
-        style={{ borderBottom: "1px solid #f0f0f0" }}
-      >
+    <main
+      className="ielp-team-details-page"
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+    >
+      <header className="ielp-team-details-header">
         <button
+          type="button"
           onClick={() => navigate("/team")}
-          className="w-9 h-9 flex items-center justify-center active:opacity-70"
+          aria-label={copy.back}
           data-testid="button-back-team"
         >
-          <ChevronLeft className="w-6 h-6 text-gray-700" strokeWidth={2.5} />
+          <ChevronLeft size={24} strokeWidth={2.5} aria-hidden="true" />
         </button>
-        <h1
-          className="flex-1 text-center font-bold text-base pr-9"
-          style={{ color: "#111" }}
-          data-testid="text-page-title"
-        >
-          Parrainage Niveau {selectedLevel}
-        </h1>
+        <h1 data-testid="text-page-title">{copy.title}</h1>
+        <span aria-hidden="true" />
       </header>
 
       {lockedLevel === null && (
-        <div className="flex" style={{ background: "#fff", borderBottom: "1px solid #eee" }}>
-          {levels.map(lv => (
+        <div className="ielp-team-details-level-tabs" role="tablist" aria-label="Niveaux de l'équipe">
+          {levels.map((level) => (
             <button
-              key={lv.num}
-              onClick={() => setActiveLevel(lv.num)}
-              className="flex-1 py-3 text-center text-sm font-semibold relative transition-colors"
-              style={{ color: selectedLevel === lv.num ? RED : "#9ca3af" }}
-              data-testid={`tab-level-${lv.num}`}
+              key={level.num}
+              type="button"
+              role="tab"
+              aria-selected={selectedLevel === level.num}
+              onClick={() => setActiveLevel(level.num)}
+              data-testid={`tab-level-${level.num}`}
             >
-              {lv.label}
-              {selectedLevel === lv.num && (
-                <span
-                  className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full"
-                  style={{ background: RED }}
-                />
-              )}
+              {level.label}
             </button>
           ))}
         </div>
       )}
 
-      {/* ══ STATS CARD ══ */}
-      <div className="mx-3 mt-4 rounded-2xl overflow-hidden" style={{ background: GRAY }}>
-        {/* En-tête colonnes */}
-        <div
-          className="grid"
-          style={{ gridTemplateColumns: "1fr 1fr 1fr", padding: "12px 16px 8px" }}
-        >
+      {isLoading ? (
+        <div className="ielp-team-details-loading" role="status" aria-label={copy.loading}>
           <span />
-          <span style={{ fontSize: 12, color: "#666", textAlign: "center", fontStyle: "italic" }}>
-            Nb. de filleuls
-          </span>
-          <span style={{ fontSize: 12, color: "#666", textAlign: "right", fontStyle: "italic" }}>
-            Commission reçue
-          </span>
         </div>
-
-        {/* Ligne Total */}
-        <div
-          className="grid"
-          style={{ gridTemplateColumns: "1fr 1fr 1fr", padding: "6px 16px 6px", borderTop: "1px solid #e8e8e8" }}
-        >
-          <span style={{ fontSize: 13, color: "#444", fontStyle: "italic" }}>Total</span>
-          <span style={{ fontSize: 13, color: "#111", fontWeight: 600, textAlign: "center" }} data-testid="text-total-count">
-            {isLoading ? "—" : `${activeCount}/${totalCount}`}
-          </span>
-          <span style={{ fontSize: 13, color: "#111", fontWeight: 600, textAlign: "right" }} data-testid="text-total-commission">
-            {isLoading ? "—" : formatUsdt(totalCommission)}
-          </span>
-        </div>
-
-        {/* Ligne Aujourd'hui */}
-        <div
-          className="grid"
-          style={{ gridTemplateColumns: "1fr 1fr 1fr", padding: "6px 16px 14px", borderTop: "1px solid #e8e8e8" }}
-        >
-          <span style={{ fontSize: 13, color: "#444", fontStyle: "italic" }}>Aujourd'hui</span>
-          <span style={{ fontSize: 13, color: "#111", fontWeight: 600, textAlign: "center" }} data-testid="text-today-count">
-            {isLoading ? "—" : `${todayActiveCount}/${todayCount}`}
-          </span>
-          <span style={{ fontSize: 13, color: "#111", fontWeight: 600, textAlign: "right" }} data-testid="text-today-commission">
-            {isLoading ? "—" : formatUsdt(todayCommission)}
-          </span>
-        </div>
-      </div>
-
-      {/* ══ EN-TÊTES TABLEAU ══ */}
-      <div
-        className="flex mx-3 mt-4"
-        style={{ borderBottom: "1px solid #e8e8e8", paddingBottom: 8 }}
-      >
-        {["Date", "Code", "Total investi", "Commission reçue"].map((col, i) => (
-          <div
-            key={i}
-            className="flex-1 text-center"
-            style={{
-              fontSize: 12,
-              color: "#999",
-              borderRight: i < 3 ? "1px solid #e8e8e8" : "none",
-              padding: "0 4px",
-              lineHeight: 1.3,
-            }}
-          >
-            {col}
-          </div>
-        ))}
-      </div>
-
-      {/* ══ LISTE FILLEULS ══ */}
-      <div className="flex-1 overflow-y-auto pb-20">
-        {isLoading ? (
-          <div className="space-y-2 mx-3 mt-3">
-            {Array(4).fill(0).map((_, i) => (
-              <div key={i} className="h-12 rounded-xl bg-gray-100 animate-pulse" />
-            ))}
-          </div>
-        ) : members.length === 0 ? (
-          <EmptyState />
-        ) : (
-          members.map((member, idx) => (
-            <div
-              key={member.id}
-              className="flex mx-0"
-              style={{
-                borderBottom: "1px solid #f5f5f5",
-                background: idx % 2 === 0 ? "#fff" : "#fafafa",
-              }}
-              data-testid={`team-member-${member.id}`}
-            >
-              {/* Date */}
-              <div className="flex-1 flex items-center justify-center py-3 px-1"
-                style={{ borderRight: "1px solid #f0f0f0" }}>
-                <span style={{ fontSize: 10, color: "#555", textAlign: "center", lineHeight: 1.3 }}>
-                  {formatDate(member.createdAt)}
-                </span>
-              </div>
-
-              {/* Code de parrainage */}
-              <div className="flex-1 flex items-center justify-center py-3 px-1"
-                style={{ borderRight: "1px solid #f0f0f0" }}>
-                <span
-                  style={{ fontSize: 11, fontWeight: 700, color: RED, textAlign: "center" }}
-                  data-testid={`text-member-code-${member.id}`}
-                >
-                  {member.referralCode || "-"}
-                </span>
-              </div>
-
-              {/* Dépôt total */}
-              <div className="flex-1 flex items-center justify-center py-3 px-1"
-                style={{ borderRight: "1px solid #f0f0f0" }}>
-                <span style={{ fontSize: 11, color: "#333", fontWeight: 600, textAlign: "center" }}
-                  data-testid={`text-member-invested-${member.id}`}>
-                  {formatUsdt(member.totalInvested)}
-                </span>
-              </div>
-
-              {/* Ma commission */}
-              <div className="flex-1 flex items-center justify-center py-3 px-1">
-                <span
-                  style={{ fontSize: 11, fontWeight: 700, color: RED, textAlign: "center" }}
-                  data-testid={`text-member-bonus-${member.id}`}
-                >
-                  {formatUsdt(member.bonusFromMember || 0)}
-                </span>
-              </div>
+      ) : members.length === 0 ? (
+        <EmptyState text={copy.noData} />
+      ) : (
+        <div className="ielp-team-details-content">
+          <section className="ielp-team-details-stats" aria-label="Résumé du niveau">
+            <div className="ielp-team-details-stats__heading">
+              <span />
+              <span>{copy.registered}</span>
+              <span>{copy.commissionReceived}</span>
             </div>
-          ))
-        )}
-      </div>
+            <div className="ielp-team-details-stats__row">
+              <span>{copy.total}</span>
+              <strong data-testid="text-total-count">{`${activeCount}/${totalCount}`}</strong>
+              <strong data-testid="text-total-commission">{formatUsdt(totalCommission, lang)}</strong>
+            </div>
+            <div className="ielp-team-details-stats__row">
+              <span>{copy.today}</span>
+              <strong data-testid="text-today-count">{`${todayActiveCount}/${todayCount}`}</strong>
+              <strong data-testid="text-today-commission">{formatUsdt(todayCommission, lang)}</strong>
+            </div>
+          </section>
 
-    </div>
+          <section className="ielp-team-details-list" aria-label="Membres de l'équipe">
+            <div className="ielp-team-details-list__heading">
+              {[copy.date, copy.code, copy.totalDeposited, copy.commission].map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+            </div>
+            {members.map((member) => (
+              <article className="ielp-team-details-member" key={member.id} data-testid={`team-member-${member.id}`}>
+                <span>{formatDate(member.createdAt, lang)}</span>
+                <strong data-testid={`text-member-code-${member.id}`}>{member.referralCode || "—"}</strong>
+                <span data-testid={`text-member-invested-${member.id}`}>{formatUsdt(member.totalInvested, lang)}</span>
+                <strong data-testid={`text-member-bonus-${member.id}`}>{formatUsdt(member.bonusFromMember || 0, lang)}</strong>
+              </article>
+            ))}
+          </section>
+        </div>
+      )}
+      <FloatingSupport placement="home" />
+    </main>
   );
 }

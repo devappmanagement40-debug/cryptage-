@@ -182,11 +182,11 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function AppLayout({ children, home = false, homeVariant = true, productListScroll = false }: { children: React.ReactNode; home?: boolean; homeVariant?: boolean; productListScroll?: boolean }) {
+function AppLayout({ children, home = false, homeVariant = true, productListScroll = false, showNavigation = true }: { children: React.ReactNode; home?: boolean; homeVariant?: boolean; productListScroll?: boolean; showNavigation?: boolean }) {
   return (
-    <div className={`app-shell min-h-screen ${home ? "ielp-home-app-shell" : "member-app-shell bg-background"} ${productListScroll ? "diamant-invest-app-shell" : ""}`}>
+    <div className={`app-shell min-h-screen ${home ? "ielp-home-app-shell" : showNavigation ? "member-app-shell bg-background" : "bg-background"} ${productListScroll ? "diamant-invest-app-shell" : ""}`}>
       {children}
-      <BottomNav home={home} homeVariant={homeVariant} />
+      {showNavigation && <BottomNav home={home} homeVariant={homeVariant} />}
     </div>
   );
 }
@@ -436,14 +436,14 @@ function RouterComponent() {
       </Route>
       <Route path="/team-details/:level">
         <ProtectedRoute>
-          <AppLayout>
+          <AppLayout showNavigation={false}>
             <TeamDetailsPage />
           </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/team-details">
         <ProtectedRoute>
-          <AppLayout>
+          <AppLayout showNavigation={false}>
             <TeamDetailsPage />
           </AppLayout>
         </ProtectedRoute>
