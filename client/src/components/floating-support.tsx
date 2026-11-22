@@ -104,7 +104,7 @@ export function FloatingSupport({
       // Finish the tap on this button before changing routes. Navigating from
       // pointerup can let mobile's synthesized click activate the new page's
       // card underneath the floating button.
-      navigate("/service");
+      navigate("/support-chat");
     }
   };
 

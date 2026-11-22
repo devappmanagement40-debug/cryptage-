@@ -268,7 +268,7 @@ const ACCOUNT_LINKS: {
   { copyKey: "password", href: "/change-password", Icon: KeyRound },
   { copyKey: "securityPin", Icon: LockKeyhole },
   { copyKey: "adminAccessPin", href: "/change-admin-pin", Icon: ShieldCheck },
-  { copyKey: "support", href: "/service", Icon: Headphones },
+  { copyKey: "support", href: "/support-chat", Icon: Headphones },
   { copyKey: "companyDetails", href: "/about", Icon: BookOpen },
   { copyKey: "application", Icon: Download },
 ];
@@ -413,7 +413,7 @@ export default function AccountPage() {
             <button
               className="ielp-home-chat-top"
               type="button"
-              onClick={() => navigate("/service")}
+              onClick={() => navigate("/support-chat")}
               aria-label={copy.chat}
               data-testid="button-account-chat"
             >

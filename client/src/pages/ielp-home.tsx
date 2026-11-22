@@ -3,7 +3,6 @@ import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  CircleHelp,
   CircleUserRound,
   FileText,
   Megaphone,
@@ -23,7 +22,6 @@ import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
 import "./axiom-home.css";
 
 type HomeCopy = {
-  customerService: string;
   bannerLabel: string;
   announcement: string;
   featureTitle: string;
@@ -44,7 +42,6 @@ type HomeCopy = {
 
 const COPY: Record<Lang, HomeCopy> = {
   fr: {
-    customerService: "Service client",
     bannerLabel: "Bannière Axiom",
     announcement: "Les annonces Axiom seront affichées ici après publication.",
     featureTitle: "Axiom Group",
@@ -63,7 +60,6 @@ const COPY: Record<Lang, HomeCopy> = {
     checkinTitle: "Pointage quotidien",
   },
   en: {
-    customerService: "Customer service",
     bannerLabel: "Axiom banner",
     announcement: "Axiom announcements will appear here after publication.",
     featureTitle: "Axiom Group",
@@ -82,7 +78,6 @@ const COPY: Record<Lang, HomeCopy> = {
     checkinTitle: "Daily check-in",
   },
   ar: {
-    customerService: "خدمة العملاء",
     bannerLabel: "لافتة أكسيوم",
     announcement: "ستظهر إعلانات أكسيوم هنا بعد نشرها.",
     featureTitle: "مجموعة أكسيوم",
@@ -101,7 +96,6 @@ const COPY: Record<Lang, HomeCopy> = {
     checkinTitle: "تسجيل الحضور اليومي",
   },
   zh: {
-    customerService: "客户服务",
     bannerLabel: "Axiom 横幅",
     announcement: "Axiom 公告将在发布后显示在这里。",
     featureTitle: "Axiom Group",
@@ -165,15 +159,6 @@ function HomePage() {
           </a>
           <div className="ielp-home-header__actions axiom-home-header__actions">
             <LanguagePicker variant="home" />
-            <button
-              className="ielp-home-chat-top axiom-home-chat-top"
-              type="button"
-              onClick={() => navigate("/service")}
-              aria-label={copy.customerService}
-              data-testid="button-home-chat"
-            >
-              <CircleHelp size={21} strokeWidth={2} aria-hidden="true" />
-            </button>
           </div>
         </header>
 

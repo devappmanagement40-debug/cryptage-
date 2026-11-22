@@ -80,3 +80,11 @@ For draggable fixed support buttons, pointer-up should only finish the drag. Nav
 **Why:** Navigating during pointer-up can let the phone's synthesized click land on a help-page card beneath the floating button, sending the user into a deposit report instead of the help center.
 
 **How to apply:** Use pointer events only to move or cancel the drag, then handle click versus drag separately. Verify with touch emulation at a phone viewport that a tap opens the help center and dragging does not navigate.
+
+## Public service page removal
+
+The public customer-service landing page and its top-right homepage shortcut are retired. Keep the separate authenticated support conversation and history; route remaining support entry points to the chat instead of restoring the landing page.
+
+**Why:** The user explicitly chose to remove both the homepage help button and the entire Service client page, without asking to delete support conversations or account data.
+
+**How to apply:** Keep the floating support affordance when it leads to the authenticated chat. Remove old page routes and repoint active app controls to the chat. Preserve service-related settings and conversation records unless the user explicitly asks to delete them.

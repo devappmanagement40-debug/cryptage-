@@ -65,7 +65,6 @@ const WithdrawalPage = lazy(() => import("@/pages/withdrawal"));
 const DepositHistoryPage = lazy(() => import("@/pages/deposit-history"));
 const DepositsHistoryPage = lazy(() => import("@/pages/deposit-history-real"));
 const HistoryPage = lazy(() => import("@/pages/history"));
-const ServicePage = lazy(() => import("@/pages/service"));
 const SupportChatPage = lazy(() => import("@/components/support-chat/SupportChatPage"));
 const WalletPage = lazy(() => import("@/pages/wallet"));
 const ChangePasswordPage = lazy(() => import("@/pages/change-password"));
@@ -213,7 +212,6 @@ function RouterComponent() {
       "/invest",
       "/team",
       "/account",
-      "/service",
     ]).has(path);
     const enabled = !outsideScope && !fullIelpIdentity;
 
@@ -366,9 +364,6 @@ function RouterComponent() {
         <ProtectedRoute>
           <DepositCallbackPage />
         </ProtectedRoute>
-      </Route>
-      <Route path="/service">
-        <ServicePage />
       </Route>
       <Route path="/support-chat">
         <ProtectedRoute>

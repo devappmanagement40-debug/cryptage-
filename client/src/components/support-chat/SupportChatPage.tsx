@@ -198,7 +198,7 @@ export default function SupportChatPage() {
     <main className="sc-page" data-testid="support-chat-page">
       <section className="sc-chat-shell" aria-label="Conversation avec le support Axiom">
         <header className="sc-topbar">
-          <button className="sc-icon-button" type="button" onClick={() => navigate("/service")} aria-label="Retour" data-testid="button-support-back">
+          <button className="sc-icon-button" type="button" onClick={() => navigate("/")} aria-label="Retour" data-testid="button-support-back">
             <ArrowLeft size={21} aria-hidden="true" />
           </button>
           <h1>Centre d’aide</h1>

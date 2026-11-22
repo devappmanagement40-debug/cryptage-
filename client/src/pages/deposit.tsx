@@ -300,7 +300,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
         description: "Votre déclaration de dépôt est en cours de vérification.",
       });
       if (startInIssue) {
-        navigate("/service");
+        navigate("/support-chat");
       } else {
         setView("main");
       }
@@ -707,7 +707,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
 
   const leaveIssueForm = () => {
     if (startInIssue) {
-      navigate("/service");
+      navigate("/support-chat");
       return;
     }
     setView("main");

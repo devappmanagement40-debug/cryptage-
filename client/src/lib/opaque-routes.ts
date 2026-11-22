@@ -33,7 +33,6 @@ export const LEGACY_OPAQUE_ROUTES: readonly RouteMapping[] = [
   { internal: "/withdrawal-history", opaque: "/eb0c51cccbb747d4980674606f1d3a22" },
   { internal: "/deposit-orders", opaque: "/9a25b9f724a449c89a7848012b9a3e4c" },
   { internal: "/deposit-callback/:id", opaque: "/5bcf85ba399f43499428d128345c5582/:id" },
-  { internal: "/service", opaque: "/683abebe2f4b4afc9d694496c192e004" },
   { internal: "/support-chat", opaque: "/2403c268b8f249a19f86ab785e9edf1d" },
   { internal: "/wallet", opaque: "/8941624762d141e89b686c7f2aef4926" },
   { internal: "/change-password", opaque: "/90bf7fb8ec0a4779adebc37ed7b1911f" },

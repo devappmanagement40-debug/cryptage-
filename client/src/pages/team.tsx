@@ -276,7 +276,7 @@ export default function TeamPage() {
             <button
               className="ielp-home-chat-top"
               type="button"
-              onClick={() => navigate("/service")}
+              onClick={() => navigate("/support-chat")}
               aria-label={t.customerService}
               data-testid="button-team-chat"
             >

@@ -346,7 +346,7 @@ export default function ProductsPage() {
           </Link>
           <div className="ielp-home-header__actions">
             <LanguagePicker variant="home" />
-            <Link className="ielp-home-chat-top" href="/service" aria-label={copy.support} data-testid="button-invest-support">
+            <Link className="ielp-home-chat-top" href="/support-chat" aria-label={copy.support} data-testid="button-invest-support">
               <MessageSquare size={20} aria-hidden="true" />
             </Link>
           </div>

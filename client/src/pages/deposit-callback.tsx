@@ -127,7 +127,7 @@ export default function DepositCallbackPage() {
             {t.depositRefLabel} {ref}
           </p>
         )}
-        <Link href="/service">
+        <Link href="/support-chat">
           <button
             className="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-[#6947f5] to-[#7b36ed] px-4 py-3.5 text-center font-bold leading-5 text-white shadow-[0_5px_15px_rgba(40,20,120,.4)] transition hover:brightness-110"
           >

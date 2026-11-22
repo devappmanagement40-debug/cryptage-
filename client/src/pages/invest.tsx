@@ -64,7 +64,7 @@ export default function InvestPage() {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 shadow-sm" style={{ background: "linear-gradient(135deg, #078438 0%, #034c25 100%)" }}>
         <DiamantBrand variant="on-dark" markSize={28} className="text-xs" />
-        <button onClick={() => navigate("/service")} className="flex items-center justify-center" data-testid="button-service">
+        <button onClick={() => navigate("/support-chat")} className="flex items-center justify-center" data-testid="button-service">
           <img src={serviceIcon} alt={t.customerService} className="w-8 h-8 object-contain" />
         </button>
       </div>

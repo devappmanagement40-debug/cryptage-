@@ -13,7 +13,7 @@
 - [DIAMANT task rewards](diamant-task-rewards.md) — new referral rewards use admin-configured USDT; preserve historical claim currency and claim-time values.
 - [TGOOD popup and daily check-in](tgood-popup-and-daily-bonus.md) — match the exact orange banner/calendar reference while keeping real history and reward rules.
 - [TGOOD random gift codes](tgood-random-gift-codes.md) — gift codes can draw a cent-precise USDT reward independently for each claim within admin-defined minimum and maximum.
-- [DIAMANT web presentation](diamant-web-presentation.md) — mobile-first/fixed-nav layout; preserve floaters/photos; route draggable support buttons on click, not pointer-up.
+- [DIAMANT web presentation](diamant-web-presentation.md) — mobile-first layout; remove the public Service page and its home shortcut; keep floating support directed to chat.
 - [DIAMANT interface scope](diamant-ui-scope.md) — preserve existing pages and layout; make only the UI changes required to deliver the requested behavior.
 - [DIAMANT withdrawal proofs](diamant-withdrawal-proofs.md) — publish only after approval, mask phone numbers, and credit any sharing bonus to earnings exactly once.
 - [TGOOD earnings ledger](tgood-earnings-ledger.md) — all rewards and gains credit totalEarnings; balance remains the deposit balance.
