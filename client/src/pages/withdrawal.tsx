@@ -3,18 +3,142 @@ import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { ChevronLeft, Clock3, Loader2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clock3, Eye, EyeOff, Loader2, Megaphone, WalletCards } from "lucide-react";
 import { formatSettingPlaceholders, getContent } from "@/lib/content";
 import { useLocation } from "wouter";
-import { useI18n } from "@/lib/i18n";
+import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import {
   calculateUsdtWithdrawalPayoutAmounts,
   DEFAULT_WITHDRAWAL_FEE_PERCENT,
-  formatUsdtWithdrawalAmount,
   parseUsdtWithdrawalAmount,
 } from "@shared/withdrawal-fees";
 import { DEFAULT_MIN_WITHDRAWAL_USDT } from "@shared/financial-settings";
 import { getSafeWithdrawalErrorMessage } from "@/lib/withdrawal-errors";
+import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
+import bep20WithdrawalIcon from "@/assets/usdt-bep20-withdrawal-card.svg";
+import "./withdrawal.css";
+
+const WITHDRAWAL_COPY: Record<Lang, {
+  accountTitle: string;
+  methodTitle: string;
+  amountTitle: string;
+  amountPlaceholder: string;
+  minMax: (min: string, max: string) => string;
+  received: string;
+  fee: string;
+  rulesTitle: string;
+  schedule: string;
+  loadingWallets: string;
+  selectAddress: string;
+  addAddress: string;
+  pinShow: string;
+  pinHide: string;
+  minimumRule: (min: string, currency: string) => string;
+  dailyRule: string;
+  feeRule: (fee: string) => string;
+  scheduleRule: (days: string, hours: string) => string;
+  addressRule: string;
+  securityRule: string;
+  weekdays: string;
+  dayNames: string[];
+}> = {
+  fr: {
+    accountTitle: "Compte de retrait",
+    methodTitle: "Mode de retrait",
+    amountTitle: "Montant du retrait",
+    amountPlaceholder: "Quota",
+    minMax: (min, max) => `Minimum ${min} USDT · Maximum ${max} USDT`,
+    received: "Effectivement reçu",
+    fee: "Frais estimés",
+    rulesTitle: "Dernières règles de retrait",
+    schedule: "Disponibilité",
+    loadingWallets: "Chargement de vos adresses…",
+    selectAddress: "Choisir une adresse USDT BEP20",
+    addAddress: "Ajouter une adresse USDT BEP20",
+    pinShow: "Afficher le code PIN",
+    pinHide: "Masquer le code PIN",
+    minimumRule: (min, currency) => `Montant minimum de retrait : ${min} ${currency}.`,
+    dailyRule: "La fréquence des retraits suit les limites configurées sur votre compte.",
+    feeRule: (fee) => `Frais de retrait configurés : ${fee} %. Le montant net est indiqué avant confirmation.`,
+    scheduleRule: (days, hours) => `Les retraits sont disponibles ${days}, de ${hours}, selon les paramètres actuels.`,
+    addressRule: "Vérifiez soigneusement votre adresse USDT BEP20 avant de confirmer.",
+    securityRule: "Votre code PIN de retrait est requis pour autoriser la demande.",
+    weekdays: "du lundi au vendredi",
+    dayNames: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+  },
+  en: {
+    accountTitle: "Withdrawal account",
+    methodTitle: "Withdrawal method",
+    amountTitle: "Withdrawal amount",
+    amountPlaceholder: "Amount",
+    minMax: (min, max) => `Minimum ${min} USDT · Maximum ${max} USDT`,
+    received: "You will receive",
+    fee: "Estimated fee",
+    rulesTitle: "Latest withdrawal rules",
+    schedule: "Availability",
+    loadingWallets: "Loading your addresses…",
+    selectAddress: "Select a USDT BEP20 address",
+    addAddress: "Add a USDT BEP20 address",
+    pinShow: "Show withdrawal PIN",
+    pinHide: "Hide withdrawal PIN",
+    minimumRule: (min, currency) => `Minimum withdrawal amount: ${min} ${currency}.`,
+    dailyRule: "Withdrawal frequency follows the limits configured for your account.",
+    feeRule: (fee) => `Configured withdrawal fee: ${fee}%. Your net amount is shown before confirmation.`,
+    scheduleRule: (days, hours) => `Withdrawals are available ${days}, from ${hours}, under the current settings.`,
+    addressRule: "Carefully check your USDT BEP20 address before confirming.",
+    securityRule: "Your withdrawal PIN is required to authorize the request.",
+    weekdays: "Monday to Friday",
+    dayNames: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  },
+  ar: {
+    accountTitle: "حساب السحب",
+    methodTitle: "طريقة السحب",
+    amountTitle: "مبلغ السحب",
+    amountPlaceholder: "المبلغ",
+    minMax: (min, max) => `الحد الأدنى ${min} USDT · الحد الأقصى ${max} USDT`,
+    received: "المبلغ الذي ستستلمه",
+    fee: "الرسوم المقدرة",
+    rulesTitle: "أحدث قواعد السحب",
+    schedule: "أوقات الإتاحة",
+    loadingWallets: "جارٍ تحميل عناوينك…",
+    selectAddress: "اختر عنوان USDT BEP20",
+    addAddress: "أضف عنوان USDT BEP20",
+    pinShow: "إظهار رمز PIN",
+    pinHide: "إخفاء رمز PIN",
+    minimumRule: (min, currency) => `الحد الأدنى للسحب: ${min} ${currency}.`,
+    dailyRule: "يتبع تكرار السحب الحدود المحددة لحسابك.",
+    feeRule: (fee) => `رسوم السحب المحددة: ${fee}%. يظهر صافي المبلغ قبل التأكيد.`,
+    scheduleRule: (days, hours) => `السحب متاح ${days} من ${hours} وفق الإعدادات الحالية.`,
+    addressRule: "تحقق جيدًا من عنوان USDT BEP20 قبل التأكيد.",
+    securityRule: "يلزم رمز PIN للسحب لتأكيد الطلب.",
+    weekdays: "من الاثنين إلى الجمعة",
+    dayNames: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+  },
+  zh: {
+    accountTitle: "提现账户",
+    methodTitle: "提现方式",
+    amountTitle: "提现金额",
+    amountPlaceholder: "金额",
+    minMax: (min, max) => `最低 ${min} USDT · 最高 ${max} USDT`,
+    received: "实际到账",
+    fee: "预计手续费",
+    rulesTitle: "最新提现规则",
+    schedule: "可用时间",
+    loadingWallets: "正在加载您的地址…",
+    selectAddress: "选择 USDT BEP20 地址",
+    addAddress: "添加 USDT BEP20 地址",
+    pinShow: "显示提现 PIN",
+    pinHide: "隐藏提现 PIN",
+    minimumRule: (min, currency) => `最低提现金额：${min} ${currency}。`,
+    dailyRule: "提现频率遵循您账户的当前设置。",
+    feeRule: (fee) => `当前提现手续费：${fee}%。确认前会显示到账金额。`,
+    scheduleRule: (days, hours) => `当前设置下，提现时间为${days}，${hours}。`,
+    addressRule: "确认前请仔细核对您的 USDT BEP20 地址。",
+    securityRule: "提交提现申请需要输入提现 PIN。",
+    weekdays: "周一至周五",
+    dayNames: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+  },
+};
 
 interface WalletData {
   id: number;
@@ -33,11 +157,14 @@ interface UserProduct {
 
 export default function WithdrawalPage() {
   const { user, refreshUser } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const copy = WITHDRAWAL_COPY[lang];
+  const locale = localeForLang(lang);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
   const [transactionPin, setTransactionPin] = useState("");
+  const [showTransactionPin, setShowTransactionPin] = useState(false);
   const [resetAccountPassword, setResetAccountPassword] = useState("");
   const [newTransactionPin, setNewTransactionPin] = useState("");
   const [confirmTransactionPin, setConfirmTransactionPin] = useState("");
@@ -124,16 +251,18 @@ export default function WithdrawalPage() {
   const withdrawalEndHour = withdrawalSettings?.withdrawalEndHour ?? 17;
   const withdrawalDaysRaw = withdrawalSettings?.withdrawalDays ?? "1,2,3,4,5";
 
-  // Convert "1,2,3,4,5" into a weekday range or a list of days
-  const DAY_NAMES: Record<number, string> = {
-    0: "Sunday", 1: "Monday", 2: "Tuesday", 3: "Wednesday",
-    4: "Thursday", 5: "Friday", 6: "Saturday",
-  };
   const allowedDayNums = withdrawalDaysRaw.split(",").map(d => parseInt(d.trim())).filter(n => !isNaN(n));
-  const isConsecutiveWeekdays = JSON.stringify(allowedDayNums.sort()) === JSON.stringify([1,2,3,4,5]);
+  const sortedAllowedDayNums = [...allowedDayNums].sort((a, b) => a - b);
+  const isConsecutiveWeekdays = JSON.stringify(sortedAllowedDayNums) === JSON.stringify([1, 2, 3, 4, 5]);
   const daysLabel = isConsecutiveWeekdays
-    ? "Monday to Friday"
-    : allowedDayNums.map(d => DAY_NAMES[d] ?? d).join(", ");
+    ? copy.weekdays
+    : sortedAllowedDayNums.map(day => copy.dayNames[day] ?? String(day)).join(", ");
+  const formatHour = (hour: number) => `${String(Math.max(0, Math.min(23, Math.floor(hour)))).padStart(2, "0")}:00`;
+  const scheduleHours = `${formatHour(withdrawalStartHour)}–${formatHour(withdrawalEndHour)}`;
+  const formatUsdt = (value: number) => value.toLocaleString(locale, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 6,
+  });
 
   const withdrawalWarningNoProduct = getContent(allSettings, "content_withdrawal_warningNoProduct", "You must have an active product to make a withdrawal.");
 
@@ -230,6 +359,7 @@ export default function WithdrawalPage() {
       });
       setAmount("");
       setTransactionPin("");
+      setShowTransactionPin(false);
       await Promise.allSettled([
         refreshUser(),
         queryClient.invalidateQueries({ queryKey: ["/api/withdrawals/history"] }),
@@ -317,94 +447,61 @@ export default function WithdrawalPage() {
     });
   };
 
-  if (walletsLoading) return null;
   if (!user) return null;
 
   // Use admin instructions when configured, otherwise generate the defaults.
   const instructions = [
-    getContent(allSettings, "content_withdrawal_instruction1", `1. Minimum withdrawal amount: ${minWithdrawal.toLocaleString("fr-FR", { maximumFractionDigits: 6 })} ${currency}.`),
-    getContent(allSettings, "content_withdrawal_instruction2", `2. One withdrawal per day is allowed.`),
+    getContent(allSettings, "content_withdrawal_instruction1", copy.minimumRule(formatUsdt(minWithdrawal), currency)),
+    getContent(allSettings, "content_withdrawal_instruction2", copy.dailyRule),
     formatSettingPlaceholders(
-      getContent(allSettings, "content_withdrawal_instruction3", "3. Des frais de {{withdrawalFees}} % sont retenus sur le montant demandé avant l'envoi."),
+      getContent(allSettings, "content_withdrawal_instruction3", copy.feeRule(formatUsdt(withdrawalFeePercent))),
       allSettings,
     ),
-    getContent(allSettings, "content_withdrawal_instruction4", "4. Withdrawals are available from 09:00 to 17:00."),
-    getContent(allSettings, "content_withdrawal_instruction5", "5. Saisissez une adresse USDT BEP20 valide et vérifiez-la avant de confirmer."),
-    getContent(allSettings, "content_withdrawal_instruction6", "6. Review the withdrawal conditions before submitting."),
+    getContent(allSettings, "content_withdrawal_instruction4", copy.scheduleRule(daysLabel, scheduleHours)),
+    getContent(allSettings, "content_withdrawal_instruction5", copy.addressRule),
+    getContent(allSettings, "content_withdrawal_instruction6", copy.securityRule),
   ];
 
   return (
-    <main
-      className="ielp-withdrawal-page flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden"
-      style={{ maxWidth: 480, margin: "0 auto", background: "#f5f5f5", color: "#202124" }}
-    >
-      <header
-        className="ielp-withdrawal-header sticky top-0 z-20 flex shrink-0 items-center gap-3 border-b border-[#e5e5e5] bg-white px-4 shadow-sm"
-        style={{
-          minHeight: "calc(64px + env(safe-area-inset-top))",
-          paddingTop: "env(safe-area-inset-top)",
-        }}
-      >
+    <main className="ielp-withdrawal-page axiom-withdrawal-page" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <header className="ielp-withdrawal-header axiom-withdrawal-header">
         <button
           type="button"
           onClick={() => navigate("/")}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#653de9] transition hover:bg-[#f4f1ff] active:scale-95"
-          aria-label="Retour au compte"
+          className="axiom-withdrawal-header__action"
+          aria-label={t.back}
           data-testid="button-withdrawal-back"
         >
-          <ChevronLeft className="h-7 w-7" strokeWidth={2.2} aria-hidden="true" />
+          <ChevronLeft size={25} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <div className="min-w-0 flex-1 text-center">
-          <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[#85818f]">Axiom</span>
-          <h1 className="mt-0.5 truncate text-[18px] font-semibold leading-tight text-[#202124]">{t.withdrawTitle}</h1>
-        </div>
+        <h1 className="axiom-withdrawal-header__title">{t.withdrawTitle}</h1>
         <button
           type="button"
           onClick={() => navigate("/withdrawal-history")}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#653de9] transition hover:bg-[#f4f1ff] active:scale-95"
+          className="axiom-withdrawal-header__action"
           aria-label={t.withdrawalHistory}
           data-testid="button-withdrawal-history"
         >
-          <Clock3 className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+          <Clock3 size={21} strokeWidth={2} aria-hidden="true" />
         </button>
       </header>
 
-      <section
-        className="ielp-withdrawal-content min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-8"
-        style={{ paddingBottom: "calc(24px + env(safe-area-inset-bottom))" }}
-      >
-        <p className="font-normal" style={{ fontSize: 20, lineHeight: 1.2 }}>
-          Mon solde
-        </p>
-
-        <div
-          className="mt-[18px] flex items-center bg-white"
-          style={{ height: 81, borderRadius: 10 }}
-        >
-          <div className="flex h-full w-[34%] items-center justify-center">
-            <svg width="64" height="58" viewBox="0 0 64 58" fill="none" aria-hidden="true">
-              <path d="M5 5v45h53" stroke="#202124" strokeWidth="3" strokeLinecap="round" />
-              <path d="M13 43h7V34h7v-9h7v-8h7v-9" stroke="#747474" strokeWidth="3" />
-              <path d="M10 43 49 9" stroke="#06a92f" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="m43 10 7-2-2 7" stroke="#06a92f" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+      <section className="ielp-withdrawal-content axiom-withdrawal-content">
+        {walletsLoading && (
+          <div className="axiom-withdrawal-loading" role="status">
+            <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+            <span>{copy.loadingWallets}</span>
           </div>
-          <p
-            className="flex-1 pr-3 font-normal"
-            style={{ color: "#00ae2f", fontSize: 26, lineHeight: 1, whiteSpace: "nowrap" }}
-            data-testid="text-balance"
-          >
-            {currency} {earningsBalance.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 6 })}
-          </p>
-        </div>
+        )}
 
         {transactionPinStatusLoading ? (
-          <div className="mt-[29px] rounded-[14px] bg-white p-5 text-center" role="status">
-            {t.loading}
+          <div className="axiom-withdrawal-card axiom-withdrawal-loading-card" role="status">
+            <Loader2 size={22} className="animate-spin" aria-hidden="true" />
+            <span>{t.loading}</span>
           </div>
         ) : needsTransactionPinReset ? (
           <form
-            className="mt-[29px] rounded-[14px] bg-white p-5"
+            className="axiom-withdrawal-card axiom-withdrawal-pin-reset"
             onSubmit={(event) => {
               event.preventDefault();
               if (newTransactionPin !== confirmTransactionPin) {
@@ -418,16 +515,10 @@ export default function WithdrawalPage() {
             }}
             data-testid="form-reset-withdrawal-pin"
           >
-            <h2 className="font-semibold" style={{ fontSize: 20, lineHeight: 1.25 }}>
-              {t.withdrawalPinResetTitle}
-            </h2>
-            <p className="mt-2 text-sm text-[#626262]">
-              {t.withdrawalPinResetDescription}
-            </p>
+            <h2>{t.withdrawalPinResetTitle}</h2>
+            <p className="axiom-withdrawal-muted">{t.withdrawalPinResetDescription}</p>
 
-            <label className="mt-5 block text-sm font-medium" htmlFor="pin-reset-account-password">
-              {t.withdrawalPinResetAccountPassword}
-            </label>
+            <label htmlFor="pin-reset-account-password">{t.withdrawalPinResetAccountPassword}</label>
             <input
               id="pin-reset-account-password"
               type="password"
@@ -435,13 +526,11 @@ export default function WithdrawalPage() {
               value={resetAccountPassword}
               onChange={(event) => setResetAccountPassword(event.target.value)}
               placeholder={t.passwordPlaceholder}
-             className="mt-2 h-[51px] w-full rounded-md border border-[#dddddd] bg-[#f9f9f9] px-3 outline-none focus:border-[#653de9]"
+              className="axiom-withdrawal-input"
               data-testid="input-pin-reset-account-password"
             />
 
-            <label className="mt-4 block text-sm font-medium" htmlFor="pin-reset-new">
-              {t.withdrawalPinResetNew}
-            </label>
+            <label htmlFor="pin-reset-new">{t.withdrawalPinResetNew}</label>
             <input
               id="pin-reset-new"
               type="password"
@@ -450,13 +539,11 @@ export default function WithdrawalPage() {
               onChange={(event) => setNewTransactionPin(event.target.value)}
               placeholder={t.authPinLabel}
               maxLength={72}
-              className="mt-2 h-[51px] w-full rounded-md border border-[#dddddd] bg-[#f9f9f9] px-3 outline-none focus:border-[#653de9]"
+              className="axiom-withdrawal-input"
               data-testid="input-pin-reset-new"
             />
 
-            <label className="mt-4 block text-sm font-medium" htmlFor="pin-reset-confirm">
-              {t.withdrawalPinResetConfirm}
-            </label>
+            <label htmlFor="pin-reset-confirm">{t.withdrawalPinResetConfirm}</label>
             <input
               id="pin-reset-confirm"
               type="password"
@@ -465,19 +552,19 @@ export default function WithdrawalPage() {
               onChange={(event) => setConfirmTransactionPin(event.target.value)}
               placeholder={t.withdrawalPinResetConfirm}
               maxLength={72}
-              className="mt-2 h-[51px] w-full rounded-md border border-[#dddddd] bg-[#f9f9f9] px-3 outline-none focus:border-[#653de9]"
+              className="axiom-withdrawal-input"
               data-testid="input-pin-reset-confirm"
             />
 
             <button
               type="submit"
               disabled={
-                transactionPinResetMutation.isPending ||
-                !resetAccountPassword ||
-                !newTransactionPin ||
-                !confirmTransactionPin
+                transactionPinResetMutation.isPending
+                || !resetAccountPassword
+                || !newTransactionPin
+                || !confirmTransactionPin
               }
-              className="mt-5 h-[51px] w-full rounded-full bg-[#653de9] px-4 font-semibold text-white shadow-[0_4px_14px_rgba(101,61,233,0.35)] disabled:opacity-50"
+              className="axiom-withdrawal-submit"
               data-testid="button-save-withdrawal-pin"
             >
               {transactionPinResetMutation.isPending ? t.saving : t.withdrawalPinResetButton}
@@ -485,160 +572,175 @@ export default function WithdrawalPage() {
           </form>
         ) : (
           <>
-        <div className="mt-[29px]">
-          <p className="font-normal" style={{ fontSize: 20, lineHeight: 1.2 }}>
-            Sélectionnez votre adresse USDT BEP20
-          </p>
-          {selectedWallet ? (
+            <section className="axiom-withdrawal-card axiom-withdrawal-form" aria-labelledby="withdrawal-account-title">
+              <div className="axiom-withdrawal-form__heading">
+                <div>
+                  <h2 id="withdrawal-account-title">{copy.accountTitle}</h2>
+                  <p>{copy.schedule} · {daysLabel} · {scheduleHours}</p>
+                </div>
+                <img src={axiomGroupLogo} alt="" className="axiom-withdrawal-form__logo" />
+              </div>
+
+              <div className="axiom-withdrawal-balance">
+                <span>{t.withdrawalEarningsBalance}</span>
+                <strong data-testid="text-balance">{currency} {formatUsdt(earningsBalance)}</strong>
+              </div>
+
+              <div className="axiom-withdrawal-field">
+                <span className="axiom-withdrawal-label">{copy.methodTitle}</span>
+                <div className="axiom-withdrawal-method" aria-label="USDT BEP20">
+                  <img src={bep20WithdrawalIcon} alt="" aria-hidden="true" />
+                  <span>USDT BEP20</span>
+                  <Check size={17} aria-hidden="true" />
+                </div>
+              </div>
+
+              <div className="axiom-withdrawal-field">
+                <label className="axiom-withdrawal-label" htmlFor="withdrawal-amount">{copy.amountTitle}</label>
+                <div className="axiom-withdrawal-input-wrap">
+                  <input
+                    id="withdrawal-amount"
+                    type="number"
+                    min={minWithdrawal}
+                    max={maxWithdrawal}
+                    step="0.000001"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    placeholder={`${copy.amountPlaceholder} · ${formatUsdt(minWithdrawal)}–${formatUsdt(maxWithdrawal)}`}
+                    className="axiom-withdrawal-input axiom-withdrawal-input--amount"
+                    data-testid="input-withdrawal-amount"
+                  />
+                  <span className="axiom-withdrawal-input-wrap__suffix">{currency}</span>
+                </div>
+                <p className="axiom-withdrawal-hint">
+                  {copy.minMax(formatUsdt(minWithdrawal), formatUsdt(maxWithdrawal))}
+                </p>
+              </div>
+
+              <div className="axiom-withdrawal-field">
+                <span className="axiom-withdrawal-label">{t.withdrawalAddressLabel}</span>
+                {walletsLoading ? (
+                  <div className="axiom-withdrawal-address axiom-withdrawal-address--loading" role="status">
+                    <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                    <span>{copy.loadingWallets}</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => navigate("/wallet?from=withdrawal")}
+                    className="axiom-withdrawal-address"
+                    aria-label={selectedWallet
+                      ? `${t.withdrawalAddressLabel}: ${selectedWallet.accountNumber}`
+                      : copy.addAddress}
+                    data-testid="button-select-wallet"
+                  >
+                    <WalletCards size={20} aria-hidden="true" />
+                    <span className={selectedWallet ? "axiom-withdrawal-address__value" : ""}>
+                      {selectedWallet?.accountNumber || copy.addAddress}
+                    </span>
+                    <ChevronRight size={18} className="axiom-withdrawal-address__arrow" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              <div className="axiom-withdrawal-field">
+                <label className="axiom-withdrawal-label" htmlFor="withdrawal-transaction-pin">{t.authPinLabel}</label>
+                <div className="axiom-withdrawal-input-wrap">
+                  <input
+                    id="withdrawal-transaction-pin"
+                    type={showTransactionPin ? "text" : "password"}
+                    autoComplete="off"
+                    value={transactionPin}
+                    onChange={(event) => setTransactionPin(event.target.value)}
+                    placeholder={t.authPinLabel}
+                    className="axiom-withdrawal-input axiom-withdrawal-input--pin"
+                    data-testid="input-withdrawal-pin"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowTransactionPin((visible) => !visible)}
+                    className="axiom-withdrawal-visibility"
+                    aria-label={showTransactionPin ? copy.pinHide : copy.pinShow}
+                    aria-pressed={showTransactionPin}
+                  >
+                    {showTransactionPin ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="axiom-withdrawal-payout" data-testid="withdrawal-fee-estimate" aria-live="polite">
+                <div>
+                  <span>{copy.received}</span>
+                  <strong>{currency} {formatUsdt(payoutNet)}</strong>
+                </div>
+                <p>
+                  <span>{copy.fee} ({formatUsdt(withdrawalFeePercent)}%)</span>
+                  <span>{currency} {formatUsdt(payoutFee)}</span>
+                </p>
+              </div>
+            </section>
+
+            {!withdrawalSettings && withdrawalSettingsLoading && (
+              <div className="axiom-withdrawal-status" role="status">{t.loading}</div>
+            )}
+            {!withdrawalSettings && withdrawalSettingsError && (
+              <div className="axiom-withdrawal-status axiom-withdrawal-status--error" role="alert">
+                Impossible de charger les paramètres de retrait. Réessayez plus tard.
+              </div>
+            )}
+            {withdrawalSettings && !withdrawalEnabled && (
+              <div className="axiom-withdrawal-status axiom-withdrawal-status--error">
+                Les retraits sont désactivés pour le moment.
+              </div>
+            )}
+            {withdrawalSettings && withdrawalSettings.payoutConfigured !== true && (
+              <div className="axiom-withdrawal-status axiom-withdrawal-status--error">
+                Les retraits USDT BEP20 ne sont pas encore configurés.
+              </div>
+            )}
+
             <button
-              type="button"
-              onClick={() => navigate("/wallet?from=withdrawal")}
-              className="mt-[16px] block w-full rounded-[10px] border border-[#dddddd] bg-white px-[14px] py-4 text-left font-mono text-[14px] leading-6 text-[#343434] transition-colors hover:border-[#653de9] active:bg-[#f4f1ff]"
-              style={{
-                overflowWrap: "anywhere",
-              }}
-              aria-label={`Modifier l'adresse de retrait ${selectedWallet.accountNumber}`}
-              data-testid="button-select-wallet"
+              onClick={handleSubmit}
+              disabled={
+                withdrawMutation.isPending
+                || !withdrawalSettings
+                || !withdrawalEnabled
+                || withdrawalSettings.payoutConfigured !== true
+              }
+              aria-describedby={!hasActiveProduct ? "withdrawal-product-notice" : undefined}
+              className="axiom-withdrawal-submit"
+              data-testid="button-submit-withdrawal"
             >
-              {selectedWallet.accountNumber}
+              {withdrawMutation.isPending ? (
+                <span className="axiom-withdrawal-submit__pending">
+                  <Loader2 size={19} className="animate-spin" aria-hidden="true" />
+                  {t.withdrawalSubmitting}
+                </span>
+              ) : t.confirm}
             </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => navigate("/wallet?from=withdrawal")}
-              className="mt-[16px] flex min-h-[59px] w-full items-center rounded-[10px] border border-[#dddddd] bg-white px-[14px] text-left text-[16px] text-[#343434] transition-colors hover:border-[#653de9] active:bg-[#f4f1ff]"
-              data-testid="button-select-wallet"
-            >
-              Ajouter une adresse USDT BEP20
-            </button>
-          )}
-        </div>
 
-        <div className="mt-[29px]">
-          <p className="font-normal" style={{ fontSize: 20, lineHeight: 1.2 }}>
-            Montant du retrait USDT
-          </p>
-          <div
-            className="mt-[16px] flex w-full items-center bg-[#f9f9f9]"
-            style={{ height: 51, border: "1px solid #dddddd" }}
-          >
-            <span className="ielp-withdrawal-muted pl-0 pr-3 font-normal" style={{ color: "#686e79", fontSize: 20 }}>
-              {currency}
-            </span>
-            <input
-              type="number"
-              min={minWithdrawal}
-              max={maxWithdrawal}
-              step="0.000001"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="Montant en USDT"
-              className="min-w-0 flex-1 bg-transparent pr-2 font-normal outline-none placeholder:text-[#a6abb4]"
-              style={{ color: "#404040", fontSize: 19 }}
-              data-testid="input-withdrawal-amount"
-            />
-          </div>
-
-          <div
-            className="mt-[12px] space-y-1 px-[10px]"
-            data-testid="withdrawal-fee-estimate"
-            aria-live="polite"
-          >
-            <p
-              className="rounded-md px-3 py-2 font-semibold"
-              style={{ color: "#ffffff", backgroundColor: "#14213d", fontSize: 15 }}
-            >
-              {t.netAmount} : {currency} {payoutNet.toLocaleString("fr-FR", { maximumFractionDigits: 6 })}
-            </p>
-            <p className="ielp-withdrawal-muted font-normal" style={{ color: "#626262", fontSize: 14 }}>
-              {t.fees} ({withdrawalFeePercent.toLocaleString("fr-FR")} %) : {currency} {payoutFee.toLocaleString("fr-FR", { maximumFractionDigits: 6 })}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-5">
-          <label className="block font-normal" htmlFor="withdrawal-transaction-pin" style={{ fontSize: 20, lineHeight: 1.2 }}>
-            {t.authPinLabel}
-          </label>
-          <input
-            id="withdrawal-transaction-pin"
-            type="password"
-            autoComplete="off"
-            value={transactionPin}
-            onChange={(event) => setTransactionPin(event.target.value)}
-            placeholder={t.authPinLabel}
-            className="mt-[16px] h-[51px] w-full rounded-md border border-[#dddddd] bg-[#f9f9f9] px-3 font-normal outline-none focus:border-[#00ae2f]"
-            style={{ color: "#404040", fontSize: 19 }}
-            data-testid="input-withdrawal-pin"
-          />
-        </div>
-
-        {!withdrawalSettings && withdrawalSettingsLoading && (
-          <div className="mt-5 rounded-lg border border-[#d9d4ee] bg-white px-4 py-3 text-xs text-[#545960]" role="status">
-            {t.loading}
-          </div>
-        )}
-        {!withdrawalSettings && withdrawalSettingsError && (
-          <div className="mt-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-600" role="alert">
-            Impossible de charger les paramètres de retrait. Réessayez plus tard.
-          </div>
-        )}
-        {withdrawalSettings && !withdrawalEnabled && (
-          <div className="mt-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-600">
-            Withdrawals are currently disabled.
-          </div>
-        )}
-        {withdrawalSettings && withdrawalSettings.payoutConfigured !== true && (
-          <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800">
-            Les retraits USDT BEP20 ne sont pas encore configurés.
-          </div>
-        )}
-        <button
-          onClick={handleSubmit}
-          disabled={
-            withdrawMutation.isPending
-            || !withdrawalSettings
-            || !withdrawalEnabled
-            || withdrawalSettings.payoutConfigured !== true
-          }
-          aria-describedby={!hasActiveProduct ? "withdrawal-product-notice" : undefined}
-          className="mt-[24px] block font-bold text-white disabled:opacity-50"
-          style={{
-            width: "73.3%",
-            marginLeft: "auto",
-            marginRight: "auto",
-            height: 62,
-            borderRadius: 999,
-            background: "#00bd08",
-            boxShadow: "0 2px 4px rgba(0, 134, 29, 0.12)",
-            fontSize: 32,
-            lineHeight: 1,
-          }}
-          data-testid="button-submit-withdrawal"
-        >
-          {withdrawMutation.isPending ? (
-            <span className="flex items-center justify-center gap-2">
-              <Loader2 className="h-6 w-6 animate-spin" />
-              Traitement…
-            </span>
-          ) : "Confirmer"}
-        </button>
-
-        {!hasActiveProduct && (
-          <p id="withdrawal-product-notice" className="sr-only">
-            {withdrawalWarningNoProduct}
-          </p>
-        )}
+            {!hasActiveProduct && (
+              <p id="withdrawal-product-notice" className="sr-only">
+                {withdrawalWarningNoProduct}
+              </p>
+            )}
           </>
         )}
 
-        <div className="mt-[14px] space-y-0 pb-2">
-          {instructions.map((line, i) => (
-            <p key={i} className="ielp-withdrawal-muted font-normal" style={{ color: "#545960", fontSize: 15, lineHeight: 1.52 }}>
-              {line}
-            </p>
-          ))}
-        </div>
+        <section className="axiom-withdrawal-rules" aria-labelledby="withdrawal-rules-title">
+          <h2 id="withdrawal-rules-title">
+            <Megaphone size={20} aria-hidden="true" />
+            {copy.rulesTitle}
+          </h2>
+          <div className="axiom-withdrawal-rules__list">
+            {instructions.map((line, index) => (
+              <p key={index}>
+                <span aria-hidden="true">•</span>
+                <span>{line}</span>
+              </p>
+            ))}
+          </div>
+        </section>
       </section>
     </main>
   );

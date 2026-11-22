@@ -331,7 +331,7 @@ function RouterComponent() {
       </Route>
       <Route path="/withdrawal">
         <ProtectedRoute>
-          <AppLayout>
+          <AppLayout showNavigation={false}>
             <WithdrawalPage />
           </AppLayout>
         </ProtectedRoute>
