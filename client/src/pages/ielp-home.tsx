@@ -3,11 +3,9 @@ import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
-  CircleUserRound,
   FileText,
   Megaphone,
   Play,
-  UsersRound,
 } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { LanguagePicker } from "@/components/language-picker";
@@ -36,7 +34,11 @@ type HomeCopy = {
   videoPending: string;
   videoError: string;
   communityTitle: string;
-  communityPending: string;
+  communityDescription: string;
+  communityMember: string;
+  communityLoading: string;
+  communityError: string;
+  communityEmpty: string;
   communityAction: string;
   informationTitle: string;
   informationPending: string;
@@ -56,7 +58,11 @@ const COPY: Record<Lang, HomeCopy> = {
     videoPending: "La vidéo de présentation sera affichée ici après son téléversement.",
     videoError: "Cette vidéo ne peut pas être lue sur cet appareil.",
     communityTitle: "Communauté Axiom",
-    communityPending: "Les informations publiques de la communauté seront ajoutées après validation.",
+    communityDescription: "Les membres récents de la communauté Axiom.",
+    communityMember: "Membre Axiom",
+    communityLoading: "Chargement des membres…",
+    communityError: "La liste des membres n’est pas disponible pour le moment.",
+    communityEmpty: "Aucun membre à afficher pour le moment.",
     communityAction: "Voir mon équipe",
     informationTitle: "Informations officielles",
     informationPending: "Les coordonnées et documents vérifiés seront ajoutés ici.",
@@ -74,7 +80,11 @@ const COPY: Record<Lang, HomeCopy> = {
     videoPending: "The presentation video will appear here after upload.",
     videoError: "This video cannot be played on this device.",
     communityTitle: "Axiom community",
-    communityPending: "Approved public community information will be added here.",
+    communityDescription: "Recent members of the Axiom community.",
+    communityMember: "Axiom member",
+    communityLoading: "Loading members…",
+    communityError: "The member list is not available right now.",
+    communityEmpty: "There are no members to show yet.",
     communityAction: "View my team",
     informationTitle: "Official information",
     informationPending: "Verified contact details and documents will be added here.",
@@ -92,7 +102,11 @@ const COPY: Record<Lang, HomeCopy> = {
     videoPending: "سيظهر فيديو العرض هنا بعد رفعه.",
     videoError: "تعذّر تشغيل هذا الفيديو على هذا الجهاز.",
     communityTitle: "مجتمع أكسيوم",
-    communityPending: "ستُضاف معلومات المجتمع العامة بعد اعتمادها.",
+    communityDescription: "أحدث أعضاء مجتمع أكسيوم.",
+    communityMember: "عضو أكسيوم",
+    communityLoading: "جارٍ تحميل الأعضاء…",
+    communityError: "قائمة الأعضاء غير متاحة حالياً.",
+    communityEmpty: "لا يوجد أعضاء لعرضهم حالياً.",
     communityAction: "عرض فريقي",
     informationTitle: "المعلومات الرسمية",
     informationPending: "ستُضاف بيانات الاتصال والوثائق المعتمدة هنا.",
@@ -110,7 +124,11 @@ const COPY: Record<Lang, HomeCopy> = {
     videoPending: "介绍视频上传后将在此处播放。",
     videoError: "此设备无法播放该视频。",
     communityTitle: "Axiom 社区",
-    communityPending: "经确认的社区公开信息将在此处发布。",
+    communityDescription: "Axiom 社区的最新成员。",
+    communityMember: "Axiom 成员",
+    communityLoading: "正在加载成员…",
+    communityError: "目前无法显示成员列表。",
+    communityEmpty: "目前没有可显示的成员。",
     communityAction: "查看我的团队",
     informationTitle: "官方信息",
     informationPending: "经核实的联系方式和文件将在此处发布。",
@@ -119,6 +137,24 @@ const COPY: Record<Lang, HomeCopy> = {
 };
 
 const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
+type CommunityMember = { createdAt: string };
+const COMMUNITY_LOCALES: Record<Lang, string> = {
+  fr: "fr-FR",
+  en: "en",
+  ar: "ar",
+  zh: "zh-CN",
+};
+
+function formatCommunityDate(value: string, lang: Lang): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(COMMUNITY_LOCALES[lang], {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
 const PARTNERS = [
   { name: "DEKRA ISO 45001", src: dekraIso45001 },
   { name: "AEO Certification", src: aeoCertification },
@@ -134,6 +170,13 @@ function HomePage() {
   const [videoError, setVideoError] = useState(false);
   const { data: settings = {} } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
+  });
+  const {
+    data: communityMembers = [],
+    isLoading: isCommunityLoading,
+    isError: isCommunityError,
+  } = useQuery<CommunityMember[]>({
+    queryKey: ["/api/community/members"],
   });
 
   const bannerImages = useMemo(
@@ -237,17 +280,37 @@ function HomePage() {
 
           <section className="axiom-home-community" aria-labelledby="axiom-home-community-title">
             <h2 id="axiom-home-community-title">{copy.communityTitle}</h2>
-            <p className="axiom-home-community__intro">{copy.communityPending}</p>
-            <div className="axiom-home-community__list">
-              {[0, 1, 2].map((item) => (
-                <div className="axiom-home-community__row" key={item}>
-                  <span className="axiom-home-community__icon" aria-hidden="true">
-                    <CircleUserRound size={19} />
-                  </span>
-                  <span className="axiom-home-community__line" aria-hidden="true" />
-                  <span className="axiom-home-community__pending">{copy.contentPending}</span>
-                </div>
-              ))}
+            <p className="axiom-home-community__intro">{copy.communityDescription}</p>
+            <div className="axiom-home-community__list" aria-live="polite">
+              {isCommunityLoading ? (
+                <p className="axiom-home-community__state" role="status">{copy.communityLoading}</p>
+              ) : isCommunityError ? (
+                <p className="axiom-home-community__state" role="alert">{copy.communityError}</p>
+              ) : communityMembers.length === 0 ? (
+                <p className="axiom-home-community__state">{copy.communityEmpty}</p>
+              ) : communityMembers.map((member, index) => {
+                const formattedDate = formatCommunityDate(member.createdAt, lang);
+                return (
+                  <article
+                    className="axiom-home-community__row"
+                    key={`${member.createdAt}-${index}`}
+                  >
+                    <span className="axiom-home-community__icon" aria-hidden="true">
+                      <img src={axiomGroupLogo} alt="" />
+                    </span>
+                    <span className="axiom-home-community__member">
+                      <strong>{copy.communityMember}</strong>
+                    </span>
+                    <time
+                      className="axiom-home-community__date"
+                      dateTime={member.createdAt}
+                      aria-label={`${copy.communityMember} ${formattedDate}`}
+                    >
+                      {formattedDate}
+                    </time>
+                  </article>
+                );
+              })}
             </div>
             <button
               className="axiom-home-community__action"

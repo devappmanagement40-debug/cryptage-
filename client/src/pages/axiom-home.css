@@ -270,40 +270,81 @@
 }
 
 .axiom-home-community__row {
-  display: grid;
-  min-height: 61px;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  display: flex;
+  min-height: 68px;
   align-items: center;
-  gap: 11px;
-  padding: 9px;
-  border: 1px solid rgba(25, 190, 162, 0.48);
-  border-radius: 9px;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid rgba(25, 190, 162, 0.52);
+  border-radius: 10px;
   background: #232638;
 }
 
 .axiom-home-community__icon {
   display: grid;
-  width: 31px;
-  height: 31px;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
   place-items: center;
   border-radius: 50%;
-  color: #26cba5;
-  background: rgba(21, 195, 159, 0.12);
+  overflow: hidden;
+  border: 1px solid rgba(39, 207, 165, 0.5);
+  background: #fff;
 }
 
-.axiom-home-community__line {
-  width: min(100%, 126px);
-  height: 7px;
-  border-radius: 99px;
-  background: rgba(222, 234, 237, 0.16);
+.axiom-home-community__icon img {
+  display: block;
+  width: 31px;
+  height: 31px;
+  object-fit: contain;
 }
 
-.axiom-home-community__pending {
-  color: #29cda6;
-  font-size: 8px;
+.axiom-home-community__member {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.axiom-home-community__member strong {
+  overflow: hidden;
+  color: #f4f6f8;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.axiom-home-community__member > span {
+  overflow: hidden;
+  color: #aab5bc;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.axiom-home-community__date {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid rgba(39, 207, 165, 0.62);
+  border-radius: 999px;
+  color: #26d0a5;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.axiom-home-community__state {
+  margin: 0;
+  padding: 16px 12px;
+  border: 1px solid rgba(25, 190, 162, 0.3);
+  border-radius: 10px;
+  color: #aab5bc;
+  background: #232638;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .axiom-home-community__action {

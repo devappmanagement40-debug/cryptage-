@@ -2991,6 +2991,15 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/community/members", requireAuth, async (_req, res) => {
+    try {
+      const members = await storage.getCommunityMembers(12);
+      res.json(members);
+    } catch {
+      res.status(500).json({ message: "Impossible de charger la communauté." });
+    }
+  });
+
   // Tasks
   app.get("/api/tasks", requireAuth, async (req, res) => {
     try {

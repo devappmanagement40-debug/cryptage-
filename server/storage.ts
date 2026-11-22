@@ -96,6 +96,7 @@ export interface IStorage {
   migrateLegacyTransactionPasswords(): Promise<number>;
   deleteUser(id: number): Promise<void>;
   getAllUsers(filter?: string, limit?: number, offset?: number): Promise<{ users: User[], total: number }>;
+  getCommunityMembers(limit?: number): Promise<Array<{ createdAt: Date }>>;
   
   // Products
   getProducts(): Promise<Product[]>;
@@ -526,6 +527,20 @@ export class DatabaseStorage implements IStorage {
       .offset(offset);
     
     return { users: userList, total: Number(countResult.count) };
+  }
+
+  async getCommunityMembers(limit: number = 12): Promise<Array<{ createdAt: Date }>> {
+    const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 24);
+    return db.select({ createdAt: users.createdAt })
+      .from(users)
+      .where(and(
+        eq(users.isAdmin, false),
+        eq(users.isSuperAdmin, false),
+        eq(users.isSupportAgent, false),
+        eq(users.isBanned, false),
+      ))
+      .orderBy(desc(users.createdAt))
+      .limit(safeLimit);
   }
 
   // Products
