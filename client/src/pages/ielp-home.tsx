@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
-  FileText,
   Megaphone,
   Play,
 } from "lucide-react";
@@ -33,9 +32,6 @@ type HomeCopy = {
   videoPending: string;
   videoError: string;
   communityTitle: string;
-  communityDemoLabel: string;
-  informationTitle: string;
-  informationPending: string;
   partnersTitle: string;
 };
 
@@ -52,9 +48,6 @@ const COPY: Record<Lang, HomeCopy> = {
     videoPending: "La vidéo de présentation sera affichée ici après son téléversement.",
     videoError: "Cette vidéo ne peut pas être lue sur cet appareil.",
     communityTitle: "Liste des membres",
-    communityDemoLabel: "Données fictives de démonstration",
-    informationTitle: "Informations officielles",
-    informationPending: "Les coordonnées et documents vérifiés seront ajoutés ici.",
     partnersTitle: "Nos partenaires",
   },
   en: {
@@ -69,9 +62,6 @@ const COPY: Record<Lang, HomeCopy> = {
     videoPending: "The presentation video will appear here after upload.",
     videoError: "This video cannot be played on this device.",
     communityTitle: "Member list",
-    communityDemoLabel: "Fictional demo data",
-    informationTitle: "Official information",
-    informationPending: "Verified contact details and documents will be added here.",
     partnersTitle: "Our partners",
   },
   ar: {
@@ -86,9 +76,6 @@ const COPY: Record<Lang, HomeCopy> = {
     videoPending: "سيظهر فيديو العرض هنا بعد رفعه.",
     videoError: "تعذّر تشغيل هذا الفيديو على هذا الجهاز.",
     communityTitle: "قائمة الأعضاء",
-    communityDemoLabel: "بيانات تجريبية وهمية",
-    informationTitle: "المعلومات الرسمية",
-    informationPending: "ستُضاف بيانات الاتصال والوثائق المعتمدة هنا.",
     partnersTitle: "شركاؤنا",
   },
   zh: {
@@ -103,9 +90,6 @@ const COPY: Record<Lang, HomeCopy> = {
     videoPending: "介绍视频上传后将在此处播放。",
     videoError: "此设备无法播放该视频。",
     communityTitle: "成员列表",
-    communityDemoLabel: "虚构演示数据",
-    informationTitle: "官方信息",
-    informationPending: "经核实的联系方式和文件将在此处发布。",
     partnersTitle: "合作伙伴",
   },
 };
@@ -239,7 +223,6 @@ function HomePage() {
 
           <section className="axiom-home-community" aria-labelledby="axiom-home-community-title">
             <h2 id="axiom-home-community-title">{copy.communityTitle}</h2>
-            <p className="axiom-home-community__demo">{copy.communityDemoLabel}</p>
             <div
               className="axiom-home-community__list"
               role="region"
@@ -271,25 +254,18 @@ function HomePage() {
             </div>
           </section>
 
-          <section className="axiom-home-information" aria-labelledby="axiom-home-information-title">
-            <h2 id="axiom-home-information-title">{copy.informationTitle}</h2>
-            <div className="axiom-home-information__card">
-              <FileText size={19} aria-hidden="true" />
-              <p>{copy.informationPending}</p>
+          <section className="axiom-home-partners" aria-labelledby="axiom-home-partners-title">
+            <h2 id="axiom-home-partners-title">{copy.partnersTitle}</h2>
+            <div className="axiom-home-partners__grid">
+              {PARTNERS.map((partner) => (
+                <div
+                  className={`axiom-home-partners__tile${partner.wide ? " axiom-home-partners__tile--wide" : ""}`}
+                  key={partner.name}
+                >
+                  <img src={partner.src} alt={partner.name} loading="lazy" decoding="async" />
+                </div>
+              ))}
             </div>
-            <section className="axiom-home-partners" aria-labelledby="axiom-home-partners-title">
-              <h2 id="axiom-home-partners-title">{copy.partnersTitle}</h2>
-              <div className="axiom-home-partners__grid">
-                {PARTNERS.map((partner) => (
-                  <div
-                    className={`axiom-home-partners__tile${partner.wide ? " axiom-home-partners__tile--wide" : ""}`}
-                    key={partner.name}
-                  >
-                    <img src={partner.src} alt={partner.name} loading="lazy" decoding="async" />
-                  </div>
-                ))}
-              </div>
-            </section>
           </section>
         </div>
       </div>

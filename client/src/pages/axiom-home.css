@@ -190,14 +190,12 @@
 }
 
 .axiom-home-video,
-.axiom-home-community,
-.axiom-home-information {
+.axiom-home-community {
   min-width: 0;
 }
 
 .axiom-home-video h2,
-.axiom-home-community h2,
-.axiom-home-information h2 {
+.axiom-home-community h2 {
   margin: 1px 0 11px;
   color: #f2f4f6;
   font-size: 16px;
@@ -252,18 +250,8 @@
   padding-top: 2px;
 }
 
-.axiom-home-community h2,
-.axiom-home-information h2 {
+.axiom-home-community h2 {
   text-align: left;
-}
-
-.axiom-home-community__demo {
-  margin: -4px 0 10px;
-  color: #92a1a8;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1.45;
 }
 
 .axiom-home-community__list {
@@ -379,37 +367,9 @@
   }
 }
 
-.axiom-home-information {
-  padding-top: 2px;
-}
-
-.axiom-home-information__card {
-  display: flex;
-  min-height: 67px;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid rgba(213, 228, 230, 0.14);
-  border-radius: 10px;
-  color: #d4e2e5;
-  background: #202437;
-}
-
-.axiom-home-information__card > svg {
-  flex: 0 0 auto;
-  color: #24d3a7;
-}
-
-.axiom-home-information__card p {
-  margin: 0;
-  color: #a1afb4;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
 .axiom-home-partners {
   min-width: 0;
-  margin-top: 20px;
+  margin-top: 0;
 }
 
 .axiom-home-partners h2 {
