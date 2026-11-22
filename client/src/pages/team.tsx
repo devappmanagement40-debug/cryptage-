@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Award, CalendarDays, Copy, MessageSquare, Send, UsersRound } from "lucide-react";
+import { Award, CalendarDays, Copy, Send, UsersRound } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
@@ -173,7 +173,7 @@ function formatPercentage(value: unknown, lang: Lang) {
 export default function TeamPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const { lang, t } = useI18n();
+  const { lang } = useI18n();
   const [, navigate] = useLocation();
   const copy = COPY[lang];
   const [selectedDate, setSelectedDate] = useState("");
@@ -283,15 +283,6 @@ export default function TeamPage() {
           </a>
           <div className="ielp-home-header__actions">
             <LanguagePicker variant="home" />
-            <button
-              className="ielp-home-chat-top"
-              type="button"
-              onClick={() => navigate("/support-chat")}
-              aria-label={t.customerService}
-              data-testid="button-team-chat"
-            >
-              <MessageSquare size={21} fill="white" strokeWidth={1.8} aria-hidden="true" />
-            </button>
           </div>
         </header>
 

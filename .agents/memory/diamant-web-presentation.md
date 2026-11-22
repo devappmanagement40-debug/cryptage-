@@ -83,8 +83,8 @@ For draggable fixed support buttons, pointer-up should only finish the drag. Nav
 
 ## Public service page removal
 
-The public customer-service landing page and its top-right homepage shortcut are retired. Keep the separate authenticated support conversation and history; route remaining support entry points to the chat instead of restoring the landing page.
+The public customer-service landing page and top-right customer-service shortcuts on the home and team pages are retired. Keep the separate authenticated support conversation and history; route remaining support entry points to the chat instead of restoring the landing page.
 
 **Why:** The user explicitly chose to remove both the homepage help button and the entire Service client page, without asking to delete support conversations or account data.
 
-**How to apply:** Keep the floating support affordance when it leads to the authenticated chat. Remove old page routes and repoint active app controls to the chat. Preserve service-related settings and conversation records unless the user explicitly asks to delete them.
+**How to apply:** Keep the floating support affordance when it leads to the authenticated chat. Remove top-right customer-service icons from the home and team headers, remove old page routes, and repoint any remaining active app controls to the chat. Preserve service-related settings and conversation records unless the user explicitly asks to delete them.
