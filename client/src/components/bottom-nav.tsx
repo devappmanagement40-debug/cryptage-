@@ -1,8 +1,8 @@
 import { useLocation } from "wouter";
 import {
-  BatteryCharging,
   ClipboardCheck,
   House,
+  Star,
   UserRound,
   UsersRound,
   WalletCards,
@@ -56,7 +56,7 @@ const AXIOM_HOME_NAV_ITEMS: {
     path: "/invest",
     activePaths: ["/invest", "/orders", "/my-products"],
     testId: "vip",
-    Icon: BatteryCharging,
+    Icon: Star,
     label: { fr: "VIP", en: "VIP", ar: "VIP", zh: "VIP" },
   },
   {
