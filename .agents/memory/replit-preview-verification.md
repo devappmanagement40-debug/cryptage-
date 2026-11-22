@@ -15,6 +15,12 @@ The workflow dashboard can report `running` after its server has stopped respond
 
 **How to apply:** Do not keep clicking restart based only on workflow status; confirm the server responds before and after a clean restart.
 
+For this Vite app, launch the TypeScript server with `node --import tsx` rather than the `tsx` CLI if the latter grows to multiple gigabytes and stalls the preview. The direct Node loader remained responsive during repeated local and external page checks.
+
+**Why:** The `tsx` CLI launch reached about 3.4 GB RSS and stopped answering; the direct loader stayed near 243 MB and served the same routes.
+
+**How to apply:** Keep the dev script on the direct Node loader unless new profiling shows a different cause.
+
 Do not append a new random query string to `/src/main.tsx` for each development page request. Vite keeps module-graph entries by URL, so per-request variants can accumulate and grow the long-running dev server's memory. The HTML response already uses `no-store`.
 
 **Why:** Every preview page request previously generated a unique entry-module URL; the development server later exhausted its 4 GB heap.
