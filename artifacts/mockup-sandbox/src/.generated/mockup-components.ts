@@ -3,10 +3,10 @@ type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/axiom-auth-background/AxiomGlow.tsx": () => import("../components/mockups/axiom-auth-background/AxiomGlow.tsx"),
   "./components/mockups/axiom-auth-background/Current.tsx": () => import("../components/mockups/axiom-auth-background/Current.tsx"),
-  "./components/mockups/axiom-language-picker/Current.tsx": () => import("../components/mockups/axiom-language-picker/Current.tsx"),
-  "./components/mockups/axiom-language-picker/Refined.tsx": () => import("../components/mockups/axiom-language-picker/Refined.tsx"),
   "./components/mockups/axiom-home/AxiomHome.tsx": () => import("../components/mockups/axiom-home/AxiomHome.tsx"),
   "./components/mockups/axiom-home/Current.tsx": () => import("../components/mockups/axiom-home/Current.tsx"),
+  "./components/mockups/axiom-language-picker/Current.tsx": () => import("../components/mockups/axiom-language-picker/Current.tsx"),
+  "./components/mockups/axiom-language-picker/Refined.tsx": () => import("../components/mockups/axiom-language-picker/Refined.tsx"),
   "./components/mockups/ci-wave-checkout/Current.tsx": () => import("../components/mockups/ci-wave-checkout/Current.tsx"),
   "./components/mockups/ci-wave-checkout/CurrentSource.tsx": () => import("../components/mockups/ci-wave-checkout/CurrentSource.tsx"),
   "./components/mockups/ci-wave-checkout/Reference.tsx": () => import("../components/mockups/ci-wave-checkout/Reference.tsx"),
