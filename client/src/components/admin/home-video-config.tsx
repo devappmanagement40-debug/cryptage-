@@ -4,6 +4,7 @@ import { Loader2, Trash2, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog-provider";
 import { queryClient } from "@/lib/queryClient";
 
 const MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024;
@@ -11,6 +12,7 @@ const MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024;
 export default function AdminHomeVideoConfig() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  const confirm = useConfirmDialog();
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { data: settings } = useQuery<Record<string, string>>({
@@ -70,7 +72,7 @@ export default function AdminHomeVideoConfig() {
   }
 
   async function deleteVideo() {
-    if (!window.confirm("Supprimer la vidéo de présentation de la page d’accueil ?")) return;
+    if (!(await confirm({ message: "Supprimer la vidéo de présentation de la page d’accueil ?" }))) return;
     setDeleting(true);
     try {
       const response = await fetch("/api/admin/home-video", {

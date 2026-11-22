@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { getCountryFlagEmoji } from "@/lib/countries";
 import PaymentQrUploader from "@/components/admin/payment-qr-uploader";
@@ -51,6 +52,7 @@ function getSafePaymentHref(value: string | null | undefined): string | null {
 
 export default function AdminPaymentNumbers() {
   const { toast } = useToast();
+  const confirm = useConfirmDialog();
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState<PaymentNumber | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -282,7 +284,9 @@ export default function AdminPaymentNumbers() {
                           <Edit className="w-4 h-4" />
                         </Button>
                         <Button size="icon" variant="ghost" className="text-destructive"
-                          onClick={() => { if (confirm("Supprimer ce numéro ?")) deleteMutation.mutate(num.id); }}
+                          onClick={async () => {
+                            if (await confirm({ message: "Supprimer ce numéro ?" })) deleteMutation.mutate(num.id);
+                          }}
                           disabled={deleteMutation.isPending}
                           data-testid={`button-delete-${num.id}`}>
                           <Trash2 className="w-4 h-4" />

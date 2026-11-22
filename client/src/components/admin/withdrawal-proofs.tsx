@@ -359,7 +359,7 @@ export default function AdminWithdrawalProofs() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteProof.isPending}>Annuler</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-[#a8ce3a] text-[#1d2812] hover:bg-[#96bf31]"
               disabled={deleteProof.isPending}
               onClick={(event) => {
                 event.preventDefault();

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { rebrandText } from "@/lib/content";
 import { Search, Edit, Ban, Shield, Lock, Unlock, Star, Users, Loader2, UserPlus, ChevronDown, ChevronUp, Trash2, ChevronLeft, ChevronRight, Landmark, Headphones } from "lucide-react";
@@ -121,6 +122,7 @@ interface LegacyCurrencySummary {
 
 export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
   const { toast } = useToast();
+  const confirm = useConfirmDialog();
   const [, navigate] = useLocation();
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -707,10 +709,10 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                         variant="destructive"
                         className="w-full"
                         disabled={legacyCreditMutation.isPending || manualDepositUsdt === "" || manualEarningsUsdt === ""}
-                        onClick={() => {
-                          const confirmed = window.confirm(
-                            "Appliquer une seule fois ces montants manuels en USDT ? Les données historiques seront conservées en archive, sans conversion automatique. L’historique des achats reste conservé. Cette opération ne pourra pas être répétée.",
-                          );
+                        onClick={async () => {
+                          const confirmed = await confirm({
+                            message: "Appliquer une seule fois ces montants manuels en USDT ? Les données historiques seront conservées en archive, sans conversion automatique. L’historique des achats reste conservé. Cette opération ne pourra pas être répétée.",
+                          });
                           if (confirmed) {
                             legacyCreditMutation.mutate({
                               userId: selectedUser.id,
@@ -796,10 +798,10 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                               className="ml-2 shrink-0 px-2"
                               disabled={updateMutation.isPending}
                               data-testid={`button-revoke-product-${up.id}`}
-                              onClick={() => {
-                                const confirmed = window.confirm(
-                                  `Révoquer ${up.productName} ? Le cycle s’arrêtera, les jours complets déjà écoulés seront pris en compte, et le produit passera dans les produits terminés. Aucun gain futur ne sera généré.`,
-                                );
+                              onClick={async () => {
+                                const confirmed = await confirm({
+                                  message: `Révoquer ${up.productName} ? Le cycle s’arrêtera, les jours complets déjà écoulés seront pris en compte, et le produit passera dans les produits terminés. Aucun gain futur ne sera généré.`,
+                                });
                                 if (confirmed) {
                                   updateMutation.mutate({
                                     userId: selectedUser.id,

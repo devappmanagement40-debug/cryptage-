@@ -9,6 +9,7 @@ import {
   ToastViewport,
 } from "@/components/ui/toast"
 import { internalPathFromLocation } from "@/lib/opaque-routes"
+import { useI18n } from "@/lib/i18n"
 import "./feedback-popup.css"
 
 const LEGACY_TOAST_ROUTES = new Set(["/spin-wheel", "/checkin"])
@@ -36,6 +37,7 @@ function useCurrentRoutePath() {
 
 export function Toaster() {
   const { toasts, dismiss } = useToast()
+  const { t } = useI18n()
   const routePath = useCurrentRoutePath()
   const keepLegacyToast = LEGACY_TOAST_ROUTES.has(routePath)
   const activeToast = toasts.find((toast) => toast.open)
@@ -111,7 +113,7 @@ export function Toaster() {
                 onClick={dismissActiveToast}
                 data-testid="button-close-feedback-message"
               >
-                OK
+                {t.confirm}
               </button>
             </div>
           </>

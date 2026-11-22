@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { useConfirmDialog, useTextPromptDialog } from "@/components/ui/confirm-dialog-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { rebrandText } from "@/lib/content";
 import { Edit, Image as ImageIcon, Loader2, Plus, Trash2, ShoppingBag } from "lucide-react";
@@ -349,6 +350,8 @@ function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParc
 // ─── AdminProducts ────────────────────────────────────────────────────────────
 export default function AdminProducts() {
   const { toast } = useToast();
+  const confirm = useConfirmDialog();
+  const promptText = useTextPromptDialog();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
@@ -537,10 +540,13 @@ export default function AdminProducts() {
               type="button"
               variant="destructive"
               disabled={closeLegacyPositionsMutation.isPending}
-              onClick={() => {
-                const confirmation = window.prompt(
-                  "Cette action clôture tous les anciens achats actifs sans verser les gains en attente. L’historique sera conservé. Saisissez exactement CLOTURER LES ACHATS ACTIFS pour continuer.",
-                );
+              onClick={async () => {
+                const phrase = "CLOTURER LES ACHATS ACTIFS";
+                const confirmation = await promptText({
+                  message: "Cette action clôture tous les anciens achats actifs sans verser les gains en attente. L’historique sera conservé. Saisissez exactement CLOTURER LES ACHATS ACTIFS pour continuer.",
+                  expectedText: phrase,
+                  placeholder: phrase,
+                });
                 if (confirmation !== null) closeLegacyPositionsMutation.mutate(confirmation);
               }}
             >
@@ -639,7 +645,11 @@ export default function AdminProducts() {
                   {!product.isFree && (
                     <Button
                       size="icon" variant="ghost" className="text-destructive"
-                      onClick={() => { if (confirm(`Supprimer "${product.name}" ?`)) deleteMutation.mutate(product.id); }}
+                      onClick={async () => {
+                        if (await confirm({ message: `Supprimer "${product.name}" ?` })) {
+                          deleteMutation.mutate(product.id);
+                        }
+                      }}
                       disabled={deleteMutation.isPending}
                       data-testid={`button-delete-product-${product.id}`}
                     >

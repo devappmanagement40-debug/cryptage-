@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { getCountryFlagEmoji } from "@/lib/countries";
 import PaymentQrUploader from "@/components/admin/payment-qr-uploader";
@@ -49,6 +50,7 @@ function getSafePaymentHref(value: string | null | undefined): string | null {
 ═══════════════════════════════════════════════════════════════════ */
 function ChannelOperators({ channel }: { channel: DepositChannel }) {
   const { toast } = useToast();
+  const confirm = useConfirmDialog();
   const [showAdd, setShowAdd] = useState(false);
   const [editOp, setEditOp] = useState<PaymentNumber | null>(null);
   const [form, setForm] = useState(emptyOp);
@@ -189,7 +191,9 @@ function ChannelOperators({ channel }: { channel: DepositChannel }) {
               <Edit className="w-3.5 h-3.5" />
             </Button>
             <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0 text-destructive"
-              onClick={() => { if (confirm("Supprimer cet opérateur ?")) deleteMutation.mutate(op.id); }}>
+              onClick={async () => {
+                if (await confirm({ message: "Supprimer cet opérateur ?" })) deleteMutation.mutate(op.id);
+              }}>
               <Trash2 className="w-3.5 h-3.5" />
             </Button>
           </div>
@@ -287,6 +291,7 @@ function ChannelOperators({ channel }: { channel: DepositChannel }) {
 ═══════════════════════════════════════════════════════════════════ */
 export default function AdminDepositChannels() {
   const { toast } = useToast();
+  const confirm = useConfirmDialog();
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState<DepositChannel | null>(null);
   const [form, setForm] = useState(emptyCh);
@@ -418,7 +423,11 @@ export default function AdminDepositChannels() {
                         <Edit className="w-4 h-4" />
                       </Button>
                       <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive"
-                        onClick={() => { if (confirm(`Supprimer "${ch.name}" et tous ses opérateurs ?`)) deleteMutation.mutate(ch.id); }}>
+                        onClick={async () => {
+                          if (await confirm({ message: `Supprimer "${ch.name}" et tous ses opérateurs ?` })) {
+                            deleteMutation.mutate(ch.id);
+                          }
+                        }}>
                         <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>

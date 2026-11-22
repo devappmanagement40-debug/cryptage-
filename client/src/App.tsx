@@ -39,6 +39,7 @@ function useIndexSearch(_opts?: object): string {
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
+import { ConfirmDialogProvider } from "@/components/ui/confirm-dialog-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NavigationLoader from "@/components/navigation-loader";
 import { AuthProvider, useAuth } from "@/lib/auth";
@@ -467,15 +468,17 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <TooltipProvider>
-          <AuthProvider>
-            <Router hook={useIndexPath} searchHook={useIndexSearch}>
-              <Suspense fallback={<AuthLoadingScreen />}>
-                <RouterComponent />
-              </Suspense>
-            </Router>
-            <Toaster />
-            <NavigationLoader />
-          </AuthProvider>
+          <ConfirmDialogProvider>
+            <AuthProvider>
+              <Router hook={useIndexPath} searchHook={useIndexSearch}>
+                <Suspense fallback={<AuthLoadingScreen />}>
+                  <RouterComponent />
+                </Suspense>
+              </Router>
+              <Toaster />
+              <NavigationLoader />
+            </AuthProvider>
+          </ConfirmDialogProvider>
         </TooltipProvider>
       </I18nProvider>
     </QueryClientProvider>

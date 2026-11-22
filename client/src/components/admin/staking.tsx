@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useConfirmDialog } from "@/components/ui/confirm-dialog-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Plus, Edit, Trash2, Loader2, Lock, Users, Calendar, TrendingUp, Eye, EyeOff, Package } from "lucide-react";
 import type { StakingProduct, UserStaking } from "@shared/schema";
@@ -24,6 +25,7 @@ function formatDate(d: Date | string | null | undefined) {
 
 export default function AdminStaking() {
   const { toast } = useToast();
+  const confirm = useConfirmDialog();
   const [showForm, setShowForm] = useState(false);
   const [editTarget, setEditTarget] = useState<StakingProduct | null>(null);
   const [bulkCount, setBulkCount] = useState(1);
@@ -201,7 +203,11 @@ export default function AdminStaking() {
                             <Edit className="w-4 h-4" />
                           </Button>
                           <Button size="icon" variant="ghost" className="text-destructive"
-                            onClick={() => { if (confirm("Supprimer ce produit staking ?")) deleteMutation.mutate(sp.id); }}
+                            onClick={async () => {
+                              if (await confirm({ message: "Supprimer ce produit staking ?" })) {
+                                deleteMutation.mutate(sp.id);
+                              }
+                            }}
                             disabled={deleteMutation.isPending} data-testid={`button-delete-${sp.id}`}>
                             <Trash2 className="w-4 h-4" />
                           </Button>
