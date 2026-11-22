@@ -11,11 +11,11 @@ Use Axiom across visible interface branding, including admin and banker screens.
 
 ## Profile identity privacy
 
-Keep the member's phone masked throughout the profile view, showing only the first and last two digits with the middle hidden. The profile heading should use the Axiom platform name without changing the stored member name.
+Keep the member's phone masked throughout the profile view, showing only the first and last two digits with the middle hidden. On the account page, show the authenticated email as the primary identity, falling back to the masked phone when no email exists; retain the Axiom logo and never alter stored member details.
 
-**Why:** The user asked for the profile to mask phone numbers, and has since replaced DIAMANT with Axiom as the visible brand.
+**Why:** The user asked to mask phone numbers, then supplied a reference for the account page showing the member email, account ID, and grade beside the Axiom logo.
 
-**How to apply:** Treat this as presentation-only: never alter the stored phone or user name to achieve the profile design.
+**How to apply:** Treat this as presentation-only: use the email when present, otherwise the masked phone; never alter stored account information to achieve the profile design.
 
 ## Deposit page presentation
 

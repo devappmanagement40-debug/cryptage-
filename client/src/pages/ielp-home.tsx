@@ -7,8 +7,10 @@ import {
   Play,
 } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
+import { BalanceActionCard } from "@/components/balance-action-card";
 import BannerCarousel from "@/components/banner-carousel";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
@@ -30,6 +32,11 @@ type HomeCopy = {
   videoError: string;
   communityTitle: string;
   partnersTitle: string;
+  totalBalance: string;
+  depositBalance: string;
+  depositAction: string;
+  withdrawAction: string;
+  accountActions: string;
 };
 
 const COPY: Record<Lang, HomeCopy> = {
@@ -41,6 +48,11 @@ const COPY: Record<Lang, HomeCopy> = {
     videoError: "Cette vidéo ne peut pas être lue sur cet appareil.",
     communityTitle: "Liste des membres",
     partnersTitle: "Nos partenaires",
+    totalBalance: "Solde total (USDT)",
+    depositBalance: "Solde de recharge (USDT)",
+    depositAction: "Recharger",
+    withdrawAction: "Retirer",
+    accountActions: "Actions du compte",
   },
   en: {
     bannerLabel: "Axiom banner",
@@ -50,6 +62,11 @@ const COPY: Record<Lang, HomeCopy> = {
     videoError: "This video cannot be played on this device.",
     communityTitle: "Member list",
     partnersTitle: "Our partners",
+    totalBalance: "Total balance (USDT)",
+    depositBalance: "Recharge balance (USDT)",
+    depositAction: "Deposit",
+    withdrawAction: "Withdraw",
+    accountActions: "Account actions",
   },
   ar: {
     bannerLabel: "لافتة أكسيوم",
@@ -59,6 +76,11 @@ const COPY: Record<Lang, HomeCopy> = {
     videoError: "تعذّر تشغيل هذا الفيديو على هذا الجهاز.",
     communityTitle: "قائمة الأعضاء",
     partnersTitle: "شركاؤنا",
+    totalBalance: "الرصيد الإجمالي (USDT)",
+    depositBalance: "رصيد الإيداع (USDT)",
+    depositAction: "إيداع",
+    withdrawAction: "سحب",
+    accountActions: "إجراءات الحساب",
   },
   zh: {
     bannerLabel: "Axiom 横幅",
@@ -68,6 +90,11 @@ const COPY: Record<Lang, HomeCopy> = {
     videoError: "此设备无法播放该视频。",
     communityTitle: "成员列表",
     partnersTitle: "合作伙伴",
+    totalBalance: "总余额 (USDT)",
+    depositBalance: "充值余额 (USDT)",
+    depositAction: "充值",
+    withdrawAction: "提现",
+    accountActions: "账户操作",
   },
 };
 
@@ -221,8 +248,14 @@ const PARTNERS = [
 function HomePage() {
   const [, navigate] = useLocation();
   const { lang } = useI18n();
+  const { user } = useAuth();
   const copy = COPY[lang];
   const presentation = AXIOM_PRESENTATION[lang];
+  const depositBalance = Number(user?.balanceUsdt);
+  const earningsBalance = Number(user?.totalEarningsUsdt);
+  const totalBalance =
+    (Number.isFinite(depositBalance) ? depositBalance : 0) +
+    (Number.isFinite(earningsBalance) ? earningsBalance : 0);
   const [videoError, setVideoError] = useState(false);
   const { data: settings = {} } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
@@ -297,6 +330,23 @@ function HomePage() {
               <span className="sr-only">{ANNOUNCEMENT_MESSAGES[lang].join(". ")}</span>
             </div>
           </div>
+
+          {user && (
+            <BalanceActionCard
+              totalBalance={totalBalance}
+              depositBalance={Number.isFinite(depositBalance) ? depositBalance : 0}
+              lang={lang}
+              labels={{
+                totalBalance: copy.totalBalance,
+                depositBalance: copy.depositBalance,
+                deposit: copy.depositAction,
+                withdraw: copy.withdrawAction,
+                actionsLabel: copy.accountActions,
+              }}
+              testIdPrefix="home"
+              className="axiom-home-balance-card"
+            />
+          )}
 
           <section className="axiom-home-profile" aria-labelledby="axiom-home-profile-title">
             <div className="axiom-home-profile__heading">

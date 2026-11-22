@@ -1,183 +1,175 @@
 .ielp-account-page {
+  --account-night: #0f111d;
+  --account-card: #25293a;
+  --account-line: rgba(168, 207, 63, .54);
+  --account-accent: #a8cf3f;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
   color: #f7f8ff;
+  background: var(--account-night);
+  background-image: none;
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.ielp-account-shell {
+.ielp-account-page > .ielp-account-shell {
   min-height: 100vh;
   min-height: 100dvh;
-  padding-bottom: 112px;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+
+.ielp-account-page .ielp-home-header {
+  background: rgba(15, 17, 29, .97);
 }
 
 .ielp-account-content {
-  padding: 0 20px;
+  padding: 0 18px 16px;
 }
 
-.ielp-account-profile {
+.ielp-account-profile-card {
   display: flex;
-  height: 98px;
+  min-height: 112px;
   align-items: center;
   gap: 13px;
-  margin-top: 7px;
-  padding: 0 23px;
-  border: 1px solid rgba(175, 195, 255, .045);
-  border-radius: 17px;
-  background: linear-gradient(135deg, rgba(31, 36, 64, .98), rgba(31, 36, 64, .96));
-  box-shadow: 0 5px 18px rgba(0, 0, 0, .08);
+  margin-top: 15px;
+  padding: 12px 13px;
+  overflow: hidden;
+  border: 1px solid var(--account-line);
+  border-radius: 10px;
+  background: rgba(15, 17, 29, .94);
 }
 
 .ielp-account-avatar-button {
   display: flex;
-  width: 50px;
-  height: 50px;
-  flex: 0 0 auto;
+  width: 78px;
+  height: 78px;
+  flex: 0 0 78px;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 4px;
   border: 0;
-  border-radius: 50%;
-  background: transparent;
+  border-radius: 12px;
+  background: #fff;
 }
 
 .ielp-account-avatar {
   display: flex;
-  width: 50px;
-  height: 50px;
-  flex: 0 0 auto;
+  width: 68px;
+  height: 68px;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, .86);
-  border-radius: 50%;
-  color: #087dd0;
-  background: linear-gradient(180deg, #e9f6ff, #c5e7ff);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.ielp-account-avatar img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
 }
 
 .ielp-account-profile-copy {
   display: flex;
   min-width: 0;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 5px;
 }
 
-.ielp-account-phone {
-  display: flex;
-  align-items: center;
-  gap: 7px;
+.ielp-account-name {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: #f7f8ff;
   font-size: 15px;
-  font-weight: 500;
-  letter-spacing: .05px;
+  font-weight: 750;
+  line-height: 1.25;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ielp-account-phone-menu {
-  overflow: hidden;
-  padding: 0;
-  color: #f5f7ff;
-  background: transparent;
-  font: inherit;
-  text-overflow: ellipsis;
-}
-
-.ielp-account-level {
-  display: inline-flex;
-  min-height: 27px;
-  align-items: center;
-  padding: 1px 11px 2px;
-  border-radius: 18px;
-  color: #fff;
-  background: linear-gradient(100deg, #0b9cf1, #0874d5);
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.ielp-account-shortcuts {
-  display: grid;
-  height: 182px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: 82px 1fr;
-  margin-top: 19px;
-  padding: 14px 10px 8px;
-  overflow: hidden;
-  border: 1px solid rgba(180, 200, 255, .045);
-  border-radius: 13px;
-  background: rgba(31, 39, 78, .96);
-  box-shadow: 0 7px 18px rgba(0, 0, 0, .08);
-}
-
-.ielp-account-shortcut {
+.ielp-account-member-row,
+.ielp-account-grade-row {
   display: flex;
   min-width: 0;
-  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
   gap: 7px;
-  padding: 0 2px;
-  color: #f8f9ff;
-  background: transparent;
   font-size: 14px;
-  line-height: 1.12;
-  text-align: center;
+  line-height: 1.25;
 }
 
-.ielp-account-shortcut-icon {
-  display: flex;
-  width: 50px;
-  height: 50px;
-  flex: 0 0 auto;
+.ielp-account-member-row {
+  color: rgba(244, 246, 255, .69);
+}
+
+.ielp-account-copy-id {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(75, 153, 241, .19);
-  border-radius: 11px;
-  color: #1188e7;
-  background: rgba(10, 34, 84, .12);
+  padding: 0;
+  border: 0;
+  color: #f7f8ff;
+  background: transparent;
 }
 
-.ielp-account-shortcut--4 {
-  grid-column: 1;
+.ielp-account-grade-row {
+  color: #f7f8ff;
 }
 
-.ielp-account-shortcut--5 {
-  grid-column: 2;
+.ielp-account-grade-row strong,
+.ielp-account-grade-row svg {
+  color: var(--account-accent);
+}
+
+.ielp-account-grade-row strong {
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.ielp-account-balance-card {
+  margin-top: 16px;
 }
 
 .ielp-account-links {
-  margin-top: 20px;
-  padding: 0 14px;
+  margin-top: 16px;
+  padding: 8px 9px 6px;
   overflow: hidden;
-  border: 1px solid rgba(190, 210, 255, .055);
-  border-radius: 17px;
-  background: linear-gradient(160deg, rgba(32, 47, 99, .96), rgba(31, 60, 113, .92));
-  box-shadow: 0 7px 20px rgba(0, 0, 0, .10);
+  border-radius: 6px;
+  background: var(--account-card);
+}
+
+.ielp-account-links h2 {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  margin: 0;
+  padding: 0 1px;
+  color: #f7f8ff;
+  font-size: 15px;
+  font-weight: 400;
 }
 
 .ielp-account-link {
   display: flex;
   width: 100%;
-  min-height: 63.5px;
+  min-height: 62px;
   align-items: center;
-  gap: 13px;
+  justify-content: space-between;
+  gap: 10px;
   padding: 0 1px;
-  border-bottom: 1px solid rgba(226, 235, 255, .12);
-  color: #f5f7ff;
+  border: 0;
+  border-bottom: 1px solid rgba(239, 241, 250, .015);
+  color: #f7f8ff;
   background: transparent;
+  font: inherit;
   font-size: 15px;
   font-weight: 400;
   text-align: left;
-}
-
-.ielp-account-link:last-child {
-  border-bottom: 0;
-}
-
-.ielp-account-link > svg:first-child {
-  flex: 0 0 auto;
-  color: #f3f6ff;
+  transition: background-color 120ms ease;
 }
 
 .ielp-account-link > span {
@@ -185,58 +177,32 @@
   flex: 1 1 auto;
 }
 
-.ielp-account-link > svg:last-child {
+.ielp-account-link > svg {
   flex: 0 0 auto;
-  color: rgba(230, 237, 255, .72);
+  color: #f7f8ff;
 }
 
-.ielp-account-logout {
-  display: flex;
-  width: 100%;
-  height: 60px;
-  align-items: center;
-  justify-content: center;
-  margin: 24px 0 12px;
-  border: 1px solid rgba(255, 255, 255, .08);
-  border-radius: 16px;
-  color: #fff;
-  background: linear-gradient(105deg, #4859ef 0%, #6945f1 55%, #8438ef 100%);
-  box-shadow: 0 5px 13px rgba(132, 39, 255, .42), 0 0 13px rgba(137, 62, 255, .40);
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1;
+.ielp-account-link:active {
+  background: rgba(255, 255, 255, .06);
+}
+
+.ielp-account-link:disabled {
+  opacity: .6;
+}
+
+.ielp-account-link--logout {
+  border-bottom: 0;
 }
 
 .ielp-account-profile button:focus-visible,
-.ielp-account-shortcut:focus-visible,
-.ielp-account-link:focus-visible,
-.ielp-account-logout:focus-visible {
-  outline: 2px solid #7dc6ff;
-  outline-offset: 3px;
+.ielp-account-links button:focus-visible,
+.ielp-account-shortcuts button:focus-visible {
+  outline: 2px solid var(--account-accent);
+  outline-offset: 2px;
 }
 
-.ielp-account-shortcut,
-.ielp-account-link,
-.ielp-account-logout {
-  transition: filter 140ms ease, opacity 120ms ease, transform 100ms ease;
-}
-
-.ielp-account-shortcut:hover,
-.ielp-account-link:hover {
-  filter: brightness(1.12);
-}
-
-.ielp-account-shortcut:active,
-.ielp-account-link:active {
-  opacity: .82;
-}
-
-.ielp-account-logout:hover {
-  filter: brightness(1.06);
-}
-
-.ielp-account-logout:active {
-  transform: scale(.995);
+.ielp-account-page[dir="rtl"] .ielp-account-link {
+  text-align: right;
 }
 
 @media (max-width: 380px) {
@@ -245,506 +211,31 @@
     padding-left: 14px;
   }
 
-  .ielp-account-profile {
+  .ielp-account-profile-card {
     gap: 10px;
-    padding-right: 16px;
-    padding-left: 16px;
-  }
-
-  .ielp-account-phone {
-    gap: 4px;
-    font-size: 14px;
-  }
-
-  .ielp-account-link {
-    gap: 10px;
-    font-size: 14px;
-  }
-}
-
-.ielp-account-content {
-  padding-top: 13px;
-}
-
-.ielp-account-hero {
-  margin: 0 0 18px;
-}
-
-.ielp-account-banner {
-  position: relative;
-  height: 132px;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid rgba(191, 208, 255, .16);
-  border-radius: 20px;
-  background-color: #0b2d65;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, .18);
-}
-
-.ielp-account-banner-track {
-  position: absolute;
-  inset: 0 auto 0 0;
-  display: flex;
-  width: max-content;
-  height: 100%;
-  direction: ltr;
-  animation: diamant-account-banner-scroll 34s linear infinite;
-  will-change: transform;
-}
-
-.ielp-account-banner-slide {
-  position: relative;
-  width: clamp(176px, 48vw, 220px);
-  height: 100%;
-  flex: 0 0 clamp(176px, 48vw, 220px);
-  overflow: hidden;
-}
-
-.ielp-account-banner-slide img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  filter: saturate(1.08) contrast(1.04);
-  transform: scale(1.02);
-}
-
-.ielp-account-banner::after {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  content: "";
-  background:
-    linear-gradient(100deg, rgba(5, 9, 35, .02), rgba(8, 40, 95, .08)),
-    linear-gradient(180deg, rgba(4, 9, 34, .01), rgba(4, 9, 34, .14));
-}
-
-@keyframes diamant-account-banner-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .ielp-account-banner:hover .ielp-account-banner-track {
-    animation-play-state: paused;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ielp-account-banner-track {
-    animation: none;
-    transform: translateX(0);
-  }
-}
-
-.ielp-account-profile {
-  position: relative;
-  display: flex;
-  height: auto;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  margin: -47px 0 0;
-  padding: 0 10px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  text-align: center;
-}
-
-.ielp-account-avatar-button {
-  position: relative;
-  z-index: 1;
-  width: 96px;
-  height: 96px;
-  margin-bottom: 8px;
-  border-radius: 50%;
-  background: #081b45;
-  box-shadow: 0 5px 18px rgba(0, 0, 0, .34);
-}
-
-.ielp-account-avatar {
-  width: 96px;
-  height: 96px;
-  border: 3px solid rgba(255, 255, 255, .92);
-  color: #7041f2;
-  background: linear-gradient(145deg, #fff 0%, #f0edff 100%);
-}
-
-.ielp-account-avatar > span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ielp-account-profile-copy {
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.ielp-account-name {
-  max-width: 100%;
-  margin: 0;
-  overflow: hidden;
-  color: #fff;
-  font-size: 20px;
-  font-weight: 750;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ielp-account-identity-meta {
-  display: flex;
-  max-width: 100%;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  color: rgba(240, 243, 255, .84);
-  font-size: 12px;
-}
-
-.ielp-account-member-badge {
-  display: inline-flex;
-  min-height: 21px;
-  align-items: center;
-  padding: 0 9px;
-  border-radius: 999px;
-  color: #fff;
-  background: linear-gradient(100deg, #247eea, #7041f2);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .04em;
-}
-
-.ielp-account-phone-menu {
-  max-width: 150px;
-  overflow: hidden;
-  color: #f3f4ff;
-  background: transparent;
-  font: inherit;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ielp-account-member-code {
-  color: rgba(230, 235, 255, .72);
-  font-weight: 600;
-}
-
-.ielp-account-copy-id {
-  display: inline-flex;
-  width: 25px;
-  height: 25px;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 7px;
-  color: #c9c3ff;
-  background: rgba(255, 255, 255, .08);
-}
-
-.ielp-account-balance-card,
-.ielp-account-company-card {
-  border: 1px solid rgba(184, 205, 255, .13);
-  border-radius: 18px;
-  background: linear-gradient(145deg, rgba(24, 36, 79, .96), rgba(15, 56, 103, .92));
-  box-shadow: 0 8px 22px rgba(0, 0, 0, .16);
-}
-
-.ielp-account-balance-card {
-  padding: 16px 14px 13px;
-}
-
-.ielp-account-balance-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 4px 12px;
-  color: rgba(242, 245, 255, .84);
-  font-size: 15px;
-}
-
-.ielp-account-balance-heading strong {
-  color: #fff;
-  font-size: 20px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.ielp-account-shortcuts {
-  display: grid;
-  height: auto;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: auto;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.ielp-account-shortcut {
-  gap: 7px;
-  padding: 2px 1px 0;
-  color: #f7f8ff;
-  background: transparent;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.ielp-account-shortcut-icon {
-  width: 43px;
-  height: 43px;
-  border: 1px solid rgba(161, 148, 255, .27);
-  border-radius: 13px;
-  color: #c8bdff;
-  background: linear-gradient(145deg, rgba(112, 65, 242, .3), rgba(53, 73, 162, .25));
-  box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 3px 10px rgba(18, 20, 81, .2);
-}
-
-.ielp-account-shortcut--2 .ielp-account-shortcut-icon {
-  border-color: rgba(104, 195, 255, .27);
-  color: #9cddff;
-  background: linear-gradient(145deg, rgba(30, 151, 224, .28), rgba(37, 106, 224, .2));
-}
-
-.ielp-account-shortcut--3 .ielp-account-shortcut-icon {
-  border-color: rgba(143, 162, 255, .27);
-  color: #b7c3ff;
-  background: linear-gradient(145deg, rgba(71, 103, 218, .3), rgba(112, 65, 242, .2));
-}
-
-.ielp-account-shortcut--4 .ielp-account-shortcut-icon {
-  border-color: rgba(192, 165, 255, .28);
-  color: #d4c1ff;
-  background: linear-gradient(145deg, rgba(140, 70, 223, .32), rgba(81, 61, 169, .22));
-}
-
-.ielp-account-shortcut--4,
-.ielp-account-shortcut--5 {
-  grid-column: auto;
-}
-
-.ielp-account-vip-card {
-  display: flex;
-  width: 100%;
-  min-height: 168px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-  padding: 16px 14px 16px 18px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .13);
-  border-radius: 12px;
-  color: #fff;
-  background: linear-gradient(108deg, #16437e 0%, #5e3658 50%, #b92a2e 100%);
-  box-shadow: 0 6px 16px rgba(23, 30, 74, .22), inset 0 1px rgba(255, 255, 255, .1);
-  font: inherit;
-  text-align: start;
-}
-
-.ielp-account-vip-content {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.ielp-account-vip-heading,
-.ielp-account-vip-title {
-  display: flex;
-  align-items: center;
-}
-
-.ielp-account-vip-heading {
-  justify-content: flex-start;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.ielp-account-vip-title {
-  gap: 8px;
-  color: #ffe0a0;
-  font-size: 15px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.ielp-account-vip-footer {
-  display: flex;
-  align-items: center;
-  margin-top: 13px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 750;
-}
-
-.ielp-account-vip-badge {
-  display: inline-flex;
-  min-height: 23px;
-  align-items: center;
-  padding: 0 9px;
-  border: 1px solid;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-
-.ielp-account-vip-next {
-  margin: 18px 0 10px;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.ielp-account-vip-progress {
-  height: 12px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .28);
-}
-
-.ielp-account-vip-progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #f5f5f7, #fff);
-  transition: width 220ms ease;
-}
-
-.ielp-account-vip-emblem {
-  display: block;
-  width: 78px;
-  height: 92px;
-  flex: 0 0 78px;
-  filter: drop-shadow(0 3px 3px rgba(10, 13, 29, .3));
-}
-
-.ielp-account-company-card {
-  margin-top: 16px;
-  padding: 15px 13px 13px;
-}
-
-.ielp-account-company-card h2 {
-  margin: 0 0 14px;
-  color: #f8f8ff;
-  font-size: 16px;
-  font-weight: 750;
-}
-
-.ielp-account-company-actions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.ielp-account-company-action {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 2px 2px;
-  border-radius: 12px;
-  color: rgba(246, 247, 255, .92);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 550;
-  text-align: center;
-  transition: background 140ms ease, transform 100ms ease;
-}
-
-.ielp-account-company-action:active {
-  transform: scale(.97);
-  background: rgba(255, 255, 255, .07);
-}
-
-.ielp-account-company-icon {
-  display: flex;
-  width: 45px;
-  height: 45px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(163, 183, 255, .2);
-  border-radius: 14px;
-  color: #bdb1ff;
-  background: linear-gradient(145deg, rgba(73, 97, 187, .32), rgba(112, 65, 242, .2));
-}
-
-.ielp-account-company-action--team .ielp-account-company-icon {
-  border-color: rgba(119, 185, 255, .28);
-  color: #a7d0ff;
-  background: linear-gradient(145deg, rgba(37, 106, 224, .3), rgba(68, 86, 181, .2));
-}
-
-.ielp-account-company-action--earnings .ielp-account-company-icon {
-  border-color: rgba(168, 148, 255, .3);
-  color: #c5b9ff;
-  background: linear-gradient(145deg, rgba(112, 65, 242, .3), rgba(72, 72, 184, .2));
-}
-
-.ielp-account-company-action--rewards .ielp-account-company-icon {
-  border-color: rgba(143, 162, 255, .28);
-  color: #acbeff;
-  background: linear-gradient(145deg, rgba(71, 103, 218, .3), rgba(140, 70, 223, .2));
-}
-
-.ielp-account-links {
-  margin-top: 16px;
-}
-
-.ielp-account-profile button:focus-visible,
-.ielp-account-company-action:focus-visible {
-  outline: 2px solid #b6a8ff;
-  outline-offset: 3px;
-}
-
-@media (max-width: 380px) {
-  .ielp-account-identity-meta {
-    gap: 4px;
-    font-size: 11px;
-  }
-
-  .ielp-account-phone-menu {
-    max-width: 126px;
-  }
-
-  .ielp-account-balance-heading strong {
-    font-size: 18px;
-  }
-
-  .ielp-account-shortcut {
-    font-size: 10px;
-  }
-
-  .ielp-account-vip-card {
-    gap: 8px;
     padding-right: 10px;
-    padding-left: 14px;
+    padding-left: 10px;
   }
 
-  .ielp-account-vip-emblem {
+  .ielp-account-avatar-button {
     width: 68px;
-    height: 80px;
+    height: 68px;
     flex-basis: 68px;
   }
+
+  .ielp-account-avatar,
+  .ielp-account-avatar img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .ielp-account-name {
+    font-size: 13px;
+  }
+
+  .ielp-account-member-row,
+  .ielp-account-grade-row {
+    font-size: 12px;
+  }
+
 }

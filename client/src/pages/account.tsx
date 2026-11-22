@@ -2,28 +2,10 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  Bookmark,
-  BookOpen,
-  CalendarDays,
   ChevronRight,
-  CircleDollarSign,
-  CircleHelp,
-  CreditCard,
   Copy,
-  Crown,
-  Download,
-  FileText,
-  Gift,
-  HandCoins,
-  Headphones,
-  KeyRound,
-  LockKeyhole,
+  BatteryCharging,
   MessageSquare,
-  ReceiptText,
-  ShieldCheck,
-  UsersRound,
-  WalletCards,
-  type LucideIcon,
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -31,22 +13,17 @@ import { Button } from "@/components/ui/button";
 import { DiamantBrand } from "@/components/diamant-brand";
 import { FloatingSupport } from "@/components/floating-support";
 import { LanguagePicker } from "@/components/language-picker";
+import { BalanceActionCard } from "@/components/balance-action-card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import {
   DEFAULT_VIP_CONFIGS,
-  VIP_BADGE_STYLE,
   mergeAdminVipConfig,
 } from "@/lib/vip";
 import { calculateVipProgress } from "@shared/vip-progress";
 import type { Product } from "@shared/schema";
-import {
-  ACCOUNT_BANNER_DEFAULT_IMAGES,
-  buildAccountBannerPosters,
-} from "@/lib/banner-defaults";
-import { parseBannerImages } from "@/lib/banner-images";
 import "./account.css";
 
 type AccountCopy = {
@@ -56,8 +33,11 @@ type AccountCopy = {
   transfer: string;
   orders: string;
   walletCard: string;
+  coupons: string;
   balance: string;
+  depositBalance: string;
   memberId: string;
+  grade: string;
   team: string;
   myCompany: string;
   earnings: string;
@@ -84,6 +64,7 @@ type AccountCopy = {
   installSuccess: string;
   pinUnavailable: string;
   pinUnavailableHint: string;
+  transferComing: string;
   chat: string;
 };
 
@@ -91,12 +72,15 @@ const COPY: Record<Lang, AccountCopy> = {
   fr: {
     deposit: "Recharger",
     withdraw: "Retirer",
-    statements: "Déclarations",
+    statements: "Dossiers financiers",
     transfer: "Transfert",
+    coupons: "Coupons",
     orders: "Commandes",
     walletCard: "Portefeuille carte",
-    balance: "Mon solde",
+    balance: "Solde total (USDT)",
+    depositBalance: "Solde de recharge (USDT)",
     memberId: "ID",
+    grade: "Grade",
     team: "Équipe",
     myCompany: "Mon entreprise",
     earnings: "Solde",
@@ -115,25 +99,29 @@ const COPY: Record<Lang, AccountCopy> = {
     support: "Soutien",
     companyDetails: "Détails de l'entreprise Axiom",
     application: "Application",
-    logout: "DÉCONNEXION",
-    accountMenu: "Mon compte",
+    logout: "Se déconnecter",
+    accountMenu: "Compte",
     member: "Membre Axiom",
     installing: "Installation…",
     installHint: "Utilisez le menu de votre navigateur pour installer l’application.",
     installSuccess: "Application installée.",
     pinUnavailable: "Code PIN non disponible",
     pinUnavailableHint: "Contactez le soutien pour toute question concernant votre code PIN.",
+    transferComing: "La fonction de transfert sera ajoutée prochainement.",
     chat: "Service client",
   },
   en: {
     deposit: "Deposit",
     withdraw: "Withdraw",
-    statements: "Statements",
+    statements: "Financial records",
     transfer: "Transfer",
+    coupons: "Coupons",
     orders: "Orders",
     walletCard: "Card wallet",
-    balance: "My balance",
+    balance: "Total balance (USDT)",
+    depositBalance: "Recharge balance (USDT)",
     memberId: "ID",
+    grade: "Grade",
     team: "Team",
     myCompany: "My company",
     earnings: "Balance",
@@ -152,25 +140,29 @@ const COPY: Record<Lang, AccountCopy> = {
     support: "Support",
     companyDetails: "Axiom company details",
     application: "App",
-    logout: "LOG OUT",
-    accountMenu: "My account",
+    logout: "Log out",
+    accountMenu: "Account",
     member: "Axiom member",
     installing: "Installing…",
     installHint: "Use your browser menu to install the app.",
     installSuccess: "App installed.",
     pinUnavailable: "Security PIN unavailable",
     pinUnavailableHint: "Contact support for help with your security PIN.",
+    transferComing: "The transfer feature will be added later.",
     chat: "Customer service",
   },
   ar: {
     deposit: "إيداع",
     withdraw: "سحب",
-    statements: "السجل",
+    statements: "السجلات المالية",
     transfer: "تحويل",
+    coupons: "قسائم",
     orders: "الطلبات",
     walletCard: "المحفظة",
-    balance: "رصيدي",
+    balance: "الرصيد الإجمالي (USDT)",
+    depositBalance: "رصيد الإيداع (USDT)",
     memberId: "المعرّف",
+    grade: "المستوى",
     team: "الفريق",
     myCompany: "شركتي",
     earnings: "الرصيد",
@@ -197,17 +189,21 @@ const COPY: Record<Lang, AccountCopy> = {
     installSuccess: "تم تثبيت التطبيق.",
     pinUnavailable: "رمز PIN غير متاح",
     pinUnavailableHint: "تواصل مع الدعم للمساعدة بشأن رمز PIN.",
+    transferComing: "ستتم إضافة ميزة التحويل لاحقًا.",
     chat: "خدمة العملاء",
   },
   zh: {
     deposit: "存款",
     withdraw: "提现",
-    statements: "记录",
+    statements: "财务记录",
     transfer: "转账",
+    coupons: "优惠券",
     orders: "订单",
     walletCard: "卡包",
-    balance: "我的余额",
+    balance: "总余额 (USDT)",
+    depositBalance: "充值余额 (USDT)",
     memberId: "编号",
+    grade: "等级",
     team: "团队",
     myCompany: "我的企业",
     earnings: "余额",
@@ -234,44 +230,10 @@ const COPY: Record<Lang, AccountCopy> = {
     installSuccess: "应用已安装。",
     pinUnavailable: "安全 PIN 不可用",
     pinUnavailableHint: "如需 PIN 帮助，请联系支持。",
+    transferComing: "转账功能将在之后推出。",
     chat: "客户服务",
   },
 };
-
-const QUICK_ACTIONS: {
-  copyKey: "deposit" | "withdraw" | "orders" | "walletCard";
-  href: string;
-  Icon: LucideIcon;
-}[] = [
-  { copyKey: "deposit", href: "/deposit", Icon: WalletCards },
-  { copyKey: "withdraw", href: "/withdrawal", Icon: HandCoins },
-  { copyKey: "orders", href: "/orders", Icon: ReceiptText },
-  { copyKey: "walletCard", href: "/wallet", Icon: CreditCard },
-];
-
-const BUSINESS_ACTIONS: {
-  copyKey: "team" | "earnings" | "rewards";
-  href: string;
-  Icon: LucideIcon;
-}[] = [
-  { copyKey: "team", href: "/team", Icon: UsersRound },
-  { copyKey: "earnings", href: "/earnings", Icon: CircleDollarSign },
-  { copyKey: "rewards", href: "/salary-bonus", Icon: Gift },
-];
-
-const ACCOUNT_LINKS: {
-  copyKey: "faq" | "password" | "securityPin" | "adminAccessPin" | "support" | "companyDetails" | "application";
-  href?: string;
-  Icon: LucideIcon;
-}[] = [
-  { copyKey: "faq", href: "/rules", Icon: CircleHelp },
-  { copyKey: "password", href: "/change-password", Icon: KeyRound },
-  { copyKey: "securityPin", Icon: LockKeyhole },
-  { copyKey: "adminAccessPin", href: "/change-admin-pin", Icon: ShieldCheck },
-  { copyKey: "support", href: "/support-chat", Icon: Headphones },
-  { copyKey: "companyDetails", href: "/about", Icon: BookOpen },
-  { copyKey: "application", Icon: Download },
-];
 
 export default function AccountPage() {
   const { user, logout } = useAuth();
@@ -297,24 +259,10 @@ export default function AccountPage() {
   const { data: settings = {} } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
   });
-  const accountBannerPosters = buildAccountBannerPosters(
-    parseBannerImages(settings.accountBannerImages, ACCOUNT_BANNER_DEFAULT_IMAGES),
-  );
   const vipConfigs = mergeAdminVipConfig(DEFAULT_VIP_CONFIGS, settings);
   const vipProgress = calculateVipProgress(userProducts, vipCatalog);
   const vipLevel = vipProgress.level;
   const currentVip = vipConfigs[vipLevel] ?? DEFAULT_VIP_CONFIGS[0];
-  const vipBadge = VIP_BADGE_STYLE[vipLevel] ?? VIP_BADGE_STYLE[0];
-  const nextVipMessage = vipProgress.nextLevel === null
-    ? copy.vipMax
-    : vipProgress.amountRemainingUsdt === null
-      ? copy.vipThresholdPending.replace("{level}", String(vipProgress.nextLevel))
-      : vipProgress.amountRemainingUsdt <= 0
-        ? copy.vipReadyToBuy.replace("{level}", String(vipProgress.nextLevel))
-        : copy.vipAmountRemaining.replace(
-            "{amount}",
-            vipProgress.amountRemainingUsdt.toLocaleString(lang, { maximumFractionDigits: 2 }),
-          );
 
   useEffect(() => {
     if ((window as any)._installPrompt) setInstallPrompt((window as any)._installPrompt);
@@ -369,6 +317,8 @@ export default function AccountPage() {
         toast({ title: copy.installSuccess });
         setInstallPrompt(null);
       }
+    } catch {
+      toast({ title: copy.installHint });
     } finally {
       setInstalling(false);
     }
@@ -393,14 +343,6 @@ export default function AccountPage() {
 
   const openSupportAgentDesk = () => navigate("/support-agent");
 
-  const handleSecurityPin = () => {
-    if (user.isAdmin) {
-      openAdmin();
-      return;
-    }
-    navigate("/change-withdrawal-pin");
-  };
-
   return (
     <main className="ielp-home-page ielp-account-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="ielp-home-shell ielp-account-shell">
@@ -409,7 +351,6 @@ export default function AccountPage() {
             <DiamantBrand variant="on-dark" markSize={36} className="diamant-home-brand" />
           </a>
           <div className="ielp-home-header__actions">
-            <LanguagePicker variant="home" />
             <button
               className="ielp-home-chat-top"
               type="button"
@@ -419,218 +360,119 @@ export default function AccountPage() {
             >
               <MessageSquare size={21} fill="white" strokeWidth={1.8} aria-hidden="true" />
             </button>
+            <LanguagePicker variant="home" />
           </div>
         </header>
 
         <div className="ielp-account-content">
-          <section className="ielp-account-hero" aria-label={copy.accountMenu}>
-            {accountBannerPosters.length > 0 && (
-              <div className="ielp-account-banner" aria-hidden="true">
-                <div className="ielp-account-banner-track">
-                  {[...accountBannerPosters, ...accountBannerPosters].map((poster, index) => (
-                    <div
-                      className="ielp-account-banner-slide"
-                      key={`${poster.id}-${index}`}
-                      style={{
-                        width: poster.slideWidth,
-                        flexBasis: poster.slideWidth,
-                        backgroundColor: poster.fit === "contain" ? "#020304" : undefined,
-                      }}
-                    >
-                      <img
-                        src={poster.src}
-                        alt=""
-                        draggable={false}
-                        style={{
-                          objectFit: poster.fit,
-                          transform: poster.fit === "contain" ? "none" : undefined,
-                        }}
-                      />
-                    </div>
-                  ))}
-                  </div>
-              </div>
-            )}
-            <div className="ielp-account-profile">
-              <button
-                type="button"
-                className="ielp-account-avatar-button"
-                onClick={user.isAdmin ? openAdmin : user.isSupportAgent ? openSupportAgentDesk : undefined}
-                aria-label={user.isAdmin ? t.adminPanel : user.isSupportAgent ? "Espace service client" : copy.accountMenu}
-                data-testid="button-account-menu"
-              >
-                <span className="ielp-account-avatar" aria-hidden="true">
-                  <DiamantBrand variant="on-light" markSize={62} showWordmark={false} />
-                </span>
-              </button>
-              <div className="ielp-account-profile-copy">
-                <h1 className="ielp-account-name">Axiom</h1>
-                <div className="ielp-account-identity-meta">
-                  <span className="ielp-account-member-badge">{copy.memberId}</span>
-                  <button
-                    type="button"
-                    className="ielp-account-phone-menu"
-                    onClick={user.isAdmin ? openAdmin : user.isSupportAgent ? openSupportAgentDesk : undefined}
-                    aria-label={user.isAdmin ? t.adminPanel : user.isSupportAgent ? "Espace service client" : copy.accountMenu}
-                    data-testid="button-account-menu-phone"
-                  >
-                    {maskedPhone}
-                  </button>
-                  <span className="ielp-account-member-code">({memberCode})</span>
-                  <button
-                    type="button"
-                    className="ielp-account-copy-id"
-                    onClick={handleCopyMemberId}
-                    aria-label={copy.idCopied}
-                    data-testid="button-copy-member-id"
-                  >
-                    <Copy size={15} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="ielp-account-balance-card" aria-label={copy.balance}>
-            <div className="ielp-account-balance-heading">
-              <span>{copy.balance}</span>
-              <strong>{displayedBalance.toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT</strong>
-            </div>
-            <nav className="ielp-account-shortcuts" aria-label={copy.accountMenu}>
-              {QUICK_ACTIONS.map(({ copyKey, href, Icon }, index) => (
+          <section className="ielp-account-profile-card" aria-label={copy.accountMenu}>
+            <button
+              type="button"
+              className="ielp-account-avatar-button"
+              onClick={user.isAdmin ? openAdmin : user.isSupportAgent ? openSupportAgentDesk : undefined}
+              aria-label={user.isAdmin ? t.adminPanel : user.isSupportAgent ? "Espace service client" : copy.accountMenu}
+              data-testid="button-account-menu"
+            >
+              <span className="ielp-account-avatar" aria-hidden="true">
+                <DiamantBrand variant="on-light" markSize={62} showWordmark={false} />
+              </span>
+            </button>
+            <div className="ielp-account-profile-copy">
+              <h1 className="ielp-account-name" data-testid="account-profile-identity">
+                {user.email || maskedPhone || copy.member}
+              </h1>
+              <div className="ielp-account-member-row">
+                <span>{copy.memberId}.{memberCode}</span>
                 <button
-                  key={copyKey}
                   type="button"
-                  className={`ielp-account-shortcut ielp-account-shortcut--${index + 1}`}
-                  onClick={() => navigate(href)}
-                  data-testid={`account-shortcut-${href.slice(1)}`}
+                  className="ielp-account-copy-id"
+                  onClick={handleCopyMemberId}
+                  aria-label={copy.idCopied}
+                  data-testid="button-copy-member-id"
                 >
-                  <span className="ielp-account-shortcut-icon">
-                    <Icon size={23} strokeWidth={2.1} aria-hidden="true" />
-                  </span>
-                  <span>{copy[copyKey]}</span>
+                  <Copy size={17} aria-hidden="true" />
                 </button>
-              ))}
-            </nav>
-          </section>
-
-          <section
-            className="ielp-account-vip-card"
-            aria-label={copy.vipTitle}
-            data-testid="account-vip-card"
-          >
-            <div className="ielp-account-vip-content">
-              <div className="ielp-account-vip-heading">
-                <span className="ielp-account-vip-title">
-                  <Crown size={18} fill="currentColor" aria-hidden="true" />
-                  {copy.vipTitle}
-                </span>
-                <span
-                  className="ielp-account-vip-badge"
-                  style={{
-                    background: vipBadge.bg,
-                    color: vipBadge.text,
-                    borderColor: vipBadge.border,
-                  }}
-                >
-                  {currentVip.label}
-                </span>
               </div>
-              <p className="ielp-account-vip-next">{nextVipMessage}</p>
-              <div className="ielp-account-vip-progress" aria-hidden="true">
-                <span style={{ width: `${vipProgress.progressPercent}%` }} />
-              </div>
-              <div className="ielp-account-vip-footer">
-                <span>{currentVip.advantages}</span>
+              <div className="ielp-account-grade-row">
+                <span>{copy.grade}</span>
+                <strong>{currentVip.label}</strong>
+                <BatteryCharging size={18} strokeWidth={2.5} aria-hidden="true" />
               </div>
             </div>
-            <svg className="ielp-account-vip-emblem" viewBox="0 0 90 104" aria-hidden="true">
-              <defs>
-                <linearGradient id="vip-emblem-shield" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#ffffff" />
-                  <stop offset=".42" stopColor="#aeb8c8" />
-                  <stop offset=".72" stopColor="#f8fbff" />
-                  <stop offset="1" stopColor="#8793a6" />
-                </linearGradient>
-                <linearGradient id="vip-emblem-gem" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#f8fbff" />
-                  <stop offset=".5" stopColor="#aebbd0" />
-                  <stop offset="1" stopColor="#eef3fb" />
-                </linearGradient>
-              </defs>
-              <path d="M45 3 82 20v40L45 94 8 60V20Z" fill="url(#vip-emblem-shield)" stroke="#f8fbff" strokeWidth="2" />
-              <path d="M45 12 72 25v31L45 81 18 56V25Z" fill="#526079" stroke="#7d899c" strokeWidth="1.5" />
-              <path d="m22 37 9-12h28l9 12-23 29Z" fill="url(#vip-emblem-gem)" stroke="#fff" strokeWidth="1.2" />
-              <path d="M22 37h46M31 25l7 12 7 29 7-29 7-12M38 37l7-12 7 12M31 37l14 9 14-9" fill="none" stroke="#71809a" strokeWidth="1.2" />
-              <path d="m22 37 16 9-7-9ZM68 37l-16 9 7-9ZM38 46l7 20V37ZM52 46l-7 20V37Z" fill="#dce4f0" opacity=".72" />
-              <text x="45" y="77" fill="#fff" fontSize="6" fontWeight="700" letterSpacing="1" textAnchor="middle">PREMIUM</text>
-            </svg>
           </section>
 
-          <section className="ielp-account-company-card" aria-label={copy.myCompany}>
-            <h2>{copy.myCompany}</h2>
-            <nav className="ielp-account-company-actions" aria-label={copy.myCompany}>
-              {BUSINESS_ACTIONS.map(({ copyKey, href, Icon }) => (
-                <button
-                  key={copyKey}
-                  type="button"
-                  className={`ielp-account-company-action ielp-account-company-action--${copyKey}`}
-                  onClick={() => navigate(href)}
-                  data-testid={`account-company-${href.slice(1)}`}
-                >
-                  <span className="ielp-account-company-icon">
-                    <Icon size={25} strokeWidth={1.9} aria-hidden="true" />
-                  </span>
-                  <span>{copy[copyKey]}</span>
-                </button>
-              ))}
-            </nav>
-          </section>
+          <BalanceActionCard
+            totalBalance={displayedBalance}
+            depositBalance={Number.isFinite(depositAmount) ? depositAmount : 0}
+            lang={lang}
+            labels={{
+              totalBalance: copy.balance,
+              depositBalance: copy.depositBalance,
+              deposit: copy.deposit,
+              withdraw: copy.withdraw,
+              actionsLabel: copy.accountMenu,
+            }}
+            testIdPrefix="account"
+            className="ielp-account-balance-card"
+          />
 
           <section className="ielp-account-links" aria-label={copy.accountMenu}>
-            {user.isSupportAgent && !user.isAdmin && (
-              <button
-                type="button"
-                className="ielp-account-link"
-                onClick={openSupportAgentDesk}
-                data-testid="account-link-support-agent"
-              >
-                <Headphones size={24} strokeWidth={2.1} aria-hidden="true" />
-                <span>Espace service client</span>
-                <ChevronRight size={20} strokeWidth={1.8} aria-hidden="true" />
-              </button>
-            )}
-            {ACCOUNT_LINKS
-              .filter(({ copyKey }) => copyKey !== "adminAccessPin" || user.isAdmin)
-              .map(({ copyKey, href, Icon }, index) => (
-              <button
-                key={copyKey}
-                type="button"
-                className="ielp-account-link"
-                onClick={() => {
-                  if (copyKey === "application") void handleInstall();
-                  else if (href) navigate(href);
-                  else handleSecurityPin();
-                }}
-                data-testid={`account-link-${copyKey}`}
-              >
-                <Icon size={24} strokeWidth={2.1} aria-hidden="true" />
-                <span>
-                  {copyKey === "securityPin" && user.isAdmin ? t.adminPanel : copy[copyKey]}
-                </span>
-                {index !== 1 && copyKey !== "application" && <ChevronRight size={20} strokeWidth={1.8} aria-hidden="true" />}
-              </button>
-            ))}
+            <h2>{copy.accountMenu}</h2>
+            <button
+              type="button"
+              className="ielp-account-link"
+              onClick={() => navigate("/history")}
+              data-testid="account-link-statements"
+            >
+              <span>{copy.statements}</span>
+              <ChevronRight size={21} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ielp-account-link"
+              onClick={() => toast({ title: copy.transferComing })}
+              data-testid="account-link-transfer"
+              aria-label={`${copy.transfer}. ${copy.transferComing}`}
+            >
+              <span>{copy.transfer}</span>
+              <ChevronRight size={21} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ielp-account-link"
+              onClick={() => navigate("/gift-code")}
+              data-testid="account-link-coupons"
+            >
+              <span>{copy.coupons}</span>
+              <ChevronRight size={21} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ielp-account-link"
+              onClick={() => navigate("/change-password")}
+              data-testid="account-link-password"
+            >
+              <span>{copy.password}</span>
+              <ChevronRight size={21} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="ielp-account-link"
+              onClick={() => void handleInstall()}
+              disabled={installing}
+              data-testid="account-link-application"
+            >
+              <span>{installing ? copy.installing : copy.application}</span>
+            </button>
+            <button
+              type="button"
+              className="ielp-account-link ielp-account-link--logout"
+              onClick={() => void handleLogout()}
+              data-testid="button-account-logout"
+            >
+              <span>{copy.logout}</span>
+            </button>
           </section>
-
-          <button
-            type="button"
-            className="ielp-account-logout"
-            onClick={handleLogout}
-            data-testid="button-account-logout"
-          >
-            {copy.logout}
-          </button>
         </div>
 
       </div>
@@ -663,7 +505,7 @@ export default function AccountPage() {
               disabled={verifyPinMutation.isPending || adminPin.length !== 4}
               className="w-full"
               data-testid="button-verify-pin"
-              style={{ backgroundColor: "#0789e9" }}
+              style={{ backgroundColor: "#a8cf3f", color: "#171925" }}
             >
               {verifyPinMutation.isPending ? "Verifying…" : t.confirm}
             </Button>
