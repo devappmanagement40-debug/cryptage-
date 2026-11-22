@@ -21,12 +21,14 @@ import {
   calculatePurchaseDebitAllocation,
   getMaxAffordableProductQuantity,
 } from "@shared/product-purchase-policy";
+import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
 import "./products.css";
 
 const PRODUCT_TAB_TYPES = ["stability", "wellness", "activity"] as const;
 
 const INVEST_COPY: Record<Lang, {
   tabs: [string, string, string];
+  levelLabel: string;
   overview: string;
   days: string;
   daily: string;
@@ -64,6 +66,7 @@ const INVEST_COPY: Record<Lang, {
   fr: {
     ...PRODUCT_CARD_COPY.fr,
     tabs: ["Explore", "Parcours", "Offres"],
+    levelLabel: "Niveau",
     overview: "Découvrez les produits d’investissement Axiom",
     investNow: "Acheter",
     soldOut: "Épuisé",
@@ -96,6 +99,7 @@ const INVEST_COPY: Record<Lang, {
   en: {
     ...PRODUCT_CARD_COPY.en,
     tabs: ["Stability", "Wellness", "Activity"],
+    levelLabel: "Level",
     overview: "Explore Axiom investment products",
     investNow: "Buy",
     soldOut: "Sold out",
@@ -128,6 +132,7 @@ const INVEST_COPY: Record<Lang, {
   ar: {
     ...PRODUCT_CARD_COPY.ar,
     tabs: ["الاستقرار", "العافية", "النشاط"],
+    levelLabel: "المستوى",
     overview: "اكتشف منتجات Axiom الاستثمارية",
     investNow: "شراء",
     soldOut: "نفد المخزون",
@@ -160,6 +165,7 @@ const INVEST_COPY: Record<Lang, {
   zh: {
     ...PRODUCT_CARD_COPY.zh,
     tabs: ["稳健", "健康", "活力"],
+    levelLabel: "等级",
     overview: "探索 Axiom 投资产品",
     investNow: "购买",
     soldOut: "已售罄",
@@ -342,7 +348,7 @@ export default function ProductsPage() {
       <div className="ielp-home-shell diamant-invest-shell">
         <header className="ielp-home-header diamant-invest-header">
           <Link className="diamant-invest-brand" href="/" aria-label="Axiom">
-            <DiamantBrand variant="on-dark" markSize={33} />
+            <img src={axiomGroupLogo} alt="Axiom Group" />
           </Link>
           <div className="ielp-home-header__actions">
             <LanguagePicker variant="home" />
@@ -420,6 +426,7 @@ export default function ProductsPage() {
                     key={product.id}
                     product={product}
                     displayName={displayName}
+                    categoryLabel={copy.levelLabel}
                     labels={PRODUCT_CARD_COPY[lang]}
                     actionLabel={copy.investNow}
                     actionStatusLabel={actionStatusLabel}

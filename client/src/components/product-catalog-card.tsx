@@ -6,6 +6,7 @@ import { formatProductCardAmount, ProductCardFrame } from "@/components/product-
 interface ProductCatalogCardProps {
   product: Product;
   displayName: string;
+  categoryLabel: string;
   labels: ProductCardCopy;
   actionLabel: string;
   onAction: () => void;
@@ -22,6 +23,7 @@ interface ProductCatalogCardProps {
 export function ProductCatalogCard({
   product,
   displayName,
+  categoryLabel,
   labels,
   actionLabel,
   onAction,
@@ -40,21 +42,19 @@ export function ProductCatalogCard({
     <ProductCardFrame
       product={product}
       displayName={displayName}
+      categoryLabel={categoryLabel}
+      catalogLayout
       onCardClick={onCardClick}
       rootTestId={rootTestId}
       details={
         <>
-          <div><dt>{labels.daily}</dt><dd>{isConfiguredForUsdt ? <>{formatProductCardAmount(Number(product.dailyEarnings))} <small>USDT</small></> : "—"}</dd></div>
           <div><dt>{labels.term}</dt><dd>{product.cycleDays} {labels.days}</dd></div>
-          <div><dt>{labels.total}</dt><dd>{isConfiguredForUsdt ? <>{formatProductCardAmount(Number(product.totalReturn))} <small>USDT</small></> : "—"}</dd></div>
+          <div><dt>{labels.daily}</dt><dd>{isConfiguredForUsdt ? <>{formatProductCardAmount(Number(product.dailyEarnings))} <small>USDT</small></> : "—"}</dd></div>
+          <div><dt>{labels.priceLabel}</dt><dd>{isConfiguredForUsdt ? <>{formatProductCardAmount(Number(product.price))} <small>USDT</small></> : "—"}</dd></div>
         </>
       }
       footer={
         <>
-        <div className="diamant-invest-price">
-          <span className="sr-only">{labels.priceLabel}</span>
-          <strong>{isConfiguredForUsdt ? <>{formatProductCardAmount(Number(product.price))} <small>USDT</small></> : "À configurer en USDT"}</strong>
-        </div>
         <button
           type="button"
           onClick={(event) => {
