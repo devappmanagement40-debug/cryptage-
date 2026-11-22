@@ -332,7 +332,7 @@ export const ENGLISH_TRANSLATIONS = {
     depositContactSupport: "Contact support",
     depositVerifyingTitle: "Verifying...",
     depositVerifyingDesc: "Confirming your payment, please wait.",
-    withdrawalEarningsBalance: "Earnings balance",
+    withdrawalEarningsBalance: "Total balance (USDT)",
     withdrawalAddressLabel: "Withdrawal address",
     withdrawalSelectBep20: "Select a BEP20 address",
     withdrawalAddWallet: "Add withdrawal wallet",

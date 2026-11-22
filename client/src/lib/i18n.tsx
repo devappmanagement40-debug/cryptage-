@@ -995,7 +995,7 @@ const fr: Translations = {
     depositContactSupport: "Contacter le support",
     depositVerifyingTitle: "Vérification en cours…",
     depositVerifyingDesc: "Confirmation de votre paiement en cours, veuillez patienter.",
-    withdrawalEarningsBalance: "Solde des gains",
+    withdrawalEarningsBalance: "Solde total (USDT)",
     withdrawalAddressLabel: "Adresse de retrait",
     withdrawalSelectBep20: "Sélectionner une adresse BEP20",
     withdrawalAddWallet: "Ajouter un portefeuille de retrait",
