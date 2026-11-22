@@ -61,7 +61,7 @@ const AXIOM_HOME_NAV_ITEMS: {
   },
   {
     path: "/team",
-    activePaths: ["/team", "/team-details", "/members", "/salary-bonus"],
+      activePaths: ["/team", "/team-details", "/members"],
     testId: "team",
     Icon: UsersRound,
     label: { fr: "Équipe", en: "Team", ar: "الفريق", zh: "团队" },
@@ -91,6 +91,7 @@ const AXIOM_HOME_NAV_ITEMS: {
       "/rules",
       "/gift-code",
       "/support-agent",
+      "/salary-bonus",
     ],
     testId: "me",
     Icon: UserRound,

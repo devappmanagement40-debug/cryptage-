@@ -183,7 +183,9 @@ export type Translations = {
   salaryRewardsUnconfiguredTitle: string;
   salaryRewardsUnconfiguredDescription: string;
   salaryRewardLabel: string;
-  salaryRequiredInvites: string;
+  salaryRequiredInvestment: string;
+  salaryTotalInvestment: string;
+  salaryLevelsDefinition: string;
   salaryIncomplete: string;
   salaryActiveMembers: string;
   salaryActiveMemberDef: string;
@@ -198,6 +200,8 @@ export type Translations = {
   salaryProgress: string;
   salaryClaim: string;
   salaryInProgress: string;
+  salaryClaimedToast: string;
+  salaryClaimedDesc: string;
   // tasks page toasts
   tasksRewardClaimed: string;
   tasksRewardClaimedDesc: string;
@@ -894,25 +898,29 @@ const fr: Translations = {
     membersInviteFriends:"Invitez des amis pour agrandir votre équipe",
     membersBonus:        "Bonus",
     salaryPageTitle:        "Salaire de chef",
-    salaryRewardsLoadError: "Impossible de charger les récompenses. Vérifiez votre connexion puis réessayez.",
+    salaryRewardsLoadError: "Impossible de charger les paliers de salaire. Vérifiez votre connexion puis réessayez.",
     salaryRewardsUnconfiguredTitle: "Paliers de salaire en cours de configuration",
     salaryRewardsUnconfiguredDescription: "Les montants des paliers de salaire apparaîtront ici après leur configuration dans le panel administrateur.",
     salaryRewardLabel:      "Gain",
-    salaryRequiredInvites:  "Filleuls directs actifs requis : {0}",
+    salaryRequiredInvestment: "Seuil d’investissement des niveaux 1 à 3 : {0} USDT",
+    salaryTotalInvestment: "Total investi sur les niveaux 1 à 3",
+    salaryLevelsDefinition: "Achats USDT payés cumulés sur les trois niveaux",
     salaryIncomplete:       "Incomplète",
     salaryActiveMembers:    "Membres actifs",
-    salaryActiveMemberDef:  "Filleul direct ayant acheté au minimum VIP 1",
-    salaryUnlocked:         "Débloquée",
-    salaryClaimed:          "Réclamée ✓",
-    salaryMissing:          "Il vous manque {0} filleuls directs actifs",
+    salaryActiveMemberDef:  "Achat USDT payé par un filleul des niveaux 1 à 3",
+    salaryUnlocked:         "Prête à collecter",
+    salaryClaimed:          "Collectée ✓",
+    salaryMissing:          "Il manque {0} USDT d’investissement",
     salaryTotalRewards: "Total des récompenses",
     salaryTotalPeople:  "Total de personnes",
     salaryInviteDesc:   "Invitez {0} investisseurs de niveau 1 pour obtenir :",
     salaryCurrent:      "Actuel",
     salaryTarget:       "Objectif",
     salaryProgress:     "Progression",
-    salaryClaim:        "Réclamer",
+    salaryClaim:        "Collecter",
     salaryInProgress:   "En cours",
+    salaryClaimedToast: "Salaire de chef collecté !",
+    salaryClaimedDesc:  "Le gain a été crédité à votre solde USDT.",
     tasksRewardClaimed: "Récompense réclamée !",
     tasksRewardClaimedDesc: "Le bonus a été ajouté à votre compte.",
     tasksTierFallback:  "Palier",

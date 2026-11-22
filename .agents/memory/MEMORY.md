@@ -11,6 +11,7 @@
 - [TGOOD customer service hours](tgood-service-hours.md) — support availability and link activation follow the configured start/end hour window.
 - [TGOOD task rewards](tgood-task-rewards.md) — task rewards support decimal USDT amounts; startup adds missing levels without overwriting admin-configured values.
 - [DIAMANT task rewards](diamant-task-rewards.md) — new referral rewards use admin-configured USDT; preserve historical claim currency and claim-time values.
+- [DIAMANT team-leader salary](diamant-team-leader-salary.md) — salary thresholds sum all historical paid USDT purchases across referral levels 1–3; keep them separate from task rewards.
 - [Retired wheel and check-in](game-features-retired.md) — these features and their live state are removed; do not reintroduce them or alter financial records.
 - [TGOOD random gift codes](tgood-random-gift-codes.md) — gift codes can draw a cent-precise USDT reward independently for each claim within admin-defined minimum and maximum.
 - [DIAMANT web presentation](diamant-web-presentation.md) — mobile-first layout; remove the public Service page and its home shortcut; keep floating support directed to chat.

@@ -398,6 +398,31 @@ export const userTasks = pgTable("user_tasks", {
   userTaskUnique: uniqueIndex("user_tasks_user_task_unique").on(table.userId, table.taskId),
 }));
 
+// Team leader salary tiers use cumulative paid USDT purchases from referral
+// levels 1–3 and remain separate from invitation-count task rewards.
+export const leaderSalaryTiers = pgTable("leader_salary_tiers", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  requiredInvestmentUsdt: decimal("required_investment_usdt", { precision: 15, scale: 2 }).notNull(),
+  rewardUsdt: decimal("reward_usdt", { precision: 15, scale: 8 }).notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+export const userLeaderSalaryClaims = pgTable("user_leader_salary_claims", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  tierId: integer("tier_id").notNull().references(() => leaderSalaryTiers.id),
+  claimedAt: timestamp("claimed_at").notNull().defaultNow(),
+  tierNameSnapshot: text("tier_name_snapshot").notNull(),
+  requiredInvestmentUsdtSnapshot: decimal("required_investment_usdt_snapshot", { precision: 15, scale: 2 }).notNull(),
+  investmentAtClaimUsdtSnapshot: decimal("investment_at_claim_usdt_snapshot", { precision: 15, scale: 2 }).notNull(),
+  rewardUsdtSnapshot: decimal("reward_usdt_snapshot", { precision: 15, scale: 8 }).notNull(),
+}, (table) => ({
+  userTierUnique: uniqueIndex("user_leader_salary_claims_user_tier_unique").on(table.userId, table.tierId),
+}));
+
 // Transaction history
 export const transactions = pgTable("transactions", {
   id: serial("id").primaryKey(),
@@ -669,6 +694,8 @@ export type PaymentChannel = typeof paymentChannels.$inferSelect;
 export type ReferralCommission = typeof referralCommissions.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type UserTask = typeof userTasks.$inferSelect;
+export type LeaderSalaryTier = typeof leaderSalaryTiers.$inferSelect;
+export type UserLeaderSalaryClaim = typeof userLeaderSalaryClaims.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type PlatformSetting = typeof platformSettings.$inferSelect;
 export type AdminAuditLog = typeof adminAuditLog.$inferSelect;

@@ -81,6 +81,20 @@ function personalPaidPurchases(purchases: readonly unknown[]): EligiblePurchase[
   return eligible;
 }
 
+/** Sum historical, paid USDT purchase snapshots in cents. Inactive or ended
+ * purchases remain part of lifetime investment; free and admin-assigned rows
+ * are filtered by the same policy used for personal VIP progress. */
+export function sumPaidUsdtInvestmentCents(purchases: readonly unknown[]): number {
+  let totalCents = 0;
+  for (const purchase of personalPaidPurchases(purchases)) {
+    totalCents += purchase.amountCents;
+    if (!Number.isSafeInteger(totalCents)) {
+      throw new Error("Le cumul des investissements dépasse la limite autorisée.");
+    }
+  }
+  return totalCents;
+}
+
 /** Active, paid USDT Parcours products define the sequence for new VIP ranks. */
 export function getParcoursProductRanks(
   products: readonly VipCatalogProduct[],

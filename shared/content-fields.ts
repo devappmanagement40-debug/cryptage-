@@ -87,9 +87,9 @@ export const CONTENT_GROUPS: ContentGroup[] = [
   },
   {
     id: "salarybonus",
-    title: "Centre des tâches (page /salary-bonus)",
+    title: "Salaire de chef (page /salary-bonus)",
     fields: [
-      { key: "content_salarybonus_headerTitle", label: "Titre de la page", defaultValue: "Centre des tâches" },
+      { key: "content_salarybonus_headerTitle", label: "Titre de la page", defaultValue: "Salaire de chef" },
     ],
   },
   {

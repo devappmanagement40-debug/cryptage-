@@ -11,6 +11,7 @@ import AdminWithdrawals from "@/components/admin/withdrawals";
 import AdminUsers from "@/components/admin/users";
 import AdminProducts from "@/components/admin/products";
 import AdminTasks from "@/components/admin/tasks";
+import AdminLeaderSalary from "@/components/admin/leader-salary";
 import AdminSettings from "@/components/admin/settings";
 import AdminGiftCodes from "@/components/admin/gift-codes";
 import AdminCountries from "@/components/admin/countries";
@@ -23,9 +24,16 @@ import AdminWithdrawalProofs from "@/components/admin/withdrawal-proofs";
 
 export default function AdminPage() {
   const { user } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("dashboard");
+  const leaderSalaryTabLabel = lang === "en"
+    ? "Leader salary"
+    : lang === "ar"
+      ? "راتب القائد"
+      : lang === "zh"
+        ? "负责人薪酬"
+        : "Salaire de chef";
 
   if (!user?.isAdmin) return null;
 
@@ -52,6 +60,7 @@ export default function AdminPage() {
               <TabsTrigger value="users" data-testid="tab-users">{t.adminTabUsers}</TabsTrigger>
               <TabsTrigger value="products" data-testid="tab-products">{t.adminTabProducts}</TabsTrigger>
               <TabsTrigger value="tasks" data-testid="tab-tasks">{t.adminTabTasks}</TabsTrigger>
+              <TabsTrigger value="leader-salary" data-testid="tab-leader-salary">{leaderSalaryTabLabel}</TabsTrigger>
               <TabsTrigger value="countries" data-testid="tab-countries">{t.adminTabCountries}</TabsTrigger>
               <TabsTrigger value="giftcodes" data-testid="tab-giftcodes">{t.adminTabGiftCodes}</TabsTrigger>
               <TabsTrigger value="settings" data-testid="tab-settings">{t.adminTabSettings}</TabsTrigger>
@@ -91,6 +100,10 @@ export default function AdminPage() {
 
           <TabsContent value="tasks" className="mt-4">
             <AdminTasks />
+          </TabsContent>
+
+          <TabsContent value="leader-salary" className="mt-4">
+            <AdminLeaderSalary />
           </TabsContent>
 
           <TabsContent value="countries" className="mt-4">

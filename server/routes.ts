@@ -1,12 +1,22 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import session from "express-session";
-import { storage, TaskHasClaimsError } from "./storage";
+import {
+  storage,
+  LeaderSalaryClaimError,
+  LeaderSalaryTierHasClaimsError,
+  TaskHasClaimsError,
+} from "./storage";
 import {
   adminTaskCreateSchema,
   adminTaskUpdateSchema,
   taskIdSchema,
 } from "@shared/task-validation";
+import {
+  leaderSalaryTierCreateSchema,
+  leaderSalaryTierIdSchema,
+  leaderSalaryTierUpdateSchema,
+} from "@shared/leader-salary-validation";
 import bcrypt from "bcryptjs";
 import { PRODUCT_MARKETS, PRODUCT_TYPES, registerSchema, loginSchema, type PaymentNumber } from "@shared/schema";
 import { getInternationalCryptoMethod } from "@shared/international-crypto";
@@ -3025,6 +3035,37 @@ export async function registerRoutes(
     }
   });
 
+  // Team leader salary
+  app.get("/api/leader-salary", requireAuth, async (req, res) => {
+    try {
+      const overview = await storage.getLeaderSalaryOverview(req.session.userId!);
+      res.json(overview);
+    } catch (error: any) {
+      console.error("[leader salary] Failed to load member overview:", error);
+      res.status(500).json({ message: "Impossible de charger les paliers de salaire pour le moment." });
+    }
+  });
+
+  app.post("/api/leader-salary/tiers/:id/claim", requireAuth, async (req, res) => {
+    try {
+      const parsedId = leaderSalaryTierIdSchema.safeParse(req.params.id);
+      if (!parsedId.success) return res.status(400).json({ message: "Identifiant de palier invalide." });
+      const amount = await storage.claimLeaderSalaryTier(req.session.userId!, parsedId.data);
+      res.json({
+        success: true,
+        amount,
+        currency: "USDT",
+        message: `Salaire de chef crédité : ${amount} USDT`,
+      });
+    } catch (error: any) {
+      if (error instanceof LeaderSalaryClaimError) {
+        return res.status(400).json({ message: error.message });
+      }
+      console.error("[leader salary] Failed to collect tier:", error);
+      res.status(500).json({ message: "Impossible de collecter ce salaire pour le moment." });
+    }
+  });
+
   // Transactions
   app.get("/api/transactions", requireAuth, async (req, res) => {
     try {
@@ -4528,6 +4569,73 @@ export async function registerRoutes(
       if (error instanceof TaskHasClaimsError) {
         return res.status(409).json({
           code: "TASK_HAS_CLAIMS",
+          message: error.message,
+        });
+      }
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // ─── Admin Team Leader Salary Tiers CRUD ────────────────────────────────────
+  app.get("/api/admin/leader-salary/tiers", requireAdmin, async (_req, res) => {
+    try {
+      res.json(await storage.getLeaderSalaryTiers());
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/leader-salary/tiers", requireAdmin, async (req, res) => {
+    try {
+      const parsed = leaderSalaryTierCreateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          message: "Les valeurs du palier de salaire sont invalides.",
+          errors: parsed.error.flatten(),
+        });
+      }
+      const tier = await storage.createLeaderSalaryTier(parsed.data);
+      await storage.logAdminAction(req.session.userId!, "create_leader_salary_tier", null, `Palier "${tier.name}" créé`);
+      res.status(201).json(tier);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/admin/leader-salary/tiers/:id", requireAdmin, async (req, res) => {
+    try {
+      const parsedId = leaderSalaryTierIdSchema.safeParse(req.params.id);
+      if (!parsedId.success) return res.status(400).json({ message: "Identifiant de palier invalide." });
+      const parsed = leaderSalaryTierUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          message: "Les valeurs du palier de salaire sont invalides.",
+          errors: parsed.error.flatten(),
+        });
+      }
+      const id = parsedId.data;
+      const tier = await storage.updateLeaderSalaryTier(id, parsed.data);
+      if (!tier) return res.status(404).json({ message: "Palier de salaire introuvable." });
+      await storage.logAdminAction(req.session.userId!, "update_leader_salary_tier", null, `Palier ${id} modifié`);
+      res.json(tier);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/leader-salary/tiers/:id", requireAdmin, async (req, res) => {
+    try {
+      const parsedId = leaderSalaryTierIdSchema.safeParse(req.params.id);
+      if (!parsedId.success) return res.status(400).json({ message: "Identifiant de palier invalide." });
+      const id = parsedId.data;
+      const deleted = await storage.deleteLeaderSalaryTier(id);
+      if (!deleted) return res.status(404).json({ message: "Palier de salaire introuvable." });
+      await storage.logAdminAction(req.session.userId!, "delete_leader_salary_tier", null, `Palier ${id} supprimé`);
+      res.json({ success: true });
+    } catch (error: any) {
+      if (error instanceof LeaderSalaryTierHasClaimsError) {
+        return res.status(409).json({
+          code: "LEADER_SALARY_TIER_HAS_CLAIMS",
           message: error.message,
         });
       }

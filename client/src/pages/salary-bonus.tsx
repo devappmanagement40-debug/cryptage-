@@ -1,42 +1,68 @@
 import { useAuth } from "@/lib/auth";
-import { getCustomerMarket, getMarketCurrency } from "@shared/country-codes";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, ChevronLeft, Gift } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Lang } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
+type LeaderSalaryTierWithStatus = {
+  id: number;
+  name: string;
+  description: string;
+  requiredInvestmentUsdt: string;
+  rewardUsdt: string;
+  sortOrder: number;
+  isActive: boolean;
+  isClaimed: boolean;
+  canClaim: boolean;
+  currentInvestmentUsdt: string;
+  claimedInvestmentUsdt: string | null;
+  claimedRewardUsdt: string | null;
+};
+
+type LeaderSalaryOverview = {
+  totalInvestmentUsdt: string;
+  tiers: LeaderSalaryTierWithStatus[];
+};
+
+function getSalaryLocale(lang: Lang): string {
+  if (lang === "ar") return "ar";
+  if (lang === "zh") return "zh-CN";
+  return lang === "en" ? "en-US" : "fr-FR";
+}
+
 export default function SalaryBonusPage() {
   const { user, refreshUser } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [claimingId, setClaimingId] = useState<number | null>(null);
+  const locale = getSalaryLocale(lang);
 
-  const { data: tasks = [], isLoading, isError, refetch } = useQuery<any[]>({
-    queryKey: ["/api/tasks"],
+  const { data, isLoading, isError, refetch } = useQuery<LeaderSalaryOverview>({
+    queryKey: ["/api/leader-salary"],
     refetchInterval: 30000,
     staleTime: 0,
   });
 
   const claimMutation = useMutation({
-    mutationFn: async (taskId: number) => {
-      const res = await apiRequest("POST", `/api/tasks/${taskId}/claim`, {});
+    mutationFn: async (tierId: number) => {
+      const res = await apiRequest("POST", `/api/leader-salary/tiers/${tierId}/claim`, {});
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.message || t.errorOccurred);
       }
       return res.json();
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/leader-salary"] });
       refreshUser();
       toast({
-        title: t.tasksRewardClaimed,
-        description: data.message || t.tasksRewardClaimedDesc,
+        title: t.salaryClaimedToast,
+        description: t.salaryClaimedDesc,
       });
       setClaimingId(null);
     },
@@ -48,32 +74,47 @@ export default function SalaryBonusPage() {
 
   if (!user) return null;
 
-  const currency = getMarketCurrency(getCustomerMarket(user?.country || "CI"));
-  const visibleTasks = tasks.filter((task: any) =>
-    !task.isCompleted ||
-    (task.claimedRewardCurrency || task.rewardCurrency || "USDT") === "USDT"
-  );
+  const tiers = data?.tiers ?? [];
+  const formatUsdt = (value: string | number) => Number(value || 0).toLocaleString(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 8,
+  });
+
   return (
-    <div className="flex flex-col min-h-screen" style={{ background: "#000000" }}>
+    <div className="flex min-h-screen flex-col text-white" style={{ background: "#0e1020" }}>
 
       {/* ── Header ── */}
-      <div className="flex items-center gap-3 px-4 pt-6 pb-4 bg-white shadow-sm sticky top-0 z-10">
+      <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/10 px-4 pb-4 pt-6 shadow-sm" style={{ background: "#10131f" }}>
         <button
           onClick={() => navigate("/account")}
-          className="w-9 h-9 rounded-full flex items-center justify-center bg-gray-100"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#a8cf3f]"
           data-testid="button-back"
         >
-          <ChevronLeft className="w-5 h-5 text-gray-700" />
+          <ChevronLeft className="h-5 w-5" />
         </button>
-        <p className="flex-1 text-center text-gray-900 font-extrabold text-lg pr-9">
+        <p className="flex-1 pr-9 text-center text-lg font-extrabold text-white">
           {t.salaryPageTitle}
         </p>
       </div>
 
       <div
-        className="flex-1 overflow-y-auto px-4 pt-4 space-y-3"
+        className="flex-1 space-y-3 overflow-y-auto px-4 pt-4"
         style={{ paddingBottom: "calc(96px + env(safe-area-inset-bottom, 0px))" }}
       >
+
+        {!isLoading && !isError && data && (
+          <section
+            className="rounded-xl border px-4 py-4"
+            style={{ borderColor: "rgba(168, 207, 63, .55)", backgroundColor: "#25293a" }}
+            data-testid="leader-salary-total-investment"
+          >
+            <p className="text-sm font-semibold text-white">{t.salaryTotalInvestment}</p>
+            <p className="mt-1 text-2xl font-extrabold text-[#a8cf3f]">
+              {formatUsdt(data.totalInvestmentUsdt)} USDT
+            </p>
+            <p className="mt-1 text-xs text-white/65">{t.salaryLevelsDefinition}</p>
+          </section>
+        )}
 
         {/* ── Reward cards ── */}
         {isLoading ? (
@@ -83,86 +124,85 @@ export default function SalaryBonusPage() {
               <div
                 key={item}
                 className="h-28 animate-pulse rounded-xl border border-white/10"
-                style={{ backgroundColor: "#172b5b" }}
+                style={{ backgroundColor: "#25293a" }}
               />
             ))}
           </div>
         ) : isError ? (
           <div
             className="rounded-xl border border-white/10 px-5 py-6 text-center"
-            style={{ backgroundColor: "#172b5b" }}
+            style={{ backgroundColor: "#25293a" }}
             role="alert"
             data-testid="rewards-load-error"
           >
-            <AlertCircle className="mx-auto mb-3 h-7 w-7 text-amber-300" aria-hidden="true" />
+            <AlertCircle className="mx-auto mb-3 h-7 w-7 text-[#a8cf3f]" aria-hidden="true" />
             <p className="text-sm font-semibold text-white">{t.salaryRewardsLoadError}</p>
             <button
               type="button"
               onClick={() => void refetch()}
               className="mt-4 min-h-10 rounded-lg px-5 text-sm font-semibold text-white"
-              style={{ background: "linear-gradient(135deg, #7041f2, #8c46df)" }}
+              style={{ color: "#141622", background: "#a8cf3f" }}
               data-testid="button-retry-rewards"
             >
               {t.retry}
             </button>
           </div>
-        ) : visibleTasks.length === 0 ? (
+        ) : tiers.length === 0 ? (
           <div
-            className="rounded-xl border border-white/10 px-5 py-7 text-center"
-            style={{ backgroundColor: "#172b5b" }}
+            className="rounded-xl border px-5 py-7 text-center"
+            style={{ borderColor: "rgba(168, 207, 63, .35)", backgroundColor: "#25293a" }}
             data-testid="rewards-empty-state"
           >
-            <Gift className="mx-auto mb-3 h-8 w-8 text-violet-300" aria-hidden="true" />
+            <Gift className="mx-auto mb-3 h-8 w-8 text-[#a8cf3f]" aria-hidden="true" />
             <p className="text-sm font-bold text-white">{t.salaryRewardsUnconfiguredTitle}</p>
-            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-blue-100/80">
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-white/70">
               {t.salaryRewardsUnconfiguredDescription}
             </p>
           </div>
         ) : (
-          visibleTasks.map((task: any, index: number) => {
-            const current = task.currentInvites || 0;
-            const required = task.isCompleted && task.claimedRequiredInvites != null
-              ? task.claimedRequiredInvites
-              : task.requiredInvites || 1;
-            const displayedReward = task.isCompleted && task.claimedReward != null
-              ? task.claimedReward
-              : task.reward || 0;
-            const displayedCurrency = task.isCompleted
-              ? task.claimedRewardCurrency || task.rewardCurrency || "USDT"
-              : task.rewardCurrency || currency;
+          tiers.map((tier, index) => {
+            const current = Number(tier.currentInvestmentUsdt) || 0;
+            const required = Number(tier.requiredInvestmentUsdt) || 0;
             const progress = Math.min(current, required);
-            const pct = Math.min((progress / required) * 100, 100);
-            const isThisClaiming = claimingId === task.id;
-            const status = task.isCompleted
-              ? { label: t.salaryClaimed, className: "bg-green-600" }
-              : task.canClaim
-                ? { label: t.salaryUnlocked, className: "bg-amber-600" }
-                : { label: t.salaryIncomplete, className: "bg-gray-400" };
+            const pct = required > 0 ? Math.min((progress / required) * 100, 100) : 0;
+            const isThisClaiming = claimingId === tier.id;
+            const status = tier.isClaimed
+              ? { label: t.salaryClaimed, className: "bg-[#a8cf3f] text-[#141622]" }
+              : tier.canClaim
+                ? { label: t.salaryUnlocked, className: "bg-[#a8cf3f] text-[#141622]" }
+                : { label: t.salaryIncomplete, className: "bg-white/15 text-white" };
             return (
               <div
-                key={task.id}
+                key={tier.id}
                 className="relative pt-3"
                 data-testid={`reward-card-${index + 1}`}
               >
                 <span
-                  className={`absolute left-0 top-0 z-10 rounded-tl-xl rounded-br-xl px-3 py-1 text-[11px] font-semibold text-white ${status.className}`}
+                  className={`absolute left-0 top-0 z-10 rounded-tl-xl rounded-br-xl px-3 py-1 text-[11px] font-semibold ${status.className}`}
                 >
-                  {task.isCompleted && <CheckCircle2 className="mr-1 inline h-3 w-3" />}
+                  {tier.isClaimed && <CheckCircle2 className="mr-1 inline h-3 w-3" />}
                   {status.label}
                 </span>
-                <div className="rounded-xl border border-gray-100 bg-white px-3 pb-3 pt-5 shadow-sm">
+                <div
+                  className="rounded-xl border px-3 pb-3 pt-5 shadow-sm"
+                  style={{ borderColor: "rgba(168, 207, 63, .45)", backgroundColor: "#25293a" }}
+                >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e8f5fa] to-[#edf5dc]">
-                      <Gift className="h-8 w-8 text-[#178ab8]" aria-hidden="true" />
+                    <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-xl bg-[#a8cf3f]/10">
+                      <Gift className="h-8 w-8 text-[#a8cf3f]" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[12px] font-medium leading-snug text-gray-700 sm:text-[13px]">
-                        {t.salaryRequiredInvites.replace("{0}", String(required))}
+                      <p className="text-[14px] font-bold leading-snug text-white">
+                        {tier.name}
                       </p>
-                      <p className="mt-1 text-[12px] leading-snug text-gray-600 sm:text-[13px]">
+                      {tier.description && <p className="mt-1 text-[12px] leading-snug text-white/65">{tier.description}</p>}
+                      <p className="mt-2 text-[12px] font-medium leading-snug text-white/85 sm:text-[13px]">
+                        {t.salaryRequiredInvestment.replace("{0}", formatUsdt(required))}
+                      </p>
+                      <p className="mt-1 text-[12px] leading-snug text-white/80 sm:text-[13px]">
                         {t.salaryRewardLabel} :{" "}
-                        <span className="font-bold text-[#1d4ed8]">
-                          {displayedCurrency} {displayedReward.toLocaleString()}
+                        <span className="font-bold text-[#a8cf3f]">
+                          {formatUsdt(tier.rewardUsdt)} USDT
                         </span>
                       </p>
                       <div className="mt-2 flex items-center gap-2.5">
@@ -172,26 +212,27 @@ export default function SalaryBonusPage() {
                           aria-valuemin={0}
                           aria-valuemax={100}
                           aria-valuenow={Math.round(pct)}
-                          className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-200"
+                          className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-black/35"
                         >
                           <div
                             className="h-full rounded-full transition-all duration-700 ease-out"
-                            style={{ width: `${pct}%`, backgroundColor: "#653de9" }}
+                            style={{ width: `${pct}%`, backgroundColor: "#a8cf3f" }}
                           />
                         </div>
-                        <span className="shrink-0 text-xs font-bold text-gray-600">
-                          {progress} / {required}
+                        <span className="shrink-0 text-right text-xs font-bold text-white/80">
+                          {formatUsdt(current)} / {formatUsdt(required)} USDT
                         </span>
                       </div>
-                      {!task.isCompleted && task.canClaim && (
+                      {!tier.isClaimed && tier.canClaim && (
                         <button
-                          className="mt-2.5 min-h-[40px] w-full rounded-lg text-xs font-bold text-white transition-opacity disabled:opacity-60"
-                          style={{ background: "linear-gradient(135deg, #d97706, #b45309)" }}
+                          className="mt-2.5 min-h-[40px] w-full rounded-lg text-xs font-bold text-[#141622] transition-opacity disabled:opacity-60"
+                          style={{ background: "#a8cf3f" }}
                           disabled={isThisClaiming}
                           onClick={() => {
-                            setClaimingId(task.id);
-                            claimMutation.mutate(task.id);
+                            setClaimingId(tier.id);
+                            claimMutation.mutate(tier.id);
                           }}
+                          data-testid={`button-claim-leader-salary-${tier.id}`}
                         >
                           {isThisClaiming ? "..." : t.salaryClaim}
                         </button>

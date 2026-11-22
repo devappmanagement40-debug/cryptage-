@@ -6,6 +6,7 @@ import {
   getParcoursProductRanks,
   isVipLevelUnlocked,
   parseUsdtAmountCents,
+  sumPaidUsdtInvestmentCents,
 } from "./vip-progress";
 
 function catalogProduct(
@@ -170,6 +171,29 @@ test("free, admin-assigned, and non-USDT purchase snapshots do not count", () =>
   assert.equal(progress.level, 0);
   assert.equal(progress.totalInvestmentUsdt, 0);
   assert.equal(progress.amountRemainingUsdt, 20);
+});
+
+test("leader salary totals historical paid USDT snapshots and keeps ended purchases", () => {
+  const totalCents = sumPaidUsdtInvestmentCents([
+    personalPurchase(1, "2500.00", "stability", { isActive: false }),
+    personalPurchase(2, "1500.00", "wellness"),
+    personalPurchase(3, "900.00", "stability", { assignedByAdmin: true }),
+    personalPurchase(4, "800.00", "stability", {
+      productSnapshot: {
+        productType: "stability",
+        price: "800.00",
+        currency: "XOF",
+        isFree: false,
+      },
+    }),
+    {
+      productSnapshot: null,
+      assignedByAdmin: false,
+      product: { price: "100.00", currency: "USDT", isFree: false },
+    },
+  ]);
+
+  assert.equal(totalCents, 410_000);
 });
 
 test("thresholds use cent precision and reject negative or over-precision values", () => {

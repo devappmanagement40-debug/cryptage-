@@ -1,10 +1,12 @@
 import { 
   users, products, userProducts, deposits, shareReports, withdrawalProofs, withdrawals, withdrawalWallets,
-  paymentChannels, paymentNumbers, depositChannels, stakingProducts, userStakings, referralCommissions, tasks, userTasks, transactions, platformSettings, adminAuditLog,
+  paymentChannels, paymentNumbers, depositChannels, stakingProducts, userStakings, referralCommissions, tasks, userTasks,
+  leaderSalaryTiers, userLeaderSalaryClaims, transactions, platformSettings, adminAuditLog,
   giftCodes, giftCodeClaims, countries, supportChatMessages,
   referralCodeAliases,
   type User, type Product, type UserProduct, type Deposit, type ShareReport, type WithdrawalProof, type WithdrawalProofStatus, type Withdrawal, type WithdrawalWallet,
-  type PaymentChannel, type PaymentNumber, type DepositChannel, type StakingProduct, type UserStaking, type ReferralCommission, type Task, type UserTask, type Transaction, type PlatformSetting,
+  type PaymentChannel, type PaymentNumber, type DepositChannel, type StakingProduct, type UserStaking, type ReferralCommission, type Task, type UserTask,
+  type LeaderSalaryTier, type UserLeaderSalaryClaim, type Transaction, type PlatformSetting,
   type GiftCode, type GiftCodeClaim, type Country, type SupportChatMessage, type SupportChatSenderRole,
   type SupportChatAttachmentType, type SupportChatConversation, type ProductMarket
 } from "@shared/schema";
@@ -16,6 +18,8 @@ import {
   formatTaskRewardAmount,
 } from "./task-rewards-policy";
 import type { AdminTaskCreateInput, AdminTaskUpdateInput } from "@shared/task-validation";
+import type { LeaderSalaryTierCreateInput, LeaderSalaryTierUpdateInput } from "@shared/leader-salary-validation";
+import { canClaimLeaderSalaryTier } from "@shared/leader-salary-policy";
 import bcrypt from "bcryptjs";
 import { generateReferralCode } from "./referral-codes";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
@@ -47,6 +51,20 @@ export class TaskHasClaimsError extends Error {
   }
 }
 
+export class LeaderSalaryTierHasClaimsError extends Error {
+  constructor() {
+    super("Ce palier de salaire a déjà été réclamé et doit être désactivé plutôt que supprimé.");
+    this.name = "LeaderSalaryTierHasClaimsError";
+  }
+}
+
+export class LeaderSalaryClaimError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "LeaderSalaryClaimError";
+  }
+}
+
 export type TaskWithStatus = Task & {
   isCompleted: boolean;
   canClaim: boolean;
@@ -55,6 +73,19 @@ export type TaskWithStatus = Task & {
   claimedDescription: string | null;
   claimedRequiredInvites: number | null;
   claimedReward: number | null;
+};
+
+export type LeaderSalaryTierWithStatus = LeaderSalaryTier & {
+  isClaimed: boolean;
+  canClaim: boolean;
+  currentInvestmentUsdt: string;
+  claimedInvestmentUsdt: string | null;
+  claimedRewardUsdt: string | null;
+};
+
+export type LeaderSalaryOverview = {
+  totalInvestmentUsdt: string;
+  tiers: LeaderSalaryTierWithStatus[];
 };
 
 // Compares phone numbers regardless of local vs international MSISDN format
@@ -272,6 +303,14 @@ export interface IStorage {
   createTask(data: AdminTaskCreateInput): Promise<Task>;
   updateTask(id: number, data: AdminTaskUpdateInput): Promise<Task | undefined>;
   deleteTask(id: number): Promise<boolean>;
+
+  // Team leader salary tiers
+  getLeaderSalaryTiers(): Promise<LeaderSalaryTier[]>;
+  getLeaderSalaryOverview(userId: number): Promise<LeaderSalaryOverview>;
+  claimLeaderSalaryTier(userId: number, tierId: number): Promise<string>;
+  createLeaderSalaryTier(data: LeaderSalaryTierCreateInput): Promise<LeaderSalaryTier>;
+  updateLeaderSalaryTier(id: number, data: LeaderSalaryTierUpdateInput): Promise<LeaderSalaryTier | undefined>;
+  deleteLeaderSalaryTier(id: number): Promise<boolean>;
   
   // Transactions
   createTransaction(data: Partial<Transaction>): Promise<Transaction>;
@@ -352,6 +391,70 @@ export interface IStorage {
 
   getAllProductsAdmin(): Promise<Product[]>;
   getProductInviteCount(userId: number): Promise<number>;
+}
+
+async function getHistoricalReferralInvestmentCents(userId: number, executor: any = db): Promise<number> {
+  const result = await executor.execute(sql`
+    WITH RECURSIVE referral_levels AS (
+      SELECT child.id, 1::integer AS depth, ARRAY[root.id, child.id]::integer[] AS path
+      FROM users AS root
+      INNER JOIN users AS child
+        ON UPPER(child.referred_by) = UPPER(root.referral_code)
+        OR EXISTS (
+          SELECT 1
+          FROM referral_code_aliases AS aliases
+          WHERE aliases.user_id = root.id
+            AND UPPER(aliases.alias_code) = UPPER(child.referred_by)
+        )
+      WHERE root.id = ${userId}
+
+      UNION ALL
+
+      SELECT child.id, parent.depth + 1, parent.path || child.id
+      FROM referral_levels AS parent
+      INNER JOIN users AS parent_user ON parent_user.id = parent.id
+      INNER JOIN users AS child
+        ON UPPER(child.referred_by) = UPPER(parent_user.referral_code)
+        OR EXISTS (
+          SELECT 1
+          FROM referral_code_aliases AS aliases
+          WHERE aliases.user_id = parent_user.id
+            AND UPPER(aliases.alias_code) = UPPER(child.referred_by)
+        )
+      WHERE parent.depth < 3
+        AND NOT (child.id = ANY(parent.path))
+    )
+    SELECT COALESCE(SUM(ROUND(
+      COALESCE(
+        NULLIF(user_products.product_snapshot->>'price', '')::numeric,
+        products.price
+      ) * 100
+    )), 0)::text AS "totalCents"
+    FROM referral_levels
+    INNER JOIN user_products ON user_products.user_id = referral_levels.id
+    INNER JOIN products ON products.id = user_products.product_id
+    WHERE user_products.assigned_by_admin = false
+      AND UPPER(COALESCE(
+        NULLIF(user_products.product_snapshot->>'currency', ''),
+        products.currency,
+        ''
+      )) = 'USDT'
+      AND COALESCE(
+        NULLIF(user_products.product_snapshot->>'isFree', '')::boolean,
+        products.is_free,
+        false
+      ) = false
+      AND COALESCE(
+        NULLIF(user_products.product_snapshot->>'price', '')::numeric,
+        products.price
+      ) > 0
+  `);
+  const rows = result.rows as Array<{ totalCents?: string }> | undefined;
+  const totalCents = BigInt(rows?.[0]?.totalCents ?? "0");
+  if (totalCents > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new Error("Le cumul des investissements dépasse la limite autorisée.");
+  }
+  return Number(totalCents);
 }
 
 export class DatabaseStorage implements IStorage {
@@ -3206,6 +3309,152 @@ export class DatabaseStorage implements IStorage {
     }
 
     return claimedReward;
+  }
+
+  async getLeaderSalaryTiers(): Promise<LeaderSalaryTier[]> {
+    return db.select().from(leaderSalaryTiers)
+      .orderBy(asc(leaderSalaryTiers.sortOrder), asc(leaderSalaryTiers.id));
+  }
+
+  async getLeaderSalaryOverview(userId: number): Promise<LeaderSalaryOverview> {
+    const [investmentCents, allTiers, claims] = await Promise.all([
+      getHistoricalReferralInvestmentCents(userId),
+      this.getLeaderSalaryTiers(),
+      db.select().from(userLeaderSalaryClaims)
+        .where(eq(userLeaderSalaryClaims.userId, userId)),
+    ]);
+    const claimsByTier = new Map(claims.map((claim) => [claim.tierId, claim]));
+    const totalInvestmentUsdt = (investmentCents / 100).toFixed(2);
+    const visibleTiers = allTiers
+      .filter((tier) => tier.isActive || claimsByTier.has(tier.id))
+      .map((tier): LeaderSalaryTierWithStatus => {
+        const claim = claimsByTier.get(tier.id);
+        const requiredInvestmentUsdt = claim?.requiredInvestmentUsdtSnapshot ?? tier.requiredInvestmentUsdt;
+        const requiredCents = parseUsdtAmountCents(requiredInvestmentUsdt);
+        return {
+          ...tier,
+          name: claim?.tierNameSnapshot ?? tier.name,
+          requiredInvestmentUsdt,
+          rewardUsdt: claim?.rewardUsdtSnapshot ?? tier.rewardUsdt,
+          isClaimed: Boolean(claim),
+          canClaim: tier.isActive && canClaimLeaderSalaryTier(
+            investmentCents,
+            requiredCents ?? -1,
+            Boolean(claim),
+          ),
+          currentInvestmentUsdt: totalInvestmentUsdt,
+          claimedInvestmentUsdt: claim?.investmentAtClaimUsdtSnapshot ?? null,
+          claimedRewardUsdt: claim?.rewardUsdtSnapshot ?? null,
+        };
+      });
+
+    return { totalInvestmentUsdt, tiers: visibleTiers };
+  }
+
+  async claimLeaderSalaryTier(userId: number, tierId: number): Promise<string> {
+    try {
+      return await db.transaction(async (tx) => {
+        const [tier] = await tx.select().from(leaderSalaryTiers)
+          .where(eq(leaderSalaryTiers.id, tierId))
+          .for("update");
+        if (!tier || !tier.isActive) throw new LeaderSalaryClaimError("Palier de salaire indisponible.");
+
+        const existingClaims = await tx.select({ id: userLeaderSalaryClaims.id })
+          .from(userLeaderSalaryClaims)
+          .where(and(
+            eq(userLeaderSalaryClaims.userId, userId),
+            eq(userLeaderSalaryClaims.tierId, tierId),
+          ))
+          .limit(1);
+        if (existingClaims.length > 0) throw new LeaderSalaryClaimError("Ce palier a déjà été collecté.");
+
+        const investmentCents = await getHistoricalReferralInvestmentCents(userId, tx);
+        const requiredCents = parseUsdtAmountCents(tier.requiredInvestmentUsdt);
+        if (!canClaimLeaderSalaryTier(investmentCents, requiredCents ?? -1, false)) {
+          throw new LeaderSalaryClaimError("Le montant d’investissement requis pour ce palier n’est pas atteint.");
+        }
+
+        const rewardUsdt = String(tier.rewardUsdt);
+        const rewardAmount = Number(rewardUsdt);
+        if (!Number.isFinite(rewardAmount) || rewardAmount <= 0) {
+          throw new Error("Le montant du salaire est invalide.");
+        }
+
+        await tx.insert(userLeaderSalaryClaims).values({
+          userId,
+          tierId,
+          tierNameSnapshot: tier.name,
+          requiredInvestmentUsdtSnapshot: String(tier.requiredInvestmentUsdt),
+          investmentAtClaimUsdtSnapshot: (investmentCents / 100).toFixed(2),
+          rewardUsdtSnapshot: rewardUsdt,
+        });
+
+        const updatedUser = await tx.update(users)
+          .set({
+            totalEarningsUsdt: sql`(COALESCE(${users.totalEarningsUsdt}, 0)::numeric + ${rewardUsdt}::numeric)::numeric(15, 8)`,
+          })
+          .where(eq(users.id, userId))
+          .returning({ id: users.id });
+        if (updatedUser.length === 0) throw new Error("Utilisateur non trouvé.");
+
+        await tx.insert(transactions).values({
+          userId,
+          type: "leader_salary",
+          amount: rewardAmount.toFixed(2),
+          amountUsdt: rewardUsdt,
+          currency: "USDT",
+          description: `Salaire de chef : ${tier.name}`,
+        });
+
+        return rewardUsdt;
+      });
+    } catch (error: any) {
+      if (error?.code === "23505") throw new LeaderSalaryClaimError("Ce palier a déjà été collecté.");
+      throw error;
+    }
+  }
+
+  async createLeaderSalaryTier(data: LeaderSalaryTierCreateInput): Promise<LeaderSalaryTier> {
+    const [tier] = await db.insert(leaderSalaryTiers).values({
+      ...data,
+      requiredInvestmentUsdt: String(data.requiredInvestmentUsdt),
+      rewardUsdt: String(data.rewardUsdt),
+    }).returning();
+    return tier;
+  }
+
+  async updateLeaderSalaryTier(
+    id: number,
+    data: LeaderSalaryTierUpdateInput,
+  ): Promise<LeaderSalaryTier | undefined> {
+    const updateData: Partial<typeof leaderSalaryTiers.$inferInsert> = {};
+    if (data.name !== undefined) updateData.name = data.name;
+    if (data.description !== undefined) updateData.description = data.description;
+    if (data.requiredInvestmentUsdt !== undefined) {
+      updateData.requiredInvestmentUsdt = String(data.requiredInvestmentUsdt);
+    }
+    if (data.rewardUsdt !== undefined) {
+      updateData.rewardUsdt = String(data.rewardUsdt);
+    }
+    if (data.sortOrder !== undefined) updateData.sortOrder = data.sortOrder;
+    if (data.isActive !== undefined) updateData.isActive = data.isActive;
+    const [tier] = await db.update(leaderSalaryTiers)
+      .set(updateData)
+      .where(eq(leaderSalaryTiers.id, id))
+      .returning();
+    return tier;
+  }
+
+  async deleteLeaderSalaryTier(id: number): Promise<boolean> {
+    try {
+      const deleted = await db.delete(leaderSalaryTiers)
+        .where(eq(leaderSalaryTiers.id, id))
+        .returning({ id: leaderSalaryTiers.id });
+      return deleted.length > 0;
+    } catch (error: any) {
+      if (error?.code === "23503") throw new LeaderSalaryTierHasClaimsError();
+      throw error;
+    }
   }
 
   // Transactions
