@@ -30,6 +30,7 @@ export type Translations = {
   terms: string;
   errInvalidPhone: string;
   errInvalidEmail: string;
+  errFullNameRequired: string;
   errPasswordRequired: string;
   errMinPassword: string;
   errConfirmPassword: string;
@@ -47,6 +48,7 @@ export type Translations = {
   selectCountry: string;
   authPhoneLabel: string;
   authEmailLabel: string;
+  authFullNameLabel: string;
   authPasswordLabel: string;
   authPinLabel: string;
   withdrawalPinIncorrect: string;
@@ -719,6 +721,7 @@ const fr: Translations = {
     terms:              "En cochant cette case, vous acceptez les Conditions Générales d'Utilisation d’Axiom",
     errInvalidPhone:    "Numéro de téléphone invalide",
     errInvalidEmail:    "Saisissez une adresse e-mail valide",
+    errFullNameRequired: "Saisissez votre nom complet",
     errPasswordRequired:"Le mot de passe est requis",
     errMinPassword:     "Au moins 6 caractères",
     errConfirmPassword: "Confirmez le mot de passe",
@@ -736,6 +739,7 @@ const fr: Translations = {
     selectCountry:      "Sélectionnez un pays",
     authPhoneLabel:     "Téléphone",
     authEmailLabel:     "Adresse e-mail",
+    authFullNameLabel:  "Nom complet",
     authPasswordLabel:  "Mot de passe",
     authPinLabel:       "Code PIN de sécurité",
     withdrawalPinIncorrect: "Code PIN incorrect",
@@ -1358,7 +1362,9 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
     referralCode: "referral code",
     selectCountry: "Select a country",
     errInvalidEmail: "Enter a valid email address",
+    errFullNameRequired: "Enter your full name",
     authEmailLabel: "Email address",
+    authFullNameLabel: "Full name",
     phonePlaceholder: "Enter your phone number",
     passwordPlaceholder: "Enter your password",
     confirmPasswordPlaceholder: "Confirm your password",
@@ -1439,7 +1445,9 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
   ar: {
     languageLabel: "اللغة",
     errInvalidEmail: "أدخل عنوان بريد إلكتروني صالحًا",
+    errFullNameRequired: "يرجى إدخال الاسم الكامل",
     authEmailLabel: "البريد الإلكتروني",
+    authFullNameLabel: "الاسم الكامل",
     yourNumber: "رقم هاتفك",
     yourPassword: "كلمة المرور",
     rememberMe: "تذكرني",
@@ -1541,7 +1549,9 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
   zh: {
     languageLabel: "语言",
     errInvalidEmail: "请输入有效的电子邮件地址",
+    errFullNameRequired: "请输入您的姓名",
     authEmailLabel: "电子邮件地址",
+    authFullNameLabel: "姓名",
     yourNumber: "您的手机号",
     yourPassword: "您的密码",
     rememberMe: "记住我",

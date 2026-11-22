@@ -88,6 +88,12 @@ test("phone registration requires a phone and does not retain an email", () => {
     equal(parsed.data.phone, "0123456789");
     equal(parsed.data.email, undefined);
   }
+  const trimmedName = registerSchema.safeParse({
+    ...registration,
+    fullName: "  Test Account  ",
+  });
+  equal(trimmedName.success, true);
+  if (trimmedName.success) equal(trimmedName.data.fullName, "Test Account");
   const phoneWithUnusedEmail = registerSchema.safeParse({
     ...registration,
     email: "not-an-email",

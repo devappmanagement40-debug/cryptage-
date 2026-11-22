@@ -53,6 +53,7 @@ export default function RegisterPage() {
 
   const registerSchema = z.object({
     method: z.enum(["email", "phone"]),
+    fullName: z.string().trim().min(2, t.errFullNameRequired),
     email: z.string().optional(),
     phone: z.string().optional(),
     country: z.string().refine(isCountryCode, t.selectCountry),
@@ -94,6 +95,7 @@ export default function RegisterPage() {
     shouldUnregister: true,
     defaultValues: {
       method: "email",
+      fullName: "",
       email: "",
       phone: "",
       country: DEFAULT_AUTH_COUNTRY_CODE,
@@ -192,7 +194,7 @@ export default function RegisterPage() {
       const email = data.method === "email" ? data.email?.trim().toLowerCase() : undefined;
       await register({
         method: data.method,
-        fullName: phone ? `User_${phone}` : "Member",
+        fullName: data.fullName.trim(),
         ...(email ? { email } : {}),
         ...(phone ? { phone } : {}),
         country: data.country,
@@ -223,6 +225,18 @@ export default function RegisterPage() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="auth-form auth-register-form" noValidate>
         <input type="hidden" {...form.register("method")} />
         <input type="hidden" {...form.register("country")} />
+        <div className="auth-input">
+          <input
+            {...form.register("fullName")}
+            type="text"
+            autoComplete="name"
+            autoCapitalize="words"
+            aria-label={t.authFullNameLabel}
+            placeholder={t.authFullNameLabel}
+            data-testid="input-full-name"
+          />
+        </div>
+        {form.formState.errors.fullName && <p className="auth-form-error" role="alert">{form.formState.errors.fullName.message}</p>}
         {registrationMethod === "email" ? emailField : phoneField}
 
         <div className="auth-input">

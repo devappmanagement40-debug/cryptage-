@@ -579,7 +579,7 @@ export const insertCountrySchema = createInsertSchema(countries).omit({ id: true
 
 export const registerSchema = z.object({
   method: z.enum(["email", "phone"]).optional(),
-  fullName: z.string().min(2, "Le nom complet est requis"),
+  fullName: z.string().trim().min(2, "Le nom complet est requis"),
   email: z.string().optional(),
   phone: z.string().optional(),
   country: z.string().refine(isCountryCode, "Le pays ou territoire est invalide."),
