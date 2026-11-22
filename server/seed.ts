@@ -1,5 +1,15 @@
 import { db } from "./db";
-import { users, referralCodeAliases, tasks, paymentChannels, paymentNumbers, platformSettings, countries, depositChannels } from "@shared/schema";
+import {
+  users,
+  referralCodeAliases,
+  tasks,
+  leaderSalaryTiers,
+  paymentChannels,
+  paymentNumbers,
+  platformSettings,
+  countries,
+  depositChannels,
+} from "@shared/schema";
 import bcrypt from "bcryptjs";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { REFERRAL_CODE_PATTERN, generateReferralCode } from "./referral-codes";
@@ -12,12 +22,14 @@ import {
   DEFAULT_MAX_WITHDRAWAL_USDT,
 } from "@shared/financial-settings";
 import { DEFAULT_WITHDRAWAL_OPERATORS_BY_COUNTRY } from "./country-operator-policy";
+import { LEADER_SALARY_STARTER_TIERS } from "@shared/leader-salary-defaults";
 
 const REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY = "__migration_referral_commission_defaults_v1";
 const USDT_MINIMUM_LIMITS_MIGRATION_KEY = "__migration_usdt_minimum_limits_v1";
 const COUNTRY_BOOTSTRAP_MIGRATION_KEY = "__migration_country_bootstrap_v1";
 const COUNTRY_WITHDRAWAL_OPERATOR_POLICY_MIGRATION_KEY = "__migration_country_withdrawal_operator_policy_v1";
 const PRODUCT_CATALOG_INITIALIZED_KEY = "__migration_product_catalog_initialized_v1";
+const LEADER_SALARY_CATALOG_INITIALIZED_KEY = "leaderSalaryCatalogInitialized";
 const STAKING_CATALOG_INITIALIZED_KEY = "__migration_staking_catalog_initialized_v1";
 
 async function migrateReferralCodes(): Promise<number> {
@@ -338,6 +350,24 @@ export async function seed() {
       console.log("Initial reward task catalog seeded");
     } else {
       console.log(`Existing reward task catalog preserved (${existingTasks.length} tasks)`);
+    }
+  });
+
+  // Starter leader-salary tiers are created once and remain editable in admin.
+  // They start inactive so illustrative reward amounts cannot be claimed before review.
+  await db.transaction(async (tx) => {
+    const [initializationClaim] = await tx.insert(platformSettings)
+      .values({ key: LEADER_SALARY_CATALOG_INITIALIZED_KEY, value: "true" })
+      .onConflictDoNothing()
+      .returning({ id: platformSettings.id });
+    if (!initializationClaim) return;
+
+    const existingTiers = await tx.select({ id: leaderSalaryTiers.id }).from(leaderSalaryTiers);
+    if (existingTiers.length === 0) {
+      await tx.insert(leaderSalaryTiers).values([...LEADER_SALARY_STARTER_TIERS]);
+      console.log("Initial leader-salary tiers seeded as inactive drafts");
+    } else {
+      console.log(`Existing leader-salary tiers preserved (${existingTiers.length} tiers)`);
     }
   });
 

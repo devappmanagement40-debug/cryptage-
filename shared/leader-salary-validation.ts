@@ -11,6 +11,10 @@ const numericInput = z.preprocess(
 
 const nameSchema = z.string().trim().min(1).max(200);
 const descriptionSchema = z.string().trim().max(2_000);
+const localImageUrlSchema = z.string().trim().max(500).refine(
+  (value) => value === "" || /^\/(?!\/)[A-Za-z0-9._/-]+$/.test(value),
+  "L’image doit être ajoutée depuis la galerie du site",
+);
 const investmentThresholdSchema = numericInput.pipe(
   z.number()
     .positive()
@@ -34,6 +38,7 @@ const sortOrderSchema = numericInput.pipe(
 export const leaderSalaryTierCreateSchema = z.object({
   name: nameSchema,
   description: descriptionSchema.default(""),
+  imageUrl: localImageUrlSchema.optional(),
   requiredInvestmentUsdt: investmentThresholdSchema,
   rewardUsdt: rewardUsdtSchema,
   sortOrder: sortOrderSchema,
@@ -42,6 +47,7 @@ export const leaderSalaryTierCreateSchema = z.object({
 export const leaderSalaryTierUpdateSchema = z.object({
   name: nameSchema.optional(),
   description: descriptionSchema.optional(),
+  imageUrl: localImageUrlSchema.optional(),
   requiredInvestmentUsdt: investmentThresholdSchema.optional(),
   rewardUsdt: rewardUsdtSchema.optional(),
   sortOrder: sortOrderSchema.optional(),

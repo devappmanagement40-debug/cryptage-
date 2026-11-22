@@ -18,7 +18,19 @@ test("leader salary tier accepts cent-precision USDT thresholds and eight-decima
     ...validTier,
     requiredInvestmentUsdt: "5000.25",
     rewardUsdt: "12.12345678",
+    imageUrl: "/images/leader-salary/phone.webp",
   }).success, true);
+});
+
+test("leader salary tier images must use a local site path", () => {
+  assert.equal(leaderSalaryTierCreateSchema.safeParse({
+    ...validTier,
+    imageUrl: "https://example.com/phone.png",
+  }).success, false);
+  assert.equal(leaderSalaryTierCreateSchema.safeParse({
+    ...validTier,
+    imageUrl: "//example.com/phone.png",
+  }).success, false);
 });
 
 test("leader salary tier rejects invalid thresholds and rewards", () => {

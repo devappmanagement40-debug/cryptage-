@@ -248,6 +248,7 @@ export const ENGLISH_TRANSLATIONS = {
     salaryActiveMemberDef:  "Paid USDT purchase by a level 1–3 referral",
     salaryUnlocked:         "Ready to collect",
     salaryClaimed:          "Collected ✓",
+    salaryInactive:         "Pending setup",
     salaryMissing:          "{0} USDT investment remaining",
     salaryTotalRewards: "Total rewards",
     salaryTotalPeople:  "Total people",

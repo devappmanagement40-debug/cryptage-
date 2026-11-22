@@ -191,6 +191,7 @@ export type Translations = {
   salaryActiveMemberDef: string;
   salaryUnlocked: string;
   salaryClaimed: string;
+  salaryInactive: string;
   salaryMissing: string;
   salaryTotalRewards: string;
   salaryTotalPeople: string;
@@ -910,6 +911,7 @@ const fr: Translations = {
     salaryActiveMemberDef:  "Achat USDT payé par un filleul des niveaux 1 à 3",
     salaryUnlocked:         "Prête à collecter",
     salaryClaimed:          "Collectée ✓",
+    salaryInactive:         "À configurer",
     salaryMissing:          "Il manque {0} USDT d’investissement",
     salaryTotalRewards: "Total des récompenses",
     salaryTotalPeople:  "Total de personnes",

@@ -3325,28 +3325,26 @@ export class DatabaseStorage implements IStorage {
     ]);
     const claimsByTier = new Map(claims.map((claim) => [claim.tierId, claim]));
     const totalInvestmentUsdt = (investmentCents / 100).toFixed(2);
-    const visibleTiers = allTiers
-      .filter((tier) => tier.isActive || claimsByTier.has(tier.id))
-      .map((tier): LeaderSalaryTierWithStatus => {
-        const claim = claimsByTier.get(tier.id);
-        const requiredInvestmentUsdt = claim?.requiredInvestmentUsdtSnapshot ?? tier.requiredInvestmentUsdt;
-        const requiredCents = parseUsdtAmountCents(requiredInvestmentUsdt);
-        return {
-          ...tier,
-          name: claim?.tierNameSnapshot ?? tier.name,
-          requiredInvestmentUsdt,
-          rewardUsdt: claim?.rewardUsdtSnapshot ?? tier.rewardUsdt,
-          isClaimed: Boolean(claim),
-          canClaim: tier.isActive && canClaimLeaderSalaryTier(
-            investmentCents,
-            requiredCents ?? -1,
-            Boolean(claim),
-          ),
-          currentInvestmentUsdt: totalInvestmentUsdt,
-          claimedInvestmentUsdt: claim?.investmentAtClaimUsdtSnapshot ?? null,
-          claimedRewardUsdt: claim?.rewardUsdtSnapshot ?? null,
-        };
-      });
+    const visibleTiers = allTiers.map((tier): LeaderSalaryTierWithStatus => {
+      const claim = claimsByTier.get(tier.id);
+      const requiredInvestmentUsdt = claim?.requiredInvestmentUsdtSnapshot ?? tier.requiredInvestmentUsdt;
+      const requiredCents = parseUsdtAmountCents(requiredInvestmentUsdt);
+      return {
+        ...tier,
+        name: claim?.tierNameSnapshot ?? tier.name,
+        requiredInvestmentUsdt,
+        rewardUsdt: claim?.rewardUsdtSnapshot ?? tier.rewardUsdt,
+        isClaimed: Boolean(claim),
+        canClaim: tier.isActive && canClaimLeaderSalaryTier(
+          investmentCents,
+          requiredCents ?? -1,
+          Boolean(claim),
+        ),
+        currentInvestmentUsdt: totalInvestmentUsdt,
+        claimedInvestmentUsdt: claim?.investmentAtClaimUsdtSnapshot ?? null,
+        claimedRewardUsdt: claim?.rewardUsdtSnapshot ?? null,
+      };
+    });
 
     return { totalInvestmentUsdt, tiers: visibleTiers };
   }
@@ -3417,6 +3415,7 @@ export class DatabaseStorage implements IStorage {
   async createLeaderSalaryTier(data: LeaderSalaryTierCreateInput): Promise<LeaderSalaryTier> {
     const [tier] = await db.insert(leaderSalaryTiers).values({
       ...data,
+      imageUrl: data.imageUrl || null,
       requiredInvestmentUsdt: String(data.requiredInvestmentUsdt),
       rewardUsdt: String(data.rewardUsdt),
     }).returning();
@@ -3430,6 +3429,7 @@ export class DatabaseStorage implements IStorage {
     const updateData: Partial<typeof leaderSalaryTiers.$inferInsert> = {};
     if (data.name !== undefined) updateData.name = data.name;
     if (data.description !== undefined) updateData.description = data.description;
+    if (data.imageUrl !== undefined) updateData.imageUrl = data.imageUrl || null;
     if (data.requiredInvestmentUsdt !== undefined) {
       updateData.requiredInvestmentUsdt = String(data.requiredInvestmentUsdt);
     }

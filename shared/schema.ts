@@ -404,6 +404,7 @@ export const leaderSalaryTiers = pgTable("leader_salary_tiers", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
+  imageUrl: text("image_url"),
   requiredInvestmentUsdt: decimal("required_investment_usdt", { precision: 15, scale: 2 }).notNull(),
   rewardUsdt: decimal("reward_usdt", { precision: 15, scale: 8 }).notNull(),
   sortOrder: integer("sort_order").notNull().default(0),

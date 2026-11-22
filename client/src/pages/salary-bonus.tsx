@@ -11,6 +11,7 @@ type LeaderSalaryTierWithStatus = {
   id: number;
   name: string;
   description: string;
+  imageUrl: string | null;
   requiredInvestmentUsdt: string;
   rewardUsdt: string;
   sortOrder: number;
@@ -168,7 +169,9 @@ export default function SalaryBonusPage() {
             const isThisClaiming = claimingId === tier.id;
             const status = tier.isClaimed
               ? { label: t.salaryClaimed, className: "bg-[#a8cf3f] text-[#141622]" }
-              : tier.canClaim
+              : !tier.isActive
+                ? { label: t.salaryInactive, className: "bg-white/15 text-white/75" }
+                : tier.canClaim
                 ? { label: t.salaryUnlocked, className: "bg-[#a8cf3f] text-[#141622]" }
                 : { label: t.salaryIncomplete, className: "bg-white/15 text-white" };
             return (
@@ -189,7 +192,9 @@ export default function SalaryBonusPage() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-xl bg-[#a8cf3f]/10">
-                      <Gift className="h-8 w-8 text-[#a8cf3f]" aria-hidden="true" />
+                      {tier.imageUrl
+                        ? <img src={tier.imageUrl} alt={tier.name} className="h-full w-full object-contain p-1" />
+                        : <Gift className="h-8 w-8 text-[#a8cf3f]" aria-hidden="true" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-bold leading-snug text-white">
@@ -223,7 +228,7 @@ export default function SalaryBonusPage() {
                           {formatUsdt(current)} / {formatUsdt(required)} USDT
                         </span>
                       </div>
-                      {!tier.isClaimed && tier.canClaim && (
+                      {!tier.isClaimed && tier.isActive && tier.canClaim && (
                         <button
                           className="mt-2.5 min-h-[40px] w-full rounded-lg text-xs font-bold text-[#141622] transition-opacity disabled:opacity-60"
                           style={{ background: "#a8cf3f" }}

@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import ImageUploader from "@/components/admin/image-uploader";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -16,6 +17,7 @@ import { Edit, Loader2, Plus, Trash2, Trophy } from "lucide-react";
 type TierForm = {
   name: string;
   description: string;
+  imageUrl: string;
   requiredInvestmentUsdt: string;
   rewardUsdt: string;
   sortOrder: string;
@@ -28,6 +30,7 @@ const COPY: Record<Lang, {
   editTier: string;
   name: string;
   descriptionLabel: string;
+  imageLabel: string;
   threshold: string;
   reward: string;
   order: string;
@@ -48,11 +51,12 @@ const COPY: Record<Lang, {
 }> = {
   fr: {
     title: "Paliers Salaire de chef",
-    description: "Le seuil correspond au total des achats USDT payés des filleuls sur les niveaux 1, 2 et 3.",
+    description: "Les montants de départ sont modifiables. Les paliers restent inactifs jusqu’à leur validation par l’administration.",
     newTier: "Ajouter un palier",
     editTier: "Modifier le palier",
     name: "Nom du palier",
     descriptionLabel: "Description",
+    imageLabel: "Image du palier",
     threshold: "Investissement requis (USDT)",
     reward: "Gain à collecter (USDT)",
     order: "Ordre d’affichage",
@@ -73,11 +77,12 @@ const COPY: Record<Lang, {
   },
   en: {
     title: "Team leader salary tiers",
-    description: "The threshold is the total of paid USDT purchases by referrals on levels 1, 2, and 3.",
+    description: "Starter amounts can be edited. Tiers stay inactive until an administrator reviews and enables them.",
     newTier: "Add a tier",
     editTier: "Edit tier",
     name: "Tier name",
     descriptionLabel: "Description",
+    imageLabel: "Tier image",
     threshold: "Required investment (USDT)",
     reward: "Claimable reward (USDT)",
     order: "Display order",
@@ -98,11 +103,12 @@ const COPY: Record<Lang, {
   },
   ar: {
     title: "مستويات راتب قائد الفريق",
-    description: "الحد المطلوب هو إجمالي مشتريات USDT المدفوعة للإحالات في المستويات 1 و2 و3.",
+    description: "يمكن تعديل المبالغ الأولية. تبقى المستويات غير نشطة حتى يراجعها المسؤول ويفعّلها.",
     newTier: "إضافة مستوى",
     editTier: "تعديل المستوى",
     name: "اسم المستوى",
     descriptionLabel: "الوصف",
+    imageLabel: "صورة المستوى",
     threshold: "الاستثمار المطلوب (USDT)",
     reward: "المكافأة القابلة للتحصيل (USDT)",
     order: "ترتيب العرض",
@@ -123,11 +129,12 @@ const COPY: Record<Lang, {
   },
   zh: {
     title: "团队负责人薪酬等级",
-    description: "门槛按第1、2、3级推荐用户的已支付USDT购买总额计算。",
+    description: "初始金额可编辑。等级在管理员审核并启用前保持停用。",
     newTier: "添加等级",
     editTier: "编辑等级",
     name: "等级名称",
     descriptionLabel: "说明",
+    imageLabel: "等级图片",
     threshold: "所需投资额（USDT）",
     reward: "可领取金额（USDT）",
     order: "显示顺序",
@@ -151,6 +158,7 @@ const COPY: Record<Lang, {
 const EMPTY_FORM: TierForm = {
   name: "",
   description: "",
+  imageUrl: "",
   requiredInvestmentUsdt: "",
   rewardUsdt: "",
   sortOrder: "1",
@@ -160,6 +168,7 @@ function tierPayload(form: TierForm) {
   return {
     name: form.name.trim(),
     description: form.description.trim(),
+    imageUrl: form.imageUrl.trim(),
     requiredInvestmentUsdt: Number(form.requiredInvestmentUsdt),
     rewardUsdt: Number(form.rewardUsdt),
     sortOrder: Number(form.sortOrder),
@@ -250,6 +259,7 @@ export default function AdminLeaderSalary() {
     setForm({
       name: tier.name,
       description: tier.description,
+      imageUrl: tier.imageUrl || "",
       requiredInvestmentUsdt: tier.requiredInvestmentUsdt,
       rewardUsdt: tier.rewardUsdt,
       sortOrder: String(tier.sortOrder),
@@ -267,6 +277,12 @@ export default function AdminLeaderSalary() {
         <span>{copy.descriptionLabel}</span>
         <Input value={form.description} maxLength={2000} onChange={(event) => setForm({ ...form, description: event.target.value })} />
       </label>
+      <ImageUploader
+        value={form.imageUrl}
+        onChange={(imageUrl) => setForm({ ...form, imageUrl })}
+        label={copy.imageLabel}
+        previewHeight={136}
+      />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="block space-y-1 text-sm font-medium">
           <span>{copy.threshold}</span>
@@ -312,7 +328,9 @@ export default function AdminLeaderSalary() {
               <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <div className="mt-0.5 rounded-lg bg-lime-100 p-2 text-lime-700 dark:bg-lime-900/30 dark:text-lime-300">
-                    <Trophy className="h-4 w-4" aria-hidden="true" />
+                    {tier.imageUrl
+                      ? <img src={tier.imageUrl} alt="" className="h-10 w-10 object-contain" />
+                      : <Trophy className="h-4 w-4" aria-hidden="true" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

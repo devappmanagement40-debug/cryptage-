@@ -19,7 +19,7 @@
     "test:referral-commission": "tsx --test server/referral-commission.test.ts",
     "test:withdrawal-fees": "tsx --test shared/withdrawal-fees.test.ts",
     "test:task-rewards": "tsx --test server/task-rewards-policy.test.ts",
-    "test:leader-salary": "tsx --test shared/leader-salary-policy.test.ts shared/leader-salary-validation.test.ts shared/vip-progress.test.ts",
+    "test:leader-salary": "tsx --test shared/leader-salary-defaults.test.ts shared/leader-salary-policy.test.ts shared/leader-salary-validation.test.ts shared/vip-progress.test.ts",
     "test:product-categories": "tsx --test shared/product-categories.test.ts",
     "test:product-purchase-policy": "tsx --test shared/product-purchase-policy.test.ts",
     "test:product-card-color": "tsx --test shared/product-card-color.test.ts",
