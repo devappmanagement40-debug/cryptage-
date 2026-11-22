@@ -245,7 +245,7 @@ export default function InternationalCryptoDepositFlow() {
   return (
     <main
       className="ielp-deposit-page icx-stable flex min-h-screen flex-col pb-10 text-white"
-      style={{ background: "linear-gradient(180deg, #050923 0%, #07113a 52%, #07518a 100%)" }}
+      style={{ background: "linear-gradient(180deg, #0f111d 0%, #191c27 58%, #0f111d 100%)" }}
     >
       <header className="icx-page-header sticky top-0 z-20 flex h-[52px] shrink-0 items-center gap-3 px-3 text-white shadow-[0_2px_8px_rgba(0,5,30,.28)]">
         <button
@@ -270,7 +270,7 @@ export default function InternationalCryptoDepositFlow() {
         </div>
         <Link
           href="/deposit-history"
-          className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/10"
+          className="icx-history-link flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/10"
           aria-label="Historique des dépôts"
         >
           <History size={21} />
@@ -284,7 +284,7 @@ export default function InternationalCryptoDepositFlow() {
               <DiamantBrand markSize={38} />
             </div>
             {selectedOption && (
-              <div className="mb-4 flex items-center gap-3 rounded-xl bg-[#172b5b]/70 p-3">
+              <div className="mb-4 flex items-center gap-3 rounded-xl bg-[#25293a] p-3">
                 <span className="icx-option__icon" aria-hidden="true">
                   {selectedOption.iconSrc
                     ? <img src={selectedOption.iconSrc} alt="" />
@@ -308,7 +308,7 @@ export default function InternationalCryptoDepositFlow() {
             <label className="mt-5 block text-sm font-semibold text-white" htmlFor="international-usdt-amount">
               Montant à créditer (USDT)
             </label>
-            <div className="mt-2 flex h-14 items-center rounded-xl border border-white/20 bg-black/15 px-4 focus-within:ring-2 focus-within:ring-white/35">
+            <div className="mt-2 flex h-14 items-center rounded-xl border border-white/20 bg-black/15 px-4 focus-within:ring-2 focus-within:ring-[#a8cf3f]/50">
               <input
                 id="international-usdt-amount"
                 inputMode="decimal"
