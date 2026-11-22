@@ -94,14 +94,14 @@
 }
 
 .language-picker-option.is-selected {
-  border-color: #c8df80;
-  background: #f1f8df;
-  color: #087a38;
+  border-color: #cbd2d7;
+  background: #ffffff;
+  color: #24323a;
   font-weight: 600;
 }
 
 .language-picker-option:focus-visible {
-  outline: 2px solid #087a38;
+  outline: 2px solid #24323a;
   outline-offset: 2px;
 }
 
@@ -113,7 +113,7 @@
 
 .language-picker-check {
   flex: 0 0 auto;
-  color: #087a38;
+  color: #24323a;
 }
 
 .language-picker-empty {
