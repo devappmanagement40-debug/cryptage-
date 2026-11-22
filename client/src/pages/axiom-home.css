@@ -91,15 +91,6 @@
   color: var(--axiom-brand-green);
 }
 
-.axiom-home-announcement__label {
-  flex: 0 0 auto;
-  color: var(--axiom-brand-green);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .axiom-home-announcement__viewport {
   min-width: 0;
   flex: 1;

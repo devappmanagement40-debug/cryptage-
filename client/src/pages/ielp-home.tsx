@@ -38,7 +38,7 @@ type HomeCopy = {
 const COPY: Record<Lang, HomeCopy> = {
   fr: {
     bannerLabel: "Bannière Axiom",
-    announcement: "Exemples",
+    announcement: "Annonces Axiom",
     featureTitle: "Axiom Group",
     featurePending: "Présentation à compléter.",
     profileTitle: "Présentation de l’entreprise",
@@ -52,7 +52,7 @@ const COPY: Record<Lang, HomeCopy> = {
   },
   en: {
     bannerLabel: "Axiom banner",
-    announcement: "Examples",
+    announcement: "Axiom announcements",
     featureTitle: "Axiom Group",
     featurePending: "Presentation to be completed.",
     profileTitle: "Company profile",
@@ -66,7 +66,7 @@ const COPY: Record<Lang, HomeCopy> = {
   },
   ar: {
     bannerLabel: "لافتة أكسيوم",
-    announcement: "أمثلة",
+    announcement: "إعلانات أكسيوم",
     featureTitle: "مجموعة أكسيوم",
     featurePending: "العرض قيد الإعداد.",
     profileTitle: "نبذة عن الشركة",
@@ -80,7 +80,7 @@ const COPY: Record<Lang, HomeCopy> = {
   },
   zh: {
     bannerLabel: "Axiom 横幅",
-    announcement: "示例",
+    announcement: "Axiom 公告",
     featureTitle: "Axiom Group",
     featurePending: "介绍内容待补充。",
     profileTitle: "企业介绍",
@@ -296,7 +296,6 @@ function HomePage() {
             aria-label={copy.announcement}
           >
             <Megaphone size={18} aria-hidden="true" />
-            <span className="axiom-home-announcement__label">{copy.announcement}</span>
             <div className="axiom-home-announcement__viewport">
               <div
                 className="axiom-home-announcement__track"
