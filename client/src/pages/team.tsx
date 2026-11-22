@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Award, CalendarDays, Copy, Send, UsersRound } from "lucide-react";
+import { CalendarDays, Copy, Send, UsersRound } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
@@ -168,6 +168,20 @@ function formatPercentage(value: unknown, lang: Lang) {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "—";
   return `${amount.toLocaleString(lang, { maximumFractionDigits: 2 })}%`;
+}
+
+function TeamLevelBadge() {
+  return (
+    <svg width="27" height="27" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <path
+        d="M16 1 20.2 6l6.4-1.4.7 6.7L32 16l-4.7 4.7-.7 6.7-6.4-1.4L16 31l-4.2-5-6.4 1.4-.7-6.7L0 16l4.7-4.7.7-6.7L11.8 6 16 1Z"
+        fill="#17202D"
+      />
+      <circle cx="16" cy="16" r="9" fill="#F7F9F4" />
+      <path d="m18.2 8.8-7.1 8.6h4.5l-1.6 6.1 8.1-9.1h-4.7l.8-5.6Z" fill="#A8CF3F" />
+      <path d="M8.1 25.5 6 30l6.8-1.2M23.9 25.5 26 30l-6.8-1.2" fill="#17202D" />
+    </svg>
+  );
 }
 
 export default function TeamPage() {
@@ -411,7 +425,7 @@ export default function TeamPage() {
                 <article className="ielp-team-level-card" key={level}>
                   <header className="ielp-team-level-header">
                     <div className="ielp-team-level-heading">
-                      <Award size={22} strokeWidth={2.1} aria-hidden="true" />
+                      <TeamLevelBadge />
                       <h2>{copy.level} {level}</h2>
                     </div>
                     <button
