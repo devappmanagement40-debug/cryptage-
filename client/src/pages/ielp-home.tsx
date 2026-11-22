@@ -96,13 +96,13 @@ const COPY: Record<Lang, HomeCopy> = {
 
 const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
 const DEMO_COMMUNITY_MEMBERS = [
-  { contact: "+999 47***578", amount: "$ 2 000,00" },
+  { contact: "+225 01 ** ** 45 67", amount: "$ 2 000,00" },
   { contact: "devappmanage*****@gmail.com", amount: "$ 3 000,00" },
-  { contact: "+999 55*****988", amount: "$ 450,00" },
+  { contact: "+58 412 *** 4567", amount: "$ 450,00" },
   { contact: "cha*****016@gmail.com", amount: "$ 1 250,00" },
-  { contact: "+999 70***628", amount: "$ 850,00" },
+  { contact: "+216 55 ** 3456", amount: "$ 850,00" },
   { contact: "ax***.team@gmail.com", amount: "$ 500,00" },
-  { contact: "+999 61***005", amount: "$ 1 800,00" },
+  { contact: "+961 70 *** 456", amount: "$ 1 800,00" },
   { contact: "m***.contact40@gmail.com", amount: "$ 700,00" },
 ];
 
