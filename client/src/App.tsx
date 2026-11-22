@@ -182,9 +182,9 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function AppLayout({ children, home = false, homeVariant = false, productListScroll = false }: { children: React.ReactNode; home?: boolean; homeVariant?: boolean; productListScroll?: boolean }) {
+function AppLayout({ children, home = false, homeVariant = true, productListScroll = false }: { children: React.ReactNode; home?: boolean; homeVariant?: boolean; productListScroll?: boolean }) {
   return (
-    <div className={`app-shell min-h-screen ${home ? "ielp-home-app-shell" : "bg-background pb-2"} ${productListScroll ? "diamant-invest-app-shell" : ""}`}>
+    <div className={`app-shell min-h-screen ${home ? "ielp-home-app-shell" : "member-app-shell bg-background"} ${productListScroll ? "diamant-invest-app-shell" : ""}`}>
       {children}
       <BottomNav home={home} homeVariant={homeVariant} />
     </div>
@@ -286,7 +286,9 @@ function RouterComponent() {
       </Route>
       <Route path="/share-information">
         <ProtectedRoute>
-          <ShareInformationPage />
+          <AppLayout>
+            <ShareInformationPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/withdrawal-proofs">
@@ -315,102 +317,142 @@ function RouterComponent() {
       </Route>
       <Route path="/deposit">
         <ProtectedRoute>
-          <DepositPage />
+          <AppLayout>
+            <DepositPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/deposit-issue">
         <ProtectedRoute>
-          <DepositPage startInIssue />
+          <AppLayout>
+            <DepositPage startInIssue />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/withdrawal">
         <ProtectedRoute>
-          <WithdrawalPage />
+          <AppLayout>
+            <WithdrawalPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/deposit-history">
         <ProtectedRoute>
-          <DepositHistoryPage />
+          <AppLayout>
+            <DepositHistoryPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/deposits-history">
         <ProtectedRoute>
-          <DepositsHistoryPage />
+          <AppLayout>
+            <DepositsHistoryPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/history">
         <ProtectedRoute>
-          <HistoryPage />
+          <AppLayout>
+            <HistoryPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/withdrawal-history">
         <ProtectedRoute>
-          <WithdrawalHistoryPage />
+          <AppLayout>
+            <WithdrawalHistoryPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/deposit-orders">
         <ProtectedRoute>
-          <DepositOrdersPage />
+          <AppLayout>
+            <DepositOrdersPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/deposit-callback/:id">
         <ProtectedRoute>
-          <DepositCallbackPage />
+          <AppLayout>
+            <DepositCallbackPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/support-chat">
         <ProtectedRoute>
-          <SupportChatPage />
+          <AppLayout>
+            <SupportChatPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/wallet">
         <ProtectedRoute>
-          <WalletPage />
+          <AppLayout>
+            <WalletPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/change-password">
         <ProtectedRoute>
-          <ChangePasswordPage />
+          <AppLayout>
+            <ChangePasswordPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/change-withdrawal-pin">
         <ProtectedRoute>
-          <ChangeWithdrawalPinPage />
+          <AppLayout>
+            <ChangeWithdrawalPinPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/change-admin-pin">
         <ProtectedRoute>
-          <ChangeAdminPinPage />
+          <AppLayout>
+            <ChangeAdminPinPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/about">
         <ProtectedRoute>
-          <AboutPage />
+          <AppLayout>
+            <AboutPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/rules">
         <ProtectedRoute>
-          <RulesPage />
+          <AppLayout>
+            <RulesPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/gift-code">
         <ProtectedRoute>
-          <GiftCodePage />
+          <AppLayout>
+            <GiftCodePage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/team-details/:level">
         <ProtectedRoute>
-          <TeamDetailsPage />
+          <AppLayout>
+            <TeamDetailsPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/team-details">
         <ProtectedRoute>
-          <TeamDetailsPage />
+          <AppLayout>
+            <TeamDetailsPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/members">
         <ProtectedRoute>
-          <MembersPage />
+          <AppLayout>
+            <MembersPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/salary-bonus">
@@ -422,7 +464,9 @@ function RouterComponent() {
       </Route>
       <Route path="/support-agent">
         <ProtectedRoute>
-          <SupportAgentPage />
+          <AppLayout>
+            <SupportAgentPage />
+          </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/admin">

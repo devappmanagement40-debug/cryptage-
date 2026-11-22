@@ -33,36 +33,65 @@ const NAV_ITEMS: {
 
 const AXIOM_HOME_NAV_ITEMS: {
   path: string;
+  activePaths: string[];
   testId: string;
   Icon: LucideIcon;
   label: Record<Lang, string>;
 }[] = [
   {
     path: "/",
+    activePaths: ["/"],
     testId: "home",
     Icon: House,
     label: { fr: "Maison", en: "Home", ar: "الرئيسية", zh: "首页" },
   },
   {
     path: "/tasks",
+    activePaths: ["/tasks"],
     testId: "tasks",
     Icon: ClipboardCheck,
     label: { fr: "Tâche", en: "Task", ar: "المهام", zh: "任务" },
   },
   {
     path: "/invest",
+    activePaths: ["/invest", "/orders", "/my-products"],
     testId: "vip",
     Icon: BatteryCharging,
     label: { fr: "VIP", en: "VIP", ar: "VIP", zh: "VIP" },
   },
   {
     path: "/team",
+    activePaths: ["/team", "/team-details", "/members", "/salary-bonus"],
     testId: "team",
     Icon: UsersRound,
     label: { fr: "Équipe", en: "Team", ar: "الفريق", zh: "团队" },
   },
   {
     path: "/account",
+    activePaths: [
+      "/account",
+      "/share-information",
+      "/withdrawal-proofs",
+      "/earnings",
+      "/deposit",
+      "/deposit-issue",
+      "/withdrawal",
+      "/deposit-history",
+      "/deposits-history",
+      "/history",
+      "/withdrawal-history",
+      "/deposit-orders",
+      "/deposit-callback",
+      "/support-chat",
+      "/wallet",
+      "/change-password",
+      "/change-withdrawal-pin",
+      "/change-admin-pin",
+      "/about",
+      "/rules",
+      "/gift-code",
+      "/support-agent",
+    ],
     testId: "me",
     Icon: UserRound,
     label: { fr: "Moi", en: "Me", ar: "حسابي", zh: "我的" },
@@ -92,7 +121,12 @@ export default function BottomNav({
     >
       <div className={`bottom-nav__inner mx-auto flex h-full w-full items-stretch justify-around ${home || homeVariant ? "" : "max-w-[480px]"}`}>
         {items.map(({ path, label, testId, Icon }) => {
-          const isActive = path === "/" ? location === "/" : location === path || location.startsWith(`${path}/`);
+          const activePaths = homeVariant
+            ? AXIOM_HOME_NAV_ITEMS.find((item) => item.path === path)?.activePaths ?? [path]
+            : [path];
+          const isActive = activePaths.some((activePath) =>
+            activePath === "/" ? location === "/" : location === activePath || location.startsWith(`${activePath}/`),
+          );
           const color = isActive
             ? homeVariant ? "#a8cf3f" : MEMBER_NAV_ACTIVE
             : INACTIVE;

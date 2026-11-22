@@ -419,46 +419,6 @@
   max-height: 76px;
 }
 
-.bottom-nav--axiom-home {
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  max-width: 480px;
-  height: calc(76px + env(safe-area-inset-bottom));
-  box-sizing: border-box;
-  margin-right: auto;
-  margin-left: auto;
-  padding: 0 0 env(safe-area-inset-bottom);
-  overflow: hidden;
-  border: 1px solid rgba(168, 207, 63, 0.2);
-  border-bottom: 0;
-  border-radius: 15px 15px 0 0;
-  background: rgba(29, 32, 48, 0.98);
-  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.2);
-}
-
-.bottom-nav--axiom-home .bottom-nav__inner {
-  max-width: 480px;
-  height: 76px;
-}
-
-.bottom-nav__item--axiom-home {
-  gap: 2px;
-  padding: 4px 1px;
-  text-align: center;
-}
-
-.bottom-nav__item--axiom-home svg {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-}
-
-.bottom-nav--axiom-home .bottom-nav__label--ielp {
-  font-size: 11px !important;
-}
-
 .axiom-home-page button:focus-visible,
 .axiom-home-page a:focus-visible {
   outline: 2px solid var(--axiom-brand-green);
