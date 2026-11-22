@@ -270,13 +270,17 @@ export default function InternationalCryptoDepositFlow() {
             {stage === "payment" ? "Dépôt" : stage === "methods" ? "Méthode de dépôt" : "Montant du dépôt"}
           </h1>
         </div>
-        <Link
-          href="/deposit-history"
-          className="icx-history-link flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/10"
-          aria-label="Historique des dépôts"
-        >
-          <History size={21} />
-        </Link>
+        {stage === "methods" ? (
+          <span className="h-10 w-10 shrink-0" aria-hidden="true" />
+        ) : (
+          <Link
+            href="/deposit-history"
+            className="icx-history-link flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/10"
+            aria-label="Historique des dépôts"
+          >
+            <History size={21} />
+          </Link>
+        )}
       </header>
 
       <div className="icx-flow-content mx-auto w-full max-w-xl flex-1 px-4 pt-4">
