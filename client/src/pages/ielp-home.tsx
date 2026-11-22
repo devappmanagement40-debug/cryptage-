@@ -38,7 +38,7 @@ type HomeCopy = {
 const COPY: Record<Lang, HomeCopy> = {
   fr: {
     bannerLabel: "Bannière Axiom",
-    announcement: "Les annonces Axiom seront affichées ici après publication.",
+    announcement: "Exemples",
     featureTitle: "Axiom Group",
     featurePending: "Présentation à compléter.",
     profileTitle: "Présentation de l’entreprise",
@@ -52,7 +52,7 @@ const COPY: Record<Lang, HomeCopy> = {
   },
   en: {
     bannerLabel: "Axiom banner",
-    announcement: "Axiom announcements will appear here after publication.",
+    announcement: "Examples",
     featureTitle: "Axiom Group",
     featurePending: "Presentation to be completed.",
     profileTitle: "Company profile",
@@ -66,7 +66,7 @@ const COPY: Record<Lang, HomeCopy> = {
   },
   ar: {
     bannerLabel: "لافتة أكسيوم",
-    announcement: "ستظهر إعلانات أكسيوم هنا بعد نشرها.",
+    announcement: "أمثلة",
     featureTitle: "مجموعة أكسيوم",
     featurePending: "العرض قيد الإعداد.",
     profileTitle: "نبذة عن الشركة",
@@ -80,7 +80,7 @@ const COPY: Record<Lang, HomeCopy> = {
   },
   zh: {
     bannerLabel: "Axiom 横幅",
-    announcement: "Axiom 公告将在发布后显示在这里。",
+    announcement: "示例",
     featureTitle: "Axiom Group",
     featurePending: "介绍内容待补充。",
     profileTitle: "企业介绍",
@@ -92,6 +92,57 @@ const COPY: Record<Lang, HomeCopy> = {
     communityTitle: "成员列表",
     partnersTitle: "合作伙伴",
   },
+};
+
+const ANNOUNCEMENT_MESSAGES: Record<Lang, string[]> = {
+  fr: [
+    "+856*****55 a reçu 200 USDT",
+    "+225*****42 a reçu 80 USDT",
+    "+221*****18 a terminé une tâche",
+    "+44*****63 a reçu 50 USDT",
+    "+33*****27 a rejoint Axiom",
+    "+234*****41 a reçu 125 USDT",
+    "+91*****72 a terminé une tâche",
+    "+971*****36 a reçu 90 USDT",
+    "+49*****08 a parrainé un membre",
+    "+216*****71 a reçu 300 USDT",
+  ],
+  en: [
+    "+856*****55 received 200 USDT",
+    "+225*****42 received 80 USDT",
+    "+221*****18 completed a task",
+    "+44*****63 received 50 USDT",
+    "+33*****27 joined Axiom",
+    "+234*****41 received 125 USDT",
+    "+91*****72 completed a task",
+    "+971*****36 received 90 USDT",
+    "+49*****08 referred a member",
+    "+216*****71 received 300 USDT",
+  ],
+  ar: [
+    "استلم +856*****55 مبلغ 200 USDT",
+    "استلم +225*****42 مبلغ 80 USDT",
+    "أكمل +221*****18 مهمة",
+    "استلم +44*****63 مبلغ 50 USDT",
+    "انضم +33*****27 إلى Axiom",
+    "استلم +234*****41 مبلغ 125 USDT",
+    "أكمل +91*****72 مهمة",
+    "استلم +971*****36 مبلغ 90 USDT",
+    "أحال +49*****08 عضوًا",
+    "استلم +216*****71 مبلغ 300 USDT",
+  ],
+  zh: [
+    "+856*****55 收到 200 USDT",
+    "+225*****42 收到 80 USDT",
+    "+221*****18 完成了一项任务",
+    "+44*****63 收到 50 USDT",
+    "+33*****27 加入了 Axiom",
+    "+234*****41 收到 125 USDT",
+    "+91*****72 完成了一项任务",
+    "+971*****36 收到 90 USDT",
+    "+49*****08 邀请了一位成员",
+    "+216*****71 收到 300 USDT",
+  ],
 };
 
 const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
@@ -239,9 +290,35 @@ function HomePage() {
             <BannerCarousel images={bannerImages} height={202} autoPlayMs={4200} rounded />
           </section>
 
-          <div className="axiom-home-announcement" aria-label={copy.announcement}>
+          <div
+            className="axiom-home-announcement"
+            role="region"
+            aria-label={copy.announcement}
+          >
             <Megaphone size={18} aria-hidden="true" />
-            <span>{copy.announcement}</span>
+            <span className="axiom-home-announcement__label">{copy.announcement}</span>
+            <div className="axiom-home-announcement__viewport">
+              <div
+                className="axiom-home-announcement__track"
+                aria-hidden="true"
+                dir={lang === "ar" ? "rtl" : "ltr"}
+                style={{ animationDuration: `${ANNOUNCEMENT_MESSAGES[lang].length * 4.2}s` }}
+              >
+                {[false, true].map((isDuplicate) => (
+                  <div
+                    className="axiom-home-announcement__group"
+                    key={isDuplicate ? "announcement-duplicate" : "announcement"}
+                  >
+                    {ANNOUNCEMENT_MESSAGES[lang].map((message, index) => (
+                      <span className="axiom-home-announcement__item" key={`${isDuplicate}-${index}`}>
+                        {message}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <span className="sr-only">{ANNOUNCEMENT_MESSAGES[lang].join(". ")}</span>
+            </div>
           </div>
 
           <section className="axiom-home-feature" aria-labelledby="axiom-home-feature-title">
