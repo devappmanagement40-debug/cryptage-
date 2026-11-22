@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
+  ChevronRight,
   Megaphone,
   Play,
 } from "lucide-react";
@@ -11,6 +12,7 @@ import { FloatingSupport } from "@/components/floating-support";
 import BannerCarousel from "@/components/banner-carousel";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
+import { AXIOM_PRESENTATION } from "@/lib/axiom-presentation";
 import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
 import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
 import dekraIso45001 from "@assets/dekra-iso-45001_1795345996606.png";
@@ -23,9 +25,6 @@ import "./axiom-home.css";
 type HomeCopy = {
   bannerLabel: string;
   announcement: string;
-  profileTitle: string;
-  profilePending: string;
-  contentPending: string;
   videoTitle: string;
   videoPending: string;
   videoError: string;
@@ -37,9 +36,6 @@ const COPY: Record<Lang, HomeCopy> = {
   fr: {
     bannerLabel: "Bannière Axiom",
     announcement: "Annonces Axiom",
-    profileTitle: "Présentation de l’entreprise",
-    profilePending: "Le texte officiel d’Axiom sera ajouté ici après validation.",
-    contentPending: "Contenu à compléter",
     videoTitle: "Présentation de la plateforme",
     videoPending: "La vidéo de présentation sera affichée ici après son téléversement.",
     videoError: "Cette vidéo ne peut pas être lue sur cet appareil.",
@@ -49,9 +45,6 @@ const COPY: Record<Lang, HomeCopy> = {
   en: {
     bannerLabel: "Axiom banner",
     announcement: "Axiom announcements",
-    profileTitle: "Company profile",
-    profilePending: "Approved Axiom company copy will be added here.",
-    contentPending: "Content pending",
     videoTitle: "Platform presentation",
     videoPending: "The presentation video will appear here after upload.",
     videoError: "This video cannot be played on this device.",
@@ -61,9 +54,6 @@ const COPY: Record<Lang, HomeCopy> = {
   ar: {
     bannerLabel: "لافتة أكسيوم",
     announcement: "إعلانات أكسيوم",
-    profileTitle: "نبذة عن الشركة",
-    profilePending: "ستُضاف المعلومات الرسمية عن أكسيوم هنا بعد اعتمادها.",
-    contentPending: "المحتوى قيد الإعداد",
     videoTitle: "عرض المنصة",
     videoPending: "سيظهر فيديو العرض هنا بعد رفعه.",
     videoError: "تعذّر تشغيل هذا الفيديو على هذا الجهاز.",
@@ -73,9 +63,6 @@ const COPY: Record<Lang, HomeCopy> = {
   zh: {
     bannerLabel: "Axiom 横幅",
     announcement: "Axiom 公告",
-    profileTitle: "企业介绍",
-    profilePending: "经确认的 Axiom 企业介绍将在此处发布。",
-    contentPending: "内容待补充",
     videoTitle: "平台介绍",
     videoPending: "介绍视频上传后将在此处播放。",
     videoError: "此设备无法播放该视频。",
@@ -235,6 +222,7 @@ function HomePage() {
   const [, navigate] = useLocation();
   const { lang } = useI18n();
   const copy = COPY[lang];
+  const presentation = AXIOM_PRESENTATION[lang];
   const [videoError, setVideoError] = useState(false);
   const { data: settings = {} } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
@@ -311,10 +299,22 @@ function HomePage() {
           </div>
 
           <section className="axiom-home-profile" aria-labelledby="axiom-home-profile-title">
-            <div className="axiom-home-section-label">{copy.profileTitle}</div>
-            <h2 id="axiom-home-profile-title">Axiom Group</h2>
-            <p>{copy.profilePending}</p>
-            <span className="axiom-home-pending">{copy.contentPending}</span>
+            <div className="axiom-home-profile__heading">
+              <h2 id="axiom-home-profile-title">{presentation.cardTitle}</h2>
+              <Link
+                className="axiom-home-profile__cta"
+                href="/about"
+                aria-label={presentation.openLabel}
+              >
+                {presentation.openLabel}
+                <ChevronRight
+                  size={18}
+                  aria-hidden="true"
+                  className={lang === "ar" ? "rotate-180" : undefined}
+                />
+              </Link>
+            </div>
+            <p>{presentation.excerpt}</p>
           </section>
 
           <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">

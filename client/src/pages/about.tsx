@@ -1,23 +1,56 @@
 import { ChevronLeft } from "lucide-react";
 import { Link } from "wouter";
+import { useI18n } from "@/lib/i18n";
+import { AXIOM_PRESENTATION } from "@/lib/axiom-presentation";
+import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
+import "./axiom-presentation.css";
 
 export default function AboutPage() {
-  return (
-    <div className="flex min-h-screen flex-col text-[#26352d]" style={{ background: "#f8f9fa", color: "#26352d" }}>
-      <header className="ielp-about-header flex items-center border-b border-[#dbe8df] bg-[#087a38] px-4 py-3 text-white">
-        <Link href="/account">
-          <button className="p-1" data-testid="button-back">
-            <ChevronLeft className="w-6 h-6 text-white" />
-          </button>
-        </Link>
-        <h1 className="flex-1 pr-6 text-center text-lg font-semibold text-white">À propos</h1>
-      </header>
+  const { lang } = useI18n();
+  const presentation = AXIOM_PRESENTATION[lang];
 
-      <div className="flex flex-1 items-center justify-center p-6 pb-20">
-        <p className="max-w-sm rounded-2xl border border-[#dbe8df] bg-white p-6 text-center leading-relaxed text-[#3f4d45] shadow-sm">
-          Aucune information de présentation n’est disponible pour le moment.
-        </p>
+  return (
+    <main
+      className="ielp-home-page axiom-home-page axiom-presentation-page"
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+    >
+      <div className="ielp-home-shell axiom-home-shell axiom-presentation-shell">
+        <header className="ielp-home-header axiom-home-header axiom-presentation-header">
+          <Link href="/" className="axiom-home-brand" aria-label="Axiom Group">
+            <img src={axiomGroupLogo} alt="Axiom Group" />
+          </Link>
+          <Link href="/" className="axiom-presentation-back">
+            <ChevronLeft
+              size={18}
+              aria-hidden="true"
+              className={lang === "ar" ? "rotate-180" : undefined}
+            />
+            <span>{presentation.backLabel}</span>
+          </Link>
+        </header>
+
+        <article className="axiom-presentation-content">
+          <div className="axiom-presentation-card">
+            <span className="axiom-presentation-eyebrow">AXIOM GROUP</span>
+            <h1>{presentation.pageTitle}</h1>
+            <div className="axiom-presentation-copy">
+              {presentation.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+
+          <Link href="/" className="axiom-presentation-home-button">
+            <ChevronLeft
+              size={18}
+              aria-hidden="true"
+              className={lang === "ar" ? "rotate-180" : undefined}
+            />
+            {presentation.backLabel}
+          </Link>
+        </article>
       </div>
-    </div>
+    </main>
   );
 }
