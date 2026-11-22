@@ -50,7 +50,7 @@ const AXIOM_HOME_NAV_ITEMS: {
     activePaths: ["/tasks"],
     testId: "tasks",
     Icon: ClipboardCheck,
-    label: { fr: "Tâche", en: "Task", ar: "المهام", zh: "任务" },
+    label: { fr: "Bien", en: "Task", ar: "المهام", zh: "任务" },
   },
   {
     path: "/invest",
