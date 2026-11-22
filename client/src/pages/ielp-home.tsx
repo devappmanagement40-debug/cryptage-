@@ -95,16 +95,64 @@ const COPY: Record<Lang, HomeCopy> = {
 };
 
 const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
-const DEMO_COMMUNITY_MEMBERS = [
-  { contact: "+225 01 ** ** 45 67", amount: "$ 2 000,00" },
-  { contact: "devappmanage*****@gmail.com", amount: "$ 3 000,00" },
-  { contact: "+58 412 *** 4567", amount: "$ 450,00" },
-  { contact: "cha*****016@gmail.com", amount: "$ 1 250,00" },
-  { contact: "+216 55 ** 3456", amount: "$ 850,00" },
-  { contact: "ax***.team@gmail.com", amount: "$ 500,00" },
-  { contact: "+961 70 *** 456", amount: "$ 1 800,00" },
-  { contact: "m***.contact40@gmail.com", amount: "$ 700,00" },
+const COMMUNITY_EMAIL_CONTACTS = [
+  "jea*****ssi@gmail.com",
+  "mar*****ore@gmail.com",
+  "dav*****ffi@gmail.com",
+  "pau*****sah@gmail.com",
+  "ale*****llo@gmail.com",
+  "jun*****one@gmail.com",
+  "emm*****yao@gmail.com",
+  "chr*****mba@gmail.com",
+  "mic*****ara@gmail.com",
+  "dan*****jei@gmail.com",
+  "ste*****ame@gmail.com",
+  "pat*****ure@gmail.com",
+  "rol*****kam@gmail.com",
+  "arn*****ffi@gmail.com",
+  "ced*****ble@gmail.com",
+  "kev*****ago@gmail.com",
+  "fra*****nan@gmail.com",
+  "bri*****yao@gmail.com",
+  "ric*****dio@gmail.com",
+  "eri*****san@gmail.com",
+  "san*****one@gmail.com",
+  "gra*****ogo@gmail.com",
+  "est*****llo@gmail.com",
+  "mar*****ssi@gmail.com",
+  "lin*****ore@gmail.com",
+  "glo*****ffi@gmail.com",
+  "jul*****sah@gmail.com",
+  "sar*****nan@gmail.com",
+  "elo*****yao@gmail.com",
+  "ami*****ure@gmail.com",
 ];
+const COMMUNITY_SAMPLE_AMOUNTS = [
+  "$ 2 000,00",
+  "$ 3 000,00",
+  "$ 450,00",
+  "$ 1 250,00",
+  "$ 850,00",
+  "$ 500,00",
+  "$ 1 800,00",
+  "$ 700,00",
+];
+const COMMUNITY_PHONE_CONTACTS = [
+  { contact: "+225 01 ** ** 45 67", amount: "$ 2 000,00" },
+  { contact: "+58 412 *** 4567", amount: "$ 450,00" },
+  { contact: "+216 55 ** 3456", amount: "$ 850,00" },
+  { contact: "+961 70 *** 456", amount: "$ 1 800,00" },
+];
+const DEMO_COMMUNITY_MEMBERS = COMMUNITY_EMAIL_CONTACTS.flatMap((contact, index) => {
+  const emailMember = {
+    contact,
+    amount: COMMUNITY_SAMPLE_AMOUNTS[index % COMMUNITY_SAMPLE_AMOUNTS.length],
+  };
+  const phoneIndex = (index + 1) % 7 === 0 ? Math.floor((index + 1) / 7) - 1 : -1;
+  return phoneIndex >= 0 && COMMUNITY_PHONE_CONTACTS[phoneIndex]
+    ? [emailMember, COMMUNITY_PHONE_CONTACTS[phoneIndex]]
+    : [emailMember];
+});
 
 const PARTNERS = [
   { name: "DEKRA ISO 45001", src: dekraIso45001 },
@@ -229,7 +277,10 @@ function HomePage() {
               aria-label={copy.communityTitle}
               tabIndex={0}
             >
-              <div className="axiom-home-community__track">
+              <div
+                className="axiom-home-community__track"
+                style={{ animationDuration: `${DEMO_COMMUNITY_MEMBERS.length * 2.8}s` }}
+              >
                 {[false, true].map((isDuplicate) => (
                   <div
                     className="axiom-home-community__sequence"
