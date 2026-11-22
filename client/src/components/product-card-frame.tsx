@@ -9,7 +9,6 @@ type ProductCardAppearance = Pick<Product, "imageUrl" | "cardColor">;
 interface ProductCardFrameProps {
   product: ProductCardAppearance;
   displayName: string;
-  categoryLabel?: string;
   details: ReactNode;
   footer: ReactNode;
   catalogLayout?: boolean;
@@ -27,7 +26,6 @@ export function formatProductCardAmount(value: number) {
 export function ProductCardFrame({
   product,
   displayName,
-  categoryLabel,
   details,
   footer,
   catalogLayout = false,
@@ -73,16 +71,7 @@ export function ProductCardFrame({
         )}
         <div className="diamant-invest-product-copy">
           <div className="diamant-invest-product-title-row">
-            {catalogLayout ? (
-              <div className="diamant-invest-product-identity">
-                {categoryLabel && (
-                  <span className="diamant-invest-product-category">{categoryLabel}</span>
-                )}
-                <h3>{displayName}</h3>
-              </div>
-            ) : (
-              <h3>{displayName}</h3>
-            )}
+            <h3>{displayName}</h3>
             {catalogLayout && (
               <div className="diamant-invest-product-catalog-action">{footer}</div>
             )}

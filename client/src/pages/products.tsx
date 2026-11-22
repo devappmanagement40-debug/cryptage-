@@ -24,11 +24,8 @@ import {
 import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
 import "./products.css";
 
-const PRODUCT_TAB_TYPES = ["stability", "wellness", "activity"] as const;
-
 const INVEST_COPY: Record<Lang, {
-  tabs: [string, string, string];
-  levelLabel: string;
+  genericProduct: string;
   overview: string;
   days: string;
   daily: string;
@@ -65,8 +62,7 @@ const INVEST_COPY: Record<Lang, {
 }> = {
   fr: {
     ...PRODUCT_CARD_COPY.fr,
-    tabs: ["Explore", "Parcours", "Offres"],
-    levelLabel: "Niveau",
+    genericProduct: "Produit",
     overview: "Découvrez les produits d’investissement Axiom",
     investNow: "Acheter",
     soldOut: "Épuisé",
@@ -98,8 +94,7 @@ const INVEST_COPY: Record<Lang, {
   },
   en: {
     ...PRODUCT_CARD_COPY.en,
-    tabs: ["Stability", "Wellness", "Activity"],
-    levelLabel: "Level",
+    genericProduct: "Product",
     overview: "Explore Axiom investment products",
     investNow: "Buy",
     soldOut: "Sold out",
@@ -131,8 +126,7 @@ const INVEST_COPY: Record<Lang, {
   },
   ar: {
     ...PRODUCT_CARD_COPY.ar,
-    tabs: ["الاستقرار", "العافية", "النشاط"],
-    levelLabel: "المستوى",
+    genericProduct: "منتج",
     overview: "اكتشف منتجات Axiom الاستثمارية",
     investNow: "شراء",
     soldOut: "نفد المخزون",
@@ -164,8 +158,7 @@ const INVEST_COPY: Record<Lang, {
   },
   zh: {
     ...PRODUCT_CARD_COPY.zh,
-    tabs: ["稳健", "健康", "活力"],
-    levelLabel: "等级",
+    genericProduct: "产品",
     overview: "探索 Axiom 投资产品",
     investNow: "购买",
     soldOut: "已售罄",
@@ -229,7 +222,6 @@ export default function ProductsPage() {
   const { t, lang } = useI18n();
   const [confirmProduct, setConfirmProduct] = useState<ProductWithOwnership | null>(null);
   const [purchaseQuantity, setPurchaseQuantity] = useState(1);
-  const [selectedTab, setSelectedTab] = useState(0);
   const copy = INVEST_COPY[lang];
 
   const { data: products, isLoading: productsLoading, isError, refetch } = useQuery<ProductWithOwnership[]>({
@@ -315,18 +307,10 @@ export default function ProductsPage() {
   const earningsDebitCents = purchaseAllocation?.earningsDebitCents ?? 0;
   const productLimitReached = remainingProductLimit === 0;
   const paidProducts = (products || []).filter((product) => !product.isFree);
-  const selectedProductType = PRODUCT_TAB_TYPES[selectedTab] ?? PRODUCT_TAB_TYPES[0];
   const hasActiveStabilityProduct = products?.some((product) => product.userHasActiveStabilityProduct === true) ?? false;
-  const stabilityPrerequisiteApplies = selectedProductType !== "stability" && !hasActiveStabilityProduct;
-  const sectionProducts = paidProducts.filter(
-    (product) => normalizeProductType(product.productType) === selectedProductType,
-  );
   const productIndexes = new Map(paidProducts.map((product, index) => [product.id, index]));
   const getDisplayName = (product: Product) => rebrandText(product.name);
   const getProductImage = (product: Product) => getProductImageUrl(product.imageUrl);
-  const confirmProductIndex = confirmProduct
-    ? Math.max(0, sectionProducts.findIndex((product) => product.id === confirmProduct.id))
-    : 0;
   const handleBuy = (product: ProductWithOwnership) => {
     setPurchaseQuantity(1);
     setConfirmProduct(product);
@@ -359,20 +343,6 @@ export default function ProductsPage() {
         </header>
 
         <div className="diamant-invest-content">
-          <div className="diamant-invest-tabs" role="group" aria-label={copy.overview}>
-            {copy.tabs.map((label, index) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={selectedTab === index}
-                className={selectedTab === index ? "is-selected" : ""}
-                onClick={() => setSelectedTab(index)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
           <section className="diamant-invest-list" aria-label={copy.overview}>
             {productsLoading ? (
               <div className="diamant-invest-skeletons" aria-label={copy.loading} aria-busy="true">
@@ -391,26 +361,29 @@ export default function ProductsPage() {
                 <p>{t.errorOccurred}</p>
                 <button type="button" onClick={() => void refetch()}><RefreshCw size={15} />{copy.retry}</button>
               </div>
-            ) : sectionProducts.length === 0 ? (
+            ) : paidProducts.length === 0 ? (
               <div className="diamant-invest-state">
                 <span className="diamant-invest-state__mark"><DiamantBrand markSize={34} showWordmark={false} /></span>
                 <p>{t.noProducts}</p>
               </div>
             ) : (
-              sectionProducts.map((product) => {
+              paidProducts.map((product) => {
                 const index = productIndexes.get(product.id) ?? 0;
                 const isPending = purchaseMutation.isPending && purchaseMutation.variables?.productId === product.id;
                 const stock = Math.min(100, Math.max(0, Number(product.stockPercentage) || 0));
                 const isSoldOut = stock >= 100;
                 const isUnavailable = !!product.isUnavailable;
+                const productType = normalizeProductType(product.productType);
+                const stabilityPrerequisiteApplies =
+                  productType !== "stability" && !hasActiveStabilityProduct;
                 const requiredVipLevel = Number(product.requiredVipLevel) || 0;
-                const vipLocked = normalizeProductType(product.productType) === "wellness" &&
+                const vipLocked = productType === "wellness" &&
                   (product.vipLocked ?? Number(product.userVipLevel ?? 0) < Number(product.effectiveRequiredVipLevel ?? requiredVipLevel));
-                const investmentLocked = normalizeProductType(product.productType) === "wellness" &&
+                const investmentLocked = productType === "wellness" &&
                   Boolean(product.investmentLocked);
                 const isHardBlocked = isSoldOut || isUnavailable || stabilityPrerequisiteApplies;
                 const isBlocked = isHardBlocked || vipLocked || investmentLocked;
-                const displayName = getDisplayName(product) || `${copy.tabs[2]} ${index + 1}`;
+                const displayName = getDisplayName(product) || `${copy.genericProduct} ${index + 1}`;
                 const actionStatusLabel = isUnavailable
                   ? copy.unavailable
                   : isSoldOut
@@ -426,7 +399,6 @@ export default function ProductsPage() {
                     key={product.id}
                     product={product}
                     displayName={displayName}
-                    categoryLabel={copy.levelLabel}
                     labels={PRODUCT_CARD_COPY[lang]}
                     actionLabel={copy.investNow}
                     actionStatusLabel={actionStatusLabel}

@@ -6,7 +6,6 @@ import { formatProductCardAmount, ProductCardFrame } from "@/components/product-
 interface ProductCatalogCardProps {
   product: Product;
   displayName: string;
-  categoryLabel: string;
   labels: ProductCardCopy;
   actionLabel: string;
   onAction: () => void;
@@ -23,7 +22,6 @@ interface ProductCatalogCardProps {
 export function ProductCatalogCard({
   product,
   displayName,
-  categoryLabel,
   labels,
   actionLabel,
   onAction,
@@ -42,7 +40,6 @@ export function ProductCatalogCard({
     <ProductCardFrame
       product={product}
       displayName={displayName}
-      categoryLabel={categoryLabel}
       catalogLayout
       onCardClick={onCardClick}
       rootTestId={rootTestId}
