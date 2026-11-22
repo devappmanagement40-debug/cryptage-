@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight,
   FileText,
   Megaphone,
   Play,
@@ -35,7 +34,6 @@ type HomeCopy = {
   videoError: string;
   communityTitle: string;
   communityDemoLabel: string;
-  communityAction: string;
   informationTitle: string;
   informationPending: string;
   partnersTitle: string;
@@ -55,7 +53,6 @@ const COPY: Record<Lang, HomeCopy> = {
     videoError: "Cette vidéo ne peut pas être lue sur cet appareil.",
     communityTitle: "Liste des membres",
     communityDemoLabel: "Données fictives de démonstration",
-    communityAction: "Voir mon équipe",
     informationTitle: "Informations officielles",
     informationPending: "Les coordonnées et documents vérifiés seront ajoutés ici.",
     partnersTitle: "Nos partenaires",
@@ -73,7 +70,6 @@ const COPY: Record<Lang, HomeCopy> = {
     videoError: "This video cannot be played on this device.",
     communityTitle: "Member list",
     communityDemoLabel: "Fictional demo data",
-    communityAction: "View my team",
     informationTitle: "Official information",
     informationPending: "Verified contact details and documents will be added here.",
     partnersTitle: "Our partners",
@@ -91,7 +87,6 @@ const COPY: Record<Lang, HomeCopy> = {
     videoError: "تعذّر تشغيل هذا الفيديو على هذا الجهاز.",
     communityTitle: "قائمة الأعضاء",
     communityDemoLabel: "بيانات تجريبية وهمية",
-    communityAction: "عرض فريقي",
     informationTitle: "المعلومات الرسمية",
     informationPending: "ستُضاف بيانات الاتصال والوثائق المعتمدة هنا.",
     partnersTitle: "شركاؤنا",
@@ -109,7 +104,6 @@ const COPY: Record<Lang, HomeCopy> = {
     videoError: "此设备无法播放该视频。",
     communityTitle: "成员列表",
     communityDemoLabel: "虚构演示数据",
-    communityAction: "查看我的团队",
     informationTitle: "官方信息",
     informationPending: "经核实的联系方式和文件将在此处发布。",
     partnersTitle: "合作伙伴",
@@ -275,14 +269,6 @@ function HomePage() {
                 ))}
               </div>
             </div>
-            <button
-              className="axiom-home-community__action"
-              type="button"
-              onClick={() => navigate("/team")}
-            >
-              {copy.communityAction}
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
           </section>
 
           <section className="axiom-home-information" aria-labelledby="axiom-home-information-title">
