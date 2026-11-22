@@ -7,7 +7,6 @@ import {
   adminTaskUpdateSchema,
   taskIdSchema,
 } from "@shared/task-validation";
-import { getDailyBonusHoursRemaining } from "./daily-bonus-policy";
 import bcrypt from "bcryptjs";
 import { PRODUCT_MARKETS, PRODUCT_TYPES, registerSchema, loginSchema, type PaymentNumber } from "@shared/schema";
 import { getInternationalCryptoMethod } from "@shared/international-crypto";
@@ -108,11 +107,8 @@ function normalizeTelegramLink(value: string | undefined): string {
     .replace(/^(https?:\/\/(?:www\.)?(?:t\.me|telegram\.me)\/)@/i, "$1");
 }
 
-const SPIN_WHEEL_RANKING_SETTING_KEY = "spinWheelRankingConfig";
-
 function normalizePublicSettings(settings: Record<string, string>): Record<string, string> {
   const normalized = { ...settings };
-  delete normalized[SPIN_WHEEL_RANKING_SETTING_KEY];
   for (const key of ["supportLink", "support2Link", "channelLink", "groupLink"]) {
     normalized[key] = normalizeTelegramLink(normalized[key]);
   }
@@ -156,58 +152,6 @@ function parseOptionalPaymentQrDataUrl(value: unknown): string | null | undefine
   return value;
 }
 
-const spinWheelRankingConfigSchema = z.object({
-  pinnedTransactionIds: z.array(z.number().int().positive()).max(30),
-  hiddenTransactionIds: z.array(z.number().int().positive()).max(500),
-}).strict().refine((config) =>
-  new Set(config.pinnedTransactionIds).size === config.pinnedTransactionIds.length &&
-  new Set(config.hiddenTransactionIds).size === config.hiddenTransactionIds.length,
-);
-
-type SpinWheelRankingConfig = z.infer<typeof spinWheelRankingConfigSchema>;
-type SpinWheelRewardRow = {
-  id: number;
-  phone: string | null;
-  amount: string;
-  description: string;
-  created_at: Date | string;
-};
-type SpinWheelMemberTotalRow = {
-  user_id: number;
-  phone: string | null;
-  amount: string;
-};
-
-function parseSpinWheelRankingConfig(value: string | null): SpinWheelRankingConfig {
-  if (!value) return { pinnedTransactionIds: [], hiddenTransactionIds: [] };
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(value);
-  } catch {
-    throw new Error("La configuration du classement de la roue est invalide.");
-  }
-
-  const result = spinWheelRankingConfigSchema.safeParse(parsed);
-  if (!result.success) {
-    throw new Error("La configuration du classement de la roue est invalide.");
-  }
-  return result.data;
-}
-
-function maskSpinWheelPhone(phone: string | null | undefined): string {
-  const value = (phone ?? "").replace(/\D/g, "");
-  return value.length >= 6 ? `+${value.slice(0, 2)}****${value.slice(-6)}` : `+${value}`;
-}
-
-function spinWheelTimestamp(value: Date | string): number {
-  return value instanceof Date ? value.getTime() : new Date(value).getTime();
-}
-
-function spinWheelTimestampIso(value: Date | string): string {
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
 import {
   assessNowPaymentsDeposit,
   convertXofToUsdt,
@@ -229,13 +173,6 @@ import {
   shouldReconcileNowPaymentsPayoutError,
   verifyPayout,
 } from "./nowpayments";
-import {
-  DEFAULT_SPIN_WHEEL_SEGMENTS,
-  parseSpinWheelSegments,
-  SPIN_WHEEL_SETTING_KEY,
-  type SpinWheelSegment,
-} from "@shared/spin-wheel";
-
 // --- Brute-force protection (in-memory) ---
 const loginAttempts = new Map<string, { count: number; blockedUntil: number }>();
 const transactionPinAttempts = new Map<string, { count: number; blockedUntil: number }>();
@@ -3088,93 +3025,6 @@ export async function registerRoutes(
     }
   });
 
-  // Daily check-in reward
-  app.post("/api/claim-daily-bonus", requireAuth, async (req, res) => {
-    try {
-      const settings = await storage.getSettings();
-      const minRewardMicros = parseUsdtWithdrawalAmount(settings.dailyBonusMinUsdt);
-      const maxRewardMicros = parseUsdtWithdrawalAmount(settings.dailyBonusMaxUsdt);
-      if (
-        minRewardMicros === null
-        || maxRewardMicros === null
-        || maxRewardMicros < minRewardMicros
-        || maxRewardMicros > 100_000 * 1_000_000
-      ) {
-        return res.status(503).json({ message: "Le bonus quotidien USDT n’est pas encore configuré par l’administration." });
-      }
-      const result = await storage.claimDailyBonus(
-        req.session.userId!,
-        formatUsdtWithdrawalAmount(crypto.randomInt(minRewardMicros, maxRewardMicros + 1)),
-      );
-      if (result.status === "user_missing") {
-        return res.status(404).json({ message: "Utilisateur introuvable" });
-      }
-      if (result.status === "cooldown") {
-        return res.status(400).json({
-          message: `Vous pourrez pointer dans ${result.hoursRemaining}h`,
-          canClaim: false,
-          nextClaimIn: result.hoursRemaining,
-        });
-      }
-
-      return res.json({
-        success: true,
-        amount: result.amount,
-        currency: result.currency,
-        message: `Pointage validé : +${result.amount} ${result.currency} ajouté à votre solde des gains`,
-      });
-    } catch (error: any) {
-      console.error("Daily check-in claim failed:", error?.message || error);
-      return res.status(500).json({ message: "Impossible de valider le pointage pour le moment. Réessayez." });
-    }
-  });
-
-  app.get("/api/daily-bonus-status", requireAuth, async (req, res) => {
-    try {
-      const user = await storage.getUser(req.session.userId!);
-      if (!user) return res.status(404).json({ message: "Utilisateur introuvable" });
-
-      const lastClaim = user.lastDailyBonusClaim ? new Date(user.lastDailyBonusClaim) : null;
-      const hoursRemaining = getDailyBonusHoursRemaining(lastClaim, new Date());
-      const canClaim = hoursRemaining === 0;
-      const bonusTransactions = await storage.getDailyBonusTransactions(user.id);
-      const settings = await storage.getSettings();
-      const minRewardMicros = parseUsdtWithdrawalAmount(settings.dailyBonusMinUsdt);
-      const maxRewardMicros = parseUsdtWithdrawalAmount(settings.dailyBonusMaxUsdt);
-      const rewardConfigured = minRewardMicros !== null
-        && maxRewardMicros !== null
-        && maxRewardMicros >= minRewardMicros
-        && maxRewardMicros <= 100_000 * 1_000_000;
-      const currency = "USDT";
-      const marketBonusTransactions = bonusTransactions.filter(
-        (transaction) => transaction.currency === "USDT",
-      );
-      const totalBonusClaimed = marketBonusTransactions.reduce(
-        (total, transaction) => {
-          const amount = Number(transaction.amount);
-          return total + (Number.isFinite(amount) ? amount : 0);
-        },
-        0,
-      );
-
-      return res.json({
-        canClaim: canClaim && rewardConfigured,
-        rewardConfigured,
-        hoursRemaining,
-        currency,
-        totalBonusClaimed: Number(totalBonusClaimed.toFixed(2)),
-        daysPointed: marketBonusTransactions.length,
-        checkinHistory: marketBonusTransactions.map((transaction) => ({
-          claimedAt: transaction.createdAt.toISOString(),
-          amount: Number(transaction.amount),
-        })),
-      });
-    } catch (error: any) {
-      console.error("Daily check-in status failed:", error?.message || error);
-      return res.status(500).json({ message: "Impossible de charger l'historique du pointage pour le moment." });
-    }
-  });
-
   // Transactions
   app.get("/api/transactions", requireAuth, async (req, res) => {
     try {
@@ -3308,106 +3158,6 @@ export async function registerRoutes(
         maxWithdrawal,
         withdrawalFees,
       });
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  // The wheel configuration is public to authenticated users so every prize
-  // is visible. The actual winning section is always selected on the server.
-  app.get("/api/spin-wheel/config", requireAuth, async (_req, res) => {
-    try {
-      const value = await storage.getSetting(SPIN_WHEEL_SETTING_KEY);
-      res.json(parseSpinWheelSegments(value));
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  app.post("/api/spin-wheel/spin", requireAuth, async (req, res) => {
-    try {
-      const input = z.object({ requestId: z.string().uuid() }).strict().safeParse(req.body);
-      if (!input.success) {
-        return res.status(400).json({ message: "Identifiant de tirage invalide." });
-      }
-      const requestId = input.data.requestId;
-
-      const result = await storage.executeSpinWheel(req.session.userId!, requestId);
-      if (result.status === "user_missing") {
-        return res.status(401).json({ message: "Utilisateur introuvable" });
-      }
-      if (result.status === "no_tokens") {
-        return res.status(400).json({
-          message: "Aucun tour disponible. Achetez un produit pour obtenir des tours.",
-        });
-      }
-      if (result.status === "no_winnable_segments") {
-        return res.status(400).json({ message: "Aucun gain n'est actuellement disponible." });
-      }
-
-      res.json(result.result);
-    } catch (error: any) {
-      console.error("Spin wheel error:", error);
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  app.get("/api/spin-wheel/history", requireAuth, async (req, res) => {
-    try {
-      const history = await storage.getUserTransactionsByType(req.session.userId!, "spin_reward");
-      res.json(history.filter((transaction) => transaction.currency?.toUpperCase() === "USDT"));
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  // Public ranking: one row per member, ordered by visible cumulative winnings.
-  app.get("/api/spin-wheel/recent", requireAuth, async (_req, res) => {
-    try {
-      const config = parseSpinWheelRankingConfig(
-        await storage.getSetting(SPIN_WHEEL_RANKING_SETTING_KEY),
-      );
-      const rows = await pool.query<SpinWheelMemberTotalRow>(
-        `WITH member_totals AS (
-           SELECT t.user_id,
-                  u.phone,
-                  SUM(t.amount)::text AS amount,
-                  MAX(t.created_at) AS latest_win_at
-             FROM transactions t
-             JOIN users u ON u.id = t.user_id
-            WHERE t.type = 'spin_reward'
-              AND t.currency = 'USDT'
-              AND t.amount > 0
-              AND t.id <> ALL($1::int[])
-            GROUP BY t.user_id, u.phone
-         ),
-         pinned_users AS (
-           SELECT t.user_id,
-                  MIN(array_position($2::int[], t.id)) AS pin_order
-             FROM transactions t
-            WHERE t.type = 'spin_reward'
-              AND t.currency = 'USDT'
-              AND t.amount > 0
-              AND t.id = ANY($2::int[])
-              AND t.id <> ALL($1::int[])
-            GROUP BY t.user_id
-         )
-         SELECT totals.user_id, totals.phone, totals.amount
-           FROM member_totals totals
-           LEFT JOIN pinned_users pins ON pins.user_id = totals.user_id
-          ORDER BY totals.amount::numeric DESC,
-                   pins.pin_order ASC NULLS LAST,
-                   totals.latest_win_at DESC
-          LIMIT 30`,
-        [config.hiddenTransactionIds, config.pinnedTransactionIds],
-      );
-      const result = rows.rows.map((row, index) => ({
-          // A display-only rank avoids exposing internal member or transaction IDs.
-          id: index + 1,
-          phone: maskSpinWheelPhone(row.phone),
-          amount: row.amount,
-        }));
-      res.json(result);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -4847,211 +4597,6 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/admin/spin-wheel/ranking", requireAdmin, async (req, res) => {
-    try {
-      const config = parseSpinWheelRankingConfig(
-        await storage.getSetting(SPIN_WHEEL_RANKING_SETTING_KEY),
-      );
-      const phoneTerm = typeof req.query.phone === "string" ? req.query.phone.trim() : "";
-      const phoneDigits = phoneTerm.replace(/\D/g, "");
-      if (phoneTerm && phoneDigits.length < 4) {
-        return res.status(400).json({ message: "Saisis au moins 4 chiffres pour rechercher un numéro." });
-      }
-
-      const configuredIds = Array.from(new Set([
-        ...config.pinnedTransactionIds,
-        ...config.hiddenTransactionIds,
-      ]));
-      const validConfiguredRows = configuredIds.length
-        ? await pool.query<{ id: number }>(
-            `SELECT id
-               FROM transactions
-              WHERE type = 'spin_reward'
-                AND currency = 'USDT'
-                AND COALESCE(amount_usdt, amount) > 0
-                AND id = ANY($1::int[])`,
-            [configuredIds],
-          )
-        : { rows: [] };
-      const validConfiguredIds = new Set(validConfiguredRows.rows.map((row) => Number(row.id)));
-      const pinnedTransactionIds = config.pinnedTransactionIds.filter((id) => validConfiguredIds.has(id));
-      const hiddenTransactionIds = config.hiddenTransactionIds.filter((id) => validConfiguredIds.has(id));
-
-      let pinnedRows: SpinWheelRewardRow[] = [];
-      if (pinnedTransactionIds.length > 0) {
-        pinnedRows = (await pool.query<SpinWheelRewardRow>(
-          `SELECT t.id, u.phone, COALESCE(t.amount_usdt, t.amount) AS amount, t.description, t.created_at
-             FROM transactions t
-             JOIN users u ON u.id = t.user_id
-            WHERE t.type = 'spin_reward'
-              AND t.currency = 'USDT'
-              AND COALESCE(t.amount_usdt, t.amount) > 0
-              AND t.id = ANY($1::int[])`,
-          [pinnedTransactionIds],
-        )).rows;
-      }
-
-      const candidates = phoneDigits
-        ? await pool.query<SpinWheelRewardRow>(
-            `SELECT t.id, u.phone, COALESCE(t.amount_usdt, t.amount) AS amount, t.description, t.created_at
-               FROM transactions t
-               JOIN users u ON u.id = t.user_id
-              WHERE t.type = 'spin_reward'
-                AND t.currency = 'USDT'
-                AND COALESCE(t.amount_usdt, t.amount) > 0
-                AND regexp_replace(COALESCE(u.phone, ''), '[^0-9]', '', 'g') LIKE $1
-              ORDER BY t.created_at DESC
-              LIMIT 30`,
-            [`%${phoneDigits}%`],
-          )
-        : await pool.query<SpinWheelRewardRow>(
-            `SELECT t.id, u.phone, COALESCE(t.amount_usdt, t.amount) AS amount, t.description, t.created_at
-               FROM transactions t
-               JOIN users u ON u.id = t.user_id
-              WHERE t.type = 'spin_reward'
-                AND t.currency = 'USDT'
-                AND COALESCE(t.amount_usdt, t.amount) > 0
-              ORDER BY t.created_at DESC
-              LIMIT 30`,
-          );
-
-      const rowsById = new Map<number, SpinWheelRewardRow>();
-      for (const row of pinnedRows) rowsById.set(Number(row.id), row);
-      for (const row of candidates.rows) rowsById.set(Number(row.id), row);
-
-      const pinnedOrder = new Map(pinnedTransactionIds.map((id, index) => [id, index]));
-      const hiddenIds = new Set(hiddenTransactionIds);
-      const entries = Array.from(rowsById.values())
-        .sort((a, b) => {
-          const aPinned = pinnedOrder.get(Number(a.id));
-          const bPinned = pinnedOrder.get(Number(b.id));
-          if (aPinned !== undefined || bPinned !== undefined) {
-            if (aPinned === undefined) return 1;
-            if (bPinned === undefined) return -1;
-            return aPinned - bPinned;
-          }
-          return spinWheelTimestamp(b.created_at) - spinWheelTimestamp(a.created_at);
-        })
-        .map((row) => ({
-          id: Number(row.id),
-          phone: maskSpinWheelPhone(row.phone),
-          amount: row.amount,
-          description: row.description,
-          createdAt: spinWheelTimestampIso(row.created_at),
-          isVisible: !hiddenIds.has(Number(row.id)),
-        }));
-
-      res.json({ entries, pinnedTransactionIds, hiddenTransactionIds });
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  app.put("/api/admin/spin-wheel/ranking", requireAdmin, requireSameOrigin, async (req, res) => {
-    try {
-      const parsed = spinWheelRankingConfigSchema.safeParse(req.body);
-      if (!parsed.success) {
-        return res.status(400).json({
-          message: "La liste des gains épinglés ou masqués est invalide.",
-        });
-      }
-
-      const config = parsed.data;
-      const configuredIds = Array.from(new Set([
-        ...config.pinnedTransactionIds,
-        ...config.hiddenTransactionIds,
-      ]));
-      if (configuredIds.length > 0) {
-        const validRows = await pool.query<{ id: number }>(
-          `SELECT id
-             FROM transactions
-            WHERE type = 'spin_reward'
-              AND amount > 0
-              AND id = ANY($1::int[])`,
-          [configuredIds],
-        );
-        const validIds = new Set(validRows.rows.map((row) => Number(row.id)));
-        if (configuredIds.some((id) => !validIds.has(id))) {
-          return res.status(400).json({
-            message: "Seuls les gains de roue réellement enregistrés peuvent être ajoutés au classement.",
-          });
-        }
-      }
-
-      await storage.setSetting(
-        SPIN_WHEEL_RANKING_SETTING_KEY,
-        JSON.stringify(config),
-        req.session.userId,
-      );
-      await storage.logAdminAction(
-        req.session.userId!,
-        "update_spin_wheel_ranking",
-        null,
-        `${config.pinnedTransactionIds.length} gain(s) épinglé(s), ${config.hiddenTransactionIds.length} gain(s) masqué(s)`,
-      );
-      res.json(config);
-    } catch (error: any) {
-      res.status(400).json({ message: error.message });
-    }
-  });
-
-  app.get("/api/admin/spin-wheel/config", requireAdmin, async (_req, res) => {
-    try {
-      const value = await storage.getSetting(SPIN_WHEEL_SETTING_KEY);
-      res.json(parseSpinWheelSegments(value));
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  app.put("/api/admin/spin-wheel/config", requireAdmin, async (req, res) => {
-    try {
-      const input = req.body?.segments;
-      if (!Array.isArray(input) || input.length !== DEFAULT_SPIN_WHEEL_SEGMENTS.length) {
-        return res.status(400).json({ message: "La roue doit contenir exactement 8 sections." });
-      }
-
-      const segments: SpinWheelSegment[] = input.map((segment: any, index: number) => {
-        const amount = Number(segment.amount);
-        if (!Number.isFinite(amount) || amount < 0) {
-          throw new Error(`Montant invalide pour la section ${index + 1}`);
-        }
-        if (typeof segment.label !== "string" || !segment.label.trim()) {
-          throw new Error(`Nom obligatoire pour la section ${index + 1}`);
-        }
-        if (typeof segment.color !== "string" || !/^#[0-9a-f]{6}$/i.test(segment.color)) {
-          throw new Error(`Couleur invalide pour la section ${index + 1}`);
-        }
-        const weight = Number(segment.weight);
-        return {
-          ...DEFAULT_SPIN_WHEEL_SEGMENTS[index],
-          id: index + 1,
-          label: segment.label.trim().slice(0, 40),
-          amount,
-          color: segment.color,
-          dark: typeof segment.dark === "string" && /^#[0-9a-f]{6}$/i.test(segment.dark)
-            ? segment.dark
-            : DEFAULT_SPIN_WHEEL_SEGMENTS[index].dark,
-          canWin: Boolean(segment.canWin),
-          imageUrl: typeof segment.imageUrl === "string" && segment.imageUrl.trim()
-            ? segment.imageUrl.trim()
-            : undefined,
-          weight: Number.isFinite(weight) && weight > 0 ? weight : 1,
-        };
-      });
-
-      if (!segments.some((segment) => segment.canWin)) {
-        return res.status(400).json({ message: "Au moins une section doit être gagnable." });
-      }
-
-      await storage.setSetting(SPIN_WHEEL_SETTING_KEY, JSON.stringify(segments), req.session.userId);
-      await storage.logAdminAction(req.session.userId!, "update_spin_wheel", null, "Configuration de la roue modifiée");
-      res.json(segments);
-    } catch (error: any) {
-      res.status(400).json({ message: error.message });
-    }
-  });
-
   app.post("/api/admin/settings", requireAdmin, requireSameOrigin, async (req, res) => {
     try {
       const body = req.body;
@@ -5068,10 +4613,6 @@ export async function registerRoutes(
       const entries: Array<[string, unknown]> = isSingleSettingPayload
         ? [[body.key as string, body.value]]
         : Object.entries(body as Record<string, unknown>);
-      const spinRewardSettingKeys = new Set([
-        "spinWheelSelfPurchaseSpins",
-        "spinWheelReferralPurchaseSpins",
-      ]);
       const referralCommissionSettingKeys = new Set([
         "level1Commission",
         "level2Commission",
@@ -5086,22 +4627,6 @@ export async function registerRoutes(
       }
       if (entries.some(([key]) => key === "xofPerUsdt")) {
         return res.status(400).json({ message: "Saisissez les montants directement en USDT; cette option n’est pas disponible." });
-      }
-
-      // Validate all configurable spin rewards before saving any part of a
-      // bulk update, so malformed values cannot leave the panel half-saved.
-      for (const [key, value] of entries) {
-        if (!spinRewardSettingKeys.has(key)) continue;
-        const spins = typeof value === "number"
-          ? value
-          : typeof value === "string" && value.trim() !== ""
-            ? Number(value.trim())
-            : Number.NaN;
-        if (!Number.isSafeInteger(spins) || spins < 0 || spins > 10_000) {
-          return res.status(400).json({
-            message: "Le nombre de tours doit être un entier entre 0 et 10 000",
-          });
-        }
       }
 
       for (const [key, value] of entries) {
@@ -5169,27 +4694,6 @@ export async function registerRoutes(
         }
       }
 
-      const dailyBonusKeys = new Set(["dailyBonusMinUsdt", "dailyBonusMaxUsdt"]);
-      if (entries.some(([key]) => dailyBonusKeys.has(key))) {
-        const current = await storage.getSettings();
-        const proposed = Object.fromEntries(entries);
-        const minRaw = String(proposed.dailyBonusMinUsdt ?? current.dailyBonusMinUsdt ?? "0").trim();
-        const maxRaw = String(proposed.dailyBonusMaxUsdt ?? current.dailyBonusMaxUsdt ?? "0").trim();
-        const parseNonNegativeUsdt = (value: string) =>
-          /^\d{1,15}(?:\.\d{1,6})?$/.test(value) && Number(value) >= 0 && Number(value) <= 100_000
-            ? Number(value)
-            : null;
-        const minReward = parseNonNegativeUsdt(minRaw);
-        const maxReward = parseNonNegativeUsdt(maxRaw);
-        if (minReward === null || maxReward === null
-          || (minReward === 0) !== (maxReward === 0)
-          || maxReward < minReward) {
-          return res.status(400).json({
-            message: "Configurez les deux limites du bonus quotidien en USDT, ou mettez les deux à 0 pour le désactiver.",
-          });
-        }
-      }
-
       for (const [key, value] of entries) {
         if (key === "withdrawalMode") {
           const mode = normalizeWithdrawalMode(typeof value === "string" ? value : undefined);
@@ -5200,9 +4704,6 @@ export async function registerRoutes(
             return res.status(400).json({ message: "Mode de retrait invalide" });
           }
           await storage.setSetting(key, mode, req.session.userId);
-        } else if (spinRewardSettingKeys.has(key)) {
-          const spins = typeof value === "number" ? value : Number(String(value).trim());
-          await storage.setSetting(key, String(spins), req.session.userId);
         } else if (referralCommissionSettingKeys.has(key)) {
           const rate = typeof value === "number" ? value : Number(String(value).trim());
           await storage.setSetting(key, String(rate), req.session.userId);

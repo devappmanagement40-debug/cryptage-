@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   CreditCard,
-  CalendarDays,
   CircleDollarSign,
   Download,
   FileText,
@@ -36,7 +35,6 @@ const t = {
   deposit: "Deposit",
   withdraw: "Withdraw",
   history: "History",
-  checkinBtn: "Check-in",
   about: "About",
   security: "Security",
   customerService: "Customer service",
@@ -89,7 +87,7 @@ function useI18n() {
 }
 
 const PROFILE_ACTIONS: {
-  labelKey: "deposit" | "withdraw" | "history" | "checkinBtn";
+  labelKey: "deposit" | "withdraw" | "history";
   href: string;
   Icon: LucideIcon;
   color: string;
@@ -97,7 +95,6 @@ const PROFILE_ACTIONS: {
   { labelKey: "deposit", href: "/deposit", Icon: CircleDollarSign, color: "#050505" },
   { labelKey: "withdraw", href: "/withdrawal", Icon: HandCoins, color: "#050505" },
   { labelKey: "history", href: "/history", Icon: ReceiptText, color: "#050505" },
-  { labelKey: "checkinBtn", href: "/checkin", Icon: CalendarDays, color: "#050505" },
 ];
 
 const MORE_ACTIONS: {
@@ -277,7 +274,7 @@ export default function Current() {
         </section>
 
         <section
-          className="mx-3 mt-3 grid grid-cols-4 bg-white px-2 py-3"
+          className="mx-3 mt-3 grid grid-cols-3 bg-white px-2 py-3"
           style={{ borderRadius: 11, boxShadow: "0 2px 8px rgba(0,0,0,.045)" }}
         >
           {PROFILE_ACTIONS.map(({ labelKey, href, Icon, color }) => (

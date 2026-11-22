@@ -76,12 +76,10 @@ const GiftCodePage = lazy(() => import("@/pages/gift-code"));
 const TeamDetailsPage = lazy(() => import("@/pages/team-details"));
 const MembersPage = lazy(() => import("@/pages/members"));
 const EarningsPage = lazy(() => import("@/pages/earnings"));
-const CheckinPage = lazy(() => import("@/pages/checkin"));
 const WithdrawalHistoryPage = lazy(() => import("@/pages/withdrawal-history"));
 const DepositOrdersPage = lazy(() => import("@/pages/deposit-orders"));
 const DepositCallbackPage = lazy(() => import("@/pages/deposit-callback"));
 const SalaryBonusPage = lazy(() => import("@/pages/salary-bonus"));
-const SpinWheelPage = lazy(() => import("@/pages/spin-wheel"));
 import NotFound from "@/pages/not-found";
 import { Loader2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
@@ -265,11 +263,6 @@ function RouterComponent() {
           </AppLayout>
         </ProtectedRoute>
       </Route>
-      <Route path="/checkin">
-        <ProtectedRoute>
-          <CheckinPage />
-        </ProtectedRoute>
-      </Route>
       <Route path="/invest">
         <ProtectedRoute>
           <AppLayout home productListScroll>
@@ -425,11 +418,6 @@ function RouterComponent() {
           <AppLayout>
             <SalaryBonusPage />
           </AppLayout>
-        </ProtectedRoute>
-      </Route>
-      <Route path="/spin-wheel">
-        <ProtectedRoute>
-          <SpinWheelPage />
         </ProtectedRoute>
       </Route>
       <Route path="/support-agent">

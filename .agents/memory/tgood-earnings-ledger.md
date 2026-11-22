@@ -3,7 +3,7 @@ name: TGOOD earnings ledger
 description: Business rule for separating the deposit balance from the withdrawable earnings balance.
 ---
 
-All new account activity is USDT. Deposits credit `balanceUsdt`; product earnings, referral commissions, daily check-in rewards, task rewards, gift-code rewards, spin prizes, and other gains credit `totalEarningsUsdt`. Keep legacy `balance` and `totalEarnings` for historical XOF records only. Withdrawals use the earnings balance.
+All new account activity is USDT. Deposits credit `balanceUsdt`; product earnings, referral commissions, task rewards, gift-code rewards, and other gains credit `totalEarningsUsdt`. Keep legacy `balance` and `totalEarnings` for historical XOF records only. Withdrawals use the earnings balance.
 
 **Why:** The user requires one USDT-only experience across all countries and does not want old XOF values automatically converted. New rewards must therefore use the USDT ledger fields, not the retained legacy fields.
 

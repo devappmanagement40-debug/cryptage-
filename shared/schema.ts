@@ -2,7 +2,6 @@ import { sql, relations } from "drizzle-orm";
 import { pgTable, text, varchar, integer, boolean, timestamp, decimal, numeric, serial, uniqueIndex, index, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import type { SpinWheelSegment } from "./spin-wheel";
 import { isCountryCode } from "./country-codes";
 
 // Countries table (admin-managed)
@@ -48,7 +47,6 @@ export const users = pgTable("users", {
   hasActiveProduct: boolean("has_active_product").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   lastFreeProductClaim: timestamp("last_free_product_claim"),
-  lastDailyBonusClaim: timestamp("last_daily_bonus_claim"),
   promoterSetBy: integer("promoter_set_by"),
   adminSetBy: integer("admin_set_by"),
   adminSetAt: timestamp("admin_set_at"),
@@ -56,7 +54,6 @@ export const users = pgTable("users", {
   isAdminPasswordRequired: boolean("is_admin_password_required").notNull().default(true),
   isBanker: boolean("is_banker").notNull().default(false),
   bankerSetBy: integer("banker_set_by"),
-  spinTokens: integer("spin_tokens").notNull().default(0),
   telegram: text("telegram"),
   transactionPassword: text("transaction_password"),
   mustResetTransactionPassword: boolean("must_reset_transaction_password").notNull().default(false),
@@ -415,23 +412,6 @@ export const transactions = pgTable("transactions", {
   index("transactions_type_created_at_idx").on(table.type, table.createdAt),
   index("transactions_user_type_created_at_idx").on(table.userId, table.type, table.createdAt),
 ]);
-
-// A successful wheel request and its exact prize display are stored together
-// so a retried request can return the original result without a second credit.
-export const spinWheelRequests = pgTable("spin_wheel_requests", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  requestKey: text("request_key").notNull(),
-  segmentId: integer("segment_id").notNull(),
-  amount: decimal("amount", { precision: 15, scale: 2 }).notNull(),
-  label: text("label").notNull(),
-  spinTokensAfter: integer("spin_tokens_after").notNull(),
-  segmentsSnapshot: jsonb("segments_snapshot").$type<SpinWheelSegment[]>().notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-}, (table) => ({
-  userRequestUnique: uniqueIndex("spin_wheel_requests_user_request_unique")
-    .on(table.userId, table.requestKey),
-}));
 
 // Platform settings
 export const platformSettings = pgTable("platform_settings", {

@@ -4,8 +4,6 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
 import {
-  DEFAULT_DAILY_BONUS_MAX_USDT,
-  DEFAULT_DAILY_BONUS_MIN_USDT,
   DEFAULT_MIN_DEPOSIT_USDT,
   DEFAULT_MIN_WITHDRAWAL_USDT,
 } from "@shared/financial-settings";
@@ -32,13 +30,6 @@ function settingAmount(value: string | undefined, fallback: string): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : Number(fallback);
 }
 
-function settingCount(value: string | undefined, fallback: string): string {
-  const parsed = Number(value ?? fallback);
-  return Number.isSafeInteger(parsed) && parsed >= 0
-    ? parsed.toLocaleString("fr-FR")
-    : "non configuré";
-}
-
 export default function RulesPage() {
   const { data: settings } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
@@ -57,8 +48,6 @@ export default function RulesPage() {
   const withdrawalStartHour = settings?.withdrawalStartHour || "9";
   const withdrawalEndHour = settings?.withdrawalEndHour || "17";
   const maxWithdrawalsPerDay = settings?.maxWithdrawalsPerDay || "1";
-  const dailyBonusMin = settingAmount(settings?.dailyBonusMinUsdt, DEFAULT_DAILY_BONUS_MIN_USDT);
-  const dailyBonusMax = settingAmount(settings?.dailyBonusMaxUsdt, DEFAULT_DAILY_BONUS_MAX_USDT);
   const lv1 = settings?.level1Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission;
   const lv2 = settings?.level2Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission;
   const lv3 = settings?.level3Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission;
@@ -97,12 +86,7 @@ export default function RulesPage() {
   const referralQuestion = getContent(settings, "content_rulespage_referralQuestion", "Comment sont calculées les commissions de parrainage ?");
   const referralAnswer = getContent(settings, "content_rulespage_referralAnswer", "Les taux ci-dessous sont ceux configurés pour chaque niveau de parrainage et s’appliquent aux achats payants admissibles de vos filleuls. Consultez les conditions du programme; toute fraude ou création de comptes multiples peut entraîner une suspension.");
   const rS3b4 = getContent(settings, "content_rulespage_s3b4", "Toute fraude, tentative de manipulation ou utilisation de comptes multiples peut entraîner la suspension du compte.");
-  const rewardsTitle = getContent(settings, "content_rulespage_rewardsTitle", "4. Bonus et roue");
-  const dailyBonusQuestion = getContent(settings, "content_rulespage_dailyBonusQuestion", "Comment fonctionne le pointage quotidien ?");
-  const dailyBonusAnswer = getContent(settings, "content_rulespage_dailyBonusAnswer", "Le pointage peut être réclamé une fois par période de 24 heures. Le montant est tiré au sort dans la fourchette USDT actuellement configurée et crédité au solde des gains.");
-  const wheelQuestion = getContent(settings, "content_rulespage_wheelQuestion", "Comment obtenir des tours sur la roue ?");
-  const wheelAnswer = getContent(settings, "content_rulespage_wheelAnswer", "Les tours sont attribués selon les réglages actuels pour chaque achat payant admissible : au membre qui achète et, lors d’un achat d’un filleul direct, à son parrain direct. Une inscription seule ne donne pas de tour.");
-  const rS5Title = getContent(settings, "content_rulespage_s5Title", "5. Sécurité");
+  const rS5Title = getContent(settings, "content_rulespage_s5Title", "4. Sécurité");
   const rS5b1 = getContent(settings, "content_rulespage_s5b1", "Chaque membre est responsable de la sécurité de son mot de passe et de ses moyens de paiement.");
   const rS5b2 = getContent(settings, "content_rulespage_s5b2", "Ne partagez jamais vos identifiants, codes de validation ou adresse de portefeuille.");
   const rS5b3 = getContent(settings, "content_rulespage_s5b3", "Le support officiel Axiom ne vous demandera jamais votre mot de passe ni vos codes confidentiels.");
@@ -205,25 +189,6 @@ export default function RulesPage() {
               <li>Niveau 3 : {lv3}%.</li>
             </ul>
             <p className="mt-2">{rS3b4}</p>
-          </FaqItem>
-        </section>
-
-        <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#00a651] pl-3 text-lg font-bold text-[#087a38]">{rewardsTitle}</h2>
-          <FaqItem question={dailyBonusQuestion}>
-            <p>{dailyBonusAnswer}</p>
-            <p className="mt-2">
-              {dailyBonusMin === 0 && dailyBonusMax === 0
-                ? "Bonus quotidien actuellement désactivé."
-                : `Montant actuel : de ${formatUsdtAmount(dailyBonusMin)} à ${formatUsdtAmount(dailyBonusMax)}.`}
-            </p>
-          </FaqItem>
-          <FaqItem question={wheelQuestion}>
-            <p>{wheelAnswer}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>Achat personnel payant : {settingCount(settings?.spinWheelSelfPurchaseSpins, "1")} tour(s) attribué(s) à l’acheteur par produit.</li>
-              <li>Achat payant d’un filleul direct : {settingCount(settings?.spinWheelReferralPurchaseSpins, "1")} tour(s) attribué(s) au parrain direct par produit.</li>
-            </ul>
           </FaqItem>
         </section>
 

@@ -29,7 +29,6 @@ const MIGRATION_TABLES = [
   "withdrawal_proofs",
   "user_stakings",
   "gift_code_claims",
-  "spin_wheel_requests",
   "support_chat_messages",
   "admin_audit_log",
 ] as const;

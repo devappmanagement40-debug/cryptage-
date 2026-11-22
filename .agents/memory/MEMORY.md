@@ -11,7 +11,7 @@
 - [TGOOD customer service hours](tgood-service-hours.md) — support availability and link activation follow the configured start/end hour window.
 - [TGOOD task rewards](tgood-task-rewards.md) — task rewards support decimal USDT amounts; startup adds missing levels without overwriting admin-configured values.
 - [DIAMANT task rewards](diamant-task-rewards.md) — new referral rewards use admin-configured USDT; preserve historical claim currency and claim-time values.
-- [TGOOD popup and daily check-in](tgood-popup-and-daily-bonus.md) — match the exact orange banner/calendar reference while keeping real history and reward rules.
+- [Retired wheel and check-in](game-features-retired.md) — these features and their live state are removed; do not reintroduce them or alter financial records.
 - [TGOOD random gift codes](tgood-random-gift-codes.md) — gift codes can draw a cent-precise USDT reward independently for each claim within admin-defined minimum and maximum.
 - [DIAMANT web presentation](diamant-web-presentation.md) — mobile-first layout; remove the public Service page and its home shortcut; keep floating support directed to chat.
 - [DIAMANT interface scope](diamant-ui-scope.md) — preserve existing pages and layout; make only the UI changes required to deliver the requested behavior.
@@ -27,9 +27,7 @@
 - [DIAMANT public metadata](diamant-public-metadata.md) — omit all public page and install-manifest descriptions.
 - [Generated-image transparency](generated-image-transparency.md) — check PNG alpha; a checkerboard may be baked into RGB and remain visible in the UI.
 - [GitHub push policy](github-push-policy.md) — the user makes project pushes; keep verified changes in the workspace unless asked otherwise.
-- [Wheel popup visual reference](wheel-popup-reference-style.md) — invitation and rules use the wheel-ranking frame, not the sign-up page theme.
-- [DIAMANT spin-wheel rewards](diamant-spin-wheel-rewards.md) — prizes credit USDT earnings; paid purchases grant spins and ranking aggregates each masked member's total.
-- [DIAMANT feedback popups](diamant-feedback-popups.md) — use the new popup style across pages; preserve current notifications on wheel and check-in.
+- [DIAMANT feedback popups](diamant-feedback-popups.md) — use the shared popup style for feedback across all active pages.
 - [DIAMANT home announcement popup](diamant-home-announcement-popup.md) — yellow illustration, numbered admin-managed copy, Telegram CTA, and OK button; don't copy BeMine financial claims.
 - [DIAMANT referral commissions](diamant-referral-commissions.md) — admin-editable rates apply on every paid product purchase by a referred user.
 - [DIAMANT production reliability](diamant-production-reliability.md) — treat features as part of a large production app; prioritize resilient flows and data integrity.

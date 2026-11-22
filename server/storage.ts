@@ -1,7 +1,7 @@
 import { 
   users, products, userProducts, deposits, shareReports, withdrawalProofs, withdrawals, withdrawalWallets,
   paymentChannels, paymentNumbers, depositChannels, stakingProducts, userStakings, referralCommissions, tasks, userTasks, transactions, platformSettings, adminAuditLog,
-  giftCodes, giftCodeClaims, countries, supportChatMessages, spinWheelRequests,
+  giftCodes, giftCodeClaims, countries, supportChatMessages,
   referralCodeAliases,
   type User, type Product, type UserProduct, type Deposit, type ShareReport, type WithdrawalProof, type WithdrawalProofStatus, type Withdrawal, type WithdrawalWallet,
   type PaymentChannel, type PaymentNumber, type DepositChannel, type StakingProduct, type UserStaking, type ReferralCommission, type Task, type UserTask, type Transaction, type PlatformSetting,
@@ -10,7 +10,6 @@ import {
 } from "@shared/schema";
 import { db, pool } from "./db";
 import { eq, and, asc, desc, sql, gte, lt, lte, or, inArray, isNotNull, isNull, ne } from "drizzle-orm";
-import { DAILY_BONUS_COOLDOWN_MS, getDailyBonusHoursRemaining } from "./daily-bonus-policy";
 import {
   canClaimTask,
   countEligibleDirectReferrals,
@@ -19,14 +18,7 @@ import {
 import type { AdminTaskCreateInput, AdminTaskUpdateInput } from "@shared/task-validation";
 import bcrypt from "bcryptjs";
 import { generateReferralCode } from "./referral-codes";
-import {
-  calculateSpinWheelPurchaseReward,
-  parseSpinWheelSegments,
-  SPIN_WHEEL_SETTING_KEY,
-  type SpinWheelSegment,
-} from "@shared/spin-wheel";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
-import { pickWinningSpinWheelSegment } from "./spin-wheel-security";
 import {
   canPurchaseProductType,
   normalizeProductType,
@@ -76,47 +68,8 @@ function finiteAmount(value: unknown): number {
   return Number.isFinite(amount) ? amount : 0;
 }
 
-const MAX_WHEEL_PURCHASE_SPINS = 10_000;
-
-function parseWheelPurchaseSpins(value: string | null, fallback: number): number {
-  if (value === null || value.trim() === "") return fallback;
-
-  const spins = Number(value);
-  if (!Number.isSafeInteger(spins) || spins < 0 || spins > MAX_WHEEL_PURCHASE_SPINS) {
-    throw new Error("La configuration des tours de la roue doit être un entier entre 0 et 10 000");
-  }
-  return spins;
-}
-
 type ShareReportUser = Pick<User, "id" | "fullName" | "phone" | "country">;
 type WithdrawalProofUser = Pick<User, "id" | "fullName" | "phone" | "country">;
-type SpinWheelRequestRow = {
-  segment_id: number;
-  amount: string;
-  label: string;
-  spin_tokens_after: number;
-  segments_snapshot: SpinWheelSegment[];
-};
-
-export interface SpinWheelResult {
-  segmentId: number;
-  amount: number;
-  label: string;
-  spinTokens: number;
-  segments: SpinWheelSegment[];
-}
-
-export type SpinWheelExecutionResult =
-  | { status: "completed"; result: SpinWheelResult }
-  | { status: "replayed"; result: SpinWheelResult }
-  | { status: "user_missing" }
-  | { status: "no_tokens" }
-  | { status: "no_winnable_segments" };
-
-export type DailyBonusClaimResult =
-  | { status: "claimed"; amount: number; currency: "USDT" }
-  | { status: "cooldown"; hoursRemaining: number }
-  | { status: "user_missing" };
 
 export type WithdrawalRequestCreationResult =
   | { status: "created"; withdrawal: Withdrawal }
@@ -130,16 +83,6 @@ export type ProductPurchaseBatchResult = {
   purchases: UserProduct[];
   totalAmount: string;
 };
-
-function spinWheelResultFromRow(row: SpinWheelRequestRow): SpinWheelResult {
-  return {
-    segmentId: Number(row.segment_id),
-    amount: Number(row.amount),
-    label: row.label.replace(/\b(?:XOF|FCFA)\b/gi, "USDT"),
-    spinTokens: Number(row.spin_tokens_after),
-    segments: parseSpinWheelSegments(JSON.stringify(row.segments_snapshot)),
-  };
-}
 
 export interface IStorage {
   // Users
@@ -332,11 +275,8 @@ export interface IStorage {
   
   // Transactions
   createTransaction(data: Partial<Transaction>): Promise<Transaction>;
-  claimDailyBonus(userId: number, amountUsdt: string): Promise<DailyBonusClaimResult>;
   getUserTransactions(userId: number): Promise<Transaction[]>;
   getUserTransactionsByType(userId: number, type: string): Promise<Transaction[]>;
-  getDailyBonusTransactions(userId: number): Promise<Pick<Transaction, "amount" | "createdAt">[]>;
-  executeSpinWheel(userId: number, requestKey: string): Promise<SpinWheelExecutionResult>;
   getUserIncomeSummary(userId: number): Promise<{
     productEarningsUsdt: number;
     teamEarningsUsdt: number;
@@ -711,13 +651,7 @@ export class DatabaseStorage implements IStorage {
     ) {
       throw new Error("Prix affiché invalide.");
     }
-    const [settings, buyerSpinSetting, referralSpinSetting] = await Promise.all([
-      this.getSettings(),
-      this.getSetting("spinWheelSelfPurchaseSpins"),
-      this.getSetting("spinWheelReferralPurchaseSpins"),
-    ]);
-    const buyerSpinReward = parseWheelPurchaseSpins(buyerSpinSetting, 1);
-    const referralSpinReward = parseWheelPurchaseSpins(referralSpinSetting, 1);
+    const settings = await this.getSettings();
     const getRate = (value: string | undefined, fallback: string) => {
       const parsed = value?.trim() ? Number(value) : Number.NaN;
       return (Number.isFinite(parsed) && parsed >= 0 && parsed <= 100
@@ -874,9 +808,6 @@ export class DatabaseStorage implements IStorage {
         buyerUpdate.balance = ((depositBalanceCents - depositDebitCents) / 100).toFixed(2);
         buyerUpdate.totalEarnings = ((earningsBalanceCents - earningsDebitCents) / 100).toFixed(2);
       }
-      if (buyerSpinReward > 0) {
-        buyerUpdate.spinTokens = sql`COALESCE(${users.spinTokens}, 0) + ${calculateSpinWheelPurchaseReward(buyerSpinReward, quantity)}`;
-      }
       await tx.update(users).set(buyerUpdate as any).where(eq(users.id, userId));
 
       const productTransactions = Array.from({ length: quantity }, () => ({
@@ -983,15 +914,6 @@ export class DatabaseStorage implements IStorage {
           .where(eq(users.id, sponsorId));
       }
 
-      const levelOneSponsor = referralChain[0];
-      if (levelOneSponsor && referralSpinReward > 0) {
-        await tx.update(users)
-          .set({
-            spinTokens: sql`COALESCE(${users.spinTokens}, 0) + ${calculateSpinWheelPurchaseReward(referralSpinReward, quantity)}`,
-          })
-          .where(eq(users.id, levelOneSponsor.id));
-      }
-
       const purchaseDate = new Date();
       const awardedVipLevel = normalizeProductType(product.productType) === "wellness"
         ? getParcoursProductRank(product, parcoursCatalog)
@@ -1067,17 +989,6 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
-    let buyerSpinReward = 0;
-    let referralSpinReward = 0;
-    if (isPaidUserPurchase) {
-      const [buyerRewardSetting, referralRewardSetting] = await Promise.all([
-        this.getSetting("spinWheelSelfPurchaseSpins"),
-        this.getSetting("spinWheelReferralPurchaseSpins"),
-      ]);
-      buyerSpinReward = parseWheelPurchaseSpins(buyerRewardSetting, 1);
-      referralSpinReward = parseWheelPurchaseSpins(referralRewardSetting, 1);
-    }
-
     if (!product.isFree && !assignedByAdmin) {
       const parsedDepositBalance = Number.parseFloat(user.balance || "0");
       const parsedEarningsBalance = Number.parseFloat(user.totalEarnings || "0");
@@ -1112,22 +1023,6 @@ export class DatabaseStorage implements IStorage {
         await this.processReferralCommissions(userId, productPrice, productId);
       }
 
-      // Add spin rewards atomically so concurrent paid purchases cannot overwrite each other.
-      if (buyerSpinReward > 0) {
-        await db.update(users)
-          .set({ spinTokens: sql`COALESCE(${users.spinTokens}, 0) + ${calculateSpinWheelPurchaseReward(buyerSpinReward, 1)}` })
-          .where(eq(users.id, userId));
-      }
-
-      // Reward the level-1 sponsor for every paid purchase made by their referral.
-      if (user.referredBy && referralSpinReward > 0) {
-        const sponsor = await this.getUserByReferralCode(user.referredBy);
-        if (sponsor) {
-          await db.update(users)
-            .set({ spinTokens: sql`COALESCE(${users.spinTokens}, 0) + ${calculateSpinWheelPurchaseReward(referralSpinReward, 1)}` })
-            .where(eq(users.id, sponsor.id));
-        }
-      }
     } else {
       await this.updateUser(userId, { hasActiveProduct: true });
     }
@@ -3329,192 +3224,6 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(transactions)
       .where(and(eq(transactions.userId, userId), eq(transactions.type, type)))
       .orderBy(desc(transactions.createdAt));
-  }
-
-  async claimDailyBonus(userId: number, amountUsdt: string): Promise<DailyBonusClaimResult> {
-    const amountMicros = parseUsdtWithdrawalAmount(amountUsdt);
-    if (amountMicros === null) throw new Error("La récompense de pointage USDT est invalide.");
-    const creditedAmount = amountMicros / 1_000_000;
-    const amountString = formatUsdtWithdrawalAmount(amountMicros);
-
-    return db.transaction(async (tx) => {
-      const [user] = await tx
-        .select({ lastDailyBonusClaim: users.lastDailyBonusClaim })
-        .from(users)
-        .where(eq(users.id, userId))
-        .for("update");
-
-      if (!user) return { status: "user_missing" };
-
-      const now = new Date();
-      const hoursRemaining = getDailyBonusHoursRemaining(user.lastDailyBonusClaim, now);
-      if (hoursRemaining > 0) {
-        return { status: "cooldown", hoursRemaining };
-      }
-
-      await tx.update(users).set({
-        totalEarningsUsdt: sql`(COALESCE(${users.totalEarningsUsdt}, 0)::numeric + ${amountString}::numeric)::numeric(15, 8)`,
-        todayEarningsUsdt: sql`(COALESCE(${users.todayEarningsUsdt}, 0)::numeric + ${amountString}::numeric)::numeric(15, 8)`,
-        lastDailyBonusClaim: now,
-      }).where(eq(users.id, userId));
-
-      await tx.insert(transactions).values({
-        userId,
-        type: "bonus",
-        amount: amountString,
-        currency: "USDT",
-        description: `Pointage quotidien : +${amountString} USDT`,
-        createdAt: now,
-      });
-
-      return { status: "claimed", amount: creditedAmount, currency: "USDT" };
-    });
-  }
-
-  async getDailyBonusTransactions(
-    userId: number,
-  ): Promise<Pick<Transaction, "amount" | "currency" | "createdAt">[]> {
-    return db.select({
-      amount: transactions.amount,
-      currency: transactions.currency,
-      createdAt: transactions.createdAt,
-    })
-      .from(transactions)
-      .where(and(
-        eq(transactions.userId, userId),
-        eq(transactions.type, "bonus"),
-        sql`LOWER(BTRIM(${transactions.description})) LIKE 'pointage quotidien%'`,
-      ))
-      .orderBy(desc(transactions.createdAt));
-  }
-
-  async executeSpinWheel(userId: number, requestKey: string): Promise<SpinWheelExecutionResult> {
-    const client = await pool.connect();
-    let transactionOpen = false;
-
-    try {
-      await client.query("BEGIN");
-      transactionOpen = true;
-
-      const userResult = await client.query<{ spin_tokens: number }>(
-        `SELECT spin_tokens
-           FROM users
-          WHERE id = $1
-          FOR UPDATE`,
-        [userId],
-      );
-      const user = userResult.rows[0];
-      if (!user) {
-        await client.query("ROLLBACK");
-        transactionOpen = false;
-        return { status: "user_missing" };
-      }
-
-      const previousResult = await client.query<SpinWheelRequestRow>(
-        `SELECT segment_id, amount, label, spin_tokens_after, segments_snapshot
-           FROM spin_wheel_requests
-          WHERE user_id = $1 AND request_key = $2
-          LIMIT 1`,
-        [userId, requestKey],
-      );
-      if (previousResult.rows[0]) {
-        await client.query("COMMIT");
-        transactionOpen = false;
-        return { status: "replayed", result: spinWheelResultFromRow(previousResult.rows[0]) };
-      }
-
-      if (!Number.isInteger(user.spin_tokens) || user.spin_tokens <= 0) {
-        await client.query("ROLLBACK");
-        transactionOpen = false;
-        return { status: "no_tokens" };
-      }
-
-      const settingResult = await client.query<{ value: string }>(
-        `SELECT value
-           FROM platform_settings
-          WHERE key = $1
-          LIMIT 1`,
-        [SPIN_WHEEL_SETTING_KEY],
-      );
-      const segments = parseSpinWheelSegments(settingResult.rows[0]?.value);
-      if (!segments.some((segment) => segment.canWin)) {
-        await client.query("ROLLBACK");
-        transactionOpen = false;
-        return { status: "no_winnable_segments" };
-      }
-      const winner = pickWinningSpinWheelSegment(segments);
-      const selectedSegment = segments.find((segment) => segment.id === winner.id);
-      if (
-        !selectedSegment ||
-        !selectedSegment.canWin ||
-        !Number.isFinite(selectedSegment.amount) ||
-        selectedSegment.amount < 0 ||
-        typeof selectedSegment.label !== "string" ||
-        !selectedSegment.label.trim()
-      ) {
-        throw new Error("Le gain sélectionné pour la roue est invalide.");
-      }
-
-      const amount = selectedSegment.amount.toFixed(2);
-      const updateResult = await client.query<{ spin_tokens: number }>(
-        `UPDATE users
-            SET total_earnings_usdt = (COALESCE(total_earnings_usdt, 0)::numeric + $1::numeric)::numeric(15, 8),
-                spin_tokens = spin_tokens - 1
-          WHERE id = $2 AND spin_tokens > 0
-          RETURNING spin_tokens`,
-        [amount, userId],
-      );
-      const updatedUser = updateResult.rows[0];
-      if (!updatedUser) {
-        await client.query("ROLLBACK");
-        transactionOpen = false;
-        return { status: "no_tokens" };
-      }
-
-      await client.query(
-        `INSERT INTO transactions (user_id, type, amount, amount_usdt, currency, description)
-         VALUES ($1, 'spin_reward', $2, $2, 'USDT', $3)`,
-        [userId, amount, `Gain roue : ${selectedSegment.label}`],
-      );
-      await client.query(
-        `INSERT INTO spin_wheel_requests
-          (user_id, request_key, segment_id, amount, label, spin_tokens_after, segments_snapshot)
-         VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
-        [
-          userId,
-          requestKey,
-          selectedSegment.id,
-          amount,
-          selectedSegment.label,
-          updatedUser.spin_tokens,
-          JSON.stringify(segments),
-        ],
-      );
-
-      await client.query("COMMIT");
-      transactionOpen = false;
-      return {
-        status: "completed",
-        result: {
-          segmentId: selectedSegment.id,
-          amount: Number(amount),
-          label: selectedSegment.label,
-          spinTokens: updatedUser.spin_tokens,
-          segments,
-        },
-      };
-    } catch (error) {
-      if (transactionOpen) {
-        try {
-          await client.query("ROLLBACK");
-        } catch (rollbackError) {
-          console.error("Spin wheel rollback failed:", rollbackError);
-        }
-      }
-      throw error;
-    } finally {
-      client.release();
-    }
   }
 
   // Settings

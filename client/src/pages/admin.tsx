@@ -15,9 +15,7 @@ import AdminSettings from "@/components/admin/settings";
 import AdminGiftCodes from "@/components/admin/gift-codes";
 import AdminCountries from "@/components/admin/countries";
 import AdminContent from "@/components/admin/content";
-import AdminWheel from "@/components/admin/wheel";
 import AdminVipSettings from "@/components/admin/vip-settings";
-import AdminSpinWheelConfig from "@/components/admin/spin-wheel-config";
 import AdminBannerConfig from "@/components/admin/banner-config";
 import AdminShareReports from "@/components/admin/share-reports";
 import AdminSupportInbox from "@/components/support-chat/AdminSupportInbox";
@@ -54,11 +52,9 @@ export default function AdminPage() {
               <TabsTrigger value="users" data-testid="tab-users">{t.adminTabUsers}</TabsTrigger>
               <TabsTrigger value="products" data-testid="tab-products">{t.adminTabProducts}</TabsTrigger>
               <TabsTrigger value="tasks" data-testid="tab-tasks">{t.adminTabTasks}</TabsTrigger>
-              <TabsTrigger value="spin-wheel" data-testid="tab-spin-wheel">🎡 Roue</TabsTrigger>
               <TabsTrigger value="countries" data-testid="tab-countries">{t.adminTabCountries}</TabsTrigger>
               <TabsTrigger value="giftcodes" data-testid="tab-giftcodes">{t.adminTabGiftCodes}</TabsTrigger>
               <TabsTrigger value="settings" data-testid="tab-settings">{t.adminTabSettings}</TabsTrigger>
-              <TabsTrigger value="wheel" data-testid="tab-wheel">{t.adminTabWheel}</TabsTrigger>
               <TabsTrigger value="banners" data-testid="tab-banners">🖼 Bannières</TabsTrigger>
               <TabsTrigger value="vip" data-testid="tab-vip">⭐ VIP</TabsTrigger>
             </TabsList>
@@ -97,10 +93,6 @@ export default function AdminPage() {
             <AdminTasks />
           </TabsContent>
 
-          <TabsContent value="spin-wheel" className="mt-4">
-            <AdminSpinWheelConfig />
-          </TabsContent>
-
           <TabsContent value="countries" className="mt-4">
             <AdminCountries />
           </TabsContent>
@@ -111,10 +103,6 @@ export default function AdminPage() {
 
           <TabsContent value="settings" className="mt-4">
             <AdminSettings isSuperAdmin={user.isSuperAdmin} />
-          </TabsContent>
-
-          <TabsContent value="wheel" className="mt-4">
-            <AdminWheel />
           </TabsContent>
 
           <TabsContent value="content" className="mt-4">

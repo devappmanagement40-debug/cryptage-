@@ -12,13 +12,16 @@ import {
 import { useI18n, type Lang } from "@/lib/i18n";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
-import { FloatingCheckin } from "@/components/floating-checkin";
-import { FloatingWheel } from "@/components/floating-wheel";
 import BannerCarousel from "@/components/banner-carousel";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
 import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
 import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
+import dekraIso45001 from "@assets/dekra-iso-45001_1795345996606.png";
+import aeoCertification from "@assets/aeo-certification_1795345996669.png";
+import qualianorCertification from "@assets/qualianor-mainco_1795345996715.jpg";
+import dekraIso14001 from "@assets/dekra-iso-14001_1795345996763.png";
+import duluxPartner from "@assets/e00687d6d28aebc2774acdfa6f877473_1795345996816.png";
 import "./axiom-home.css";
 
 type HomeCopy = {
@@ -37,7 +40,7 @@ type HomeCopy = {
   communityAction: string;
   informationTitle: string;
   informationPending: string;
-  checkinTitle: string;
+  partnersTitle: string;
 };
 
 const COPY: Record<Lang, HomeCopy> = {
@@ -57,7 +60,7 @@ const COPY: Record<Lang, HomeCopy> = {
     communityAction: "Voir mon équipe",
     informationTitle: "Informations officielles",
     informationPending: "Les coordonnées et documents vérifiés seront ajoutés ici.",
-    checkinTitle: "Pointage quotidien",
+    partnersTitle: "Nos partenaires",
   },
   en: {
     bannerLabel: "Axiom banner",
@@ -75,7 +78,7 @@ const COPY: Record<Lang, HomeCopy> = {
     communityAction: "View my team",
     informationTitle: "Official information",
     informationPending: "Verified contact details and documents will be added here.",
-    checkinTitle: "Daily check-in",
+    partnersTitle: "Our partners",
   },
   ar: {
     bannerLabel: "لافتة أكسيوم",
@@ -93,7 +96,7 @@ const COPY: Record<Lang, HomeCopy> = {
     communityAction: "عرض فريقي",
     informationTitle: "المعلومات الرسمية",
     informationPending: "ستُضاف بيانات الاتصال والوثائق المعتمدة هنا.",
-    checkinTitle: "تسجيل الحضور اليومي",
+    partnersTitle: "شركاؤنا",
   },
   zh: {
     bannerLabel: "Axiom 横幅",
@@ -111,11 +114,18 @@ const COPY: Record<Lang, HomeCopy> = {
     communityAction: "查看我的团队",
     informationTitle: "官方信息",
     informationPending: "经核实的联系方式和文件将在此处发布。",
-    checkinTitle: "每日签到",
+    partnersTitle: "合作伙伴",
   },
 };
 
 const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
+const PARTNERS = [
+  { name: "DEKRA ISO 45001", src: dekraIso45001 },
+  { name: "AEO Certification", src: aeoCertification },
+  { name: "Qualianor RP Entreprise", src: qualianorCertification },
+  { name: "DEKRA ISO 14001", src: dekraIso14001 },
+  { name: "Dulux", src: duluxPartner, wide: true },
+];
 
 function HomePage() {
   const [, navigate] = useLocation();
@@ -255,6 +265,19 @@ function HomePage() {
               <FileText size={19} aria-hidden="true" />
               <p>{copy.informationPending}</p>
             </div>
+            <section className="axiom-home-partners" aria-labelledby="axiom-home-partners-title">
+              <h2 id="axiom-home-partners-title">{copy.partnersTitle}</h2>
+              <div className="axiom-home-partners__grid">
+                {PARTNERS.map((partner) => (
+                  <div
+                    className={`axiom-home-partners__tile${partner.wide ? " axiom-home-partners__tile--wide" : ""}`}
+                    key={partner.name}
+                  >
+                    <img src={partner.src} alt={partner.name} loading="lazy" decoding="async" />
+                  </div>
+                ))}
+              </div>
+            </section>
             <div className="axiom-home-footer">
               <img src={axiomGroupLogo} alt="" aria-hidden="true" />
               <span>Axiom Group</span>
@@ -264,8 +287,6 @@ function HomePage() {
       </div>
 
       <FloatingSupport placement="home" />
-      <FloatingWheel bottomOffset={84} />
-      <FloatingCheckin label={copy.checkinTitle} bottomOffset={24} />
     </main>
   );
 }

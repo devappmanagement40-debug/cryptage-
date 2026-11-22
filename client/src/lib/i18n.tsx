@@ -401,15 +401,6 @@ export type Translations = {
   withdrawalNetAmountLabel: string;
   withdrawalMinimumNote: string;
   withdrawalSubmitting: string;
-  // checkin
-  checkinBtn: string;
-  checkinComeBack: string;
-  checkinHeading: string;
-  checkinCalendarTitle: string;
-  checkinPreviousMonth: string;
-  checkinNextMonth: string;
-  checkinDayClaimed: string;
-  checkinDayNotClaimed: string;
   // account
   pinMinLength: string;
   // about modal
@@ -428,47 +419,6 @@ export type Translations = {
   taskCenterTitle: string;
   // news
   articleNotFound: string;
-  // spin wheel page
-  wheelTitle: string;
-  wheelMyAccount: string;
-  wheelTotalRewardsLabel: string;
-  wheelSpinsLeft: string;
-  wheelNoSpins: string;
-  wheelCongrats: string;
-  wheelWonDesc: string;
-  wheelResultWinTitle: string;
-  wheelResultWinMessage: string;
-  wheelResultLossTitle: string;
-  wheelResultLossMessage: string;
-  wheelResultNoSpinsTitle: string;
-  wheelResultNoSpinsMessage: string;
-  wheelResultConfirm: string;
-  wheelErrUnavailable: string;
-  wheelRulesBtn: string;
-  wheelSaveBtn: string;
-  wheelTickerWon: string;
-  wheelTickerWonGrandPrize: string;
-  wheelTickerWonSpecialBonus: string;
-  wheelSegmentUnavailable: string;
-  wheelCopyMyLink: string;
-  wheelLinkCopied: string;
-  wheelLinkCopyError: string;
-  // wheel rules modal
-  wheelRulesTitle: string;
-  wheelRulesHowToGet: string;
-  wheelReferralSpinIntro: string;
-  wheelRulesBuyGet: string;
-  wheelRulesReferralGet: string;
-  wheelRulesHowToPlay: string;
-  wheelRulesHowToPlayDesc: string;
-  wheelRulesSpinOnce: string;
-  wheelRulesRewards: string;
-  wheelRulesGainCredit: string;
-  wheelRulesTokenNote: string;
-  // wheel history modal
-  wheelHistoryTitle: string;
-  wheelHistoryEmpty: string;
-  wheelHistoryNoGain: string;
   // history page
   historyTitle: string;
   historyTabDeposit: string;
@@ -481,8 +431,6 @@ export type Translations = {
   registeredOn: string;
   amountLabel: string;
   methodLabel: string;
-  checkinBonusTitle: string;
-  checkinBonusDesc: string;
   // banker page
   bankerTitle: string;
   bankerPendingDepositsLabel: string;
@@ -523,10 +471,6 @@ export type Translations = {
   giftCodeLabel: string;
   giftCodeInputPlaceholder: string;
   giftCodeReceiveBtn: string;
-  // wheel history extras
-  wheelFirstSpinHint: string;
-  wheelWinnersCount: string;
-  wheelHistoryDividerLabel: string;
   // admin tab labels
   adminTabDashboard: string;
   adminTabDeposits: string;
@@ -538,7 +482,6 @@ export type Translations = {
   adminTabGiftCodes: string;
   adminTabSettings: string;
   adminTabTasks: string;
-  adminTabWheel: string;
   adminTabContent: string;
   // ─── Team / Admin extended ─────────────────────────────────────────────────
   teamRegisteredOn: string;
@@ -644,20 +587,6 @@ export type Translations = {
   adminContentDesc: string;
   adminContentSaved: string;
   adminContentSave: string;
-  // Admin: wheel
-  adminWheelTitle: string;
-  adminWheelDesc: string;
-  adminWheelSection: string;
-  adminWheelCanWin: string;
-  adminWheelCannotWin: string;
-  adminWheelDisplayName: string;
-  adminWheelDisplayNamePlaceholder: string;
-  adminWheelAmount: string;
-  adminWheelColor: string;
-  adminWheelWarning: string;
-  adminWheelSave: string;
-  adminWheelSaved: string;
-  adminWheelSaveError: string;
   // Admin: withdrawals extra
   adminWithdrawalAutoBtn: string;
   adminWithdrawalManualBtn: string;
@@ -1064,14 +993,6 @@ const fr: Translations = {
     withdrawalNetAmountLabel: "Montant reçu :",
     withdrawalMinimumNote: "(Min. {0} {1})",
     withdrawalSubmitting: "Envoi en cours...",
-    checkinBtn:         "Pointer",
-    checkinComeBack:    "Revenez dans {0} heures",
-    checkinHeading: "Connexion quotidienne",
-    checkinCalendarTitle: "Calendrier du mois",
-    checkinPreviousMonth: "Mois précédent",
-    checkinNextMonth: "Mois suivant",
-    checkinDayClaimed: "Pointage validé",
-    checkinDayNotClaimed: "Aucun pointage",
     pinMinLength:       "Entrez les 4 chiffres du PIN",
     aboutTitle:         "À propos d’Axiom",
     aboutDesc1:         "Aucune information de présentation n’est disponible pour le moment.",
@@ -1085,44 +1006,6 @@ const fr: Translations = {
     productNeedMore:    "Il manque {0} pour acheter ce produit.",
     taskCenterTitle:    "Centre de tâches",
     articleNotFound:    "Article introuvable",
-    wheelTitle:         "Tirage Au Sort",
-    wheelMyAccount:     "Mon Compte",
-    wheelTotalRewardsLabel: "Récompenses Totales :",
-    wheelSpinsLeft:     "Tours restants : {0}",
-    wheelNoSpins:       "Aucun tour disponible",
-    wheelCongrats:      "🎉 Félicitations !",
-    wheelWonDesc:       "Vous avez gagné : {0} USDT",
-    wheelResultWinTitle:   "Félicitations, vous avez gagné !",
-    wheelResultWinMessage: "Vous avez remporté {0}. Le gain a été crédité automatiquement sur votre solde des gains.",
-    wheelResultLossTitle:  "Pas de gain cette fois",
-    wheelResultLossMessage:"Votre tour a été utilisé, mais vous n'avez remporté aucun gain. Vous pourrez rejouer avec un prochain tour.",
-    wheelResultNoSpinsTitle:   "Aucun tour disponible",
-    wheelResultNoSpinsMessage: "Vous n'avez aucun tour à jouer. Achetez un produit payant ou faites acheter un produit par un filleul pour recevoir de nouveaux tours.",
-    wheelResultConfirm:    "Fermer",
-    wheelErrUnavailable:"Le tirage est indisponible",
-    wheelRulesBtn:      "Règles",
-    wheelSaveBtn:       "Historique",
-    wheelTickerWon:             "{0} a gagné {1} USDT",
-    wheelTickerWonGrandPrize:   "{0} a gagné le grand prix",
-    wheelTickerWonSpecialBonus: "{0} a gagné un bonus spécial",
-    wheelSegmentUnavailable:    "indisponible",
-    wheelCopyMyLink:            "Copier mon lien",
-    wheelLinkCopied:            "Lien de parrainage copié.",
-    wheelLinkCopyError:         "Impossible de copier le lien. Veuillez réessayer.",
-    wheelRulesTitle:    "Règles du Tirage",
-    wheelRulesHowToGet: "Comment obtenir des tours",
-    wheelReferralSpinIntro: "Chaque produit payant que vous achetez vous donne 1 tour. Chaque produit payant acheté par un filleul direct vous donne aussi 1 tour.",
-    wheelRulesBuyGet:   "Chaque produit payant acheté → 1 tour crédité immédiatement",
-    wheelRulesReferralGet: "Chaque produit payant acheté par un filleul direct → 1 tour crédité sur votre compte",
-    wheelRulesHowToPlay:"Comment jouer",
-    wheelRulesHowToPlayDesc: "Appuyez sur la roue pour lancer le tirage",
-    wheelRulesSpinOnce: "1 tour consommé par tirage",
-    wheelRulesRewards:  "Les gains",
-    wheelRulesGainCredit: "Chaque gain est crédité sur votre solde de retrait",
-    wheelRulesTokenNote: "Vos tours ne expirent jamais",
-    wheelHistoryTitle:  "Historique des tirages",
-    wheelHistoryEmpty:  "Aucun tirage pour le moment",
-    wheelHistoryNoGain: "Pas de gain",
     historyTitle:       "Détails",
     historyTabDeposit:  "Recharger",
     historyTabWithdrawal: "Retirer",
@@ -1134,8 +1017,6 @@ const fr: Translations = {
     registeredOn:       "Inscrit le",
     amountLabel:        "Montant",
     methodLabel:        "Méthode",
-    checkinBonusTitle:  "Félicitations !",
-    checkinBonusDesc:   "Vous avez reçu {0}. Cette récompense a été ajoutée à votre solde des gains.",
     bankerTitle:            "Espace Bankier",
     bankerPendingDepositsLabel: "Dépôts en attente",
     bankerPendingWithdrawalsLabel: "Retraits en attente",
@@ -1172,9 +1053,6 @@ const fr: Translations = {
     giftCodeLabel:          "Code cadeau",
     giftCodeInputPlaceholder: "Saisir le code ici",
     giftCodeReceiveBtn:     "Recevoir ma récompense",
-    wheelFirstSpinHint:     "Faites votre premier tirage pour voir vos résultats ici.",
-    wheelWinnersCount:      "{0} gagnants",
-    wheelHistoryDividerLabel: "Historique des tirages",
     adminTabDashboard:      "Tableau de bord",
     adminTabDeposits:       "Dépôts",
     adminTabWithdrawals:    "Retraits",
@@ -1185,7 +1063,6 @@ const fr: Translations = {
     adminTabGiftCodes:      "Codes Cadeaux",
     adminTabSettings:       "Paramètres",
     adminTabTasks:          "Tâches",
-    adminTabWheel:          "Roue",
     adminTabContent:        "Accueil",
     teamRegisteredOn: "Date d'inscription",
     teamActiveProduct: "Produit actif",
@@ -1287,19 +1164,6 @@ const fr: Translations = {
     adminContentDesc: "Modifiez ici tous les textes, messages et pop-up de l'application. Les modifications sont appliquées après enregistrement.",
     adminContentSaved: "Textes enregistrés !",
     adminContentSave: "Enregistrer les textes",
-    adminWheelTitle: "Configuration de la roue",
-    adminWheelDesc: "Les 8 prix restent visibles sur la roue. Une case désactivée reste affichée, mais ne peut jamais être tirée comme gain.",
-    adminWheelSection: "Section",
-    adminWheelCanWin: "Gagnable",
-    adminWheelCannotWin: "Non gagnable",
-    adminWheelDisplayName: "Nom affiché",
-    adminWheelDisplayNamePlaceholder: "Ex. Petit gain",
-    adminWheelAmount: "Montant (USDT)",
-    adminWheelColor: "Couleur",
-    adminWheelWarning: "Activez au moins une section gagnable avant d'enregistrer.",
-    adminWheelSave: "Enregistrer la roue",
-    adminWheelSaved: "Configuration de la roue enregistrée !",
-    adminWheelSaveError: "Impossible d'enregistrer la roue",
     adminWithdrawalAutoBtn: "Semi-auto",
     adminWithdrawalManualBtn: "Manuel",
     adminWithdrawalSearchPlaceholder: "Rechercher par numéro ou nom...",
@@ -1412,14 +1276,6 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
     depositOrders: "Deposit orders",
     depositHistory: "Deposit history",
     depositLabel: "Deposit",
-    checkinBtn: "Check in",
-    checkinComeBack: "Come back in {0} hours",
-    checkinHeading: "Daily check-in",
-    checkinCalendarTitle: "Monthly calendar",
-    checkinPreviousMonth: "Previous month",
-    checkinNextMonth: "Next month",
-    checkinDayClaimed: "Check-in completed",
-    checkinDayNotClaimed: "No check-in",
     withdrawalCreated: "Withdrawal created",
     withdrawalSubmitted: "Request submitted",
     withdrawalCreatedDesc: "Your withdrawal request has been submitted and is being processed.",
@@ -1507,16 +1363,6 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
     depositOrders: "طلبات الإيداع",
     depositHistory: "سجل الإيداعات",
     depositLabel: "إيداع",
-    checkinBtn: "تسجيل الحضور",
-    checkinComeBack: "ارجع بعد {0} ساعة",
-    checkinHeading: "تسجيل الحضور اليومي",
-    checkinCalendarTitle: "تقويم الشهر",
-    checkinPreviousMonth: "الشهر السابق",
-    checkinNextMonth: "الشهر التالي",
-    checkinDayClaimed: "تم تسجيل الحضور",
-    checkinDayNotClaimed: "لم يتم التسجيل",
-    checkinBonusTitle: "تهانينا!",
-    checkinBonusDesc: "لقد تلقيت {0}. تمت إضافة المكافأة إلى رصيد أرباحك.",
     withdrawalCreated: "تم إنشاء السحب",
     withdrawalSubmitted: "تم إرسال الطلب",
     withdrawalCreatedDesc: "تم إرسال طلب السحب الخاص بك وهو قيد المعالجة.",
@@ -1611,16 +1457,6 @@ const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> 
     depositOrders: "充值订单",
     depositHistory: "充值记录",
     depositLabel: "充值",
-    checkinBtn: "签到",
-    checkinComeBack: "{0} 小时后再来",
-    checkinHeading: "每日签到",
-    checkinCalendarTitle: "本月日历",
-    checkinPreviousMonth: "上个月",
-    checkinNextMonth: "下个月",
-    checkinDayClaimed: "已签到",
-    checkinDayNotClaimed: "未签到",
-    checkinBonusTitle: "恭喜！",
-    checkinBonusDesc: "您已收到 {0}，奖励已加入您的收益余额。",
     withdrawalCreated: "提现已创建",
     withdrawalSubmitted: "申请已提交",
     withdrawalCreatedDesc: "您的提现申请已提交，正在处理中。",
@@ -1808,7 +1644,7 @@ const ENGLISH_WORDS: Record<string, string> = {
   "si": "if", "soumise": "submitted", "soumettre": "submit", "support": "support",
   "suspendu": "suspended", "taux": "rate", "technologique": "technology", "tel": "such",
   "telle": "such", "terminal": "terminal", "terminé": "completed", "tes": "your",
-  "texte": "text", "textes": "texts", "tirage": "draw", "titre": "title", "titulaire": "holder",
+   "texte": "text", "textes": "texts", "titre": "title", "titulaire": "holder",
   "toujours": "always", "toutes": "all", "tours": "spins", "traduire": "translate",
   "transparentes": "transparent", "trois": "three", "trop": "too", "uniquement": "only",
   "validez": "validate", "verifiez": "check", "version": "version", "veuillez": "please",
@@ -1869,7 +1705,7 @@ const ENGLISH_WORDS: Record<string, string> = {
   "réinitialiser": "reset", "Rejoindre": "Join", "rejeté": "rejected", "Rejeté": "Rejected",
   "retrait": "withdrawal", "Retrait": "Withdrawal", "retraits": "withdrawals", "Retraits": "Withdrawals",
   "revenu": "revenue", "Revenu": "Revenue", "revenus": "earnings", "Revenus": "Earnings",
-  "roue": "wheel", "Roue": "Wheel", "saisir": "enter", "Saisir": "Enter", "semaine": "week",
+   "saisir": "enter", "Saisir": "Enter", "semaine": "week",
   "sélectionner": "select", "Sélectionner": "Select", "solde": "balance", "Solde": "Balance",
   "sont": "are", "statut": "status", "Statut": "Status", "supprimer": "delete", "Supprimer": "Delete",
   "sur": "on", "tâche": "task", "Tâche": "Task", "tâches": "tasks", "Tâches": "Tasks",
@@ -2081,7 +1917,6 @@ const STATIC_UI_TRANSLATIONS: StaticTranslationRow[] = [
   ["à l’inscription.", "upon registration.", "عند التسجيل.", "注册即可获得。"],
   ["Récompense aléatoire", "Random reward", "مكافأة عشوائية", "随机奖励"],
   ["Total gagné", "Total won", "إجمالي المكاسب", "累计奖金"],
-  ["Chaque pointage attribue automatiquement entre 0,1 et 0,3 USDT.", "Each check-in grants 0.1–0.3 USDT.", "كل تسجيل حضور يمنح تلقائياً ما بين 0.1 و0.3 USDT.", "每次签到自动获得0.1至0.3 USDT。"],
   ["Paramètres enregistrés !", "Settings saved!", "تم حفظ الإعدادات!", "设置已保存！"],
   ["Actif", "Active", "نشط", "激活"],
   ["Inactif", "Inactive", "غير نشط", "未激活"],

@@ -3,17 +3,9 @@ import { users, referralCodeAliases, tasks, paymentChannels, paymentNumbers, pla
 import bcrypt from "bcryptjs";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { REFERRAL_CODE_PATTERN, generateReferralCode } from "./referral-codes";
-import {
-  DEFAULT_SPIN_WHEEL_INVITE_HIGHLIGHT,
-  DEFAULT_SPIN_WHEEL_INVITE_TEXT,
-  DEFAULT_SPIN_WHEEL_RULES_TEXT,
-  normalizeSpinWheelRulesText,
-} from "@shared/spin-wheel";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
 import {
-  DEFAULT_DAILY_BONUS_MAX_USDT,
-  DEFAULT_DAILY_BONUS_MIN_USDT,
   DEFAULT_DEPOSIT_PRESET_AMOUNTS_USDT,
   DEFAULT_MIN_DEPOSIT_USDT,
   DEFAULT_MIN_WITHDRAWAL_USDT,
@@ -23,7 +15,6 @@ import { DEFAULT_WITHDRAWAL_OPERATORS_BY_COUNTRY } from "./country-operator-poli
 
 const REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY = "__migration_referral_commission_defaults_v1";
 const USDT_MINIMUM_LIMITS_MIGRATION_KEY = "__migration_usdt_minimum_limits_v1";
-const DAILY_BONUS_RANGE_MIGRATION_KEY = "__migration_daily_bonus_range_0_1_0_3_v1";
 const COUNTRY_BOOTSTRAP_MIGRATION_KEY = "__migration_country_bootstrap_v1";
 const COUNTRY_WITHDRAWAL_OPERATOR_POLICY_MIGRATION_KEY = "__migration_country_withdrawal_operator_policy_v1";
 const PRODUCT_CATALOG_INITIALIZED_KEY = "__migration_product_catalog_initialized_v1";
@@ -434,8 +425,6 @@ export async function seed() {
   // Check if settings exist - apply new values for new keys or update existing
   const existingSettings = await db.select().from(platformSettings);
   for (const obsoleteKey of [
-    "dailyBonusEnabled",
-    "dailyBonusAmount",
     "taskLevel1Commission",
     "taskLevel2Commission",
     "taskLevel3Commission",
@@ -474,8 +463,6 @@ export async function seed() {
     { key: "depositPresetAmountsUsdt", value: DEFAULT_DEPOSIT_PRESET_AMOUNTS_USDT },
     { key: "minWithdrawalUsdt", value: DEFAULT_MIN_WITHDRAWAL_USDT },
     { key: "maxWithdrawalUsdt", value: DEFAULT_MAX_WITHDRAWAL_USDT },
-    { key: "dailyBonusMinUsdt", value: DEFAULT_DAILY_BONUS_MIN_USDT },
-    { key: "dailyBonusMaxUsdt", value: DEFAULT_DAILY_BONUS_MAX_USDT },
     { key: "withdrawalEnabled", value: "true" },
     { key: "withdrawalMode", value: "manual" },
     { key: "withdrawalFees", value: String(DEFAULT_WITHDRAWAL_FEE_PERCENT) },
@@ -537,13 +524,6 @@ export async function seed() {
     { key: "vip5Reward", value: "3500" },
     { key: "vip6Reward", value: "5000" },
     { key: "vip7Reward", value: "7500" },
-    // Spin wheel settings (insert only — admin can override)
-    { key: "spinWheelSelfPurchaseSpins", value: "1" },
-    { key: "spinWheelReferralPurchaseSpins", value: "1" },
-    { key: "spinWheelInviteText", value: DEFAULT_SPIN_WHEEL_INVITE_TEXT },
-    { key: "spinWheelInviteHighlight", value: DEFAULT_SPIN_WHEEL_INVITE_HIGHLIGHT },
-    { key: "spinWheelRulesText", value: DEFAULT_SPIN_WHEEL_RULES_TEXT },
-    { key: "spinWheelRulesHighlight", value: "" },
     { key: "banner1Images", value: "[]" },
     { key: "banner2Images", value: "[]" },
   ];
@@ -565,29 +545,6 @@ export async function seed() {
     } else {
       console.log(`Setting preserved: ${settingData.key}`);
     }
-  }
-
-  // Apply the owner's new daily check-in range once, then leave future
-  // admin-managed values untouched on subsequent startups.
-  if (!existingSettings.some(setting => setting.key === DAILY_BONUS_RANGE_MIGRATION_KEY)) {
-    await db.transaction(async tx => {
-      await tx.update(platformSettings)
-        .set({ value: DEFAULT_DAILY_BONUS_MIN_USDT })
-        .where(eq(platformSettings.key, "dailyBonusMinUsdt"));
-      await tx.update(platformSettings)
-        .set({ value: DEFAULT_DAILY_BONUS_MAX_USDT })
-        .where(eq(platformSettings.key, "dailyBonusMaxUsdt"));
-      await tx.update(platformSettings)
-        .set({ value: "1. À chaque pointage, recevez aléatoirement entre 0,1 et 0,3 USDT." })
-        .where(and(
-          eq(platformSettings.key, "content_checkin_rule1"),
-          eq(platformSettings.value, "1. À chaque pointage, recevez aléatoirement entre 0,1 et 0,5 USDT."),
-        ));
-      await tx.insert(platformSettings)
-        .values({ key: DAILY_BONUS_RANGE_MIGRATION_KEY, value: "1" })
-        .onConflictDoNothing();
-    });
-    console.log("Daily check-in reward range updated to 0.1–0.3 USDT");
   }
 
   if (!existingSettings.some(setting => setting.key === USDT_MINIMUM_LIMITS_MIGRATION_KEY)) {
@@ -646,16 +603,6 @@ export async function seed() {
       key: "popupLine2",
       oldValue: "🤝 Dépôt minimum : 13 USDT — Dépôt sécurisé en USDT BEP20",
       newValue: "🤝 Dépôts sécurisés en USDT BEP20 — consultez le minimum sur l’écran de dépôt",
-    },
-    {
-      key: "spinWheelSelfPurchaseSpins",
-      oldValue: "3",
-      newValue: "1",
-    },
-    {
-      key: "spinWheelReferralPurchaseSpins",
-      oldValue: "2",
-      newValue: "1",
     },
     {
       key: "vip0Description",
@@ -778,51 +725,6 @@ export async function seed() {
       newValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
     },
     {
-      key: "spinWheelInviteText",
-      oldValue: "Invitez vos amis à s'inscrire et vous aurez plus de chances de gagner des prix, jusqu'à 50 fois par jour.",
-      newValue: DEFAULT_SPIN_WHEEL_INVITE_TEXT,
-    },
-    {
-      key: "spinWheelInviteText",
-      oldValue: "Partagez votre lien de parrainage. Lorsqu’un ami inscrit avec votre lien achète un produit payant, vous gagnez 2 tours.",
-      newValue: DEFAULT_SPIN_WHEEL_INVITE_TEXT,
-    },
-    {
-      key: "spinWheelInviteText",
-      oldValue: "Partagez votre lien personnel avec vos amis. À chaque achat payant effectué par un ami inscrit grâce à ce lien, l’acheteur reçoit 3 tours et vous recevez 2 tours en tant que parrain direct. Les tours sont crédités automatiquement après l’achat. Chaque tour permet un lancer unique de la roue. Utilisez « Copier mon lien » pour partager facilement votre invitation.",
-      newValue: DEFAULT_SPIN_WHEEL_INVITE_TEXT,
-    },
-    {
-      key: "spinWheelInviteHighlight",
-      oldValue: "50",
-      newValue: DEFAULT_SPIN_WHEEL_INVITE_HIGHLIGHT,
-    },
-    {
-      key: "spinWheelInviteHighlight",
-      oldValue: "2 tours",
-      newValue: DEFAULT_SPIN_WHEEL_INVITE_HIGHLIGHT,
-    },
-    {
-      key: "spinWheelRulesText",
-      oldValue: "Achetez un produit pour obtenir des tours gratuits. Chaque tour vous donne une chance de remporter un gain en XOF crédité directement sur votre solde.",
-      newValue: DEFAULT_SPIN_WHEEL_RULES_TEXT,
-    },
-    {
-      key: "spinWheelRulesText",
-      oldValue: "Achetez un produit pour obtenir des tours gratuits. Chaque tour vous donne une chance de remporter un gain en USDT crédité directement sur votre solde.",
-      newValue: DEFAULT_SPIN_WHEEL_RULES_TEXT,
-    },
-    {
-      key: "spinWheelRulesText",
-      oldValue: "Vous gagnez 3 tours à chaque achat payant de produit effectué par vous-même, et 2 tours lorsqu’un ami inscrit avec votre lien achète un produit payant. Chaque tour peut vous faire gagner une somme en XOF créditée sur votre solde.",
-      newValue: DEFAULT_SPIN_WHEEL_RULES_TEXT,
-    },
-    {
-      key: "spinWheelRulesText",
-      oldValue: "Chaque achat payant que vous effectuez vous accorde automatiquement 3 tours. À chaque achat payant effectué par un filleul direct inscrit grâce à votre lien, 2 tours sont crédités sur votre compte. Chaque tour permet un lancer unique de la roue. Les lots pouvant être remportés et leurs probabilités sont définis par la configuration actuelle de la roue. Les gains remportés sont crédités en XOF sur votre solde.",
-      newValue: DEFAULT_SPIN_WHEEL_RULES_TEXT,
-    },
-    {
       key: "popupLine7",
       oldValue: "🔥 Les gains sont crédités chaque jour",
       newValue: "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle",
@@ -927,11 +829,6 @@ export async function seed() {
       oldValue: "Le premier produit Parcours exige au minimum VIP 1; les niveaux minimums des autres fiches restent configurables. Le seuil USDT associé à chaque niveau est actualisé automatiquement. Il faut aussi posséder un produit Explore actif.",
       newValue: "Chaque produit affiche son montant minimum d’investissement personnel cumulé, le niveau VIP minimum d’accès et le rang qu’il attribue après achat. Le premier produit attribue VIP 1 sans exiger de VIP préalable; les suivants exigent automatiquement le rang précédent. Il faut aussi posséder un produit Explore actif.",
     },
-    {
-      key: "content_rulespage_s5Title",
-      oldValue: "4. Sécurité",
-      newValue: "5. Sécurité",
-    },
   ];
 
   for (const update of knownDefaultSettingUpdates) {
@@ -941,21 +838,6 @@ export async function seed() {
         .set({ value: update.newValue })
         .where(eq(platformSettings.key, update.key));
       console.log(`Default setting updated: ${update.key}`);
-    }
-  }
-
-  const currentWheelRules = await db.select()
-    .from(platformSettings)
-    .where(eq(platformSettings.key, "spinWheelRulesText"))
-    .limit(1);
-  const currentWheelRulesText = currentWheelRules[0]?.value;
-  if (currentWheelRulesText) {
-    const normalizedWheelRulesText = normalizeSpinWheelRulesText(currentWheelRulesText);
-    if (normalizedWheelRulesText !== currentWheelRulesText) {
-      await db.update(platformSettings)
-        .set({ value: normalizedWheelRulesText })
-        .where(eq(platformSettings.key, "spinWheelRulesText"));
-      console.log("Legacy wheel-rule currency label normalized to USDT");
     }
   }
 

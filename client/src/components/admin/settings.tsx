@@ -20,8 +20,6 @@ import {
   parseWithdrawalFeePercent,
 } from "@shared/withdrawal-fees";
 import {
-  DEFAULT_DAILY_BONUS_MAX_USDT,
-  DEFAULT_DAILY_BONUS_MIN_USDT,
   DEFAULT_DEPOSIT_PRESET_AMOUNTS_USDT,
   DEFAULT_MAX_WITHDRAWAL_USDT,
   DEFAULT_MIN_DEPOSIT_USDT,
@@ -55,10 +53,6 @@ const usdtAmountSchema = z.string()
   .trim()
   .min(1, "Montant requis")
   .refine((value) => /^\d{1,15}(?:\.\d{1,6})?$/.test(value) && Number(value) > 0, "Saisissez un montant USDT positif avec 6 décimales maximum.");
-const nonNegativeUsdtAmountSchema = z.string()
-  .trim()
-  .refine((value) => /^\d{1,15}(?:\.\d{1,6})?$/.test(value) && Number(value) >= 0 && Number(value) <= 100_000, "Saisissez un montant compris entre 0 et 100 000 USDT.");
-
 const NETWORKS = [
   { value: "telegram", label: "Telegram" },
   { value: "whatsapp", label: "WhatsApp" },
@@ -90,8 +84,6 @@ const settingsSchema = z.object({
   minDepositUsdt: usdtAmountSchema,
   depositPresetAmountsUsdt: z.string().min(1, "Montants requis"),
   minWithdrawalUsdt: usdtAmountSchema,
-  dailyBonusMinUsdt: nonNegativeUsdtAmountSchema,
-  dailyBonusMaxUsdt: nonNegativeUsdtAmountSchema,
   withdrawalFees: withdrawalFeeSchema,
   maxWithdrawalUsdt: usdtAmountSchema,
   withdrawalEnabled: z.boolean(),
@@ -280,8 +272,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       minDepositUsdt: DEFAULT_MIN_DEPOSIT_USDT,
       depositPresetAmountsUsdt: DEFAULT_DEPOSIT_PRESET_AMOUNTS_USDT,
       minWithdrawalUsdt: DEFAULT_MIN_WITHDRAWAL_USDT,
-      dailyBonusMinUsdt: DEFAULT_DAILY_BONUS_MIN_USDT,
-      dailyBonusMaxUsdt: DEFAULT_DAILY_BONUS_MAX_USDT,
       withdrawalFees: String(DEFAULT_WITHDRAWAL_FEE_PERCENT),
       maxWithdrawalUsdt: DEFAULT_MAX_WITHDRAWAL_USDT,
       withdrawalEnabled: true,
@@ -330,8 +320,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       minDepositUsdt:         settings.minDepositUsdt         ?? DEFAULT_MIN_DEPOSIT_USDT,
       depositPresetAmountsUsdt: settings.depositPresetAmountsUsdt ?? DEFAULT_DEPOSIT_PRESET_AMOUNTS_USDT,
       minWithdrawalUsdt:      settings.minWithdrawalUsdt      ?? DEFAULT_MIN_WITHDRAWAL_USDT,
-      dailyBonusMinUsdt:      settings.dailyBonusMinUsdt      ?? DEFAULT_DAILY_BONUS_MIN_USDT,
-      dailyBonusMaxUsdt:      settings.dailyBonusMaxUsdt      ?? DEFAULT_DAILY_BONUS_MAX_USDT,
       withdrawalFees:         settings.withdrawalFees         ?? String(DEFAULT_WITHDRAWAL_FEE_PERCENT),
       maxWithdrawalUsdt:      settings.maxWithdrawalUsdt      ?? DEFAULT_MAX_WITHDRAWAL_USDT,
       withdrawalEnabled:      settings.withdrawalEnabled      !== "false",
@@ -792,22 +780,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
                 <FormItem>
                   <FormLabel>Dépôt crypto minimum (USDT)</FormLabel>
                   <FormControl><Input {...field} type="number" min="0" /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="dailyBonusMinUsdt" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Bonus quotidien minimum (USDT)</FormLabel>
-                  <FormControl><Input {...field} type="number" min="0" step="0.000001" /></FormControl>
-                  <FormDescription>Mettre 0 désactive le bonus jusqu’à sa configuration.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <FormField control={form.control} name="dailyBonusMaxUsdt" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Bonus quotidien maximum (USDT)</FormLabel>
-                  <FormControl><Input {...field} type="number" min="0" step="0.000001" /></FormControl>
-                  <FormDescription>Doit être supérieur ou égal au minimum.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )} />

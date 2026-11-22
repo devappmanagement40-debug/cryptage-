@@ -3,11 +3,9 @@ import { useI18n } from "@/lib/i18n";
 import { useLocation } from "wouter";
 import customerServiceIcon from "@assets/customer-service-icon-512.png";
 import authSupportAvatar from "@assets/generated_images/axiom-asian-customer-service-avatar.jpg";
-import telegramIcon from "@/assets/images/telegram-icon.png";
 
 interface FloatingSupportProps {
   bottomOffset?: number;
-  appearance?: "default" | "wheel";
   placement?: "bottom" | "auth" | "home";
   rightOffset?: number;
   zIndex?: number;
@@ -15,7 +13,6 @@ interface FloatingSupportProps {
 
 export function FloatingSupport({
   bottomOffset = 24,
-  appearance = "default",
   placement = "bottom",
   rightOffset = 18,
   zIndex = 200,
@@ -129,94 +126,31 @@ export function FloatingSupport({
         width: buttonSize,
         height: buttonSize,
         borderRadius: "50%",
-        border: appearance === "wheel" || placement === "auth" || placement === "home"
+        border: placement === "auth" || placement === "home"
           ? "2px solid rgba(255,255,255,.95)"
           : "none",
         padding: 0,
         cursor: "grab",
-        background: appearance === "wheel" ? "#10182b" : "#fff",
-        boxShadow: appearance === "wheel"
-          ? "0 4px 12px rgba(49,30,31,.35)"
-          : "0 4px 16px rgba(0,0,0,0.25), 0 0 10px rgba(0,0,0,0.25)",
-        overflow: appearance === "wheel" ? "visible" : "hidden",
+        background: "#fff",
+        boxShadow: "0 4px 16px rgba(0,0,0,0.25), 0 0 10px rgba(0,0,0,0.25)",
+        overflow: "hidden",
         touchAction: "none",
         userSelect: "none",
       }}
     >
-      {appearance === "wheel" ? (
-        <>
-          <span
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              inset: 0,
-              overflow: "hidden",
-              border: "2px solid #fff",
-              borderRadius: "50%",
-              background: "radial-gradient(circle at 50% 38%, #33344c, #080c19 76%)",
-            }}
-          >
-            <img
-              src={authSupportAvatar}
-              alt=""
-              draggable={false}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                objectPosition: "center 28%",
-                display: "block",
-                pointerEvents: "none",
-              }}
-            />
-          </span>
-          <img
-            src={telegramIcon}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            style={{
-              position: "absolute",
-              left: -5,
-              bottom: -3,
-              width: 26,
-              height: 26,
-              border: "2px solid #fff",
-              borderRadius: "50%",
-              objectFit: "cover",
-              boxShadow: "0 2px 5px rgba(7,15,39,.3)",
-              pointerEvents: "none",
-            }}
-          />
-          <span
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              left: 2,
-              top: 2,
-              width: 13,
-              height: 13,
-              border: "2px solid #fff",
-              borderRadius: "50%",
-              background: "#45b8ff",
-            }}
-          />
-        </>
-      ) : (
-        <img
-          src={placement === "auth" ? authSupportAvatar : customerServiceIcon}
-          alt={t.customerService}
-          draggable={false}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "center 42%",
-            display: "block",
-            pointerEvents: "none",
-          }}
-        />
-      )}
+      <img
+        src={placement === "auth" ? authSupportAvatar : customerServiceIcon}
+        alt={t.customerService}
+        draggable={false}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center 42%",
+          display: "block",
+          pointerEvents: "none",
+        }}
+      />
     </button>
   );
 }
