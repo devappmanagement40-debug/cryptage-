@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, Globe2, Search } from "lucide-react";
+import { CheckCircle2, ChevronDown, Globe, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 import "./language-picker.css";
@@ -81,27 +81,27 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
           ? {
               position: "absolute",
               zIndex: 60,
-              top: 6,
+              top: 2,
               right: 10,
-              minWidth: 0,
-              height: 28,
-              padding: "0 8px",
-              borderRadius: 999,
-              color: "#24323a",
-              background: "#ffffff",
-              border: "1px solid rgba(36,50,58,.14)",
-              boxShadow: "0 2px 10px rgba(0,0,0,.16)",
+              width: 36,
+              height: 36,
+              padding: 4,
+              borderRadius: 8,
+              color: "#16cfa1",
+              background: "transparent",
+              border: "none",
+              boxShadow: "none",
             }
           : variant === "home"
           ? {
               position: "relative",
-              minWidth: 106,
-              height: 37,
-              padding: "0 10px",
-              borderRadius: 999,
-              color: "#fff",
-              background: "rgba(2, 10, 39, .42)",
-              border: "1px solid rgba(255,255,255,.12)",
+              width: 36,
+              height: 36,
+              padding: 4,
+              borderRadius: 8,
+              color: "#16cfa1",
+              background: "transparent",
+              border: "none",
               boxShadow: "none",
             }
           : global
@@ -125,20 +125,12 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
             }}
       >
         {variant !== "default" ? (
-          <>
-            <Globe2
-              size={variant === "auth" ? 14 : 19}
-              color={variant === "auth" ? "#24323a" : "white"}
+            <Globe
+              size={28}
+              color="#16cfa1"
               strokeWidth={2.1}
               aria-hidden="true"
             />
-            <span
-              className={variant === "auth" ? "text-[12px] leading-none whitespace-nowrap font-normal" : "text-[16px] font-normal"}
-              style={{ color: variant === "auth" ? "#24323a" : "#ffffff" }}
-            >
-              {selectedLanguage.nativeName}
-            </span>
-          </>
         ) : (
           <>
             <span aria-hidden="true" className="text-[19px] leading-none">{selectedLanguage.flag}</span>
