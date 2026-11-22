@@ -138,20 +138,48 @@ const COMMUNITY_SAMPLE_AMOUNTS = [
   "$ 700,00",
 ];
 const COMMUNITY_PHONE_CONTACTS = [
-  { contact: "+225 01 ** ** 45 67", amount: "$ 2 000,00" },
-  { contact: "+58 412 *** 4567", amount: "$ 450,00" },
-  { contact: "+216 55 ** 3456", amount: "$ 850,00" },
-  { contact: "+961 70 *** 456", amount: "$ 1 800,00" },
+  "+225 01 ** ** 45 67",
+  "+225 05 ** ** 56 78",
+  "+225 07 ** ** 67 89",
+  "+225 01 ** ** 78 90",
+  "+225 05 ** ** 89 01",
+  "+225 07 ** ** 90 12",
+  "+225 01 ** ** 01 23",
+  "+225 05 ** ** 12 34",
+  "+58 412 *** 4567",
+  "+58 414 *** 4567",
+  "+58 424 *** 4567",
+  "+58 426 *** 4567",
+  "+58 412 *** 8901",
+  "+58 414 *** 9012",
+  "+58 424 *** 0123",
+  "+58 426 *** 1234",
+  "+216 20 ** 3456",
+  "+216 55 ** 3456",
+  "+216 22 ** 3456",
+  "+216 99 ** 3456",
+  "+216 25 ** 3456",
+  "+216 53 ** 3456",
+  "+216 29 ** 3456",
+  "+216 59 ** 3456",
+  "+961 70 *** 456",
+  "+961 71 *** 456",
+  "+961 76 *** 456",
+  "+961 78 *** 456",
+  "+961 81 *** 456",
+  "+961 03 *** 456",
 ];
 const DEMO_COMMUNITY_MEMBERS = COMMUNITY_EMAIL_CONTACTS.flatMap((contact, index) => {
-  const emailMember = {
-    contact,
-    amount: COMMUNITY_SAMPLE_AMOUNTS[index % COMMUNITY_SAMPLE_AMOUNTS.length],
-  };
-  const phoneIndex = (index + 1) % 7 === 0 ? Math.floor((index + 1) / 7) - 1 : -1;
-  return phoneIndex >= 0 && COMMUNITY_PHONE_CONTACTS[phoneIndex]
-    ? [emailMember, COMMUNITY_PHONE_CONTACTS[phoneIndex]]
-    : [emailMember];
+  return [
+    {
+      contact,
+      amount: COMMUNITY_SAMPLE_AMOUNTS[index % COMMUNITY_SAMPLE_AMOUNTS.length],
+    },
+    {
+      contact: COMMUNITY_PHONE_CONTACTS[index],
+      amount: COMMUNITY_SAMPLE_AMOUNTS[(index + 1) % COMMUNITY_SAMPLE_AMOUNTS.length],
+    },
+  ];
 });
 
 const PARTNERS = [

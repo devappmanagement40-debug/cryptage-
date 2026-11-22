@@ -7,4 +7,4 @@ The Axiom homepage member cards are static fictional examples. Use the Axiom log
 
 **Why:** The user requested fictitious members styled like the reference, asked to remove the visible demo-data label, specified masked Gmail-style examples, and asked for realistic numbers from multiple countries.
 
-**How to apply:** Keep the sample list static and isolated from account data. Mask every phone and email, use valid international numbering patterns, and do not add real member data or personal information to the list.
+**How to apply:** Keep the sample list static and isolated from account data. Mask every phone and email, use valid international numbering patterns, alternate one email card with one phone card, and do not add real member data or personal information to the list.
