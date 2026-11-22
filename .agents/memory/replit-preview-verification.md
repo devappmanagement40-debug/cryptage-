@@ -9,6 +9,12 @@ When diagnosing a black or stale Replit preview, test the exact current `REPLIT_
 
 **How to apply:** Verify the current external page and module requests return 200, check the workflow remains running, and treat an anonymous `/api/auth/me` 401 as expected only when the public login page visibly renders.
 
+The workflow dashboard can report `running` after its server has stopped responding. A fresh request to port 5000 and the current external URL, plus a rendered screenshot, are stronger checks than workflow state alone. If an unresponsive Node process remains, stop the workflow cleanly before starting it again.
+
+**Why:** A workflow once appeared active while port 5000 had no listener and the browser preview timed out; stopping and cleanly restarting restored the current Axiom pages.
+
+**How to apply:** Do not keep clicking restart based only on workflow status; confirm the server responds before and after a clean restart.
+
 Do not append a new random query string to `/src/main.tsx` for each development page request. Vite keeps module-graph entries by URL, so per-request variants can accumulate and grow the long-running dev server's memory. The HTML response already uses `no-store`.
 
 **Why:** Every preview page request previously generated a unique entry-module URL; the development server later exhausted its 4 GB heap.
