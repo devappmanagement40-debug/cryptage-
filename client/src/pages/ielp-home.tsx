@@ -23,8 +23,6 @@ import "./axiom-home.css";
 type HomeCopy = {
   bannerLabel: string;
   announcement: string;
-  featureTitle: string;
-  featurePending: string;
   profileTitle: string;
   profilePending: string;
   contentPending: string;
@@ -39,8 +37,6 @@ const COPY: Record<Lang, HomeCopy> = {
   fr: {
     bannerLabel: "Bannière Axiom",
     announcement: "Annonces Axiom",
-    featureTitle: "Axiom Group",
-    featurePending: "Présentation à compléter.",
     profileTitle: "Présentation de l’entreprise",
     profilePending: "Le texte officiel d’Axiom sera ajouté ici après validation.",
     contentPending: "Contenu à compléter",
@@ -53,8 +49,6 @@ const COPY: Record<Lang, HomeCopy> = {
   en: {
     bannerLabel: "Axiom banner",
     announcement: "Axiom announcements",
-    featureTitle: "Axiom Group",
-    featurePending: "Presentation to be completed.",
     profileTitle: "Company profile",
     profilePending: "Approved Axiom company copy will be added here.",
     contentPending: "Content pending",
@@ -67,8 +61,6 @@ const COPY: Record<Lang, HomeCopy> = {
   ar: {
     bannerLabel: "لافتة أكسيوم",
     announcement: "إعلانات أكسيوم",
-    featureTitle: "مجموعة أكسيوم",
-    featurePending: "العرض قيد الإعداد.",
     profileTitle: "نبذة عن الشركة",
     profilePending: "ستُضاف المعلومات الرسمية عن أكسيوم هنا بعد اعتمادها.",
     contentPending: "المحتوى قيد الإعداد",
@@ -81,8 +73,6 @@ const COPY: Record<Lang, HomeCopy> = {
   zh: {
     bannerLabel: "Axiom 横幅",
     announcement: "Axiom 公告",
-    featureTitle: "Axiom Group",
-    featurePending: "介绍内容待补充。",
     profileTitle: "企业介绍",
     profilePending: "经确认的 Axiom 企业介绍将在此处发布。",
     contentPending: "内容待补充",
@@ -319,20 +309,6 @@ function HomePage() {
               <span className="sr-only">{ANNOUNCEMENT_MESSAGES[lang].join(". ")}</span>
             </div>
           </div>
-
-          <section className="axiom-home-feature" aria-labelledby="axiom-home-feature-title">
-            <div className="axiom-home-feature__copy">
-              <span className="axiom-home-eyebrow">AXIOM GROUP</span>
-              <h1 id="axiom-home-feature-title">{copy.featureTitle}</h1>
-              <p>{copy.featurePending}</p>
-            </div>
-            <img
-              className="axiom-home-feature__image"
-              src={homeFeatureImage}
-              alt=""
-              aria-hidden="true"
-            />
-          </section>
 
           <section className="axiom-home-profile" aria-labelledby="axiom-home-profile-title">
             <div className="axiom-home-section-label">{copy.profileTitle}</div>
