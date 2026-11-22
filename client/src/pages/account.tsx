@@ -29,7 +29,7 @@ type AccountCopy = {
   deposit: string;
   withdraw: string;
   statements: string;
-  transfer: string;
+  leaderSalary: string;
   orders: string;
   walletCard: string;
   coupons: string;
@@ -63,7 +63,6 @@ type AccountCopy = {
   installSuccess: string;
   pinUnavailable: string;
   pinUnavailableHint: string;
-  transferComing: string;
 };
 
 const COPY: Record<Lang, AccountCopy> = {
@@ -71,7 +70,7 @@ const COPY: Record<Lang, AccountCopy> = {
     deposit: "Recharger",
     withdraw: "Retirer",
     statements: "Dossiers financiers",
-    transfer: "Transfert",
+    leaderSalary: "Salaire de chef",
     coupons: "Coupons",
     orders: "Commandes",
     walletCard: "Portefeuille carte",
@@ -105,13 +104,12 @@ const COPY: Record<Lang, AccountCopy> = {
     installSuccess: "Application installée.",
     pinUnavailable: "Code PIN non disponible",
     pinUnavailableHint: "Contactez le soutien pour toute question concernant votre code PIN.",
-    transferComing: "La fonction de transfert sera ajoutée prochainement.",
   },
   en: {
     deposit: "Deposit",
     withdraw: "Withdraw",
     statements: "Financial records",
-    transfer: "Transfer",
+    leaderSalary: "Team leader salary",
     coupons: "Coupons",
     orders: "Orders",
     walletCard: "Card wallet",
@@ -145,13 +143,12 @@ const COPY: Record<Lang, AccountCopy> = {
     installSuccess: "App installed.",
     pinUnavailable: "Security PIN unavailable",
     pinUnavailableHint: "Contact support for help with your security PIN.",
-    transferComing: "The transfer feature will be added later.",
   },
   ar: {
     deposit: "إيداع",
     withdraw: "سحب",
     statements: "السجلات المالية",
-    transfer: "تحويل",
+    leaderSalary: "راتب قائد الفريق",
     coupons: "قسائم",
     orders: "الطلبات",
     walletCard: "المحفظة",
@@ -185,13 +182,12 @@ const COPY: Record<Lang, AccountCopy> = {
     installSuccess: "تم تثبيت التطبيق.",
     pinUnavailable: "رمز PIN غير متاح",
     pinUnavailableHint: "تواصل مع الدعم للمساعدة بشأن رمز PIN.",
-    transferComing: "ستتم إضافة ميزة التحويل لاحقًا.",
   },
   zh: {
     deposit: "存款",
     withdraw: "提现",
     statements: "财务记录",
-    transfer: "转账",
+    leaderSalary: "团队负责人薪酬",
     coupons: "优惠券",
     orders: "订单",
     walletCard: "卡包",
@@ -225,7 +221,6 @@ const COPY: Record<Lang, AccountCopy> = {
     installSuccess: "应用已安装。",
     pinUnavailable: "安全 PIN 不可用",
     pinUnavailableHint: "如需 PIN 帮助，请联系支持。",
-    transferComing: "转账功能将在之后推出。",
   },
 };
 
@@ -415,11 +410,11 @@ export default function AccountPage() {
             <button
               type="button"
               className="ielp-account-link"
-              onClick={() => toast({ title: copy.transferComing })}
-              data-testid="account-link-transfer"
-              aria-label={`${copy.transfer}. ${copy.transferComing}`}
+              onClick={() => navigate("/salary-bonus")}
+              data-testid="account-link-leader-salary"
+              aria-label={copy.leaderSalary}
             >
-              <span>{copy.transfer}</span>
+              <span>{copy.leaderSalary}</span>
               <ChevronRight size={21} strokeWidth={2} aria-hidden="true" />
             </button>
             <button
