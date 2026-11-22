@@ -246,16 +246,34 @@ function HomePage() {
           <section className="axiom-home-community" aria-labelledby="axiom-home-community-title">
             <h2 id="axiom-home-community-title">{copy.communityTitle}</h2>
             <p className="axiom-home-community__demo">{copy.communityDemoLabel}</p>
-            <div className="axiom-home-community__list">
-              {DEMO_COMMUNITY_MEMBERS.map((member, index) => (
-                <article className="axiom-home-community__row" key={index}>
-                  <span className="axiom-home-community__icon" aria-hidden="true">
-                    <img src={axiomGroupLogo} alt="" />
-                  </span>
-                  <strong className="axiom-home-community__contact">{member.contact}</strong>
-                  <span className="axiom-home-community__value">{member.amount}</span>
-                </article>
-              ))}
+            <div
+              className="axiom-home-community__list"
+              role="region"
+              aria-label={copy.communityTitle}
+              tabIndex={0}
+            >
+              <div className="axiom-home-community__track">
+                {[false, true].map((isDuplicate) => (
+                  <div
+                    className="axiom-home-community__sequence"
+                    aria-hidden={isDuplicate || undefined}
+                    key={isDuplicate ? "duplicate" : "original"}
+                  >
+                    {DEMO_COMMUNITY_MEMBERS.map((member, index) => (
+                      <article
+                        className="axiom-home-community__row"
+                        key={`${isDuplicate ? "duplicate" : "member"}-${index}`}
+                      >
+                        <span className="axiom-home-community__icon" aria-hidden="true">
+                          <img src={axiomGroupLogo} alt="" />
+                        </span>
+                        <strong className="axiom-home-community__contact">{member.contact}</strong>
+                        <span className="axiom-home-community__value">{member.amount}</span>
+                      </article>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
             <button
               className="axiom-home-community__action"
@@ -286,10 +304,6 @@ function HomePage() {
                 ))}
               </div>
             </section>
-            <div className="axiom-home-footer">
-              <img src={axiomGroupLogo} alt="" aria-hidden="true" />
-              <span>Axiom Group</span>
-            </div>
           </section>
         </div>
       </div>
