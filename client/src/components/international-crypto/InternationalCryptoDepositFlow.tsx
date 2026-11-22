@@ -108,7 +108,7 @@ const NETWORK_ICONS: Record<string, string> = {
 
 export default function InternationalCryptoDepositFlow() {
   const [, navigate] = useLocation();
-  const { user, refreshUser } = useAuth();
+  const { refreshUser } = useAuth();
   const { toast } = useToast();
   const { data: settings } = useQuery<Record<string, string>>({ queryKey: ["/api/settings"] });
   const [stage, setStage] = useState<DepositStage>("methods");
@@ -379,9 +379,6 @@ export default function InternationalCryptoDepositFlow() {
       </div>
 
       <FloatingSupport placement="home" />
-      <p className="mx-auto mt-auto max-w-xl px-5 pt-4 text-center text-[11px] text-white/65">
-         {user?.country ? `Compte USDT · ${user.country}` : "Compte USDT"}
-      </p>
     </main>
   );
 }
