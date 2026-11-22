@@ -1,6 +1,7 @@
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import authGroupLogo from "@assets/IMG_20261121_052225_262_1795238687224.jpg";
+import authBackground from "@assets/generated_images/axiom-auth-background.jpg";
 
 export function AuthBrand() {
   return (
@@ -16,7 +17,17 @@ export function AuthScene({
   children: React.ReactNode;
 }) {
   return (
-    <main className="auth-screen">
+    <main
+      className="auth-screen"
+      style={{
+        backgroundImage: `
+          radial-gradient(ellipse at 8% 30%, rgba(19, 168, 212, .20), transparent 34%),
+          radial-gradient(ellipse at 92% 64%, rgba(168, 207, 63, .18), transparent 32%),
+          linear-gradient(180deg, rgba(3, 9, 22, .28) 0%, rgba(3, 9, 22, .38) 56%, rgba(3, 9, 22, .68) 100%),
+          url("${authBackground}")
+        `,
+      }}
+    >
       <LanguagePicker variant="auth" />
       <AuthBrand />
       <section className="auth-content">{children}</section>

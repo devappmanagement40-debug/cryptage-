@@ -87,10 +87,10 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
               height: 37,
               padding: "0 10px",
               borderRadius: 999,
-              color: "#fff",
-              background: "rgba(4, 10, 30, .62)",
-              border: "1px solid rgba(255,255,255,.12)",
-              boxShadow: "none",
+              color: "#24323a",
+              background: "#ffffff",
+              border: "1px solid rgba(36,50,58,.14)",
+              boxShadow: "0 2px 10px rgba(0,0,0,.16)",
             }
           : variant === "home"
           ? {
@@ -126,8 +126,18 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
       >
         {variant !== "default" ? (
           <>
-            <Globe2 size={19} color="white" strokeWidth={2.1} aria-hidden="true" />
-            <span className="text-[16px] font-normal text-white">{selectedLanguage.nativeName}</span>
+            <Globe2
+              size={19}
+              color={variant === "auth" ? "#24323a" : "white"}
+              strokeWidth={2.1}
+              aria-hidden="true"
+            />
+            <span
+              className="text-[16px] font-normal"
+              style={{ color: variant === "auth" ? "#24323a" : "#ffffff" }}
+            >
+              {selectedLanguage.nativeName}
+            </span>
           </>
         ) : (
           <>

@@ -239,8 +239,8 @@
     color: #fff;
     background-color: #000;
     background-image: none;
-    background-size: 100% 100%;
-    background-position: center top;
+    background-size: cover;
+    background-position: center;
     background-repeat: no-repeat;
     font-family: Arial, Roboto, sans-serif;
   }
@@ -259,6 +259,8 @@
     height: 220px;
     flex: none;
     object-fit: contain;
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 8px 26px rgba(19, 168, 212, .22));
   }
 
   .auth-content {
@@ -325,16 +327,18 @@
     gap: 9px;
     border: 1px solid rgba(196,222,235,.58);
     border-radius: 10px;
-    background: rgba(0, 0, 0, .22);
+    background: rgba(3, 16, 30, .58);
     box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
     transition: background-color 150ms ease, box-shadow 150ms ease;
   }
 
   .auth-input:focus-within,
   .auth-captcha-field:focus-within {
     border-color: var(--auth-brand-cyan);
-    background: rgba(5, 35, 54, .68);
-    box-shadow: 0 0 0 2px rgba(19,168,212,.25);
+    background: rgba(5, 35, 54, .76);
+    box-shadow: 0 0 0 2px rgba(19,168,212,.25), 0 0 20px rgba(19,168,212,.18);
   }
 
   .auth-input input,
@@ -448,7 +452,7 @@
     border-radius: 9px;
     color: #08283d;
     background: var(--auth-brand-green);
-    box-shadow: 0 5px 14px rgba(0, 0, 0, .26);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, .26), 0 0 18px rgba(168,207,63,.18);
     font-size: 18px;
     font-weight: 700;
     line-height: 1;
@@ -458,7 +462,7 @@
 
   .auth-submit:hover:not(:disabled) {
     background: var(--auth-brand-green-hover);
-    box-shadow: 0 7px 16px rgba(0, 0, 0, .34);
+    box-shadow: 0 7px 16px rgba(0, 0, 0, .34), 0 0 22px rgba(168,207,63,.26);
   }
 
   .auth-screen .auth-submit:focus-visible {
