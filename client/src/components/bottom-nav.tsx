@@ -94,7 +94,7 @@ export default function BottomNav({
         {items.map(({ path, label, testId, Icon }) => {
           const isActive = path === "/" ? location === "/" : location === path || location.startsWith(`${path}/`);
           const color = isActive
-            ? homeVariant ? "#1dd6a7" : MEMBER_NAV_ACTIVE
+            ? homeVariant ? "#a8cf3f" : MEMBER_NAV_ACTIVE
             : INACTIVE;
 
           return (

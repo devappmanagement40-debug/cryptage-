@@ -1,4 +1,5 @@
 .axiom-home-page {
+  --axiom-brand-green: #a8cf3f;
   min-height: 100dvh;
   overflow-x: clip;
   color: #f3f6f7;
@@ -79,7 +80,7 @@
   gap: 10px;
   padding: 0 11px;
   overflow: hidden;
-  border: 1px solid rgba(15, 190, 157, 0.48);
+  border: 1px solid rgba(168, 207, 63, 0.48);
   border-radius: 999px;
   color: #eaf3f4;
   background: rgba(17, 28, 39, 0.75);
@@ -87,7 +88,7 @@
 
 .axiom-home-announcement > svg {
   flex: 0 0 auto;
-  color: #20d4a6;
+  color: var(--axiom-brand-green);
 }
 
 .axiom-home-announcement > span {
@@ -105,7 +106,7 @@
   grid-template-columns: minmax(0, 1fr) 39%;
   overflow: hidden;
   border-radius: 13px;
-  background: #19cda1;
+  background: var(--axiom-brand-green);
 }
 
 .axiom-home-feature__copy {
@@ -114,12 +115,12 @@
   flex-direction: column;
   justify-content: center;
   padding: 13px 8px 13px 14px;
-  color: #0a3438;
+  color: #08283d;
 }
 
 .axiom-home-eyebrow {
   margin-bottom: 5px;
-  color: #0b6460;
+  color: #08283d;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -127,7 +128,7 @@
 
 .axiom-home-feature h1 {
   margin: 0;
-  color: #07373a;
+  color: #08283d;
   font-size: 16px;
   font-weight: 800;
   line-height: 1.15;
@@ -135,7 +136,7 @@
 
 .axiom-home-feature p {
   margin: 6px 0 0;
-  color: rgba(7, 52, 54, 0.82);
+  color: rgba(8, 40, 61, 0.82);
   font-size: 10px;
   line-height: 1.35;
 }
@@ -153,20 +154,20 @@
   min-height: 250px;
   padding: 17px 13px;
   border-radius: 13px;
-  color: #0b3a3d;
-  background: #19cda1;
+  color: #08283d;
+  background: var(--axiom-brand-green);
 }
 
 .axiom-home-section-label {
   margin-bottom: 10px;
-  color: #087a70;
+  color: #08283d;
   font-size: 11px;
   font-weight: 650;
 }
 
 .axiom-home-profile h2 {
   margin: 0;
-  color: #073a3d;
+  color: #08283d;
   font-size: 18px;
   font-weight: 750;
 }
@@ -174,7 +175,7 @@
 .axiom-home-profile p {
   max-width: 36ch;
   margin: 12px 0 0;
-  color: rgba(5, 50, 52, 0.84);
+  color: rgba(8, 40, 61, 0.84);
   font-size: 14px;
   line-height: 1.85;
 }
@@ -182,7 +183,7 @@
 .axiom-home-pending {
   display: inline-block;
   margin-top: 13px;
-  color: #0c7169;
+  color: #08283d;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -210,7 +211,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid rgba(24, 193, 165, 0.54);
+  border: 1px solid rgba(168, 207, 63, 0.54);
   border-radius: 10px;
   background-color: #06090f;
 }
@@ -240,9 +241,9 @@
   height: 47px;
   place-items: center;
   padding-left: 2px;
-  border: 1px solid rgba(29, 199, 170, 0.4);
+  border: 1px solid rgba(168, 207, 63, 0.4);
   border-radius: 50%;
-  color: #baf0e0;
+  color: var(--axiom-brand-green);
   background: rgba(17, 37, 43, 0.82);
 }
 
@@ -262,7 +263,7 @@
 }
 
 .axiom-home-community__list:focus-visible {
-  outline: 2px solid #26d0a5;
+  outline: 2px solid var(--axiom-brand-green);
 }
 
 .axiom-home-community__track {
@@ -292,7 +293,7 @@
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
-  border: 1px solid rgba(25, 190, 162, 0.52);
+  border: 1px solid rgba(168, 207, 63, 0.52);
   border-radius: 10px;
   background: #232638;
 }
@@ -305,7 +306,7 @@
   place-items: center;
   border-radius: 50%;
   overflow: hidden;
-  border: 1px solid rgba(39, 207, 165, 0.5);
+  border: 1px solid rgba(168, 207, 63, 0.5);
   background: #fff;
 }
 
@@ -330,9 +331,9 @@
   flex: 0 0 auto;
   min-width: 105px;
   padding: 6px 10px;
-  border: 1px solid rgba(39, 207, 165, 0.62);
+  border: 1px solid rgba(168, 207, 63, 0.62);
   border-radius: 999px;
-  color: #26d0a5;
+  color: var(--axiom-brand-green);
   font-size: 11px;
   font-weight: 700;
   text-align: center;
@@ -394,7 +395,7 @@
   justify-content: center;
   padding: 10px;
   overflow: hidden;
-  border: 1px solid rgba(35, 205, 166, 0.34);
+  border: 1px solid rgba(168, 207, 63, 0.34);
   border-radius: 11px;
   background: #fff;
 }
@@ -427,7 +428,7 @@
   margin-left: auto;
   padding: 0 0 env(safe-area-inset-bottom);
   overflow: hidden;
-  border: 1px solid rgba(22, 207, 161, 0.2);
+  border: 1px solid rgba(168, 207, 63, 0.2);
   border-bottom: 0;
   border-radius: 15px 15px 0 0;
   background: rgba(29, 32, 48, 0.98);
@@ -457,7 +458,7 @@
 
 .axiom-home-page button:focus-visible,
 .axiom-home-page a:focus-visible {
-  outline: 2px solid #28d3a8;
+  outline: 2px solid var(--axiom-brand-green);
   outline-offset: 3px;
 }
 
