@@ -12,47 +12,36 @@ export function Current() {
       <header className="auth-brand" aria-label="Axiom Group">
         <img
           className="auth-brand__logo"
-          src="/__mockup/images/axiom-group-logo.jpg"
+          src="/__mockup/images/axiom-group-logo-transparent.png"
           alt="Axiom Group"
         />
       </header>
 
-      <section className="auth-content" aria-label="Create an account">
+      <section className="auth-content" aria-label="Sign in to your account">
         <div className="auth-method-tabs" role="tablist" aria-label="Sign-up method">
-          <button className="is-active" type="button" role="tab" aria-selected="true">Email address</button>
-          <button type="button" role="tab" aria-selected="false">Phone</button>
+          <button type="button" role="tab" aria-selected="false">Email address</button>
+          <button className="is-active" type="button" role="tab" aria-selected="true">Phone</button>
         </div>
 
-        <form className="auth-form">
+        <form className="auth-form auth-login-form">
           <label className="auth-input">
-            <input aria-label="Full name" placeholder="Full name" readOnly />
-          </label>
-          <label className="auth-input">
-            <input aria-label="Email address" placeholder="Email address" readOnly />
+            <span className="auth-country-code">+1</span>
+            <input aria-label="Phone number" placeholder="Phone" readOnly />
           </label>
           <label className="auth-input">
             <input aria-label="Password" placeholder="Password" readOnly />
             <Eye className="auth-reveal" size={21} aria-hidden="true" />
           </label>
-          <label className="auth-input">
-            <input aria-label="Repeat password" placeholder="Repeat password" readOnly />
+          <label className="auth-remember">
+            <input type="checkbox" readOnly />
+            <span className="auth-remember__check" aria-hidden="true" />
+            <span>Remember me</span>
           </label>
-          <label className="auth-input">
-            <input aria-label="Security PIN" placeholder="Security PIN" readOnly />
-            <Eye className="auth-reveal" size={21} aria-hidden="true" />
-          </label>
-          <label className="auth-input">
-            <input aria-label="Invitation code" placeholder="Please enter the invitation code" readOnly />
-          </label>
-          <div className="auth-captcha-field">
-            <input aria-label="Verification code" placeholder="Code" readOnly />
-            <span className="auth-captcha-image" aria-label="Sample CAPTCHA">Fjrs</span>
-          </div>
-          <button className="auth-submit" type="button">Sign up</button>
+          <button className="auth-submit" type="button">Log in</button>
         </form>
 
         <div className="auth-account-switch">
-          Already have an account? <strong>Log in</strong>
+          No account? <strong>Sign up</strong>
         </div>
       </section>
 

@@ -12,7 +12,7 @@ export function AxiomGlow() {
       <header className="auth-brand" aria-label="Axiom Group">
         <img
           className="auth-brand__logo"
-          src="/__mockup/images/axiom-group-logo.jpg"
+          src="/__mockup/images/axiom-group-logo-transparent.png"
           alt="Axiom Group"
         />
       </header>

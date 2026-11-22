@@ -76,16 +76,16 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="language-picker-dialog"
-        className={`flex items-center justify-center ${variant !== "default" ? "gap-2" : "gap-0.5"} ${global ? "fixed z-[60]" : ""}`}
+        className={`flex items-center justify-center ${variant === "auth" ? "gap-1" : variant === "home" ? "gap-2" : "gap-0.5"} ${global ? "fixed z-[60]" : ""}`}
         style={variant === "auth"
           ? {
               position: "absolute",
               zIndex: 60,
-              top: 5,
-              right: 14,
-              minWidth: 110,
-              height: 37,
-              padding: "0 10px",
+              top: 6,
+              right: 10,
+              minWidth: 0,
+              height: 28,
+              padding: "0 8px",
               borderRadius: 999,
               color: "#24323a",
               background: "#ffffff",
@@ -127,13 +127,13 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
         {variant !== "default" ? (
           <>
             <Globe2
-              size={19}
+              size={variant === "auth" ? 14 : 19}
               color={variant === "auth" ? "#24323a" : "white"}
               strokeWidth={2.1}
               aria-hidden="true"
             />
             <span
-              className="text-[16px] font-normal"
+              className={variant === "auth" ? "text-[12px] leading-none whitespace-nowrap font-normal" : "text-[16px] font-normal"}
               style={{ color: variant === "auth" ? "#24323a" : "#ffffff" }}
             >
               {selectedLanguage.nativeName}

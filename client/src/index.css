@@ -245,12 +245,24 @@
     font-family: Arial, Roboto, sans-serif;
   }
 
+  /* Keep the same image crop on short and long authentication pages. */
+  .auth-screen__background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: #030916;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
   .auth-brand {
     display: flex;
     flex-direction: column;
     align-items: center;
     flex: 0 0 auto;
-    padding-top: clamp(20px, 3.7dvh, 34px);
+    padding-top: max(40px, 3.7dvh);
   }
 
   .auth-brand__logo {
@@ -259,7 +271,6 @@
     height: 220px;
     flex: none;
     object-fit: contain;
-    mix-blend-mode: screen;
     filter: drop-shadow(0 8px 26px rgba(19, 168, 212, .22));
   }
 
@@ -690,7 +701,7 @@
 
 @media (max-height: 760px) {
   .auth-brand {
-    padding-top: 18px;
+    padding-top: 40px;
   }
 
   .auth-content {
