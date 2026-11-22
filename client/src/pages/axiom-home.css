@@ -267,7 +267,7 @@
 }
 
 .axiom-home-community__list {
-  height: calc(5 * 68px + 4 * 9px);
+  height: calc(4 * 68px + 3 * 9px);
   overflow: hidden;
   border-radius: 10px;
   outline-offset: 4px;
