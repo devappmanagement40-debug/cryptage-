@@ -43,4 +43,4 @@
 - [Mobile startup reliability](mobile-startup.md) — keep sign-in independent of private-page downloads and external font availability.
 - [Replit preview verification](replit-preview-verification.md) — test the exact dev link and prevent Vite watcher OOM from dependency symlinks; a local screenshot alone is not enough.
 - [Axiom language support](axiom-language-support.md) — expose only French, English, Arabic, and Chinese until additional languages are fully translated.
-- [Axiom community privacy](axiom-community-privacy.md) — public member lists use Axiom branding and registration dates only; never expose names, contacts, or financial data.
+- [Axiom community demo](axiom-community-privacy.md) — homepage member cards are labeled fictional examples; do not show real account identities or balances.

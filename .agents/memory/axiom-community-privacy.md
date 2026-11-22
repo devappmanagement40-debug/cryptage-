@@ -3,8 +3,8 @@ name: Axiom community privacy
 description: Privacy boundaries for the member list on Axiom's homepage.
 ---
 
-The Axiom homepage community list may show recent member entries with the platform logo and registration date, but not names, phone numbers, email addresses, balances, purchases, or earnings.
+The Axiom homepage member cards are fictional demonstration content. Keep them clearly labeled as examples, use the Axiom logo for profile marks, and never substitute real account identities or balances.
 
-**Why:** The user requested a scrolling member list based on a reference, while the reference contains masked contacts and financial amounts that should not be republished as community data without explicit approval.
+**Why:** The user explicitly requested fictitious members styled like the reference, rather than real account data.
 
-**How to apply:** Keep the community feed authenticated and return only the minimal registration timestamp needed by the UI. Use the Axiom logo for profile marks; do not add member identity or financial details.
+**How to apply:** Keep a visible translated demonstration label on the homepage list. Do not query the accounts table for this presentation content, and do not present the sample amounts as actual user activity.
