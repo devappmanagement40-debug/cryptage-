@@ -66,7 +66,6 @@ const DepositHistoryPage = lazy(() => import("@/pages/deposit-history"));
 const DepositsHistoryPage = lazy(() => import("@/pages/deposit-history-real"));
 const HistoryPage = lazy(() => import("@/pages/history"));
 const SupportChatPage = lazy(() => import("@/components/support-chat/SupportChatPage"));
-const WalletPage = lazy(() => import("@/pages/wallet"));
 const ChangePasswordPage = lazy(() => import("@/pages/change-password"));
 const ChangeWithdrawalPinPage = lazy(() => import("@/pages/change-withdrawal-pin"));
 const ChangeAdminPinPage = lazy(() => import("@/pages/change-admin-pin"));
@@ -387,9 +386,7 @@ function RouterComponent() {
       </Route>
       <Route path="/wallet">
         <ProtectedRoute>
-          <AppLayout>
-            <WalletPage />
-          </AppLayout>
+          <Redirect to="/withdrawal" />
         </ProtectedRoute>
       </Route>
       <Route path="/change-password">

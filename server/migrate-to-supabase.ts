@@ -20,7 +20,6 @@ const MIGRATION_TABLES = [
   "referral_code_aliases",
   "deposits",
   "withdrawals",
-  "withdrawal_wallets",
   "transactions",
   "user_products",
   "user_tasks",
@@ -32,6 +31,14 @@ const MIGRATION_TABLES = [
   "support_chat_messages",
   "admin_audit_log",
 ] as const;
+
+const OMITTED_MIGRATION_COLUMNS: Partial<
+  Record<(typeof MIGRATION_TABLES)[number], readonly string[]>
+> = {
+  // The payout destination is retained on each withdrawal record; the old
+  // reusable-wallet reference is intentionally not migrated.
+  withdrawals: ["wallet_id"],
+};
 
 type ColumnInfo = {
   column_name: string;
@@ -92,6 +99,16 @@ async function getColumns(
     ["public", table],
   );
   return result.rows;
+}
+
+async function getMigrationColumns(
+  client: pg.PoolClient,
+  table: (typeof MIGRATION_TABLES)[number],
+): Promise<ColumnInfo[]> {
+  const omitted = new Set(OMITTED_MIGRATION_COLUMNS[table] ?? []);
+  return (await getColumns(client, table)).filter(
+    (column) => !omitted.has(column.column_name),
+  );
 }
 
 async function verifyPrimaryKey(client: pg.PoolClient, table: string) {
@@ -216,8 +233,8 @@ async function main() {
 
     for (const table of MIGRATION_TABLES) {
       activeTable = table;
-      const sourceColumns = await getColumns(sourceClient, table);
-      const targetColumns = await getColumns(targetClient, table);
+      const sourceColumns = await getMigrationColumns(sourceClient, table);
+      const targetColumns = await getMigrationColumns(targetClient, table);
       if (!sourceColumns.length || !targetColumns.length) {
         throw new Error(`Required source or target table is missing: ${table}.`);
       }

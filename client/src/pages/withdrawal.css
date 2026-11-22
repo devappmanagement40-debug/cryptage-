@@ -260,58 +260,6 @@
   line-height: 1.35;
 }
 
-.axiom-withdrawal-address {
-  display: flex;
-  width: 100%;
-  min-height: 55px;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid rgba(229, 233, 244, 0.52);
-  border-radius: 7px;
-  color: #f1f3f7;
-  background: #25293a;
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.4;
-  text-align: start;
-  transition: border-color 140ms ease, background-color 140ms ease;
-}
-
-.axiom-withdrawal-address:hover,
-.axiom-withdrawal-address:focus-visible {
-  border-color: var(--axiom-withdrawal-green);
-  outline: none;
-}
-
-.axiom-withdrawal-address:active {
-  background: #2b3042;
-}
-
-.axiom-withdrawal-address > svg:first-child {
-  flex: 0 0 auto;
-  color: var(--axiom-withdrawal-green);
-}
-
-.axiom-withdrawal-address__value {
-  overflow-wrap: anywhere;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-}
-
-.axiom-withdrawal-address__arrow {
-  flex: 0 0 auto;
-  margin-inline-start: auto;
-}
-
-[dir="rtl"] .axiom-withdrawal-address__arrow {
-  transform: rotate(180deg);
-}
-
-.axiom-withdrawal-address--loading {
-  color: #c5cad5;
-}
-
 .axiom-withdrawal-input--pin {
   padding-inline-end: 48px;
 }
@@ -524,12 +472,6 @@ body.ielp-route-theme .ielp-withdrawal-page [data-testid="button-save-withdrawal
   border-color: transparent !important;
   color: #101426 !important;
   background: #a8cf3f !important;
-}
-
-body.ielp-route-theme .ielp-withdrawal-page [data-testid="button-select-wallet"] {
-  border-color: rgba(229, 233, 244, 0.52) !important;
-  color: #f1f3f7 !important;
-  background: #25293a !important;
 }
 
 body.ielp-route-theme .ielp-withdrawal-page .axiom-withdrawal-input {

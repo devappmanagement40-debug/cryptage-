@@ -83,7 +83,6 @@ const AXIOM_HOME_NAV_ITEMS: {
       "/deposit-orders",
       "/deposit-callback",
       "/support-chat",
-      "/wallet",
       "/change-password",
       "/change-withdrawal-pin",
       "/change-admin-pin",

@@ -69,6 +69,7 @@ import {
   parseUsdtWithdrawalAmount,
   parseWithdrawalFeePercent,
 } from "@shared/withdrawal-fees";
+import { isValidUsdtBep20Address } from "@shared/withdrawal-address";
 import {
   DEFAULT_MAX_WITHDRAWAL_USDT,
   DEFAULT_MIN_DEPOSIT_USDT,
@@ -2667,37 +2668,16 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Impossible de calculer les frais de retrait." });
       }
 
-      // Récupérer le moyen de retrait sélectionné.
-      const rawWalletId = requestBody.walletId;
-      let wallet: any = null;
-      if (rawWalletId !== undefined && rawWalletId !== null && rawWalletId !== "") {
-        const walletId = typeof rawWalletId === "number"
-          ? rawWalletId
-          : typeof rawWalletId === "string"
-            ? Number(rawWalletId)
-            : Number.NaN;
-        if (!Number.isSafeInteger(walletId) || walletId <= 0) {
-          return res.status(400).json({ message: "Le moyen de retrait sélectionné est invalide." });
-        }
-        const wallets = await storage.getWallets(user.id);
-        wallet = wallets.find((w: any) => w.id === walletId) || null;
-        if (!wallet) {
-          return res.status(400).json({ message: "Ce moyen de retrait n'est plus disponible. Sélectionnez un compte à jour." });
-        }
-      } else {
-        wallet = await storage.getDefaultWallet(user.id);
-      }
-      if (!wallet) {
-        return res.status(400).json({ message: "Veuillez ajouter un moyen de retrait avant de retirer" });
-      }
-      const isUsdtBep20 = wallet.paymentMethod === "USDT BEP20";
-      if (!isUsdtBep20) {
-        return res.status(400).json({ message: "Les retraits sont disponibles uniquement en USDT BEP20." });
-      }
-      if (
-        String(wallet.country || "").trim().toUpperCase() !== String(user.country || "").trim().toUpperCase()
-      ) {
-        return res.status(400).json({ message: "Sélectionnez une adresse USDT enregistrée pour votre pays." });
+      // The destination address is supplied for this request only. It is
+      // stored on the withdrawal record so admins can process the payout;
+      // it is never read from or written to the reusable-wallet table.
+      const withdrawalAddress = typeof requestBody.address === "string"
+        ? requestBody.address.trim()
+        : "";
+      if (!isValidUsdtBep20Address(withdrawalAddress)) {
+        return res.status(400).json({
+          message: "Adresse USDT BEP20 invalide. Saisissez une adresse BSC valide commençant par 0x.",
+        });
       }
 
       const maxPerDay = parsePositiveIntegerSetting(settingsForWithdrawal.maxWithdrawalsPerDay, 1);
@@ -2718,10 +2698,10 @@ export async function registerRoutes(
         amountUsdt,
         netAmountUsdt: payoutAmountsUsdt.netAmount,
         feesUsdt: payoutAmountsUsdt.fees,
-        accountName: wallet.accountName,
-        accountNumber: wallet.accountNumber,
+        accountName: String(user.fullName || user.phone || user.email || "Utilisateur"),
+        accountNumber: withdrawalAddress,
         country: user.country,
-        paymentMethod: wallet.paymentMethod,
+        paymentMethod: "USDT BEP20",
         status: "pending",
       }, maxPerDay);
 
@@ -2884,89 +2864,6 @@ export async function registerRoutes(
       return res.status(400).json({
         message: error?.message || "La validation du payout NOWPayments a échoué",
       });
-    }
-  });
-
-  // Wallets
-  app.get("/api/wallets", requireAuth, async (req, res) => {
-    try {
-      const user = await storage.getUser(req.session.userId!);
-      if (!user) return res.status(401).json({ message: "Non authentifié" });
-      const wallets = await storage.getWallets(user.id);
-      const visibleWallets = wallets.filter((wallet) => wallet.paymentMethod === "USDT BEP20");
-      res.json(visibleWallets);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  app.post("/api/wallets", requireAuth, async (req, res) => {
-    try {
-      const { accountName, accountNumber, type, network } = req.body;
-      const normalizedType = String(type || "").trim().toLowerCase();
-      const selectedNetwork = String(network || "").trim();
-      const holderName = String(accountName || "").trim();
-      const account = String(accountNumber || "").trim();
-
-      if (!holderName) {
-        return res.status(400).json({ message: "Le nom du titulaire est requis" });
-      }
-      const user = await storage.getUser(req.session.userId!);
-      if (!user) {
-        return res.status(401).json({ message: "Utilisateur introuvable" });
-      }
-      const userCountry = String(user.country || "").trim();
-      if (!userCountry) {
-        return res.status(400).json({ message: "Le pays du compte n'est pas configuré" });
-      }
-
-      if (normalizedType !== "usdt") {
-        return res.status(400).json({ message: "Les retraits sont disponibles uniquement en USDT BEP20." });
-      }
-      const normalizedNetwork = selectedNetwork.toUpperCase();
-      if (normalizedNetwork && normalizedNetwork !== "USDT BEP20" && normalizedNetwork !== "BEP20") {
-        return res.status(400).json({ message: "Le réseau de retrait USDT doit être BEP20." });
-      }
-      if (!/^0x[a-fA-F0-9]{40}$/.test(account)) {
-        return res.status(400).json({
-          message: "Adresse USDT BEP20 invalide — utilisez une adresse BSC commençant par 0x",
-        });
-      }
-
-      const wallet = await storage.createWallet({
-        userId: req.session.userId!,
-        accountName: holderName,
-        accountNumber: account,
-        paymentMethod: "USDT BEP20",
-        country: userCountry,
-      });
-      res.json(wallet);
-    } catch (error: any) {
-      res.status(400).json({ message: error.message });
-    }
-  });
-
-  app.delete("/api/wallets/:id", requireAuth, async (req, res) => {
-    try {
-      const deleted = await storage.deleteWallet(req.session.userId!, parseInt(req.params.id as string));
-      if (!deleted) {
-        return res.status(404).json({ message: "Portefeuille introuvable" });
-      }
-      res.json({ success: true });
-    } catch (error: any) {
-      res.status(400).json({ message: error.message });
-    }
-  });
-
-  app.patch("/api/wallets/:id/default", requireAuth, async (req, res) => {
-    try {
-      const updated = await storage.setDefaultWallet(req.session.userId!, parseInt(req.params.id as string));
-      if (!updated) {
-        return res.status(404).json({ message: "Moyen de retrait introuvable" });
-      }
-      res.json({ success: true });
-    } catch (error: any) {
-      res.status(400).json({ message: error.message });
     }
   });
 

@@ -4,7 +4,7 @@ import {
   leaderSalaryTiers, userLeaderSalaryClaims, transactions, platformSettings, adminAuditLog,
   giftCodes, giftCodeClaims, countries, supportChatMessages,
   referralCodeAliases,
-  type User, type Product, type UserProduct, type Deposit, type ShareReport, type WithdrawalProof, type WithdrawalProofStatus, type Withdrawal, type WithdrawalWallet,
+  type User, type Product, type UserProduct, type Deposit, type ShareReport, type WithdrawalProof, type WithdrawalProofStatus, type Withdrawal,
   type PaymentChannel, type PaymentNumber, type DepositChannel, type StakingProduct, type UserStaking, type ReferralCommission, type Task, type UserTask,
   type LeaderSalaryTier, type UserLeaderSalaryClaim, type Transaction, type PlatformSetting,
   type GiftCode, type GiftCodeClaim, type Country, type SupportChatMessage, type SupportChatSenderRole,
@@ -272,13 +272,6 @@ export interface IStorage {
   getWithdrawalByNowPaymentsBatchId(batchId: string): Promise<Withdrawal | undefined>;
   refundWithdrawal(id: number, status: "rejected" | "failed", reason: string): Promise<Withdrawal | undefined>;
   getUserWithdrawalCountToday(userId: number): Promise<number>;
-  
-  // Wallets
-  getWallets(userId: number): Promise<WithdrawalWallet[]>;
-  createWallet(data: Partial<WithdrawalWallet>): Promise<WithdrawalWallet>;
-  deleteWallet(userId: number, id: number): Promise<boolean>;
-  setDefaultWallet(userId: number, walletId: number): Promise<boolean>;
-  getDefaultWallet(userId: number): Promise<WithdrawalWallet | undefined>;
   
   // Payment Channels
   getPaymentChannels(): Promise<PaymentChannel[]>;
@@ -2706,48 +2699,6 @@ export class DatabaseStorage implements IStorage {
       ));
     
     return result[0]?.count || 0;
-  }
-
-  // Wallets
-  async getWallets(userId: number): Promise<WithdrawalWallet[]> {
-    return await db.select().from(withdrawalWallets).where(eq(withdrawalWallets.userId, userId));
-  }
-
-  async createWallet(data: Partial<WithdrawalWallet>): Promise<WithdrawalWallet> {
-    // Set other wallets as non-default
-    await db.update(withdrawalWallets).set({ isDefault: false }).where(eq(withdrawalWallets.userId, data.userId!));
-    
-    const [wallet] = await db.insert(withdrawalWallets).values({ ...data, isDefault: true } as any).returning();
-    return wallet;
-  }
-
-  async deleteWallet(userId: number, id: number): Promise<boolean> {
-    const deleted = await db.delete(withdrawalWallets)
-      .where(and(eq(withdrawalWallets.id, id), eq(withdrawalWallets.userId, userId)))
-      .returning({ id: withdrawalWallets.id });
-    return deleted.length > 0;
-  }
-
-  async setDefaultWallet(userId: number, walletId: number): Promise<boolean> {
-    const [wallet] = await db.select({ id: withdrawalWallets.id })
-      .from(withdrawalWallets)
-      .where(and(
-        eq(withdrawalWallets.id, walletId),
-        eq(withdrawalWallets.userId, userId),
-      ));
-    if (!wallet) return false;
-
-    await db.update(withdrawalWallets).set({ isDefault: false }).where(eq(withdrawalWallets.userId, userId));
-    await db.update(withdrawalWallets)
-      .set({ isDefault: true })
-      .where(and(eq(withdrawalWallets.id, walletId), eq(withdrawalWallets.userId, userId)));
-    return true;
-  }
-
-  async getDefaultWallet(userId: number): Promise<WithdrawalWallet | undefined> {
-    const [wallet] = await db.select().from(withdrawalWallets)
-      .where(and(eq(withdrawalWallets.userId, userId), eq(withdrawalWallets.isDefault, true)));
-    return wallet || undefined;
   }
 
   // Payment Channels

@@ -248,18 +248,11 @@ body.ielp-route-theme [data-testid="button-collect-final"]:not(:disabled) {
   border-color: transparent !important;
 }
 
-body.ielp-route-theme [data-testid="button-select-wallet"] {
-  color: #fff !important;
-  background: linear-gradient(135deg, #191c27 0%, #252a36 55%, #303644 100%) !important;
-}
-
-body.ielp-route-theme [data-testid^="wallet-card-"],
 body.ielp-route-theme [data-testid^="balance-card-"],
 body.ielp-route-theme [data-testid="income-summary-card"] {
   background: linear-gradient(135deg, #191c27 0%, #252a36 55%, #303644 100%) !important;
 }
 
-body.ielp-route-theme [data-testid^="button-set-default-"],
 body.ielp-route-theme [data-testid="button-deposit-issue"] {
   color: var(--ielp-primary) !important;
 }

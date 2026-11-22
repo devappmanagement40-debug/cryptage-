@@ -1,12 +1,13 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Check, ChevronLeft, ChevronRight, Clock3, Eye, EyeOff, Loader2, Megaphone, WalletCards } from "lucide-react";
+import { Check, ChevronLeft, Clock3, Eye, EyeOff, Loader2, Megaphone } from "lucide-react";
 import { formatSettingPlaceholders, getContent } from "@/lib/content";
 import { useLocation } from "wouter";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { isValidUsdtBep20Address } from "@shared/withdrawal-address";
 import {
   calculateUsdtWithdrawalPayoutAmounts,
   DEFAULT_WITHDRAWAL_FEE_PERCENT,
@@ -28,9 +29,10 @@ const WITHDRAWAL_COPY: Record<Lang, {
   fee: string;
   rulesTitle: string;
   schedule: string;
-  loadingWallets: string;
-  selectAddress: string;
-  addAddress: string;
+  addressPlaceholder: string;
+  addressPrivacyNote: string;
+  addressInvalidTitle: string;
+  addressInvalidDescription: string;
   pinShow: string;
   pinHide: string;
   minimumRule: (min: string, currency: string) => string;
@@ -52,9 +54,10 @@ const WITHDRAWAL_COPY: Record<Lang, {
     fee: "Frais estimés",
     rulesTitle: "Dernières règles de retrait",
     schedule: "Disponibilité",
-    loadingWallets: "Chargement de vos adresses…",
-    selectAddress: "Choisir une adresse USDT BEP20",
-    addAddress: "Ajouter une adresse USDT BEP20",
+    addressPlaceholder: "Adresse USDT BEP20 (0x…)",
+    addressPrivacyNote: "Elle est conservée uniquement avec cette demande, pas pour les prochains retraits.",
+    addressInvalidTitle: "Adresse USDT BEP20 invalide",
+    addressInvalidDescription: "Saisissez une adresse BSC valide commençant par 0x.",
     pinShow: "Afficher le code PIN",
     pinHide: "Masquer le code PIN",
     minimumRule: (min, currency) => `Montant minimum de retrait : ${min} ${currency}.`,
@@ -76,9 +79,10 @@ const WITHDRAWAL_COPY: Record<Lang, {
     fee: "Estimated fee",
     rulesTitle: "Latest withdrawal rules",
     schedule: "Availability",
-    loadingWallets: "Loading your addresses…",
-    selectAddress: "Select a USDT BEP20 address",
-    addAddress: "Add a USDT BEP20 address",
+    addressPlaceholder: "USDT BEP20 address (0x…)",
+    addressPrivacyNote: "Stored only with this request, not saved for future withdrawals.",
+    addressInvalidTitle: "Invalid USDT BEP20 address",
+    addressInvalidDescription: "Enter a valid BSC address starting with 0x.",
     pinShow: "Show withdrawal PIN",
     pinHide: "Hide withdrawal PIN",
     minimumRule: (min, currency) => `Minimum withdrawal amount: ${min} ${currency}.`,
@@ -100,9 +104,10 @@ const WITHDRAWAL_COPY: Record<Lang, {
     fee: "الرسوم المقدرة",
     rulesTitle: "أحدث قواعد السحب",
     schedule: "أوقات الإتاحة",
-    loadingWallets: "جارٍ تحميل عناوينك…",
-    selectAddress: "اختر عنوان USDT BEP20",
-    addAddress: "أضف عنوان USDT BEP20",
+    addressPlaceholder: "عنوان USDT BEP20 (0x…)",
+    addressPrivacyNote: "يُحفظ العنوان مع هذا الطلب فقط، ولا يُستخدم في عمليات السحب القادمة.",
+    addressInvalidTitle: "عنوان USDT BEP20 غير صالح",
+    addressInvalidDescription: "أدخل عنوان BSC صالحًا يبدأ بـ 0x.",
     pinShow: "إظهار رمز PIN",
     pinHide: "إخفاء رمز PIN",
     minimumRule: (min, currency) => `الحد الأدنى للسحب: ${min} ${currency}.`,
@@ -124,9 +129,10 @@ const WITHDRAWAL_COPY: Record<Lang, {
     fee: "预计手续费",
     rulesTitle: "最新提现规则",
     schedule: "可用时间",
-    loadingWallets: "正在加载您的地址…",
-    selectAddress: "选择 USDT BEP20 地址",
-    addAddress: "添加 USDT BEP20 地址",
+    addressPlaceholder: "USDT BEP20 地址 (0x…)",
+    addressPrivacyNote: "地址仅保存在本次申请中，不会保存供以后提现使用。",
+    addressInvalidTitle: "USDT BEP20 地址无效",
+    addressInvalidDescription: "请输入以 0x 开头的有效 BSC 地址。",
     pinShow: "显示提现 PIN",
     pinHide: "隐藏提现 PIN",
     minimumRule: (min, currency) => `最低提现金额：${min} ${currency}。`,
@@ -139,16 +145,6 @@ const WITHDRAWAL_COPY: Record<Lang, {
     dayNames: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
   },
 };
-
-interface WalletData {
-  id: number;
-  userId: number;
-  accountName: string;
-  accountNumber: string;
-  paymentMethod: string;
-  country: string;
-  isDefault: boolean;
-}
 
 interface UserProduct {
   id: number;
@@ -163,13 +159,13 @@ export default function WithdrawalPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState("");
+  const [withdrawalAddress, setWithdrawalAddress] = useState("");
   const [transactionPin, setTransactionPin] = useState("");
   const [showTransactionPin, setShowTransactionPin] = useState(false);
   const [resetAccountPassword, setResetAccountPassword] = useState("");
   const [newTransactionPin, setNewTransactionPin] = useState("");
   const [confirmTransactionPin, setConfirmTransactionPin] = useState("");
   const [forceTransactionPinReset, setForceTransactionPinReset] = useState(false);
-  const [selectedWallet, setSelectedWallet] = useState<WalletData | null>(null);
   const withdrawalSubmissionLock = useRef(false);
   const [, navigate] = useLocation();
 
@@ -266,19 +262,6 @@ export default function WithdrawalPage() {
 
   const withdrawalWarningNoProduct = getContent(allSettings, "content_withdrawal_warningNoProduct", "You must have an active product to make a withdrawal.");
 
-  const { data: wallets = [], isLoading: walletsLoading } = useQuery<WalletData[]>({
-    queryKey: ["/api/wallets"],
-    enabled: Boolean(user?.id),
-    refetchOnWindowFocus: true,
-  });
-  const withdrawalWallets = useMemo(
-    () => wallets.filter((wallet) =>
-      wallet.paymentMethod === "USDT BEP20"
-      && wallet.country.trim().toUpperCase() === user?.country?.trim().toUpperCase(),
-    ),
-    [wallets, user?.country],
-  );
-
   const { data: userProducts = [] } = useQuery<UserProduct[]>({
     queryKey: ["/api/user/products"],
     enabled: Boolean(user?.id),
@@ -311,28 +294,8 @@ export default function WithdrawalPage() {
     },
   });
 
-  useEffect(() => {
-    const savedWalletId = localStorage.getItem("selectedWalletId");
-    if (savedWalletId && withdrawalWallets.length > 0) {
-      const wallet = withdrawalWallets.find(w => w.id === parseInt(savedWalletId, 10));
-      if (wallet) setSelectedWallet(wallet);
-      localStorage.removeItem("selectedWalletId");
-    }
-  }, [withdrawalWallets]);
-
-  useEffect(() => {
-    if (selectedWallet && !withdrawalWallets.some((wallet) => wallet.id === selectedWallet.id)) {
-      setSelectedWallet(null);
-      return;
-    }
-    if (!selectedWallet && withdrawalWallets.length > 0) {
-      const defaultWallet = withdrawalWallets.find(w => w.isDefault) || withdrawalWallets[0];
-      setSelectedWallet(defaultWallet);
-    }
-  }, [withdrawalWallets, selectedWallet]);
-
   const withdrawMutation = useMutation({
-    mutationFn: async (data: { amount: string; walletId: number; transactionPassword: string }) => {
+    mutationFn: async (data: { amount: string; address: string; transactionPassword: string }) => {
       const response = await fetch("/api/withdrawals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -358,6 +321,7 @@ export default function WithdrawalPage() {
           : t.withdrawalSubmittedDesc,
       });
       setAmount("");
+      setWithdrawalAddress("");
       setTransactionPin("");
       setShowTransactionPin(false);
       await Promise.allSettled([
@@ -419,8 +383,13 @@ export default function WithdrawalPage() {
       toast({ title: "Solde de gains insuffisant.", variant: "destructive" });
       return;
     }
-    if (!selectedWallet) {
-      toast({ title: "Aucun moyen de retrait sélectionné", description: "Ajoutez ou sélectionnez un compte de retrait.", variant: "destructive" });
+    const normalizedAddress = withdrawalAddress.trim();
+    if (!isValidUsdtBep20Address(normalizedAddress)) {
+      toast({
+        title: copy.addressInvalidTitle,
+        description: copy.addressInvalidDescription,
+        variant: "destructive",
+      });
       return;
     }
     if (withdrawalSettings?.payoutConfigured !== true) {
@@ -438,7 +407,7 @@ export default function WithdrawalPage() {
     withdrawalSubmissionLock.current = true;
     withdrawMutation.mutate({
       amount,
-      walletId: selectedWallet.id,
+      address: normalizedAddress,
       transactionPassword: transactionPin,
     }, {
       onSettled: () => {
@@ -487,13 +456,6 @@ export default function WithdrawalPage() {
       </header>
 
       <section className="ielp-withdrawal-content axiom-withdrawal-content">
-        {walletsLoading && (
-          <div className="axiom-withdrawal-loading" role="status">
-            <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-            <span>{copy.loadingWallets}</span>
-          </div>
-        )}
-
         {transactionPinStatusLoading ? (
           <div className="axiom-withdrawal-card axiom-withdrawal-loading-card" role="status">
             <Loader2 size={22} className="animate-spin" aria-hidden="true" />
@@ -618,29 +580,27 @@ export default function WithdrawalPage() {
               </div>
 
               <div className="axiom-withdrawal-field">
-                <span className="axiom-withdrawal-label">{t.withdrawalAddressLabel}</span>
-                {walletsLoading ? (
-                  <div className="axiom-withdrawal-address axiom-withdrawal-address--loading" role="status">
-                    <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-                    <span>{copy.loadingWallets}</span>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => navigate("/wallet?from=withdrawal")}
-                    className="axiom-withdrawal-address"
-                    aria-label={selectedWallet
-                      ? `${t.withdrawalAddressLabel}: ${selectedWallet.accountNumber}`
-                      : copy.addAddress}
-                    data-testid="button-select-wallet"
-                  >
-                    <WalletCards size={20} aria-hidden="true" />
-                    <span className={selectedWallet ? "axiom-withdrawal-address__value" : ""}>
-                      {selectedWallet?.accountNumber || copy.addAddress}
-                    </span>
-                    <ChevronRight size={18} className="axiom-withdrawal-address__arrow" aria-hidden="true" />
-                  </button>
-                )}
+                <label className="axiom-withdrawal-label" htmlFor="withdrawal-address">
+                  {t.withdrawalAddressLabel}
+                </label>
+                <input
+                  id="withdrawal-address"
+                  type="text"
+                  name="withdrawal-address-once"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  maxLength={42}
+                  aria-describedby="withdrawal-address-note"
+                  value={withdrawalAddress}
+                  onChange={(event) => setWithdrawalAddress(event.target.value)}
+                  placeholder={copy.addressPlaceholder}
+                  className="axiom-withdrawal-input"
+                  data-testid="input-withdrawal-address"
+                />
+                <p id="withdrawal-address-note" className="axiom-withdrawal-hint">
+                  {copy.addressPrivacyNote}
+                </p>
               </div>
 
               <div className="axiom-withdrawal-field">
