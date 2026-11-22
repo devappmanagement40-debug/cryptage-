@@ -44,3 +44,4 @@
 - [DIAMANT URL-only scope](diamant-url-only-scope.md) — URL changes must preserve page design, business rules, content, and stored data.
 - [Mobile startup reliability](mobile-startup.md) — keep sign-in independent of private-page downloads and external font availability.
 - [Replit preview verification](replit-preview-verification.md) — test the current external dev-domain link; local screenshots alone do not catch 502s or a crashed server.
+- [Axiom language support](axiom-language-support.md) — expose only French, English, Arabic, and Chinese until additional languages are fully translated.

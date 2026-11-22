@@ -671,9 +671,16 @@ export async function registerRoutes(
       }
 
       const data = registerSchema.parse(req.body);
-      const existing = await storage.getUserByPhone(data.phone, data.country);
-      if (existing) {
-        return res.status(400).json({ message: "Ce numéro est déjà utilisé" });
+      if (data.method === "email") {
+        const existingUsers = await storage.getUsersByEmail(data.email!);
+        if (existingUsers.length > 0) {
+          return res.status(400).json({ message: "Cette adresse e-mail est déjà utilisée" });
+        }
+      } else {
+        const existing = await storage.getUserByPhone(data.phone, data.country);
+        if (existing) {
+          return res.status(400).json({ message: "Ce numéro est déjà utilisé" });
+        }
       }
 
       let referredBy: string | undefined;
@@ -722,7 +729,11 @@ export async function registerRoutes(
         return res.status(400).json({ message: error.message });
       }
       if (error?.code === "23505") {
-        return res.status(400).json({ message: "Ce numéro est déjà utilisé pour ce pays" });
+        return res.status(400).json({
+          message: req.body?.method === "email"
+            ? "Cette adresse e-mail est déjà utilisée"
+            : "Ce numéro est déjà utilisé pour ce pays",
+        });
       }
       console.error("Registration error:", error);
       res.status(500).json({ message: "Impossible de créer le compte pour le moment" });

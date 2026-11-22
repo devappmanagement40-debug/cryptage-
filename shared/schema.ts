@@ -61,7 +61,9 @@ export const users = pgTable("users", {
   transactionPassword: text("transaction_password"),
   mustResetTransactionPassword: boolean("must_reset_transaction_password").notNull().default(false),
 }, (table) => [
-  uniqueIndex("users_phone_country_unique").on(table.phone, table.country),
+  uniqueIndex("users_phone_country_nonempty_unique")
+    .on(table.phone, table.country)
+    .where(sql`${table.phone} <> ''`),
 ]);
 
 // Legacy referral codes kept so links shared before the code-format migration
@@ -576,15 +578,47 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const insertCountrySchema = createInsertSchema(countries).omit({ id: true });
 
 export const registerSchema = z.object({
+  method: z.enum(["email", "phone"]).optional(),
   fullName: z.string().min(2, "Le nom complet est requis"),
-  email: z.string().trim().toLowerCase().email("Adresse e-mail invalide"),
-  phone: z.string().min(8, "Numéro de téléphone invalide"),
+  email: z.string().optional(),
+  phone: z.string().optional(),
   country: z.string().refine(isCountryCode, "Le pays ou territoire est invalide."),
   password: z.string().min(6, "Le mot de passe doit avoir au moins 6 caractères"),
   invitationCode: z.string().optional(),
   transactionPassword: z.string().optional(),
   telegram: z.string().optional(),
   captchaCode: z.string().trim().min(1, "Le code de vérification est requis"),
+}).superRefine((data, context) => {
+  const method = data.method ?? "phone";
+  if (method === "email") {
+    const parsedEmail = z.string().trim().toLowerCase()
+      .email("Adresse e-mail invalide")
+      .safeParse(data.email ?? "");
+    if (!parsedEmail.success) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["email"],
+        message: parsedEmail.error.errors[0]?.message ?? "Adresse e-mail invalide",
+      });
+    }
+    return;
+  }
+
+  if (!data.phone || data.phone.trim().length < 8) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["phone"],
+      message: "Numéro de téléphone invalide",
+    });
+  }
+}).transform((data) => {
+  const method = data.method ?? "phone";
+  return {
+    ...data,
+    method,
+    email: method === "email" ? data.email!.trim().toLowerCase() : undefined,
+    phone: method === "phone" ? data.phone!.trim() : "",
+  };
 });
 
 const phoneLoginSchema = z.object({

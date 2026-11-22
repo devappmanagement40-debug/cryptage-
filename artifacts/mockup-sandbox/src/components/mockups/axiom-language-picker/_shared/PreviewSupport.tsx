@@ -2,11 +2,11 @@ import { createContext, useContext, useState } from "react";
 
 export type Lang = "fr" | "en" | "ar" | "zh";
 
-export const LANGUAGES: { code: Lang; nativeName: string; flag: string }[] = [
-  { code: "fr", nativeName: "Français", flag: "🇫🇷" },
-  { code: "en", nativeName: "English", flag: "🇬🇧" },
-  { code: "ar", nativeName: "العربية", flag: "🇸🇦" },
-  { code: "zh", nativeName: "中文", flag: "🇨🇳" },
+export const LANGUAGES: { code: Lang; label: string; nativeName: string; flag: string }[] = [
+  { code: "fr", label: "French", nativeName: "Français", flag: "🇫🇷" },
+  { code: "en", label: "English", nativeName: "English", flag: "🇬🇧" },
+  { code: "ar", label: "Arabic", nativeName: "العربية", flag: "🇸🇦" },
+  { code: "zh", label: "Chinese", nativeName: "中文", flag: "🇨🇳" },
 ];
 
 type PreviewI18n = {

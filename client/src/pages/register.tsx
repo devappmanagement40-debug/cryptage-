@@ -52,8 +52,9 @@ export default function RegisterPage() {
   });
 
   const registerSchema = z.object({
-    email: z.string().trim().toLowerCase().email(t.errInvalidEmail),
-    phone: z.string().min(8, t.errInvalidPhone),
+    method: z.enum(["email", "phone"]),
+    email: z.string().optional(),
+    phone: z.string().optional(),
     country: z.string().refine(isCountryCode, t.selectCountry),
     password: z.string().min(6, t.errMinPassword),
     confirmPassword: z.string().min(1, t.errConfirmPassword),
@@ -61,6 +62,24 @@ export default function RegisterPage() {
     invitationCode: z.string().optional(),
     captchaCode: z.string().trim().min(1, t.authCaptchaRequired),
   }).superRefine((data, context) => {
+    if (data.method === "email") {
+      const emailResult = z.string().trim().toLowerCase().email(t.errInvalidEmail)
+        .safeParse(data.email ?? "");
+      if (!emailResult.success) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["email"],
+          message: t.errInvalidEmail,
+        });
+      }
+    } else if (!data.phone || data.phone.trim().length < 8) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["phone"],
+        message: t.errInvalidPhone,
+      });
+    }
+
     if (data.confirmPassword && data.password !== data.confirmPassword) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
@@ -72,10 +91,12 @@ export default function RegisterPage() {
   type RegisterForm = z.infer<typeof registerSchema>;
   const form = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
+    shouldUnregister: true,
     defaultValues: {
+      method: "email",
       email: "",
       phone: "",
-      country: "",
+      country: DEFAULT_AUTH_COUNTRY_CODE,
       password: "",
       confirmPassword: "",
       transactionPassword: "",
@@ -95,6 +116,14 @@ export default function RegisterPage() {
   });
   const selectedCountry = form.watch("country");
   const countryData = countries.find(country => country.code === selectedCountry);
+
+  function changeRegistrationMethod(method: AuthMethod) {
+    setRegistrationMethod(method);
+    setCountryModalOpen(false);
+    form.clearErrors(["email", "phone"]);
+    form.unregister(method === "email" ? "phone" : "email");
+    form.setValue("method", method, { shouldDirty: false, shouldValidate: false });
+  }
 
   useEffect(() => {
     if (countries.length === 0 || countries.some(country => country.code === selectedCountry)) return;
@@ -159,10 +188,13 @@ export default function RegisterPage() {
   async function onSubmit(data: RegisterForm) {
     setIsLoading(true);
     try {
+      const phone = data.method === "phone" ? data.phone?.trim() : undefined;
+      const email = data.method === "email" ? data.email?.trim().toLowerCase() : undefined;
       await register({
-        fullName: `User_${data.phone}`,
-        email: data.email,
-        phone: data.phone,
+        method: data.method,
+        fullName: phone ? `User_${phone}` : "Member",
+        ...(email ? { email } : {}),
+        ...(phone ? { phone } : {}),
         country: data.country,
         password: data.password,
         transactionPassword: data.transactionPassword,
@@ -183,14 +215,15 @@ export default function RegisterPage() {
     <AuthScene>
       <AuthMethodTabs
         value={registrationMethod}
-        onChange={setRegistrationMethod}
+        onChange={changeRegistrationMethod}
         emailLabel={t.authEmailLabel}
         phoneLabel={t.authPhoneLabel}
         groupLabel={`${t.authEmailLabel} / ${t.authPhoneLabel}`}
       />
       <form onSubmit={form.handleSubmit(onSubmit)} className="auth-form auth-register-form" noValidate>
+        <input type="hidden" {...form.register("method")} />
         <input type="hidden" {...form.register("country")} />
-        {registrationMethod === "email" ? <>{emailField}{phoneField}</> : <>{phoneField}{emailField}</>}
+        {registrationMethod === "email" ? emailField : phoneField}
 
         <div className="auth-input">
           <input
@@ -280,7 +313,12 @@ export default function RegisterPage() {
         </div>
         {form.formState.errors.captchaCode && <p className="auth-form-error" role="alert">{form.formState.errors.captchaCode.message}</p>}
 
-        <button type="submit" disabled={isLoading || !countryData} className="auth-submit" data-testid="button-register">
+        <button
+          type="submit"
+          disabled={isLoading || (registrationMethod === "phone" && !countryData)}
+          className="auth-submit"
+          data-testid="button-register"
+        >
           {isLoading ? t.registerLoading : t.registerBtn}
         </button>
       </form>

@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Every routed screen scrolls inside the viewport instead of moving the document. */
+  /* Every routed screen scrolls as one page inside the viewport. */
 .diamant-route-viewport {
   position: fixed;
   inset: 0;
@@ -232,11 +232,10 @@
     isolation: isolate;
     display: flex;
     flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
-    overflow: hidden;
+    overflow: visible;
     color: #fff;
     background-color: #000;
     background-image: none;
@@ -263,14 +262,12 @@
   }
 
   .auth-content {
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 1 0 auto;
+    min-height: auto;
     width: min(calc(100% - 40px), 430px);
     margin: clamp(12px, 2.2dvh, 20px) auto 0;
     padding-bottom: 48px;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
   }
 
   .auth-form {

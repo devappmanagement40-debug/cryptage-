@@ -7,9 +7,10 @@ interface AuthContextType {
   isLoading: boolean;
   login: (credentials: LoginPayload) => Promise<void>;
   register: (data: {
+    method: "email" | "phone";
     fullName: string;
-    email: string;
-    phone: string;
+    email?: string;
+    phone?: string;
     country: string;
     password: string;
     transactionPassword: string;
@@ -78,8 +79,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const register = async (data: {
+    method: "email" | "phone";
     fullName: string;
-    phone: string;
+    email?: string;
+    phone?: string;
     country: string;
     password: string;
     transactionPassword: string;

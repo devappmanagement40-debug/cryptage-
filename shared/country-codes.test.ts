@@ -71,8 +71,9 @@ test("registration and login accept phone countries worldwide and reject invalid
   }).success, false);
 });
 
-test("registration requires and normalizes a valid email address", () => {
+test("phone registration requires a phone and does not retain an email", () => {
   const registration = {
+    method: "phone" as const,
     fullName: "Test Account",
     phone: "0123456789",
     country: "CI",
@@ -80,13 +81,46 @@ test("registration requires and normalizes a valid email address", () => {
     captchaCode: "abc123",
   };
 
-  equal(registerSchema.safeParse({ ...registration, email: "test@example.com" }).success, true);
+  const parsed = registerSchema.safeParse(registration);
+  equal(parsed.success, true);
+  if (parsed.success) {
+    equal(parsed.data.method, "phone");
+    equal(parsed.data.phone, "0123456789");
+    equal(parsed.data.email, undefined);
+  }
+  const phoneWithUnusedEmail = registerSchema.safeParse({
+    ...registration,
+    email: "not-an-email",
+  });
+  equal(phoneWithUnusedEmail.success, true);
+  if (phoneWithUnusedEmail.success) equal(phoneWithUnusedEmail.data.email, undefined);
+
+  equal(registerSchema.safeParse({ ...registration, phone: "" }).success, false);
+});
+
+test("email registration requires and normalizes an email without a phone", () => {
+  const registration = {
+    method: "email" as const,
+    fullName: "Member",
+    country: "CI",
+    password: "strongpass",
+    captchaCode: "abc123",
+  };
+
   equal(registerSchema.safeParse(registration).success, false);
   equal(registerSchema.safeParse({ ...registration, email: "not-an-email" }).success, false);
 
-  const normalized = registerSchema.safeParse({ ...registration, email: "  TEST@Example.com  " });
-  equal(normalized.success, true);
-  if (normalized.success) equal(normalized.data.email, "test@example.com");
+  const parsed = registerSchema.safeParse({
+    ...registration,
+    email: "  TEST@Example.com  ",
+    phone: "0123456789",
+  });
+  equal(parsed.success, true);
+  if (parsed.success) {
+    equal(parsed.data.method, "email");
+    equal(parsed.data.email, "test@example.com");
+    equal(parsed.data.phone, "");
+  }
 });
 
 test("authentication country catalog includes international names and calling prefixes", () => {
