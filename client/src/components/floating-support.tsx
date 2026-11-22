@@ -1,7 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { useI18n } from "@/lib/i18n";
 import { useLocation } from "wouter";
-import customerServiceIcon from "@assets/customer-service-icon-512.png";
 import authSupportAvatar from "@assets/generated_images/axiom-asian-customer-service-avatar.jpg";
 
 interface FloatingSupportProps {
@@ -139,7 +138,7 @@ export function FloatingSupport({
       }}
     >
       <img
-        src={placement === "auth" ? authSupportAvatar : customerServiceIcon}
+        src={authSupportAvatar}
         alt={t.customerService}
         draggable={false}
         style={{
