@@ -1,173 +1,209 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Lock, Eye, EyeOff, ChevronLeft } from "lucide-react";
+import { Loader2, Eye, EyeOff, ChevronLeft } from "lucide-react";
 import { useLocation } from "wouter";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, type Lang } from "@/lib/i18n";
+import { FloatingSupport } from "@/components/floating-support";
+import "./change-password.css";
 
-const ACCENT_GREEN = "#00C853";
+const COPY: Record<Lang, {
+  title: string;
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+  confirm: string;
+  back: string;
+  show: (field: string) => string;
+  hide: (field: string) => string;
+}> = {
+  fr: {
+    title: "Changer le mot de passe",
+    oldPassword: "ancien mot de passe",
+    newPassword: "nouveau mot de passe",
+    confirmPassword: "Ré-entrez le nouveau mot de passe",
+    confirm: "Confirmer",
+    back: "Retour",
+    show: (field) => `Afficher ${field}`,
+    hide: (field) => `Masquer ${field}`,
+  },
+  en: {
+    title: "Change password",
+    oldPassword: "Old password",
+    newPassword: "New password",
+    confirmPassword: "Re-enter the new password",
+    confirm: "Confirm",
+    back: "Back",
+    show: (field) => `Show ${field}`,
+    hide: (field) => `Hide ${field}`,
+  },
+  ar: {
+    title: "تغيير كلمة المرور",
+    oldPassword: "كلمة المرور القديمة",
+    newPassword: "كلمة المرور الجديدة",
+    confirmPassword: "أعد إدخال كلمة المرور الجديدة",
+    confirm: "تأكيد",
+    back: "رجوع",
+    show: (field) => `إظهار ${field}`,
+    hide: (field) => `إخفاء ${field}`,
+  },
+  zh: {
+    title: "修改密码",
+    oldPassword: "旧密码",
+    newPassword: "新密码",
+    confirmPassword: "重新输入新密码",
+    confirm: "确认",
+    back: "返回",
+    show: (field) => `显示${field}`,
+    hide: (field) => `隐藏${field}`,
+  },
+};
 
 export default function ChangePasswordPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { toast } = useToast();
   const [, navigate] = useLocation();
+  const copy = COPY[lang];
 
   const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword,     setNewPassword]     = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showCurrent,     setShowCurrent]     = useState(false);
-  const [showNew,         setShowNew]         = useState(false);
-  const [showConfirm,     setShowConfirm]     = useState(false);
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   const changePasswordMutation = useMutation({
     mutationFn: async (data: { currentPassword: string; newPassword: string }) => {
-      const res = await apiRequest("POST", "/api/change-password", data);
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || t.errorOccurred);
+      const response = await apiRequest("POST", "/api/change-password", data);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || t.errorOccurred);
       }
-      return res.json();
+      return response.json();
     },
     onSuccess: () => {
       toast({ title: t.passwordSuccess, description: t.passwordSuccessDesc });
-      setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
       navigate("/account");
     },
-    onError: (e: Error) => toast({ title: e.message || t.errorOccurred, variant: "destructive" }),
+    onError: (error: Error) => {
+      toast({ title: error.message || t.errorOccurred, variant: "destructive" });
+    },
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (!currentPassword || !newPassword || !confirmPassword) {
-      toast({ title: t.requiredFields, description: t.fillAllFields, variant: "destructive" }); return;
+      toast({ title: t.requiredFields, description: t.fillAllFields, variant: "destructive" });
+      return;
     }
     if (newPassword.length < 6) {
-      toast({ title: t.passwordTooShort, description: t.minSixCharsRequired, variant: "destructive" }); return;
+      toast({ title: t.passwordTooShort, description: t.minSixCharsRequired, variant: "destructive" });
+      return;
     }
     if (newPassword !== confirmPassword) {
-      toast({ title: t.errPasswordMismatch, variant: "destructive" }); return;
+      toast({ title: t.errPasswordMismatch, variant: "destructive" });
+      return;
     }
     changePasswordMutation.mutate({ currentPassword, newPassword });
   };
 
   const fields = [
     {
-      placeholder: "Mot de passe actuel",
+      id: "current",
+      placeholder: copy.oldPassword,
       value: currentPassword,
       onChange: setCurrentPassword,
       show: showCurrent,
-      toggleShow: () => setShowCurrent(v => !v),
+      toggleShow: () => setShowCurrent((value) => !value),
       testId: "input-current-password",
+      autoComplete: "current-password",
     },
     {
-      placeholder: "Nouveau mot de passe",
+      id: "new",
+      placeholder: copy.newPassword,
       value: newPassword,
       onChange: setNewPassword,
       show: showNew,
-      toggleShow: () => setShowNew(v => !v),
+      toggleShow: () => setShowNew((value) => !value),
       testId: "input-new-password",
+      autoComplete: "new-password",
     },
     {
-      placeholder: "Confirmer le nouveau mot de passe",
+      id: "confirm",
+      placeholder: copy.confirmPassword,
       value: confirmPassword,
       onChange: setConfirmPassword,
       show: showConfirm,
-      toggleShow: () => setShowConfirm(v => !v),
+      toggleShow: () => setShowConfirm((value) => !value),
       testId: "input-confirm-password",
+      autoComplete: "new-password",
     },
   ];
 
   return (
-    <div className="flex flex-col min-h-screen" style={{ background: "#efefef" }}>
+    <main className="axiom-password-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className="axiom-password-shell">
+        <header className="axiom-password-header">
+          <button
+            type="button"
+            onClick={() => navigate("/account")}
+            className="axiom-password-header__back"
+            aria-label={copy.back}
+            data-testid="button-back"
+          >
+            <ChevronLeft size={25} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <h1>{copy.title}</h1>
+          <span className="axiom-password-header__spacer" aria-hidden="true" />
+        </header>
 
-      {/* ══ HEADER vert de la plateforme ══ */}
-      <header
-        className="ielp-change-password-header flex items-center px-4 py-4"
-        style={{ background: ACCENT_GREEN }}
-      >
-        <button
-          onClick={() => navigate("/account")}
-          className="w-9 h-9 flex items-center justify-center active:opacity-70"
-          data-testid="button-back"
-        >
-          <ChevronLeft className="w-6 h-6 text-white" strokeWidth={2.5} />
-        </button>
-        <h1 className="flex-1 text-center text-white font-semibold text-base pr-9">
-          Modifier le mot de passe
-        </h1>
-      </header>
-
-      {/* ══ CARTE FORMULAIRE ══ */}
-      <div className="mx-4 mt-5">
-        <div
-          className="bg-white rounded-2xl overflow-hidden"
-          style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.08)" }}
-        >
-          {fields.map((field, i) => (
-            <div key={i}>
-              {/* Séparateur */}
-              {i > 0 && <div style={{ height: 1, background: "#f0f0f0", marginLeft: 48 }} />}
-
-              {/* Ligne champ */}
-              <div className="flex items-center px-4" style={{ height: 58 }}>
-                {/* Icône cadenas */}
-                <Lock
-                  style={{ width: 18, height: 18, color: "#9ca3af", flexShrink: 0, marginRight: 12 }}
-                />
-
-                {/* Input */}
-                <input
-                  type={field.show ? "text" : "password"}
-                  value={field.value}
-                  onChange={e => field.onChange(e.target.value)}
-                  placeholder={field.placeholder}
-                  className="flex-1 outline-none bg-transparent text-sm"
-                   style={{ color: "#333", caretColor: ACCENT_GREEN }}
-                  data-testid={field.testId}
-                />
-
-                {/* Œil */}
-                <button
-                  type="button"
-                  onClick={field.toggleShow}
-                  className="pl-2 flex items-center active:opacity-60"
-                >
-                  {field.show
-                    ? <EyeOff style={{ width: 18, height: 18, color: "#9ca3af" }} />
-                    : <Eye    style={{ width: 18, height: 18, color: "#9ca3af" }} />
-                  }
-                </button>
-              </div>
+        <form className="axiom-password-form" onSubmit={handleSubmit}>
+          {fields.map((field) => (
+            <div className="axiom-password-field" key={field.id}>
+              <input
+                id={`password-${field.id}`}
+                type={field.show ? "text" : "password"}
+                value={field.value}
+                onChange={(event) => field.onChange(event.target.value)}
+                placeholder={field.placeholder}
+                aria-label={field.placeholder}
+                autoComplete={field.autoComplete}
+                data-testid={field.testId}
+              />
+              <button
+                type="button"
+                className="axiom-password-field__toggle"
+                onClick={field.toggleShow}
+                aria-label={field.show ? copy.hide(field.placeholder) : copy.show(field.placeholder)}
+                data-testid={`button-toggle-${field.id}-password`}
+              >
+                {field.show
+                  ? <EyeOff size={19} strokeWidth={2} aria-hidden="true" />
+                  : <Eye size={19} strokeWidth={2} aria-hidden="true" />}
+              </button>
             </div>
           ))}
-        </div>
-      </div>
 
-      {/* ══ BOUTON CONFIRMER ══ */}
-      <div className="px-6 mt-8">
-        <button
-          onClick={handleSubmit}
-          disabled={changePasswordMutation.isPending}
-          className="w-full font-bold text-white text-lg disabled:opacity-50 active:scale-95 transition-transform"
-          style={{
-             background: ACCENT_GREEN,
-            borderRadius: 999,
-            height: 56,
-             boxShadow: "0 4px 14px rgba(0,200,83,0.35)",
-          }}
-          data-testid="button-change-password-submit"
-        >
-          {changePasswordMutation.isPending ? (
-            <span className="flex items-center justify-center gap-2">
-              <Loader2 className="w-5 h-5 animate-spin" />
-              {t.processing}
-            </span>
-          ) : (
-            "Confirmer"
-          )}
-        </button>
+          <button
+            type="submit"
+            disabled={changePasswordMutation.isPending}
+            className="axiom-password-form__submit"
+            data-testid="button-change-password-submit"
+          >
+            {changePasswordMutation.isPending ? (
+              <span className="axiom-password-form__loading">
+                <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+                {t.processing}
+              </span>
+            ) : copy.confirm}
+          </button>
+        </form>
       </div>
-
-    </div>
+      <FloatingSupport placement="home" />
+    </main>
   );
 }

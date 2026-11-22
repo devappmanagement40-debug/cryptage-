@@ -394,7 +394,7 @@ function RouterComponent() {
       </Route>
       <Route path="/change-password">
         <ProtectedRoute>
-          <AppLayout>
+          <AppLayout showNavigation={false}>
             <ChangePasswordPage />
           </AppLayout>
         </ProtectedRoute>
