@@ -3,7 +3,7 @@ import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Check, ChevronLeft, Clock3, Eye, EyeOff, Loader2, Megaphone } from "lucide-react";
+import { Check, ChevronLeft, Eye, EyeOff, History, Loader2, Megaphone } from "lucide-react";
 import { formatSettingPlaceholders, getContent } from "@/lib/content";
 import { useLocation } from "wouter";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
@@ -452,7 +452,7 @@ export default function WithdrawalPage() {
           aria-label={t.withdrawalHistory}
           data-testid="button-withdrawal-history"
         >
-          <Clock3 size={21} strokeWidth={2} aria-hidden="true" />
+          <History size={21} strokeWidth={2} aria-hidden="true" />
         </button>
       </header>
 
