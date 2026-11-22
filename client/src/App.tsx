@@ -352,7 +352,7 @@ function RouterComponent() {
       </Route>
       <Route path="/history">
         <ProtectedRoute>
-          <AppLayout>
+          <AppLayout showNavigation={false}>
             <HistoryPage />
           </AppLayout>
         </ProtectedRoute>
