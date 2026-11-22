@@ -16,7 +16,8 @@ import {
 import { DEFAULT_MIN_WITHDRAWAL_USDT } from "@shared/financial-settings";
 import { getSafeWithdrawalErrorMessage } from "@/lib/withdrawal-errors";
 import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
-import bep20WithdrawalIcon from "@/assets/usdt-bep20-withdrawal-card.svg";
+import tetherTokenIcon from "@/assets/crypto/tether.png";
+import bnbNetworkIcon from "@/assets/crypto/bnb.png";
 import "./withdrawal.css";
 
 const WITHDRAWAL_COPY: Record<Lang, {
@@ -551,7 +552,10 @@ export default function WithdrawalPage() {
               <div className="axiom-withdrawal-field">
                 <span className="axiom-withdrawal-label">{copy.methodTitle}</span>
                 <div className="axiom-withdrawal-method" aria-label="USDT BEP20">
-                  <img src={bep20WithdrawalIcon} alt="" aria-hidden="true" />
+                  <span className="axiom-withdrawal-method__logos" aria-hidden="true">
+                    <img className="axiom-withdrawal-method__token" src={tetherTokenIcon} alt="" />
+                    <img className="axiom-withdrawal-method__network" src={bnbNetworkIcon} alt="" />
+                  </span>
                   <span>USDT BEP20</span>
                   <Check size={17} aria-hidden="true" />
                 </div>
