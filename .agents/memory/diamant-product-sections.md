@@ -15,8 +15,8 @@ FAQ copy remains admin-editable.
 
 **How to apply:** Keep the existing category values and rules stable. Normalize legacy “all” or missing catalog types to Stability. Enforce the Explore prerequisite for Parcours and Offres only; standalone VIP offers bypass it. Snapshot the daily payout mode only on new user purchases; keep old purchase snapshots and admin-assigned products on their legacy schedule. Count confirmed personal paid USDT purchases toward Parcours investment requirements, excluding free and admin-assigned purchases. Award ranks from paid Parcours or VIP purchases in stable catalog order; later products require the preceding rank plus any stronger configured requirement. Ignore legacy global VIP threshold settings. Keep catalog display order stable between customer and admin views; existing purchases retain their stored terms and rank snapshots.
 
-The admin product form must not expose the category selector. New products default to Stability (Explore); existing product types remain stored and continue to drive their current business rules. Editing an existing product must not change its category.
+The admin product panel must present one category for new products: create operations are forced to Stability (Explore), with no category selector or type badge in the catalog list. Existing products retain their stored types and rules; editing must not change their category.
 
-**Why:** The user asked to remove the section selector from the admin panel, while preserving existing catalog assignments and their behavior.
+**Why:** The user asked to remove product categories from the admin panel, confirmed that only new products should use the single category, and asked to preserve existing products.
 
-**How to apply:** Keep product types in data and server logic. Use Stability only for new products, and omit `productType` from updates to existing products.
+**How to apply:** Keep legacy product types in data and purchase logic. Force Stability only when creating a product, hide category labels from the admin catalog, and ignore `productType` on updates so existing products keep their rules.

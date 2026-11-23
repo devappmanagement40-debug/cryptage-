@@ -58,13 +58,6 @@ const productSchema = z.object({
 
 type ProductForm = z.infer<typeof productSchema>;
 
-const PRODUCT_TYPE_LABELS: Record<ProductForm["productType"], string> = {
-  stability: "Explore",
-  wellness: "Parcours",
-  activity: "Offres",
-  vip: "VIP",
-};
-
 // ─── ImageUploadField ────────────────────────────────────────────────────────
 function ImageUploadField({ form }: { form: any }) {
   const currentValue: string = form.watch("imageUrl") || "";
@@ -105,7 +98,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParc
       <FormField control={form.control} name="name" render={({ field }) => (
         <FormItem>
           <FormLabel>Nom du produit</FormLabel>
-          <FormControl><Input {...field} placeholder="Ex: VIP 3" /></FormControl>
+          <FormControl><Input {...field} placeholder="Ex. Produit 1" /></FormControl>
           <FormMessage />
         </FormItem>
       )} />
@@ -211,9 +204,9 @@ function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParc
       </div>
 
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
-        <p className="text-sm font-semibold text-emerald-800">Crédit automatique en fin de cycle</p>
+        <p className="text-sm font-semibold text-emerald-800">Crédit automatique après 24 heures</p>
         <p className="mt-0.5 text-[11px] text-emerald-700">
-          Les gains sont versés automatiquement sur le solde des gains à la fin de la durée du produit. Aucune collecte manuelle n'est nécessaire.
+          Pour chaque nouvel achat, les gains sont crédités après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions.
         </p>
       </div>
 
@@ -312,6 +305,7 @@ export default function AdminProducts() {
     mutationFn: async (data: ProductForm) => {
       const res = await apiRequest("POST", "/api/admin/products", {
         ...data,
+        productType: "stability",
         market: "international",
         currency: "USDT",
       });
@@ -440,7 +434,7 @@ export default function AdminProducts() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Catalogue commun à tous les pays · montants USDT</p>
+        <p className="text-sm text-muted-foreground">Catalogue commun · nouveaux produits dans une catégorie unique · USDT</p>
         <div className="flex items-center gap-3">
           <p className="text-sm text-muted-foreground">{visibleProducts.length} plan(s)</p>
           <Button onClick={() => { setShowCreateForm(true); createForm.reset(defaultValues); }} data-testid="button-add-product">
@@ -503,7 +497,6 @@ export default function AdminProducts() {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-medium text-foreground">{rebrandText(product.name)}</p>
-                      <Badge variant="outline" className="text-xs">{PRODUCT_TYPE_LABELS[normalizeProductType(product.productType)]}</Badge>
                       {product.isFree && <Badge variant="secondary" className="text-xs">Gratuit</Badge>}
                       <Badge variant={product.isActive ? "default" : "outline"} className="text-xs">
                         {product.isActive ? "Actif" : "Inactif"}

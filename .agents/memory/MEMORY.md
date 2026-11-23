@@ -21,7 +21,7 @@
 - [TGOOD signup bonus removal](tgood-signup-bonus.md) — new accounts receive no signup bonus; keep old balances and transaction history unchanged.
 - [DIAMANT product earnings schedule](tgood-product-earnings-collection.md) — all new user purchases credit daily; existing purchases and admin assignments keep their legacy schedule.
 - [DIAMANT purchase snapshots](diamant-purchase-snapshots.md) — existing purchases keep their purchase-time terms; catalog edits or removal must not rewrite or revoke them.
-- [DIAMANT product sections](diamant-product-sections.md) — preserve existing section rules; standalone VIP offers bypass Explore, while category editing stays hidden in admin.
+- [DIAMANT product sections](diamant-product-sections.md) — new admin products use one category; existing product types and purchase rules stay intact.
 - [DIAMANT admin-managed product images](diamant-admin-product-images.md) — keep product images editable in admin; remove color controls but preserve colors already saved on existing products.
 - [DIAMANT admin configurability](diamant-admin-configurability.md) — business values and their live customer-facing explanations must come from admin settings, not fixed UI copies.
 - [Plesk runtime configuration](plesk-runtime-config.md) — set the public URL through Plesk, never a hard-coded fallback; Search Console is needed to identify the Safe Browsing issue.

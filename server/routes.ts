@@ -18,7 +18,7 @@ import {
   leaderSalaryTierUpdateSchema,
 } from "@shared/leader-salary-validation";
 import bcrypt from "bcryptjs";
-import { PRODUCT_MARKETS, PRODUCT_TYPES, registerSchema, loginSchema, type PaymentNumber } from "@shared/schema";
+import { PRODUCT_MARKETS, registerSchema, loginSchema, type PaymentNumber } from "@shared/schema";
 import { getInternationalCryptoMethod } from "@shared/international-crypto";
 import {
   axiomPresentationContentSchema,
@@ -4248,25 +4248,13 @@ export async function registerRoutes(
         cycleDays,
         imageUrl,
         cardColor,
-        requiredVipLevel,
-        requiredInvestmentUsdt,
         maxOwned,
         stockPercentage,
       } = req.body;
-      const productType = req.body.productType;
+      // New catalog entries use one category; existing product categories remain untouched.
+      const productType = "stability";
       if (!name || !price || !dailyEarnings || !cycleDays) {
         return res.status(400).json({ message: "Champs requis manquants" });
-      }
-      if (!PRODUCT_TYPES.includes(productType)) {
-        return res.status(400).json({ message: "Type de produit invalide" });
-      }
-      const parsedRequiredVipLevel = parseVipLevel(requiredVipLevel ?? 0);
-      if (parsedRequiredVipLevel === null) {
-        return res.status(400).json({ message: "Le niveau VIP requis doit être un entier entre 0 et 7." });
-      }
-      const requiredInvestmentCents = parseUsdtAmountCents(requiredInvestmentUsdt ?? "0");
-      if (requiredInvestmentCents === null) {
-        return res.status(400).json({ message: "Le montant requis doit être un montant USDT valide à deux décimales maximum." });
       }
       const priceNum = parseFloat(price);
       const dailyNum = parseFloat(dailyEarnings);
@@ -4293,8 +4281,8 @@ export async function registerRoutes(
         isActive: true,
         seriesId: null,
         minInviteCount: 0,
-        requiredVipLevel: parsedRequiredVipLevel,
-        requiredInvestmentUsdt: (requiredInvestmentCents / 100).toFixed(2),
+        requiredVipLevel: 0,
+        requiredInvestmentUsdt: "0.00",
         maxOwned: parseInt(maxOwned) || 0,
         collectAtEnd: false,
         stockPercentage: Math.min(100, Math.max(0, parseInt(stockPercentage) || 0)),
@@ -4313,12 +4301,11 @@ export async function registerRoutes(
       // This legacy switch no longer controls payout behavior. Preserve stored
       // values so existing purchases can still be interpreted correctly.
       delete body.collectAtEnd;
+      // Categories of existing products are historical business rules, not editable types.
+      delete body.productType;
       // Product invitation gates are retired; ignore stale clients that still
       // submit the legacy field.
       delete body.minInviteCount;
-      if (body.productType !== undefined && !PRODUCT_TYPES.includes(body.productType)) {
-        return res.status(400).json({ message: "Type de produit invalide" });
-      }
       if (body.cardColor !== undefined) {
         try {
           body.cardColor = normalizeProductCardColor(body.cardColor);
