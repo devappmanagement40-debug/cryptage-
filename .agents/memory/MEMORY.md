@@ -15,7 +15,7 @@
 - [Retired wheel and check-in](game-features-retired.md) — these features and their live state are removed; do not reintroduce them or alter financial records.
 - [TGOOD random gift codes](tgood-random-gift-codes.md) — gift codes can draw a cent-precise USDT reward independently for each claim within admin-defined minimum and maximum.
 - [DIAMANT web presentation](diamant-web-presentation.md) — mobile-first layout; remove the public Service page and its home shortcut; keep floating support directed to chat.
-- [DIAMANT interface scope](diamant-ui-scope.md) — preserve existing pages and layout; make only the UI changes required to deliver the requested behavior.
+- [DIAMANT interface scope](diamant-ui-scope.md) — preserve unrelated layouts; product cards use the user's compact mobile reference and keep Axiom-specific data accurate.
 - [DIAMANT withdrawal proofs](diamant-withdrawal-proofs.md) — publish only after approval, mask phone numbers, and credit any sharing bonus to earnings exactly once.
 - [TGOOD earnings ledger](tgood-earnings-ledger.md) — all rewards and gains credit totalEarnings; balance remains the deposit balance.
 - [TGOOD signup bonus removal](tgood-signup-bonus.md) — new accounts receive no signup bonus; keep old balances and transaction history unchanged.

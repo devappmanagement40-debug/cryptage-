@@ -41,6 +41,7 @@ export function ProductCatalogCard({
       product={product}
       displayName={displayName}
       catalogLayout
+      catalogGradeLabel={labels.grade}
       onCardClick={onCardClick}
       rootTestId={rootTestId}
       details={

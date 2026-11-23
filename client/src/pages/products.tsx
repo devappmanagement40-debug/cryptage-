@@ -67,7 +67,7 @@ const INVEST_COPY: Record<Lang, {
     ...PRODUCT_CARD_COPY.fr,
     genericProduct: "Produit",
     overview: "Découvrez les produits d’investissement Axiom",
-    investNow: "Acheter",
+    investNow: "Adhérer maintenant",
     soldOut: "Épuisé",
     unavailable: "Bientôt disponible",
     stabilityRequiredButton: "Explore requis",

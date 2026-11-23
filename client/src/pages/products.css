@@ -137,12 +137,42 @@
   margin-bottom: 8px;
 }
 
+.diamant-invest-page .is-catalog .diamant-invest-product-grade {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.diamant-invest-page .is-catalog .diamant-invest-product-grade > span {
+  color: rgba(243, 246, 247, 0.94);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
 .diamant-invest-page .is-catalog .diamant-invest-product-copy h3 {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
   color: var(--axiom-brand-green);
   font-family: Arial, Roboto, sans-serif;
   font-size: 18px;
   font-weight: 800;
   line-height: 1.15;
+}
+
+.diamant-invest-page .is-catalog .diamant-invest-product-copy h3 svg {
+  flex: 0 0 auto;
+  color: var(--axiom-brand-green);
+  stroke-width: 2.4;
+}
+
+.diamant-invest-page .is-catalog .diamant-invest-product-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .diamant-invest-page .is-catalog .diamant-invest-product-copy dl {
@@ -159,13 +189,13 @@
   padding: 0;
   border: 0;
   color: #f3f6f7;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.28;
 }
 
 .diamant-invest-page .is-catalog .diamant-invest-product-copy dt {
   color: rgba(243, 246, 247, 0.92);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.25;
 }
@@ -173,7 +203,7 @@
 .diamant-invest-page .is-catalog .diamant-invest-product-copy dd {
   max-width: 100%;
   color: #fff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
   text-align: start;
@@ -183,15 +213,16 @@
 
 .diamant-invest-page .is-catalog .diamant-invest-product-copy dd small {
   color: var(--axiom-brand-green);
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .diamant-invest-page .diamant-invest-product-catalog-action {
   flex: 0 0 auto;
+  padding-top: 7px;
 }
 
 .diamant-invest-page .diamant-invest-product-catalog-action .diamant-invest-buy {
-  min-width: 120px;
+  min-width: clamp(116px, 34vw, 151px);
   min-height: 40px;
   padding: 7px 10px;
   border: 0;
@@ -202,6 +233,7 @@
   font-size: 12px;
   font-weight: 750;
   line-height: 1.15;
+  white-space: nowrap;
 }
 
 .diamant-invest-page .diamant-invest-product-catalog-action .diamant-invest-buy:hover:not(:disabled) {
@@ -1105,11 +1137,25 @@
 
   .diamant-invest-page .is-catalog .diamant-invest-product-title-row {
     gap: 5px;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
+  }
+
+  .diamant-invest-page .is-catalog .diamant-invest-product-grade {
+    gap: 3px;
+  }
+
+  .diamant-invest-page .is-catalog .diamant-invest-product-grade > span {
+    font-size: 11px;
   }
 
   .diamant-invest-page .is-catalog .diamant-invest-product-copy h3 {
     font-size: 15px;
+    gap: 3px;
+  }
+
+  .diamant-invest-page .is-catalog .diamant-invest-product-copy h3 svg {
+    width: 13px;
+    height: 13px;
   }
 
   .diamant-invest-page .is-catalog .diamant-invest-product-copy dl {
@@ -1117,19 +1163,19 @@
   }
 
   .diamant-invest-page .is-catalog .diamant-invest-product-copy dt {
-    font-size: 10px;
-  }
-
-  .diamant-invest-page .is-catalog .diamant-invest-product-copy dd {
     font-size: 11px;
   }
 
+  .diamant-invest-page .is-catalog .diamant-invest-product-copy dd {
+    font-size: 12px;
+  }
+
   .diamant-invest-page .diamant-invest-product-catalog-action .diamant-invest-buy {
-    min-width: 94px;
+    min-width: clamp(110px, 34vw, 136px);
     min-height: 36px;
     padding-inline: 7px;
     border-radius: 8px;
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
@@ -1149,7 +1195,7 @@
   }
 
   .diamant-invest-page .diamant-invest-product-catalog-action .diamant-invest-buy {
-    min-width: 83px;
-    font-size: 9px;
+    min-width: 108px;
+    font-size: 10px;
   }
 }

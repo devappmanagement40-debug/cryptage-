@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Image as ImageIcon } from "lucide-react";
+import { Image as ImageIcon, Star } from "lucide-react";
 import type { Product } from "@shared/schema";
 import { getProductImageUrl } from "@/lib/product-visuals";
 import "@/pages/products.css";
@@ -12,6 +12,7 @@ interface ProductCardFrameProps {
   details: ReactNode;
   footer: ReactNode;
   catalogLayout?: boolean;
+  catalogGradeLabel?: string;
   compact?: boolean;
   onCardClick?: () => void;
   rootTestId?: string;
@@ -29,6 +30,7 @@ export function ProductCardFrame({
   details,
   footer,
   catalogLayout = false,
+  catalogGradeLabel = "Grade",
   compact = false,
   onCardClick,
   rootTestId,
@@ -71,7 +73,17 @@ export function ProductCardFrame({
         )}
         <div className="diamant-invest-product-copy">
           <div className="diamant-invest-product-title-row">
-            <h3>{displayName}</h3>
+            {catalogLayout ? (
+              <div className="diamant-invest-product-grade">
+                <span>{catalogGradeLabel}</span>
+                <h3>
+                  <span className="diamant-invest-product-name">{displayName}</span>
+                  <Star size={15} fill="currentColor" aria-hidden="true" />
+                </h3>
+              </div>
+            ) : (
+              <h3>{displayName}</h3>
+            )}
             {catalogLayout && (
               <div className="diamant-invest-product-catalog-action">{footer}</div>
             )}
