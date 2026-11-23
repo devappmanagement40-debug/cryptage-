@@ -11,7 +11,11 @@ import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import { DiamantBrand } from "@/components/diamant-brand";
 import type { Product } from "@shared/schema";
-import { normalizeProductType } from "@shared/product-categories";
+import {
+  isVipProductType,
+  normalizeProductType,
+  requiresActiveStabilityProduct,
+} from "@shared/product-categories";
 import { getProductImageUrl } from "@/lib/product-visuals";
 import { rebrandText } from "@/lib/content";
 import { PRODUCT_CARD_COPY } from "@/lib/product-card-copy";
@@ -71,9 +75,9 @@ const INVEST_COPY: Record<Lang, {
     investmentRequirement: "Montant cumulé requis pour ce produit : {0} USDT",
     investmentProgress: "Investissements personnels confirmés : {0} USDT. Montant restant : {1} USDT.",
     vipRequirement: "Niveau VIP minimum pour acheter : VIP {0}.",
-    vipRankAward: "Après l’achat, ce produit attribue VIP {0} selon l’ordre Parcours.",
+    vipRankAward: "Après l’achat, cette offre attribue VIP {0} dans l’ordre des offres VIP.",
     exploreRequired: "Vous devez posséder au moins un produit Explore actif.",
-    purchaseHint: "Explore : gains crédités après chaque période complète de 24 h. Parcours et Offres : gains crédités à la fin du cycle.",
+    purchaseHint: "Explore : gains crédités après chaque période complète de 24 h. Parcours, Offres et VIP : gains crédités à la fin du cycle.",
     multipleHint: "Vous pouvez acheter plusieurs produits pour augmenter vos revenus.",
     purchaseLimit: "Max. achats par utilisateur : {0}",
     unlimitedPurchases: "Illimité",
@@ -102,9 +106,9 @@ const INVEST_COPY: Record<Lang, {
     investmentRequirement: "Cumulative investment required for this product: {0} USDT",
     investmentProgress: "Confirmed personal investments: {0} USDT. Amount remaining: {1} USDT.",
     vipRequirement: "Minimum VIP level to purchase: VIP {0}.",
-    vipRankAward: "After purchase, this product awards VIP {0} in the Parcours sequence.",
+    vipRankAward: "After purchase, this offer awards VIP {0} in the VIP offer sequence.",
     exploreRequired: "You must own at least one active Explore product.",
-    purchaseHint: "Explore earnings are credited after each full 24-hour period. Parcours and Offres earnings are credited at the end of the cycle.",
+    purchaseHint: "Explore earnings are credited after each full 24-hour period. Parcours, Offres, and VIP earnings are credited at the end of the cycle.",
     multipleHint: "You can purchase multiple products to increase your earnings.",
     purchaseLimit: "Maximum purchases per user: {0}",
     unlimitedPurchases: "Unlimited",
@@ -133,9 +137,9 @@ const INVEST_COPY: Record<Lang, {
     investmentRequirement: "الاستثمار التراكمي المطلوب لهذا المنتج: {0} USDT",
     investmentProgress: "الاستثمارات الشخصية المؤكدة: {0} USDT. المبلغ المتبقي: {1} USDT.",
     vipRequirement: "الحد الأدنى لمستوى الشراء: VIP {0}.",
-    vipRankAward: "بعد الشراء، يمنح هذا المنتج VIP {0} حسب ترتيب Parcours.",
+    vipRankAward: "بعد الشراء، تمنح هذه الخطة VIP {0} حسب ترتيب عروض VIP.",
     exploreRequired: "يجب امتلاك منتج Explore نشط واحد على الأقل.",
-    purchaseHint: "تُضاف أرباح Explore بعد كل فترة كاملة مدتها 24 ساعة. أما أرباح Parcours وOffres فتُضاف عند نهاية الدورة.",
+    purchaseHint: "تُضاف أرباح Explore بعد كل فترة كاملة مدتها 24 ساعة. أما أرباح Parcours وOffres وVIP فتُضاف عند نهاية الدورة.",
     multipleHint: "يمكنك شراء عدة منتجات لزيادة أرباحك.",
     purchaseLimit: "الحد الأقصى للمشتريات لكل مستخدم: {0}",
     unlimitedPurchases: "غير محدود",
@@ -164,9 +168,9 @@ const INVEST_COPY: Record<Lang, {
     investmentRequirement: "购买此产品所需的累计投资：{0} USDT",
     investmentProgress: "已确认的个人投资：{0} USDT。还需：{1} USDT。",
     vipRequirement: "购买所需最低 VIP 等级：VIP {0}。",
-    vipRankAward: "购买后，此产品按 Parcours 顺序授予 VIP {0}。",
+    vipRankAward: "购买后，此计划按 VIP 产品顺序授予 VIP {0}。",
     exploreRequired: "您必须至少拥有一个有效的 Explore 产品。",
-    purchaseHint: "Explore 收益在每个完整的 24 小时后入账；Parcours 和 Offres 收益在周期结束时入账。",
+    purchaseHint: "Explore 收益在每个完整的 24 小时后入账；Parcours、Offres 和 VIP 收益在周期结束时入账。",
     multipleHint: "您可以购买多个产品以增加收益。",
     purchaseLimit: "每位用户最多购买：{0}",
     unlimitedPurchases: "不限",
@@ -310,16 +314,18 @@ export default function ProductsPage() {
     setPurchaseQuantity(1);
     setConfirmProduct(product);
   };
-  const confirmIsParcours = confirmProduct !== null &&
-    normalizeProductType(confirmProduct.productType) === "wellness";
+  const confirmHasVipRules = confirmProduct !== null && isVipProductType(confirmProduct.productType);
+  const confirmRequiresExplore = confirmProduct !== null &&
+    requiresActiveStabilityProduct(confirmProduct.productType) &&
+    confirmProduct.userHasActiveStabilityProduct === false;
   const confirmRequiredInvestment = Math.max(0, Number(confirmProduct?.requiredInvestmentUsdt) || 0);
   const confirmCurrentInvestment = Math.max(0, Number(confirmProduct?.currentInvestmentUsdt) || 0);
   const confirmRemainingInvestment = Math.max(0, confirmRequiredInvestment - confirmCurrentInvestment);
   const confirmRequiredVipLevel = Math.max(0, Number(confirmProduct?.effectiveRequiredVipLevel) || 0);
-  const confirmAccessLocked = confirmIsParcours && (
+  const confirmAccessLocked = confirmHasVipRules && (
     Boolean(confirmProduct?.investmentLocked) ||
     Boolean(confirmProduct?.vipLocked) ||
-    confirmProduct?.userHasActiveStabilityProduct === false
+    confirmRequiresExplore
   );
 
   return (
@@ -367,11 +373,11 @@ export default function ProductsPage() {
                 const isUnavailable = !!product.isUnavailable;
                 const productType = normalizeProductType(product.productType);
                 const stabilityPrerequisiteApplies =
-                  productType !== "stability" && !hasActiveStabilityProduct;
+                  requiresActiveStabilityProduct(productType) && !hasActiveStabilityProduct;
                 const requiredVipLevel = Number(product.requiredVipLevel) || 0;
-                const vipLocked = productType === "wellness" &&
+                const vipLocked = isVipProductType(productType) &&
                   (product.vipLocked ?? Number(product.userVipLevel ?? 0) < Number(product.effectiveRequiredVipLevel ?? requiredVipLevel));
-                const investmentLocked = productType === "wellness" &&
+                const investmentLocked = isVipProductType(productType) &&
                   Boolean(product.investmentLocked);
                 const isHardBlocked = isSoldOut || isUnavailable || stabilityPrerequisiteApplies;
                 const isBlocked = isHardBlocked || vipLocked || investmentLocked;
@@ -441,14 +447,18 @@ export default function ProductsPage() {
                   {copy.unitPrice.replace("{0}", formatMoney(Number(confirmProduct.price))).replace("{1}", accountCurrency)}
                 </p>
                 <p className="diamant-purchase-dialog__hint diamant-purchase-dialog__hint--subtle">{copy.multipleHint}</p>
-                {confirmIsParcours && (
+                {confirmHasVipRules && (
                   <div className="diamant-purchase-dialog__hint" role="note">
-                    <p>{copy.investmentRequirement.replace("{0}", confirmRequiredInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))}</p>
-                    <p className="mt-1">
-                      {copy.investmentProgress
-                        .replace("{0}", confirmCurrentInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))
-                        .replace("{1}", confirmRemainingInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))}
-                    </p>
+                    {confirmRequiredInvestment > 0 && (
+                      <>
+                        <p>{copy.investmentRequirement.replace("{0}", confirmRequiredInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))}</p>
+                        <p className="mt-1">
+                          {copy.investmentProgress
+                            .replace("{0}", confirmCurrentInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))
+                            .replace("{1}", confirmRemainingInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))}
+                        </p>
+                      </>
+                    )}
                     {confirmRequiredVipLevel > 0 && (
                       <p className="mt-1">
                         {copy.vipRequirement.replace("{0}", String(confirmRequiredVipLevel))}
@@ -459,7 +469,7 @@ export default function ProductsPage() {
                         {copy.vipRankAward.replace("{0}", String(confirmProduct.vipAwardedLevel))}
                       </p>
                     )}
-                    {confirmProduct.userHasActiveStabilityProduct === false && (
+                    {confirmRequiresExplore && (
                       <p className="mt-1">{copy.exploreRequired}</p>
                     )}
                   </div>

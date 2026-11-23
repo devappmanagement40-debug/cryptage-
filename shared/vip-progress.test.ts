@@ -14,11 +14,12 @@ function catalogProduct(
   sortOrder: number,
   requiredInvestmentUsdt: string,
   requiredVipLevel = 0,
+  productType = "wellness",
 ) {
   return {
     id,
     name: `Parcours ${id}`,
-    productType: "wellness",
+    productType,
     currency: "USDT",
     isFree: false,
     isActive: true,
@@ -132,6 +133,25 @@ test("Parcours rank order follows sort order and is capped at VIP 7", () => {
   assert.equal(ranks.get(101), 1);
   assert.equal(ranks.get(102), 2);
   assert.equal(ranks.get(108), 7);
+});
+
+test("standalone VIP products award consecutive ranks without an Explore requirement", () => {
+  const catalog = [
+    catalogProduct(201, 10, "0", 0, "vip"),
+    catalogProduct(202, 20, "0", 0, "vip"),
+    catalogProduct(203, 30, "0", 0, "vip"),
+  ];
+  const ranks = getParcoursProductRanks(catalog);
+  const progress = calculateVipProgress(
+    [personalPurchase(1, "25.00", "vip", { productId: 201, vipLevelAwarded: ranks.get(201) })],
+    catalog,
+  );
+
+  assert.deepEqual([...ranks.values()], [1, 2, 3]);
+  assert.equal(progress.level, 1);
+  assert.equal(getEffectiveRequiredVipLevel("vip", 0, 1), 0);
+  assert.equal(getEffectiveRequiredVipLevel("vip", 0, 2), 1);
+  assert.equal(getEffectiveRequiredVipLevel("vip", 0, 3), 2);
 });
 
 test("first Parcours purchase has no prior VIP requirement; later products require the preceding rank", () => {

@@ -54,6 +54,7 @@ test("FAQ excludes inactive, free, non-USDT, and non-Parcours products", () => {
     parcours({ id: 3, isFree: true }),
     parcours({ id: 4, currency: "XOF" }),
     parcours({ id: 5, productType: "stability" }),
+    parcours({ id: 6, productType: "vip" }),
   ]);
 
   assert.deepEqual(rows, []);

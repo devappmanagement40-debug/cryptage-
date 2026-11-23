@@ -11,54 +11,54 @@ export interface VipLevelConfig {
   minInvestment: number | null;
 }
 
-/** Les rangs sont attribués par les produits Parcours, dans l’ordre du catalogue. */
+/** Les rangs sont attribués par les offres VIP et Parcours dans l’ordre du catalogue. */
 export const DEFAULT_VIP_CONFIGS: VipLevelConfig[] = [
   {
     level: 0, label: "VIP 0",
-    description: "Aucun achat Parcours n’a encore attribué de rang VIP.",
-    advantages: "Les produits Explore restent disponibles selon leurs conditions.",
+    description: "Aucun achat d’offre VIP ou de produit Parcours n’a encore attribué de rang.",
+    advantages: "Les offres restent accessibles selon leurs conditions.",
     minInvestment: null,
   },
   {
     level: 1, label: "VIP 1",
-    description: "Rang attribué après l’achat du premier produit Parcours.",
-    advantages: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+    description: "Rang attribué après l’achat de la première offre de la séquence VIP.",
+    advantages: "Accès aux offres selon les conditions de chaque fiche.",
     minInvestment: null,
   },
   {
     level: 2, label: "VIP 2",
-    description: "Rang attribué par le deuxième produit Parcours dans l’ordre du catalogue.",
-    advantages: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+    description: "Rang attribué par la deuxième offre de la séquence VIP.",
+    advantages: "Accès aux offres selon les conditions de chaque fiche.",
     minInvestment: null,
   },
   {
     level: 3, label: "VIP 3",
-    description: "Rang attribué par le troisième produit Parcours dans l’ordre du catalogue.",
-    advantages: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+    description: "Rang attribué par la troisième offre de la séquence VIP.",
+    advantages: "Accès aux offres selon les conditions de chaque fiche.",
     minInvestment: null,
   },
   {
     level: 4, label: "VIP 4",
-    description: "Rang attribué par le quatrième produit Parcours dans l’ordre du catalogue.",
-    advantages: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+    description: "Rang attribué par la quatrième offre de la séquence VIP.",
+    advantages: "Accès aux offres selon les conditions de chaque fiche.",
     minInvestment: null,
   },
   {
     level: 5, label: "VIP 5",
-    description: "Rang attribué par le cinquième produit Parcours dans l’ordre du catalogue.",
-    advantages: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+    description: "Rang attribué par la cinquième offre de la séquence VIP.",
+    advantages: "Accès aux offres selon les conditions de chaque fiche.",
     minInvestment: null,
   },
   {
     level: 6, label: "VIP 6",
-    description: "Rang attribué par le sixième produit Parcours dans l’ordre du catalogue.",
-    advantages: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+    description: "Rang attribué par la sixième offre de la séquence VIP.",
+    advantages: "Accès aux offres selon les conditions de chaque fiche.",
     minInvestment: null,
   },
   {
     level: 7, label: "VIP 7",
-    description: "Rang maximal attribué par la progression des produits Parcours.",
-    advantages: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+    description: "Rang maximal attribué par la progression des offres VIP.",
+    advantages: "Accès aux offres selon les conditions de chaque fiche.",
     minInvestment: null,
   },
 ];

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   canPurchaseProductType,
+  isVipProductType,
   normalizeProductType,
   ownsActiveStabilityProduct,
 } from "./product-categories";
@@ -13,20 +14,25 @@ describe("product category normalization", () => {
     assert.equal(normalizeProductType("unexpected"), "stability");
   });
 
-  it("keeps Wellness and Activity in their own categories", () => {
+  it("keeps Wellness, Activity, and VIP in their own categories", () => {
     assert.equal(normalizeProductType("wellness"), "wellness");
     assert.equal(normalizeProductType("activity"), "activity");
+    assert.equal(normalizeProductType("vip"), "vip");
+    assert.equal(isVipProductType("wellness"), true);
+    assert.equal(isVipProductType("vip"), true);
+    assert.equal(isVipProductType("activity"), false);
   });
 });
 
 describe("Stability purchase prerequisite", () => {
-  it("allows Wellness and Activity only with an active Stability product", () => {
+  it("requires active Stability for Wellness and Activity, but not VIP", () => {
     const hasActiveStabilityProduct = ownsActiveStabilityProduct([
       { isActive: true, daysRemaining: 12, productType: "stability" },
     ]);
 
     assert.equal(canPurchaseProductType("wellness", hasActiveStabilityProduct), true);
     assert.equal(canPurchaseProductType("activity", hasActiveStabilityProduct), true);
+    assert.equal(canPurchaseProductType("vip", false), true);
   });
 
   it("does not count completed, revoked, or non-Stability products", () => {
@@ -40,6 +46,7 @@ describe("Stability purchase prerequisite", () => {
     assert.equal(ownsActiveStabilityProduct(holdings), false);
     assert.equal(canPurchaseProductType("wellness", false), false);
     assert.equal(canPurchaseProductType("activity", false), false);
+    assert.equal(canPurchaseProductType("vip", false), true);
     assert.equal(canPurchaseProductType("stability", false), true);
   });
 

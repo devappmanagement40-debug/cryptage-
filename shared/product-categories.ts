@@ -5,8 +5,18 @@ import type { ProductType } from "./schema";
  * Treat those records as Stability without changing historical snapshots.
  */
 export function normalizeProductType(value: unknown): ProductType {
-  if (value === "wellness" || value === "activity") return value;
+  if (value === "wellness" || value === "activity" || value === "vip") return value;
   return "stability";
+}
+
+export function isVipProductType(value: unknown): boolean {
+  const productType = normalizeProductType(value);
+  return productType === "wellness" || productType === "vip";
+}
+
+export function requiresActiveStabilityProduct(value: unknown): boolean {
+  const productType = normalizeProductType(value);
+  return productType === "wellness" || productType === "activity";
 }
 
 export function ownsActiveStabilityProduct(
@@ -24,5 +34,5 @@ export function canPurchaseProductType(
   productType: unknown,
   hasActiveStabilityProduct: boolean,
 ): boolean {
-  return normalizeProductType(productType) === "stability" || hasActiveStabilityProduct;
+  return !requiresActiveStabilityProduct(productType) || hasActiveStabilityProduct;
 }

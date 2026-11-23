@@ -18,7 +18,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { rebrandText } from "@/lib/content";
 import { Edit, Image as ImageIcon, Loader2, Plus, Trash2, ShoppingBag } from "lucide-react";
 import type { Product } from "@shared/schema";
-import { normalizeProductType } from "@shared/product-categories";
+import { isVipProductType, normalizeProductType } from "@shared/product-categories";
 import { DEFAULT_EXPLORE_CYCLE_DAYS } from "@shared/product-settings";
 import { MAX_VIP_LEVEL } from "@shared/vip-progress";
 import ImageUploader from "@/components/admin/image-uploader";
@@ -26,7 +26,7 @@ import { getProductImageUrl } from "@/lib/product-visuals";
 
 const productSchema = z.object({
   name: z.string().min(2, "Nom requis"),
-  productType: z.enum(["stability", "wellness", "activity"]),
+  productType: z.enum(["stability", "wellness", "activity", "vip"]),
   price: z.string().min(1, "Prix requis"),
   dailyEarnings: z.string().min(1, "Gains journaliers requis"),
   cycleDays: z.string().min(1, "Durée requise"),
@@ -38,7 +38,7 @@ const productSchema = z.object({
 }).superRefine((data, context) => {
   const requiredVipLevel = Number.parseInt(data.requiredVipLevel, 10);
   if (
-    data.productType === "wellness" &&
+    isVipProductType(data.productType) &&
     (!Number.isInteger(requiredVipLevel) || requiredVipLevel < 0 || requiredVipLevel > MAX_VIP_LEVEL)
   ) {
     context.addIssue({
@@ -62,6 +62,7 @@ const PRODUCT_TYPE_LABELS: Record<ProductForm["productType"], string> = {
   stability: "Explore",
   wellness: "Parcours",
   activity: "Offres",
+  vip: "VIP",
 };
 
 // ─── ImageUploadField ────────────────────────────────────────────────────────
@@ -163,7 +164,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParc
             </FormItem>
           )} />
         </div>
-        {form.watch("productType") === "wellness" && (
+        {isVipProductType(form.watch("productType")) && (
           <>
             <FormField control={form.control} name="requiredInvestmentUsdt" render={({ field }) => (
               <FormItem>
@@ -180,7 +181,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParc
             )} />
             {isFirstParcoursProduct ? (
               <p className="text-[10px] text-muted-foreground">
-                Le premier produit Parcours ne demande pas de rang VIP préalable et attribue VIP 1 après l’achat. Son montant d’investissement reste configurable ci-dessus.
+                La première offre de la séquence VIP n’exige aucun rang préalable et attribue VIP 1 après l’achat.
               </p>
             ) : (
               <FormField control={form.control} name="requiredVipLevel" render={({ field }) => (
@@ -286,15 +287,15 @@ export default function AdminProducts() {
       product.market === "international" &&
       product.currency?.toUpperCase() === "USDT",
   );
-  const activeParcoursProducts = visibleProducts
+  const activeVipProducts = visibleProducts
     .filter((product) =>
       product.isActive &&
       !product.isFree &&
       product.currency.toUpperCase() === "USDT" &&
-      normalizeProductType(product.productType) === "wellness",
+      isVipProductType(product.productType),
     )
     .sort((left, right) => left.sortOrder - right.sortOrder || left.id - right.id);
-  const isFirstParcoursForCreate = activeParcoursProducts.length === 0;
+  const isFirstParcoursForCreate = activeVipProducts.length === 0;
   const { data: legacyPositionSummary } = useQuery<{ activeCount: number }>({
     queryKey: ["/api/admin/currency-migration/summary"],
   });
@@ -429,7 +430,7 @@ export default function AdminProducts() {
       dailyEarnings: product.currency === "USDT" ? product.dailyEarnings.toString() : "",
       cycleDays: product.cycleDays.toString(),
       imageUrl: product.imageUrl || "",
-      requiredVipLevel: activeParcoursProducts[0]?.id === product.id ? "0" : String(product.requiredVipLevel ?? 0),
+      requiredVipLevel: activeVipProducts[0]?.id === product.id ? "0" : String(product.requiredVipLevel ?? 0),
       requiredInvestmentUsdt: String(product.requiredInvestmentUsdt ?? "0.00"),
       maxOwned: String(product.maxOwned ?? 0),
       stockPercentage: product.stockPercentage ?? 0,
@@ -519,7 +520,7 @@ export default function AdminProducts() {
                        <p className="text-sm font-medium text-amber-700">Anciennes valeurs non converties — reconfigurer en USDT</p>
                      )}
                     <div className="flex gap-2 mt-0.5 flex-wrap">
-                      {normalizeProductType(product.productType) === "wellness" && (
+                      {isVipProductType(product.productType) && (
                         <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">
                           VIP minimum : {Number(product.requiredVipLevel) || 0}
                         </span>
@@ -623,7 +624,7 @@ export default function AdminProducts() {
               isPending={updateMutation.isPending}
               submitLabel="Enregistrer"
               currency="USDT"
-              isFirstParcoursProduct={activeParcoursProducts[0]?.id === selectedProduct?.id}
+              isFirstParcoursProduct={activeVipProducts[0]?.id === selectedProduct?.id}
               onSubmit={(d) => { if (selectedProduct) updateMutation.mutate({ id: selectedProduct.id, data: d }); }}
             />
           </Form>

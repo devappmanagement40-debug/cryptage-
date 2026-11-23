@@ -1,4 +1,4 @@
-import { normalizeProductType } from "./product-categories";
+import { isVipProductType } from "./product-categories";
 
 export const MAX_VIP_LEVEL = 7;
 
@@ -104,7 +104,7 @@ export function getParcoursProductRanks(
       product.isActive !== false &&
       !product.isFree &&
       product.currency.toUpperCase() === "USDT" &&
-      normalizeProductType(product.productType) === "wellness",
+      isVipProductType(product.productType),
     )
     .slice()
     .sort((left, right) =>
@@ -146,7 +146,7 @@ export function calculateVipProgress(
     if (!Number.isSafeInteger(totalCents)) {
       throw new Error("Le cumul des investissements dépasse la limite autorisée.");
     }
-    if (normalizeProductType(purchase.productType) !== "wellness") continue;
+    if (!isVipProductType(purchase.productType)) continue;
     const rank = purchase.vipLevelAwarded ??
       (purchase.productId === null ? 0 : ranks.get(purchase.productId) ?? 0);
     level = Math.max(level, rank);
@@ -201,7 +201,7 @@ export function getEffectiveRequiredVipLevel(
 ): number | null {
   const requiredLevel = parseVipLevel(configuredLevel);
   if (requiredLevel === null) return null;
-  if (normalizeProductType(productType) !== "wellness") return requiredLevel;
+  if (!isVipProductType(productType)) return requiredLevel;
   // The first Parcours purchase awards VIP1; it must not require VIP1 first.
   if (productRank === 1) return 0;
   const sequenceRequirement = productRank && productRank > 1

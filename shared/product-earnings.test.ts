@@ -112,4 +112,16 @@ test("Parcours and Offres keep cycle-end payouts", () => {
   assert.equal(inProgress.pendingEarnings, 4);
   assert.equal(completed.payout, 6);
   assert.equal(completed.pendingEarnings, 6);
+
+  const vip = calculateProductEarningsSettlement({
+    productType: "vip",
+    dailyEarnings: 0.2,
+    cyclesToAccrue: 30,
+    previousTotal: 0,
+    previousPending: 0,
+    cycleCompleted: false,
+    collectAtEnd: false,
+  });
+  assert.equal(vip.payout, 0);
+  assert.equal(vip.pendingEarnings, 6);
 });

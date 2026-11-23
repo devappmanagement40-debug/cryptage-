@@ -25,7 +25,7 @@ import {
   DEFAULT_AXIOM_PRESENTATION_CONTENT,
   parseAxiomPresentationContent,
 } from "@shared/axiom-presentation-content";
-import { normalizeProductType, ownsActiveStabilityProduct } from "@shared/product-categories";
+import { isVipProductType, normalizeProductType, ownsActiveStabilityProduct } from "@shared/product-categories";
 import { normalizeProductCardColor } from "@shared/product-card-color";
 import {
   calculateVipProgress,
@@ -987,12 +987,12 @@ export async function registerRoutes(
           userVipLevel: vipLevel,
           currentInvestmentUsdt: vipProgress.totalInvestmentUsdt,
           investmentLocked:
-            normalizeProductType(p.productType) === "wellness" &&
+            isVipProductType(p.productType) &&
             (requiredInvestmentCents === null || currentInvestmentCents < requiredInvestmentCents),
           vipAwardedLevel: parcoursRank,
           effectiveRequiredVipLevel,
           vipLocked:
-            normalizeProductType(p.productType) === "wellness" &&
+            isVipProductType(p.productType) &&
             !isVipLevelUnlocked(vipLevel, effectiveRequiredVipLevel),
         };
       });

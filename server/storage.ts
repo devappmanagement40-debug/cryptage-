@@ -25,6 +25,7 @@ import { generateReferralCode } from "./referral-codes";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 import {
   canPurchaseProductType,
+  isVipProductType,
   normalizeProductType,
   ownsActiveStabilityProduct,
 } from "@shared/product-categories";
@@ -855,17 +856,18 @@ export class DatabaseStorage implements IStorage {
         }
       }
 
-      if (normalizeProductType(product.productType) === "wellness") {
+      if (isVipProductType(product.productType)) {
+        const vipProductLabel = normalizeProductType(product.productType) === "vip" ? "VIP" : "Parcours";
         const vipProgress = calculateVipProgress(purchaseHistory, parcoursCatalog);
         const requiredInvestmentCents = parseUsdtAmountCents(product.requiredInvestmentUsdt);
         if (requiredInvestmentCents === null) {
-          throw new Error("Le montant d’investissement requis pour ce produit Parcours n’est pas correctement configuré.");
+          throw new Error(`Le montant d’investissement requis pour ce produit ${vipProductLabel} n’est pas correctement configuré.`);
         }
         const investedCents = Math.round(vipProgress.totalInvestmentUsdt * 100);
         if (investedCents < requiredInvestmentCents) {
           const remaining = ((requiredInvestmentCents - investedCents) / 100).toFixed(2);
           throw new Error(
-            `Vous devez avoir investi au total ${((requiredInvestmentCents) / 100).toFixed(2)} USDT dans vos achats personnels payants avant d’acheter ce produit Parcours. Il vous manque ${remaining} USDT.`,
+            `Vous devez avoir investi au total ${((requiredInvestmentCents) / 100).toFixed(2)} USDT dans vos achats personnels payants avant d’acheter ce produit ${vipProductLabel}. Il vous manque ${remaining} USDT.`,
           );
         }
         const productRank = getParcoursProductRank(product, parcoursCatalog);
@@ -877,7 +879,7 @@ export class DatabaseStorage implements IStorage {
         const currentVipLevel = vipProgress.level;
         if (!isVipLevelUnlocked(currentVipLevel, requiredVipLevel)) {
           throw new Error(
-            `Vous devez atteindre le niveau VIP ${requiredVipLevel} pour acheter ce produit Parcours.`,
+            `Vous devez atteindre le niveau VIP ${requiredVipLevel} pour acheter ce produit ${vipProductLabel}.`,
           );
         }
       }
@@ -1013,7 +1015,7 @@ export class DatabaseStorage implements IStorage {
       }
 
       const purchaseDate = new Date();
-      const awardedVipLevel = normalizeProductType(product.productType) === "wellness"
+      const awardedVipLevel = isVipProductType(product.productType)
         ? getParcoursProductRank(product, parcoursCatalog)
         : null;
       const purchases = await tx.insert(userProducts)
@@ -1061,18 +1063,19 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
-    if (isPaidUserPurchase && normalizeProductType(product.productType) === "wellness") {
+    if (isPaidUserPurchase && isVipProductType(product.productType)) {
+      const vipProductLabel = normalizeProductType(product.productType) === "vip" ? "VIP" : "Parcours";
       purchaseHistory ??= await this.getAllUserProducts(userId);
       const catalog = await this.getProducts();
       const vipProgress = calculateVipProgress(purchaseHistory, catalog);
       const requiredInvestmentCents = parseUsdtAmountCents(product.requiredInvestmentUsdt);
       if (requiredInvestmentCents === null) {
-        throw new Error("Le montant d’investissement requis pour ce produit Parcours n’est pas correctement configuré.");
+        throw new Error(`Le montant d’investissement requis pour ce produit ${vipProductLabel} n’est pas correctement configuré.`);
       }
       const investedCents = Math.round(vipProgress.totalInvestmentUsdt * 100);
       if (investedCents < requiredInvestmentCents) {
         throw new Error(
-          `Vous devez avoir investi au total ${(requiredInvestmentCents / 100).toFixed(2)} USDT avant d’acheter ce produit Parcours.`,
+          `Vous devez avoir investi au total ${(requiredInvestmentCents / 100).toFixed(2)} USDT avant d’acheter ce produit ${vipProductLabel}.`,
         );
       }
       const productRank = getParcoursProductRank(product, catalog);
@@ -1083,7 +1086,7 @@ export class DatabaseStorage implements IStorage {
         productRank,
       );
       if (!isVipLevelUnlocked(currentVipLevel, requiredVipLevel)) {
-        throw new Error(`Vous devez atteindre le niveau VIP ${requiredVipLevel} pour acheter ce produit Parcours.`);
+        throw new Error(`Vous devez atteindre le niveau VIP ${requiredVipLevel} pour acheter ce produit ${vipProductLabel}.`);
       }
     }
 
@@ -1126,7 +1129,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     // The full cycle runs before any product gains are credited.
-    const productCatalog = isPaidUserPurchase && normalizeProductType(product.productType) === "wellness"
+    const productCatalog = isPaidUserPurchase && isVipProductType(product.productType)
       ? await this.getProducts()
       : [];
     const [userProduct] = await db.insert(userProducts).values({
@@ -1140,7 +1143,7 @@ export class DatabaseStorage implements IStorage {
       pendingEarnings: "0",
       earningsPaidAt: null,
       isActive: product.cycleDays > 0,
-      vipLevelAwarded: isPaidUserPurchase && normalizeProductType(product.productType) === "wellness"
+      vipLevelAwarded: isPaidUserPurchase && isVipProductType(product.productType)
         ? getParcoursProductRank(product, productCatalog)
         : null,
     }).returning();

@@ -99,7 +99,7 @@ export type ProductSeries = typeof productSeries.$inferSelect;
 export type InsertProductSeries = typeof productSeries.$inferInsert;
 
 // Products table
-export const PRODUCT_TYPES = ["stability", "wellness", "activity"] as const;
+export const PRODUCT_TYPES = ["stability", "wellness", "activity", "vip"] as const;
 export type ProductType = typeof PRODUCT_TYPES[number];
 export const PRODUCT_MARKETS = ["legacy", "international"] as const;
 export type ProductMarket = typeof PRODUCT_MARKETS[number];

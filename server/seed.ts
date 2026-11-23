@@ -518,22 +518,22 @@ export async function seed() {
     { key: "westpayApiKey_CM", value: "" },
     { key: "westpayApiKey_ML", value: "" }, // gardé pour WestPay même si Mali retiré du login
     // VIP descriptions & advantages (insert only — never force-update custom copy)
-    { key: "vip0Description", value: "Aucun achat Parcours n’a encore attribué de rang VIP." },
-    { key: "vip0Advantages", value: "Les produits Explore restent disponibles selon leurs conditions." },
-    { key: "vip1Description", value: "Rang attribué après l’achat du premier produit Parcours." },
-    { key: "vip1Advantages", value: "Accès aux produits Parcours selon les conditions de chaque fiche." },
-    { key: "vip2Description", value: "Rang attribué par le deuxième produit Parcours dans l’ordre du catalogue." },
-    { key: "vip2Advantages", value: "Accès aux produits Parcours selon les conditions de chaque fiche." },
-    { key: "vip3Description", value: "Rang attribué par le troisième produit Parcours dans l’ordre du catalogue." },
-    { key: "vip3Advantages", value: "Accès aux produits Parcours selon les conditions de chaque fiche." },
-    { key: "vip4Description", value: "Rang attribué par le quatrième produit Parcours dans l’ordre du catalogue." },
-    { key: "vip4Advantages", value: "Accès aux produits Parcours selon les conditions de chaque fiche." },
-    { key: "vip5Description", value: "Rang attribué par le cinquième produit Parcours dans l’ordre du catalogue." },
-    { key: "vip5Advantages", value: "Accès aux produits Parcours selon les conditions de chaque fiche." },
-    { key: "vip6Description", value: "Rang attribué par le sixième produit Parcours dans l’ordre du catalogue." },
-    { key: "vip6Advantages", value: "Accès aux produits Parcours selon les conditions de chaque fiche." },
-    { key: "vip7Description", value: "Rang maximal attribué par la progression des produits Parcours." },
-    { key: "vip7Advantages", value: "Accès aux produits Parcours selon les conditions de chaque fiche." },
+    { key: "vip0Description", value: "Aucun achat d’offre VIP ou de produit Parcours n’a encore attribué de rang." },
+    { key: "vip0Advantages", value: "Les offres restent accessibles selon leurs conditions." },
+    { key: "vip1Description", value: "Rang attribué après l’achat de la première offre de la séquence VIP." },
+    { key: "vip1Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
+    { key: "vip2Description", value: "Rang attribué par la deuxième offre de la séquence VIP." },
+    { key: "vip2Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
+    { key: "vip3Description", value: "Rang attribué par la troisième offre de la séquence VIP." },
+    { key: "vip3Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
+    { key: "vip4Description", value: "Rang attribué par la quatrième offre de la séquence VIP." },
+    { key: "vip4Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
+    { key: "vip5Description", value: "Rang attribué par la cinquième offre de la séquence VIP." },
+    { key: "vip5Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
+    { key: "vip6Description", value: "Rang attribué par la sixième offre de la séquence VIP." },
+    { key: "vip6Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
+    { key: "vip7Description", value: "Rang maximal attribué par la progression des offres VIP." },
+    { key: "vip7Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
     // VIP labels (insert only)
     { key: "vip0Label", value: "VIP 0" }, { key: "vip1Label", value: "VIP 1" },
     { key: "vip2Label", value: "VIP 2" }, { key: "vip3Label", value: "VIP 3" },
@@ -860,6 +860,110 @@ export async function seed() {
       newValue: "Chaque produit affiche son montant minimum d’investissement personnel cumulé, le niveau VIP minimum d’accès et le rang qu’il attribue après achat. Le premier produit attribue VIP 1 sans exiger de VIP préalable; les suivants exigent automatiquement le rang précédent. Il faut aussi posséder un produit Explore actif.",
     },
   ];
+
+  const vipAndFaqDefaultMigrations = [
+    {
+      key: "vip0Description",
+      oldValue: "Aucun achat Parcours n’a encore attribué de rang VIP.",
+      newValue: "Aucun achat d’offre VIP ou de produit Parcours n’a encore attribué de rang.",
+    },
+    {
+      key: "vip0Advantages",
+      oldValue: "Les produits Explore restent disponibles selon leurs conditions.",
+      newValue: "Les offres restent accessibles selon leurs conditions.",
+    },
+    {
+      key: "vip1Description",
+      oldValue: "Rang attribué après l’achat du premier produit Parcours.",
+      newValue: "Rang attribué après l’achat de la première offre de la séquence VIP.",
+    },
+    {
+      key: "vip1Advantages",
+      oldValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+      newValue: "Accès aux offres selon les conditions de chaque fiche.",
+    },
+    {
+      key: "vip2Description",
+      oldValue: "Rang attribué par le deuxième produit Parcours dans l’ordre du catalogue.",
+      newValue: "Rang attribué par la deuxième offre de la séquence VIP.",
+    },
+    {
+      key: "vip2Advantages",
+      oldValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+      newValue: "Accès aux offres selon les conditions de chaque fiche.",
+    },
+    {
+      key: "vip3Description",
+      oldValue: "Rang attribué par le troisième produit Parcours dans l’ordre du catalogue.",
+      newValue: "Rang attribué par la troisième offre de la séquence VIP.",
+    },
+    {
+      key: "vip3Advantages",
+      oldValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+      newValue: "Accès aux offres selon les conditions de chaque fiche.",
+    },
+    {
+      key: "vip4Description",
+      oldValue: "Rang attribué par le quatrième produit Parcours dans l’ordre du catalogue.",
+      newValue: "Rang attribué par la quatrième offre de la séquence VIP.",
+    },
+    {
+      key: "vip4Advantages",
+      oldValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+      newValue: "Accès aux offres selon les conditions de chaque fiche.",
+    },
+    {
+      key: "vip5Description",
+      oldValue: "Rang attribué par le cinquième produit Parcours dans l’ordre du catalogue.",
+      newValue: "Rang attribué par la cinquième offre de la séquence VIP.",
+    },
+    {
+      key: "vip5Advantages",
+      oldValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+      newValue: "Accès aux offres selon les conditions de chaque fiche.",
+    },
+    {
+      key: "vip6Description",
+      oldValue: "Rang attribué par le sixième produit Parcours dans l’ordre du catalogue.",
+      newValue: "Rang attribué par la sixième offre de la séquence VIP.",
+    },
+    {
+      key: "vip6Advantages",
+      oldValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+      newValue: "Accès aux offres selon les conditions de chaque fiche.",
+    },
+    {
+      key: "vip7Description",
+      oldValue: "Rang maximal attribué par la progression des produits Parcours.",
+      newValue: "Rang maximal attribué par la progression des offres VIP.",
+    },
+    {
+      key: "vip7Advantages",
+      oldValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
+      newValue: "Accès aux offres selon les conditions de chaque fiche.",
+    },
+    {
+      key: "content_rulespage_s1b2",
+      oldValue: "Les gains sont crédités automatiquement selon la catégorie : Explore après chaque période complète de 24 heures; Parcours et Offres à la fin du cycle. Aucune collecte manuelle n’est nécessaire.",
+      newValue: "Les gains sont crédités automatiquement selon la catégorie : Explore après chaque période complète de 24 heures; Parcours, Offres et VIP à la fin du cycle. Aucune collecte manuelle n’est nécessaire.",
+    },
+    {
+      key: "content_rulespage_productRangeTitle",
+      oldValue: "FAQ — Gamme des produits Explore, Parcours et Offres",
+      newValue: "FAQ — Gamme des produits Explore, Parcours, Offres et VIP",
+    },
+    {
+      key: "content_rulespage_vipProgressAnswer",
+      oldValue: "Les rangs VIP sont attribués uniquement lors de l’achat d’un produit Parcours, selon l’ordre du catalogue : le premier attribue VIP 1, puis chaque produit suivant attribue le rang correspondant à sa position. Explore et Offres augmentent le total d’investissement personnel requis, mais ne donnent pas de rang VIP. Les achats personnels payants sont comptés dès leur confirmation; les produits gratuits, attribués par l’administration et les achats de filleuls sont exclus.",
+      newValue: "Les rangs VIP sont attribués par les offres VIP et les produits Parcours selon l’ordre de la séquence : la première offre attribue VIP 1, puis chaque suivante attribue le rang correspondant. Les offres VIP n’exigent pas de produit Explore actif; les produits Parcours conservent leurs conditions. Explore et Offres ne donnent pas de rang VIP. Les achats personnels payants USDT sont comptés dès leur confirmation; les produits gratuits, attribués par l’administration et les achats de filleuls sont exclus.",
+    },
+    {
+      key: "content_rulespage_earningsAnswer",
+      oldValue: "Explore crédite les gains après chaque période complète de 24 heures. Parcours et Offres créditent leurs gains à la fin du cycle. Les crédits sont automatiques : aucune collecte manuelle n’est nécessaire.",
+      newValue: "Explore crédite les gains après chaque période complète de 24 heures. Parcours, Offres et VIP créditent leurs gains à la fin du cycle. Les crédits sont automatiques : aucune collecte manuelle n’est nécessaire.",
+    },
+  ];
+  knownDefaultSettingUpdates.push(...vipAndFaqDefaultMigrations);
 
   for (const update of knownDefaultSettingUpdates) {
     const existing = existingSettings.find((setting) => setting.key === update.key);
