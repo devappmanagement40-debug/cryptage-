@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import {
-  ClipboardCheck,
   House,
+  ShoppingBag,
   Star,
   UserRound,
   UsersRound,
@@ -46,15 +46,15 @@ const AXIOM_HOME_NAV_ITEMS: {
     label: { fr: "Maison", en: "Home", ar: "الرئيسية", zh: "首页" },
   },
   {
-    path: "/tasks",
-    activePaths: ["/tasks"],
-    testId: "tasks",
-    Icon: ClipboardCheck,
-    label: { fr: "Bien", en: "Task", ar: "المهام", zh: "任务" },
+    path: "/orders",
+    activePaths: ["/orders", "/my-products"],
+    testId: "products",
+    Icon: ShoppingBag,
+    label: { fr: "Bien", en: "My products", ar: "منتجاتي", zh: "我的产品" },
   },
   {
     path: "/invest",
-    activePaths: ["/invest", "/orders", "/my-products"],
+    activePaths: ["/invest"],
     testId: "vip",
     Icon: Star,
     label: { fr: "VIP", en: "VIP", ar: "VIP", zh: "VIP" },

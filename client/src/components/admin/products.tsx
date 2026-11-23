@@ -19,7 +19,6 @@ import { rebrandText } from "@/lib/content";
 import { Edit, Image as ImageIcon, Loader2, Plus, Trash2, ShoppingBag } from "lucide-react";
 import type { Product } from "@shared/schema";
 import { normalizeProductType } from "@shared/product-categories";
-import { DEFAULT_PRODUCT_CARD_COLOR, isValidProductCardColor } from "@shared/product-card-color";
 import { DEFAULT_EXPLORE_CYCLE_DAYS } from "@shared/product-settings";
 import { MAX_VIP_LEVEL } from "@shared/vip-progress";
 import ImageUploader from "@/components/admin/image-uploader";
@@ -32,10 +31,6 @@ const productSchema = z.object({
   dailyEarnings: z.string().min(1, "Gains journaliers requis"),
   cycleDays: z.string().min(1, "Durée requise"),
   imageUrl: z.string().optional(),
-  cardColor: z.string().optional().refine(
-    (value) => value === undefined || value === "" || isValidProductCardColor(value),
-    "Choisis une couleur valide",
-  ),
   requiredVipLevel: z.string(),
   requiredInvestmentUsdt: z.string(),
   maxOwned: z.string().optional(),
@@ -92,48 +87,6 @@ function ImageUploadField({ form }: { form: any }) {
   );
 }
 
-function ProductCardColorField({ form }: { form: any }) {
-  const currentValue: string = form.watch("cardColor") || "";
-  return (
-    <FormField
-      control={form.control}
-      name="cardColor"
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>Couleur de la carte</FormLabel>
-          <div className="flex flex-wrap items-center gap-3">
-            <FormControl>
-              <input
-                type="color"
-                value={currentValue || DEFAULT_PRODUCT_CARD_COLOR}
-                onChange={(event) => field.onChange(event.target.value)}
-                className="h-11 w-14 cursor-pointer rounded-md border border-input bg-background p-1"
-                aria-label="Choisir la couleur de la carte produit"
-              />
-            </FormControl>
-            <span className="text-sm text-muted-foreground">
-              {currentValue ? currentValue.toUpperCase() : "Couleur d’origine"}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!currentValue}
-              onClick={() => field.onChange("")}
-            >
-              Utiliser la couleur d’origine
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            La couleur personnalisée teinte la carte sans changer sa mise en page.
-          </p>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
 // ─── ProductFormFields ───────────────────────────────────────────────────────
 interface ProductFormFieldsProps {
   form: any;
@@ -152,35 +105,6 @@ function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParc
         <FormItem>
           <FormLabel>Nom du produit</FormLabel>
           <FormControl><Input {...field} placeholder="Ex: VIP 3" /></FormControl>
-          <FormMessage />
-        </FormItem>
-      )} />
-
-      <FormField control={form.control} name="productType" render={({ field }) => (
-        <FormItem>
-          <FormLabel>Type / section du produit</FormLabel>
-          <Select
-            onValueChange={(value) => {
-              field.onChange(value);
-              const currentRequiredLevel = Number.parseInt(form.getValues("requiredVipLevel"), 10);
-              if (
-                value === "wellness" &&
-                (!Number.isInteger(currentRequiredLevel) || currentRequiredLevel < (isFirstParcoursProduct ? 0 : 1))
-              ) {
-                form.setValue("requiredVipLevel", isFirstParcoursProduct ? "0" : "1", { shouldDirty: true, shouldValidate: true });
-              }
-            }}
-            value={field.value}
-          >
-            <FormControl>
-              <SelectTrigger><SelectValue placeholder="Choisir une section" /></SelectTrigger>
-            </FormControl>
-            <SelectContent>
-              {Object.entries(PRODUCT_TYPE_LABELS).map(([value, label]) => (
-                <SelectItem key={value} value={value}>{label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
           <FormMessage />
         </FormItem>
       )} />
@@ -338,7 +262,6 @@ function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParc
 
       {/* Image */}
       <ImageUploadField form={form} />
-      <ProductCardColorField form={form} />
 
       <Button type="submit" className="w-full" disabled={isPending} data-testid="button-save-product">
         {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : submitLabel}
@@ -378,7 +301,7 @@ export default function AdminProducts() {
 
   const defaultValues: ProductForm = {
     name: "", productType: "stability", price: "", dailyEarnings: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
-    imageUrl: "", cardColor: "", requiredVipLevel: "0", requiredInvestmentUsdt: "0.00", maxOwned: "0", stockPercentage: 0,
+    imageUrl: "", requiredVipLevel: "0", requiredInvestmentUsdt: "0.00", maxOwned: "0", stockPercentage: 0,
   };
 
   const editForm = useForm<ProductForm>({ resolver: zodResolver(productSchema), defaultValues });
@@ -408,7 +331,6 @@ export default function AdminProducts() {
     mutationFn: async ({ id, data }: { id: number; data: ProductForm }) => {
       const payload = {
         name: data.name,
-        productType: data.productType,
         market: "international",
         currency: "USDT",
         price: parseFloat(data.price),
@@ -416,7 +338,6 @@ export default function AdminProducts() {
         cycleDays: parseInt(data.cycleDays),
         totalReturn: parseFloat((parseFloat(data.dailyEarnings) * parseInt(data.cycleDays)).toFixed(2)),
         imageUrl: data.imageUrl || null,
-        cardColor: data.cardColor || null,
         requiredVipLevel: Number.parseInt(data.requiredVipLevel, 10),
         requiredInvestmentUsdt: data.requiredInvestmentUsdt,
         maxOwned: parseInt(data.maxOwned || "0") || 0,
@@ -508,7 +429,6 @@ export default function AdminProducts() {
       dailyEarnings: product.currency === "USDT" ? product.dailyEarnings.toString() : "",
       cycleDays: product.cycleDays.toString(),
       imageUrl: product.imageUrl || "",
-      cardColor: product.cardColor || "",
       requiredVipLevel: activeParcoursProducts[0]?.id === product.id ? "0" : String(product.requiredVipLevel ?? 0),
       requiredInvestmentUsdt: String(product.requiredInvestmentUsdt ?? "0.00"),
       maxOwned: String(product.maxOwned ?? 0),
@@ -583,12 +503,6 @@ export default function AdminProducts() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-medium text-foreground">{rebrandText(product.name)}</p>
                       <Badge variant="outline" className="text-xs">{PRODUCT_TYPE_LABELS[normalizeProductType(product.productType)]}</Badge>
-                      <span
-                        className="h-3.5 w-3.5 rounded-full border border-black/15"
-                        style={{ backgroundColor: product.cardColor || DEFAULT_PRODUCT_CARD_COLOR }}
-                        title={product.cardColor ? `Couleur ${product.cardColor}` : "Couleur d’origine"}
-                        aria-label={product.cardColor ? `Couleur personnalisée ${product.cardColor}` : "Couleur d’origine"}
-                      />
                       {product.isFree && <Badge variant="secondary" className="text-xs">Gratuit</Badge>}
                       <Badge variant={product.isActive ? "default" : "outline"} className="text-xs">
                         {product.isActive ? "Actif" : "Inactif"}
