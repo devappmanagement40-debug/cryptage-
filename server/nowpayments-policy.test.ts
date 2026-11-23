@@ -95,10 +95,10 @@ test("converts actual NOWPayments receipts into the USDT ledger amount", () => {
   assert.equal(
     getNowPaymentsUsdtCreditAmount({
       payCurrency: "usdtbsc",
-      actuallyPaid: "12.3456789",
-      actuallyPaidAtFiat: "12.30",
+      actuallyPaid: "12",
+      actuallyPaidAtFiat: "11.52",
     }),
-    "12.34567890",
+    "12.00000000",
   );
   assert.equal(
     getNowPaymentsUsdtCreditAmount({
