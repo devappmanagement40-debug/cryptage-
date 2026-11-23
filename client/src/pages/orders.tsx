@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Image as ImageIcon } from "lucide-react";
+import { AlertCircle, ChevronLeft, Image as ImageIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getContent, rebrandText } from "@/lib/content";
+import { rebrandText } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
+import { useLocation } from "wouter";
 import { ProductOrderCard } from "@/components/product-order-card";
 import { formatProductCardAmount } from "@/components/product-card-frame";
 
@@ -39,8 +39,8 @@ function EmptyProductsIllustration() {
 
 export default function OrdersPage() {
   const { user } = useAuth();
-  const { t } = useI18n();
-  const [activeTab, setActiveTab] = useState<"active" | "completed">("active");
+  const { t, lang } = useI18n();
+  const [, navigate] = useLocation();
 
   const { data: userProducts = [], isLoading, isError, refetch } = useQuery<any[]>({
     queryKey: ["/api/user/products"],
@@ -49,54 +49,36 @@ export default function OrdersPage() {
     refetchOnWindowFocus: true,
   });
 
-  const { data: settings } = useQuery<Record<string, string>>({
-    queryKey: ["/api/settings"],
-  });
-
   if (!user) return null;
 
-  const headerTitle = getContent(settings, "content_orders_headerTitle", t.myProductsTitle);
-
-  const filteredProducts = userProducts.filter((up: any) =>
-    activeTab === "active" ? isProductActive(up) : !isProductActive(up)
-  );
+  const headerTitle = {
+    fr: "Acquisition",
+    en: "Acquisitions",
+    ar: "مشترياتي",
+    zh: "已购商品",
+  }[lang];
+  const emptyLabel = {
+    fr: "Pas de données",
+    en: "No data",
+    ar: "لا توجد بيانات",
+    zh: "暂无数据",
+  }[lang];
 
   return (
-    <div className="flex flex-col min-h-screen" style={{ background: "#10121f" }}>
-      <div className="sticky top-0 z-[80] shrink-0 bg-[#0d0d0d]">
-        <header className="px-4 py-3 border-b border-white/20">
-          <h1 className="text-lg font-semibold text-white text-center">{headerTitle}</h1>
-        </header>
+    <main className="flex min-h-screen flex-col bg-[#10121f]">
+      <header className="sticky top-0 z-[80] flex h-[49px] shrink-0 items-center justify-center bg-[#16cfa1] text-white">
+        <button
+          type="button"
+          onClick={() => navigate("/")}
+          className="absolute left-3 flex h-10 w-10 items-center justify-center"
+          aria-label={t.back}
+        >
+          <ChevronLeft className={lang === "ar" ? "rotate-180" : undefined} size={24} strokeWidth={2.2} />
+        </button>
+        <h1 className="text-[17px] font-medium">{headerTitle}</h1>
+      </header>
 
-        <div className="flex border-b border-white/20">
-          <button
-            onClick={() => setActiveTab("active")}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-colors ${
-              activeTab === "active"
-                ? "text-white border-b-2 border-white"
-                : "text-white/50"
-            }`}
-            data-testid="orders-tab-active"
-          >
-            <span className="w-2 h-2 rounded-full bg-white"></span>
-            {t.ordersOngoing}
-          </button>
-          <button
-            onClick={() => setActiveTab("completed")}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-medium transition-colors ${
-              activeTab === "completed"
-                ? "text-white border-b-2 border-white"
-                : "text-white/50"
-            }`}
-            data-testid="orders-tab-completed"
-          >
-            <span className={activeTab === "completed" ? "text-white" : "text-white/50"}>&#10003;</span>
-            {t.ordersCompleted}
-          </button>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto pb-20 px-4 pt-4">
+      <div className="flex-1 px-[18px] pb-6 pt-[18px]">
         {isError ? (
           <div
             className="rounded-xl border border-white/15 px-5 py-7 text-center"
@@ -122,9 +104,9 @@ export default function OrdersPage() {
               <Skeleton key={i} className="h-32 w-full rounded-xl" />
             ))}
           </div>
-        ) : filteredProducts.length > 0 ? (
+        ) : userProducts.length > 0 ? (
           <div className="space-y-4">
-            {filteredProducts.map((up: any) => {
+            {userProducts.map((up: any) => {
               const productIsActive = isProductActive(up);
               const daysCompleted = (up.product?.cycleDays || 0) - (up.daysRemaining || 0);
               const totalEarned = Number(up.totalEarned ?? daysCompleted * Number(up.product?.dailyEarnings || 0));
@@ -202,10 +184,10 @@ export default function OrdersPage() {
             data-testid="orders-empty-state"
           >
             <EmptyProductsIllustration />
-            <p className="mt-5 text-[15px] font-semibold text-white">{t.ordersNone}</p>
+            <p className="mt-5 text-[15px] font-semibold text-white">{emptyLabel}</p>
           </div>
         )}
       </div>
-    </div>
+    </main>
   );
 }
