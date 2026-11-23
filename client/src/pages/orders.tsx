@@ -12,6 +12,31 @@ function isProductActive(product: any): boolean {
   return product.status === "active" && Number(product.daysRemaining) > 0;
 }
 
+function EmptyProductsIllustration() {
+  return (
+    <svg width="210" height="170" viewBox="0 0 210 170" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="orders-empty-silver" x1="0" x2="0" y1="0" y2="1">
+          <stop stopColor="#f5f5f5" />
+          <stop offset="1" stopColor="#969696" />
+        </linearGradient>
+      </defs>
+      <path d="M18 103h42v-50H18v50Z" fill="url(#orders-empty-silver)" />
+      <path d="M145 103h40V24h-40v79Z" fill="url(#orders-empty-silver)" />
+      <path d="M184 103h19V43h-19v60Z" fill="url(#orders-empty-silver)" />
+      <rect x="63" y="23" width="85" height="99" rx="2" fill="#fafafa" />
+      <rect x="71" y="32" width="69" height="69" rx="2" fill="#fff" />
+      <rect x="85" y="45" width="41" height="6" rx="2" fill="#e6e8eb" />
+      <rect x="85" y="62" width="41" height="6" rx="2" fill="#e6e8eb" />
+      <rect x="85" y="79" width="41" height="6" rx="2" fill="#e6e8eb" />
+      <rect x="51" y="101" width="111" height="36" fill="#ebedf0" />
+      <rect x="90" y="114" width="35" height="7" rx="2" fill="#fff" />
+      <path d="M39 29c7-11 25-5 23 7-2 9-14 8-23 8-10 0-13-9 0-15Z" fill="url(#orders-empty-silver)" />
+      <path d="M127 10c13-20 43-7 39 13-3 14-22 12-39 12-17 0-22-15 0-25Z" fill="url(#orders-empty-silver)" />
+    </svg>
+  );
+}
+
 export default function OrdersPage() {
   const { user } = useAuth();
   const { t } = useI18n();
@@ -172,21 +197,12 @@ export default function OrdersPage() {
           </div>
         ) : (
           <div
-            className="rounded-2xl border border-white/15 px-5 py-12 text-center"
-            style={{ backgroundColor: "#101c49" }}
+            className="flex min-h-[364px] flex-col items-center justify-center rounded-xl border px-5 py-8 text-center"
+            style={{ backgroundColor: "#25283a", borderColor: "#278b79" }}
             data-testid="orders-empty-state"
           >
-            <div className="w-24 h-24 mx-auto mb-4 opacity-75">
-              <svg viewBox="0 0 100 100" className="w-full h-full text-white/70">
-                <ellipse cx="50" cy="85" rx="35" ry="8" fill="currentColor" opacity="0.3"/>
-                <circle cx="50" cy="45" r="25" fill="none" stroke="currentColor" strokeWidth="3"/>
-                <path d="M50 25 L50 20 M50 65 L50 70" stroke="currentColor" strokeWidth="3"/>
-                <circle cx="50" cy="45" r="8" fill="currentColor"/>
-                <path d="M30 75 L70 75 L75 85 L25 85 Z" fill="currentColor" opacity="0.5"/>
-                <path d="M45 30 Q50 15 55 30" stroke="currentColor" strokeWidth="2" fill="none"/>
-              </svg>
-            </div>
-            <p className="text-white/85 font-medium">{t.ordersNone}</p>
+            <EmptyProductsIllustration />
+            <p className="mt-5 text-[15px] font-semibold text-white">{t.ordersNone}</p>
           </div>
         )}
       </div>
