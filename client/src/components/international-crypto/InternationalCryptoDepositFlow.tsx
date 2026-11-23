@@ -7,7 +7,6 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { FloatingSupport } from "@/components/floating-support";
-import { DiamantBrand } from "@/components/diamant-brand";
 import { AuthSceneBackground } from "@/components/auth-scene";
 import { Link, useLocation } from "wouter";
 import bnbIcon from "@/assets/crypto/bnb.png";
@@ -24,7 +23,7 @@ import {
   type InternationalCryptoPaymentStatus,
 } from "./index";
 
-type DepositStage = "amount" | "methods" | "payment";
+type DepositStage = "methods" | "payment";
 
 type InternationalCryptoPayment = {
   depositId: number;
@@ -34,7 +33,7 @@ type InternationalCryptoPayment = {
   payCurrency: string;
   network: string;
   qrCode: string;
-  creditedUsdtAmount: string;
+  minimumUsdtAmount: string;
   methodLabel: string;
 };
 
@@ -48,31 +47,24 @@ function paymentStatus(status?: ProviderDepositStatus): InternationalCryptoPayme
 }
 
 function buildPaymentNotes({
-  amountUsdt,
   method,
   minimumDepositUsdt,
   payment,
 }: {
-  amountUsdt: string;
   method?: (typeof INTERNATIONAL_CRYPTO_METHODS)[number];
   minimumDepositUsdt: number;
   payment: InternationalCryptoPayment;
 }) {
   const token = method?.token || payment.payCurrency.toUpperCase();
   const network = payment.network || method?.network || "le réseau affiché";
-  const methodMinimum = method?.minimumAssetAmount;
-  const methodMinimumText = methodMinimum
-    ? `${methodMinimum} ${token}`
-    : "le minimum indiqué lors de la création de la demande";
-  const creditedAmount = payment.creditedUsdtAmount || amountUsdt;
 
   return [
     `Note — dépôt ${method?.label || token} sur ${network}.`,
     `1. Copiez l’adresse ou scannez le code QR. Envoyez uniquement ${token} sur ${network}.`,
-    `2. Envoyez exactement ${payment.payAmount} ${token}, sans arrondir ni modifier le montant affiché pour cette demande.`,
-    `3. Le minimum créditable sur le compte est de ${minimumDepositUsdt} USDT. Le minimum technique de cet instrument est de ${methodMinimumText}; le système peut demander davantage selon le montant et le réseau.`,
+    `2. Envoyez au moins ${payment.payAmount} ${token}. Vous pouvez envoyer davantage; le montant réellement reçu sera pris en compte.`,
+    `3. Le minimum de crédit est de ${minimumDepositUsdt} USDT. Le montant affiché tient aussi compte du minimum technique de ce réseau.`,
     "4. N’envoyez pas un autre actif ni depuis un autre réseau. Un réseau incorrect ou un montant différent peut retarder la confirmation et nécessiter une vérification.",
-    `5. Après confirmation, ${creditedAmount} USDT seront crédités sur votre solde de dépôts. Axiom prend en charge les frais de traitement; les frais réseau de votre portefeuille restent séparés.`,
+    "5. Après confirmation, le montant effectivement reçu est converti en USDT et crédité sur votre solde de dépôts. Axiom prend en charge les frais de traitement; les frais réseau de votre portefeuille restent séparés.",
     "6. Le délai dépend des confirmations de la blockchain. Ne renvoyez pas le paiement. Revenez vérifier le statut de cette même demande.",
   ].join("\n");
 }
@@ -113,7 +105,6 @@ export default function InternationalCryptoDepositFlow() {
   const { toast } = useToast();
   const { data: settings } = useQuery<Record<string, string>>({ queryKey: ["/api/settings"] });
   const [stage, setStage] = useState<DepositStage>("methods");
-  const [amountUsdt, setAmountUsdt] = useState("");
   const [selectedOption, setSelectedOption] = useState<InternationalCryptoOption | null>(null);
   const [payment, setPayment] = useState<InternationalCryptoPayment | null>(null);
   const [providerStatus, setProviderStatus] = useState<ProviderDepositStatus>("pending");
@@ -131,13 +122,16 @@ export default function InternationalCryptoDepositFlow() {
     setStage(nextStage);
   };
   const paymentNotes = payment
-    ? buildPaymentNotes({ amountUsdt, method: selectedMethod, minimumDepositUsdt, payment })
+    ? buildPaymentNotes({
+        method: selectedMethod,
+        minimumDepositUsdt: Number(payment.minimumUsdtAmount) || minimumDepositUsdt,
+        payment,
+      })
     : "";
 
   const createPayment = useMutation({
     mutationFn: async (option: InternationalCryptoOption) => {
       const response = await apiRequest("POST", "/api/crypto-deposits/international", {
-        amountUsdt: amountUsdt.trim(),
         payCurrency: option.id,
       });
       if (!response.ok) {
@@ -152,11 +146,15 @@ export default function InternationalCryptoDepositFlow() {
       moveToStage("payment");
       setCopied(null);
     },
-    onError: (error: Error) => toast({
-      title: "Dépôt indisponible",
-      description: error.message,
-      variant: "destructive",
-    }),
+    onError: (error: Error) => {
+      setSelectedOption(null);
+      moveToStage("methods");
+      toast({
+        title: "Dépôt indisponible",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
   });
 
   const checkStatus = useMutation({
@@ -167,14 +165,22 @@ export default function InternationalCryptoDepositFlow() {
         const result = await response.json();
         throw new Error(result.message || "Impossible de vérifier le dépôt.");
       }
-      return response.json() as Promise<{ status: ProviderDepositStatus }>;
+      return response.json() as Promise<{
+        status: ProviderDepositStatus;
+        creditedUsdtAmount?: string | null;
+      }>;
     },
     onSuccess: (result) => {
       setProviderStatus(result.status);
       if (result.status === "approved") {
         void refreshUser();
         queryClient.invalidateQueries({ queryKey: ["/api/deposits/history"] });
-        toast({ title: "Dépôt confirmé", description: "Le montant USDT a été crédité sur votre solde de dépôts." });
+        toast({
+          title: "Dépôt confirmé",
+          description: result.creditedUsdtAmount
+            ? `${result.creditedUsdtAmount} USDT ont été crédités sur votre solde de dépôts.`
+            : "Le montant reçu a été converti en USDT et crédité sur votre solde de dépôts.",
+        });
       }
     },
     onError: (error: Error) => toast({
@@ -209,38 +215,10 @@ export default function InternationalCryptoDepositFlow() {
     networkIconSrc: NETWORK_ICONS[method.code],
     disabled: createPayment.isPending,
   }));
-  const submitAmount = () => {
-    const normalizedAmount = amountUsdt.trim();
-    const amount = Number(normalizedAmount);
-    if (
-      !/^\d+(?:\.\d{1,8})?$/.test(normalizedAmount)
-      || !Number.isFinite(amount)
-      || !Number.isFinite(minimumDepositUsdt)
-      || amount < minimumDepositUsdt
-      || amount > 1_000_000
-    ) {
-      toast({
-        title: "Montant invalide",
-        description: `Saisissez un montant valide, avec jusqu’à 8 décimales, compris entre ${minimumDepositUsdt} et 1 000 000 USDT.`,
-        variant: "destructive",
-      });
-      return;
-    }
-    if (!selectedOption) {
-      toast({
-        title: "Réseau non sélectionné",
-        description: "Retournez à la liste et choisissez d’abord la devise et le réseau du dépôt.",
-        variant: "destructive",
-      });
-      moveToStage("methods");
-      return;
-    }
-    createPayment.mutate(selectedOption);
-  };
-
   const backFromPayment = () => {
     setPayment(null);
-    moveToStage("amount");
+    setSelectedOption(null);
+    moveToStage("methods");
   };
 
   return (
@@ -254,12 +232,9 @@ export default function InternationalCryptoDepositFlow() {
           type="button"
           onClick={() => {
             if (stage === "payment") backFromPayment();
-            else if (stage === "amount") {
-              setSelectedOption(null);
-              moveToStage("methods");
-            }
             else navigate("/");
           }}
+          disabled={createPayment.isPending}
           className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-white/10"
           aria-label="Retour"
         >
@@ -267,7 +242,7 @@ export default function InternationalCryptoDepositFlow() {
         </button>
         <div className="flex-1 text-center">
           <h1 className="text-[19px] font-semibold">
-            {stage === "payment" ? "Dépôt" : stage === "methods" ? "Méthode de dépôt" : "Montant du dépôt"}
+            {stage === "payment" ? "Dépôt" : "Méthode de dépôt"}
           </h1>
         </div>
         {stage === "methods" ? (
@@ -284,80 +259,32 @@ export default function InternationalCryptoDepositFlow() {
       </header>
 
       <div className="icx-flow-content mx-auto w-full max-w-xl flex-1 px-4 pt-4">
-        {stage === "amount" && (
-          <section className="rounded-[20px] border border-white/15 bg-white/10 p-5 text-white shadow-[0_10px_28px_rgba(0,35,18,.12)] backdrop-blur-sm">
-            <div className="mb-5 flex items-center justify-center">
-              <DiamantBrand markSize={38} />
-            </div>
-            {selectedOption && (
-              <div className="mb-4 flex items-center gap-3 rounded-xl bg-[#25293a] p-3">
-                <span className="icx-option__icon" aria-hidden="true">
-                  {selectedOption.iconSrc
-                    ? <img src={selectedOption.iconSrc} alt="" />
-                    : <span className="icx-option__monogram">{selectedOption.token.slice(0, 4).toUpperCase()}</span>}
-                  {selectedOption.networkIconSrc && (
-                    <span className="icx-option__network-icon">
-                      <img src={selectedOption.networkIconSrc} alt="" />
-                    </span>
-                  )}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-bold">{selectedOption.label}</p>
-                  <p className="text-xs text-white/70">{selectedOption.network}</p>
-                </div>
-              </div>
-            )}
-            <h2 className="text-lg font-bold">Montant du dépôt</h2>
-            <p className="mt-1 text-sm leading-6 text-white/75">
-              Saisissez le montant à créditer en USDT sur votre solde de dépôts. Après validation, les détails afficheront l’actif, le réseau et le montant exact à envoyer.
-            </p>
-            <label className="mt-5 block text-sm font-semibold text-white" htmlFor="international-usdt-amount">
-              Montant à créditer (USDT)
-            </label>
-            <div className="mt-2 flex h-14 items-center rounded-xl border border-white/20 bg-black/15 px-4 focus-within:ring-2 focus-within:ring-[#a8cf3f]/50">
-              <input
-                id="international-usdt-amount"
-                inputMode="decimal"
-                type="number"
-                min={minimumDepositUsdt}
-                max="1000000"
-                step="0.00000001"
-                value={amountUsdt}
-                onChange={(event) => setAmountUsdt(event.target.value)}
-                placeholder={`${minimumDepositUsdt}`}
-                className="min-w-0 flex-1 bg-transparent text-lg font-bold text-white outline-none placeholder:text-white/50"
-                aria-describedby="international-usdt-min"
-              />
-              <span className="font-bold text-white">USDT</span>
-            </div>
-            <p id="international-usdt-min" className="mt-2 text-xs text-white/70">
-              Minimum : {minimumDepositUsdt} USDT. Le montant demandé sera crédité en entier après confirmation, et les minimums techniques peuvent être supérieurs.
-            </p>
-            <p className="mt-2 rounded-lg border border-white/10 bg-black/10 p-3 text-xs leading-5 text-white/70">
-              Chaque dépôt correspond à une demande de paiement créée pour ce montant. Sur l’écran suivant, respectez le montant exact et le réseau affichés; cette page ne crée pas d’adresse permanente pour des montants libres.
-            </p>
-            <button
-              type="button"
-              onClick={submitAmount}
-              disabled={!selectedOption || createPayment.isPending}
-              className="icx-continue-button mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 font-bold text-white shadow-[0_4px_12px_rgba(0,5,30,.35)] transition disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {createPayment.isPending && <Loader2 size={17} className="animate-spin" />}
-              {createPayment.isPending ? "Création de la demande…" : "Continuer vers l’adresse"}
-            </button>
-          </section>
-        )}
-
         {stage === "methods" && (
           <>
             <InternationalCryptoCurrencyList
               options={options}
               onSelect={(option) => {
                 setSelectedOption(option);
-                moveToStage("amount");
+                setPayment(null);
+                setProviderStatus("pending");
+                setCopied(null);
+                moveToStage("payment");
+                createPayment.mutate(option);
               }}
             />
           </>
+        )}
+
+        {stage === "payment" && !payment && (
+          <section
+            className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-[20px] border border-white/15 bg-white/10 p-6 text-center text-white shadow-[0_10px_28px_rgba(0,35,18,.12)] backdrop-blur-sm"
+            role="status"
+            aria-live="polite"
+          >
+            <Loader2 size={28} className="animate-spin" aria-hidden="true" />
+            <p className="font-semibold">Préparation de l’adresse de dépôt…</p>
+            <p className="text-sm text-white/70">La demande est créée au minimum requis pour ce réseau.</p>
+          </section>
         )}
 
         {stage === "payment" && payment && (
@@ -366,9 +293,9 @@ export default function InternationalCryptoDepositFlow() {
             network={payment.network}
             iconSrc={selectedMethod ? METHOD_ICONS[selectedMethod.code] : undefined}
             networkIconSrc={selectedMethod ? NETWORK_ICONS[selectedMethod.code] : undefined}
-            exactPayAmount={payment.payAmount}
-            exactPayCurrency={selectedMethod?.token || payment.payCurrency.toUpperCase()}
-            creditedUsdtAmount={payment.creditedUsdtAmount || amountUsdt}
+            minimumPayAmount={payment.payAmount}
+            minimumPayCurrency={selectedMethod?.token || payment.payCurrency.toUpperCase()}
+            minimumUsdtAmount={payment.minimumUsdtAmount || String(minimumDepositUsdt)}
             address={payment.payAddress}
             qrDataUrl={payment.qrCode}
             status={paymentStatus(providerStatus)}

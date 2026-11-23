@@ -149,6 +149,46 @@ export function getNowPaymentsCallbackUrl(): string | undefined {
 
 export type NowPaymentsDepositDecision = "tracking" | "review" | "credit";
 
+export function resolveNowPaymentsDepositMinimumUsdt(
+  configuredMinimumUsdt: number,
+  providerMinimumUsdt: number,
+): number {
+  if (
+    !Number.isFinite(configuredMinimumUsdt) ||
+    configuredMinimumUsdt <= 0 ||
+    !Number.isFinite(providerMinimumUsdt) ||
+    providerMinimumUsdt <= 0
+  ) {
+    throw new RangeError("Les minimums de dépôt doivent être des montants USDT positifs.");
+  }
+  return Number(Math.max(configuredMinimumUsdt, providerMinimumUsdt).toFixed(8));
+}
+
+/**
+ * Converts the provider-reported amount actually received to the app's USDT
+ * ledger. USDT is credited at the received token amount; other assets require
+ * NOWPayments' USD value for the actual payment.
+ */
+export function getNowPaymentsUsdtCreditAmount(input: {
+  payCurrency?: string | null;
+  actuallyPaid?: string | number | null;
+  actuallyPaidAtFiat?: string | number | null;
+}): string | undefined {
+  const method = getInternationalCryptoMethod(input.payCurrency);
+  if (!method) return undefined;
+
+  const actuallyPaid = Number(input.actuallyPaid);
+  if (!Number.isFinite(actuallyPaid) || actuallyPaid <= 0) return undefined;
+
+  const amountUsdt = method.token === "USDT"
+    ? actuallyPaid
+    : Number(input.actuallyPaidAtFiat);
+  if (!Number.isFinite(amountUsdt) || amountUsdt <= 0) return undefined;
+
+  const roundedAmount = Number(amountUsdt.toFixed(8));
+  return roundedAmount > 0 ? roundedAmount.toFixed(8) : undefined;
+}
+
 /**
  * Determines whether a signed IPN can safely credit a requested deposit.
  * Credit is deliberately strict: a final status, the expected payment asset,
@@ -161,6 +201,8 @@ export function assessNowPaymentsDeposit(input: {
   expectedCurrency?: string | null;
   actuallyPaid?: string | number | null;
   payCurrency?: string | null;
+  minimumCreditUsdt?: string | number | null;
+  creditAmountUsdt?: string | number | null;
 }): NowPaymentsDepositDecision {
   const status = (input.gatewayStatus || "").trim().toLowerCase();
   const terminalForReview = new Set([
@@ -191,6 +233,20 @@ export function assessNowPaymentsDeposit(input: {
     actuallyPaid + 0.00000001 < expectedAmount
   ) {
     return "review";
+  }
+
+  if (input.minimumCreditUsdt != null || input.creditAmountUsdt != null) {
+    const minimumCreditUsdt = Number(input.minimumCreditUsdt);
+    const creditAmountUsdt = Number(input.creditAmountUsdt);
+    if (
+      !Number.isFinite(minimumCreditUsdt) ||
+      minimumCreditUsdt <= 0 ||
+      !Number.isFinite(creditAmountUsdt) ||
+      creditAmountUsdt <= 0 ||
+      creditAmountUsdt + 0.00000001 < minimumCreditUsdt
+    ) {
+      return "review";
+    }
   }
 
   return "credit";
@@ -290,6 +346,19 @@ export async function createNowPaymentsDirectPayment(input: {
   return getSDK().createDirectPayment(
     buildNowPaymentsDirectPaymentPayload(input, ipnCallbackUrl),
   );
+}
+
+export async function getNowPaymentsDepositMinimumUsdt(
+  payCurrency: string,
+  configuredMinimumUsdt: number,
+): Promise<number> {
+  const providerMinimum = await getSDK().getMinimumPaymentAmount({
+    fromCurrency: payCurrency,
+    toCurrency: "usd",
+    feePaidByUser: NOWPAYMENTS_DEPOSIT_FEE_PAID_BY_USER,
+  });
+  const minimumUsdt = Number(providerMinimum.fiatEquivalent);
+  return resolveNowPaymentsDepositMinimumUsdt(configuredMinimumUsdt, minimumUsdt);
 }
 
 // ---------------------------------------------------------------------------

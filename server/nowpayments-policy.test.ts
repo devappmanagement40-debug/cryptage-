@@ -6,7 +6,9 @@ import {
   convertXofToUsdt,
   getConfiguredAppUrlInfo,
   getExactStablecoinPayAmount,
+  getNowPaymentsUsdtCreditAmount,
   getNowPaymentsCallbackUrl,
+  resolveNowPaymentsDepositMinimumUsdt,
   isSupportedNowPaymentsDepositCurrency,
   isNowPaymentsVerificationCode,
   isWithdrawalProcessingAvailable,
@@ -80,6 +82,56 @@ test("fixes exact send amounts for stablecoin networks and quotes other assets",
       assert.equal(exactAmount, undefined, method.label);
     }
   }
+});
+
+test("sets the request amount to the larger account or provider minimum", () => {
+  assert.equal(resolveNowPaymentsDepositMinimumUsdt(1, 2.25), 2.25);
+  assert.equal(resolveNowPaymentsDepositMinimumUsdt(5, 2.25), 5);
+  assert.throws(() => resolveNowPaymentsDepositMinimumUsdt(0, 2.25), RangeError);
+  assert.throws(() => resolveNowPaymentsDepositMinimumUsdt(1, Number.NaN), RangeError);
+});
+
+test("converts actual NOWPayments receipts into the USDT ledger amount", () => {
+  assert.equal(
+    getNowPaymentsUsdtCreditAmount({
+      payCurrency: "usdtbsc",
+      actuallyPaid: "12.3456789",
+      actuallyPaidAtFiat: "12.30",
+    }),
+    "12.34567890",
+  );
+  assert.equal(
+    getNowPaymentsUsdtCreditAmount({
+      payCurrency: "bnbbsc",
+      actuallyPaid: "0.025",
+      actuallyPaidAtFiat: "14.75",
+    }),
+    "14.75000000",
+  );
+  assert.equal(
+    getNowPaymentsUsdtCreditAmount({
+      payCurrency: "usdcbsc",
+      actuallyPaid: "14.75",
+      actuallyPaidAtFiat: "14.74",
+    }),
+    "14.74000000",
+  );
+  assert.equal(
+    getNowPaymentsUsdtCreditAmount({
+      payCurrency: "eth",
+      actuallyPaid: "0.001",
+      actuallyPaidAtFiat: null,
+    }),
+    undefined,
+  );
+  assert.equal(
+    getNowPaymentsUsdtCreditAmount({
+      payCurrency: "unsupported",
+      actuallyPaid: "3",
+      actuallyPaidAtFiat: "3",
+    }),
+    undefined,
+  );
 });
 
 test("uses USD only as the internal quote and fixes the requested stablecoin send amount", () => {
@@ -179,6 +231,40 @@ test("credits only a finished NOWPayments deposit with the quoted asset and amou
       payCurrency: "usdtbsc",
     }),
     "credit",
+  );
+});
+
+test("credits the received USDT-equivalent only after it meets the minimum", () => {
+  const base = {
+    gatewayStatus: "finished",
+    expectedAmount: "0.04",
+    expectedCurrency: "bnbbsc",
+    actuallyPaid: "0.04",
+    payCurrency: "bnbbsc",
+  };
+  assert.equal(
+    assessNowPaymentsDeposit({
+      ...base,
+      minimumCreditUsdt: "1.5",
+      creditAmountUsdt: "1.50000000",
+    }),
+    "credit",
+  );
+  assert.equal(
+    assessNowPaymentsDeposit({
+      ...base,
+      minimumCreditUsdt: "1.5",
+      creditAmountUsdt: "1.49999998",
+    }),
+    "review",
+  );
+  assert.equal(
+    assessNowPaymentsDeposit({
+      ...base,
+      minimumCreditUsdt: "1.5",
+      creditAmountUsdt: null,
+    }),
+    "review",
   );
 });
 

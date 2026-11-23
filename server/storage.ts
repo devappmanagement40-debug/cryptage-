@@ -178,8 +178,9 @@ export interface IStorage {
     id: number,
     processedBy: number,
     transactionReference: string,
+    creditAmountUsdt?: string,
   ): Promise<{ deposit?: Deposit; credited: boolean }>;
-  approveNowPaymentsDeposit(reference: string): Promise<{ deposit?: Deposit; credited: boolean }>;
+  approveNowPaymentsDeposit(reference: string, creditAmountUsdt: string): Promise<{ deposit?: Deposit; credited: boolean }>;
   processNowPaymentsDeposit(input: {
     reference: string;
     action: "tracking" | "review" | "credit";
@@ -188,6 +189,7 @@ export interface IStorage {
     payCurrency?: string | null;
     outcomeAmount?: string | null;
     outcomeCurrency?: string | null;
+    creditAmountUsdt?: string | null;
     error?: string | null;
   }): Promise<{ deposit?: Deposit; credited: boolean }>;
   cleanupDepositScreenshots(): Promise<void>;
@@ -2106,8 +2108,21 @@ export class DatabaseStorage implements IStorage {
     id: number,
     processedBy: number,
     transactionReference: string,
+    creditAmountUsdt?: string,
   ): Promise<{ deposit?: Deposit; credited: boolean }> {
     return db.transaction(async (tx) => {
+      const normalizedCreditAmount = creditAmountUsdt == null
+        ? null
+        : Number(creditAmountUsdt);
+      if (
+        normalizedCreditAmount !== null &&
+        (!Number.isFinite(normalizedCreditAmount) || normalizedCreditAmount <= 0 || normalizedCreditAmount > 1_000_000)
+      ) {
+        throw new Error("Montant USDT converti invalide pour la validation manuelle.");
+      }
+      const normalizedCreditAmountText = normalizedCreditAmount === null
+        ? null
+        : normalizedCreditAmount.toFixed(8);
       const [deposit] = await tx
         .update(deposits)
         .set({
@@ -2115,6 +2130,7 @@ export class DatabaseStorage implements IStorage {
           processedAt: new Date(),
           processedBy,
           manualApprovalReference: transactionReference,
+          ...(normalizedCreditAmountText ? { amountUsdt: normalizedCreditAmountText } : {}),
         })
         .where(
           and(
@@ -2132,7 +2148,7 @@ export class DatabaseStorage implements IStorage {
         return { deposit: existing, credited: false };
       }
 
-      const amountUsdt = String(deposit.amountUsdt ?? "").trim();
+      const amountUsdt = String(normalizedCreditAmountText ?? deposit.amountUsdt ?? "").trim();
       const numericAmount = Number(amountUsdt);
       if (
         !/^\d+(?:\.\d{1,8})?$/.test(amountUsdt) ||
@@ -2178,11 +2194,13 @@ export class DatabaseStorage implements IStorage {
    */
   async approveNowPaymentsDeposit(
     reference: string,
+    creditAmountUsdt: string,
   ): Promise<{ deposit?: Deposit; credited: boolean }> {
     return this.processNowPaymentsDeposit({
       reference,
       action: "credit",
       gatewayStatus: "FINISHED",
+      creditAmountUsdt,
     });
   }
 
@@ -2194,9 +2212,25 @@ export class DatabaseStorage implements IStorage {
     payCurrency?: string | null;
     outcomeAmount?: string | null;
     outcomeCurrency?: string | null;
+    creditAmountUsdt?: string | null;
     error?: string | null;
   }): Promise<{ deposit?: Deposit; credited: boolean }> {
     return db.transaction(async (tx) => {
+      const parsedCreditAmount = input.creditAmountUsdt == null
+        ? null
+        : Number(input.creditAmountUsdt);
+      if (
+        parsedCreditAmount !== null &&
+        (!Number.isFinite(parsedCreditAmount) || parsedCreditAmount <= 0 || parsedCreditAmount > 1_000_000)
+      ) {
+        throw new Error("Montant USDT converti invalide pour un dépôt NOWPayments.");
+      }
+      const normalizedCreditAmount = parsedCreditAmount === null
+        ? null
+        : parsedCreditAmount.toFixed(8);
+      if (input.action === "credit" && !normalizedCreditAmount) {
+        throw new Error("Le montant réellement créditable doit être confirmé par NOWPayments.");
+      }
       const metadata = {
         nowPaymentsStatus: input.gatewayStatus || null,
         nowPaymentsActuallyPaid: input.actuallyPaid || null,
@@ -2234,6 +2268,7 @@ export class DatabaseStorage implements IStorage {
         .update(deposits)
         .set({
           ...metadata,
+          amountUsdt: normalizedCreditAmount!,
           status: "approved",
           processedAt: new Date(),
         })

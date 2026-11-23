@@ -169,6 +169,8 @@ import {
   createNowPaymentsDirectPayment,
   createPayout,
   getExactStablecoinPayAmount,
+  getNowPaymentsDepositMinimumUsdt,
+  getNowPaymentsUsdtCreditAmount,
   getConfiguredAppUrl,
   getConfiguredAppUrlInfo,
   getNowPaymentsCallbackUrl,
@@ -1466,18 +1468,12 @@ export async function registerRoutes(
 
       const settings = await storage.getSettings();
       const minDepositUsdt = Number(settings.minDepositUsdt ?? DEFAULT_MIN_DEPOSIT_USDT);
-      const amountInput = String(req.body?.amountUsdt ?? "").trim();
-      const amountUsdt = Number(amountInput);
       if (
         !Number.isFinite(minDepositUsdt)
         || minDepositUsdt <= 0
-        || !/^\d+(?:\.\d{1,8})?$/.test(amountInput)
-        || !Number.isFinite(amountUsdt)
-        || amountUsdt < minDepositUsdt
-        || amountUsdt > 1_000_000
       ) {
         return res.status(400).json({
-          message: `Saisissez un montant d’au moins ${Number.isFinite(minDepositUsdt) ? minDepositUsdt : DEFAULT_MIN_DEPOSIT_USDT} USDT, avec 8 décimales au maximum.`,
+          message: "Le minimum de dépôt configuré est invalide.",
         });
       }
 
@@ -1494,6 +1490,12 @@ export async function registerRoutes(
         });
       }
 
+      const amountUsdt = await getNowPaymentsDepositMinimumUsdt(method.code, minDepositUsdt);
+      if (!Number.isFinite(amountUsdt) || amountUsdt > 1_000_000) {
+        return res.status(503).json({
+          message: "Le minimum requis pour ce réseau est actuellement trop élevé.",
+        });
+      }
       const exactStablecoinPayAmount = getExactStablecoinPayAmount(method.token, amountUsdt);
       const payment = await createNowPaymentsDirectPayment({
         amount: amountUsdt,
@@ -1585,13 +1587,13 @@ export async function registerRoutes(
         payinExtraId: payment.payin_extra_id || undefined,
         network: payment.network || method.network,
         qrCode,
-        creditedUsdtAmount: amountUsdt.toFixed(8),
+        minimumUsdtAmount: amountUsdt.toFixed(8),
         methodLabel: method.label,
       });
     } catch (error: any) {
       console.error("NOWPayments international deposit error:", error);
-      return res.status(400).json({
-        message: "Impossible de créer ce dépôt. Vérifiez le montant ou le réseau puis réessayez.",
+      return res.status(502).json({
+        message: "Impossible de préparer une adresse pour ce réseau. Réessayez ou choisissez un autre réseau.",
       });
     }
   });
@@ -1611,12 +1613,19 @@ export async function registerRoutes(
       }
       const providerStatus = await getSDK().getPaymentStatus(String(deposit.reference));
       const payment = providerStatus as any;
+      const creditAmountUsdt = getNowPaymentsUsdtCreditAmount({
+        payCurrency: payment.pay_currency || deposit.nowPaymentsExpectedCurrency,
+        actuallyPaid: payment.actually_paid,
+        actuallyPaidAtFiat: payment.actually_paid_at_fiat,
+      });
       const action = assessNowPaymentsDeposit({
         gatewayStatus: payment.payment_status,
         expectedAmount: deposit.nowPaymentsExpectedAmount,
         expectedCurrency: deposit.nowPaymentsExpectedCurrency,
         actuallyPaid: payment.actually_paid,
         payCurrency: payment.pay_currency,
+        minimumCreditUsdt: deposit.amountUsdt,
+        creditAmountUsdt,
       });
       const result = await storage.processNowPaymentsDeposit({
         reference: String(deposit.reference),
@@ -1626,9 +1635,13 @@ export async function registerRoutes(
         payCurrency: payment.pay_currency || null,
         outcomeAmount: payment.outcome_amount === undefined ? null : String(payment.outcome_amount),
         outcomeCurrency: payment.outcome_currency || null,
+        creditAmountUsdt: creditAmountUsdt || null,
         error: payment.error || null,
       });
-      return res.json({ status: result.deposit?.status || deposit.status });
+      return res.json({
+        status: result.deposit?.status || deposit.status,
+        creditedUsdtAmount: result.deposit?.amountUsdt || null,
+      });
     } catch (error: any) {
       console.error("NOWPayments payment status check failed:", error);
       return res.status(502).json({ message: "Impossible de vérifier le statut pour le moment." });
@@ -1940,6 +1953,7 @@ export async function registerRoutes(
 
       const paymentData = payment as typeof payment & {
         pay_currency?: string;
+        actually_paid_at_fiat?: number | string | null;
         outcome_amount?: string | number;
         outcome_currency?: string;
         error?: string;
@@ -1947,12 +1961,19 @@ export async function registerRoutes(
       // The SDK exposes the final payment status as "paid"; NOWPayments calls
       // the corresponding API/IPN state "finished".
       const gatewayStatus = payment.status === "paid" ? "finished" : payment.status;
+      const creditAmountUsdt = getNowPaymentsUsdtCreditAmount({
+        payCurrency: paymentData.pay_currency || deposit.nowPaymentsExpectedCurrency,
+        actuallyPaid: payment.actually_paid,
+        actuallyPaidAtFiat: paymentData.actually_paid_at_fiat,
+      });
       const decision = assessNowPaymentsDeposit({
         gatewayStatus,
         expectedAmount: deposit.nowPaymentsExpectedAmount,
         expectedCurrency: deposit.nowPaymentsExpectedCurrency,
         actuallyPaid: payment.actually_paid,
         payCurrency: paymentData.pay_currency,
+        minimumCreditUsdt: deposit.amountUsdt,
+        creditAmountUsdt,
       });
       const result = await storage.processNowPaymentsDeposit({
         reference,
@@ -1962,6 +1983,7 @@ export async function registerRoutes(
         payCurrency: paymentData.pay_currency || null,
         outcomeAmount: paymentData.outcome_amount != null ? String(paymentData.outcome_amount) : null,
         outcomeCurrency: paymentData.outcome_currency || null,
+        creditAmountUsdt: creditAmountUsdt || null,
         error: paymentData.error || (
           decision === "review"
             ? "Paiement NOWPayments incomplet, différent ou finalisé dans une devise inattendue"
@@ -3410,6 +3432,34 @@ export async function registerRoutes(
         return res.status(409).json({ message: "Ce dépôt a déjà été traité." });
       }
 
+      let manuallyVerifiedCreditAmountUsdt: string | undefined;
+      if (normalizedMethod.startsWith("nowpayments")) {
+        if (!existing.reference || !process.env.NOWPAYMENTS_API_KEY) {
+          return res.status(503).json({ message: "Le paiement ne peut pas être vérifié auprès du prestataire." });
+        }
+        const providerPayment = await getSDK().getPaymentStatus(existing.reference) as any;
+        const providerCurrency = String(providerPayment.pay_currency || "").trim().toLowerCase();
+        if (
+          String(providerPayment.payment_id || "") !== existing.reference ||
+          providerCurrency !== String(existing.nowPaymentsExpectedCurrency || "").trim().toLowerCase()
+        ) {
+          return res.status(409).json({ message: "La devise ou la référence du paiement ne correspond pas au dossier." });
+        }
+        manuallyVerifiedCreditAmountUsdt = getNowPaymentsUsdtCreditAmount({
+          payCurrency: providerCurrency,
+          actuallyPaid: providerPayment.actually_paid,
+          actuallyPaidAtFiat: providerPayment.actually_paid_at_fiat,
+        });
+        if (
+          !manuallyVerifiedCreditAmountUsdt ||
+          Number(manuallyVerifiedCreditAmountUsdt) < Number(amountUsdt)
+        ) {
+          return res.status(409).json({
+            message: "Le montant réellement reçu est indisponible ou inférieur au minimum du dépôt.",
+          });
+        }
+      }
+
       const submittedReference = parsed.data.transactionReference;
       const transactionReference = /^0x[0-9a-f]+$/i.test(submittedReference)
         ? submittedReference.toLowerCase()
@@ -3418,6 +3468,7 @@ export async function registerRoutes(
         depositId,
         req.session.userId!,
         transactionReference,
+        manuallyVerifiedCreditAmountUsdt,
       );
       if (!approval.deposit) return res.status(404).json({ message: "Dépôt introuvable." });
       if (!approval.credited) return res.status(409).json({ message: "Ce dépôt a déjà été traité." });

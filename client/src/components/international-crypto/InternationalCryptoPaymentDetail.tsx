@@ -13,12 +13,12 @@ export type InternationalCryptoPaymentDetailProps = {
   network: string;
   iconSrc?: string;
   networkIconSrc?: string;
-  /** Exact amount string from the payment provider; displayed without numeric rounding. */
-  exactPayAmount: string;
-  /** Currency of the provider's payable amount (may differ from the credited asset). */
-  exactPayCurrency: string;
-  /** Exact USDT amount credited after payment processing, supplied by the parent. */
-  creditedUsdtAmount: string;
+  /** Minimum amount string from the payment provider; displayed without numeric rounding. */
+  minimumPayAmount: string;
+  /** Currency of the provider's minimum payable amount. */
+  minimumPayCurrency: string;
+  /** Minimum USDT-equivalent deposit required for this network. */
+  minimumUsdtAmount: string;
   address: string;
   qrDataUrl: string;
   status: InternationalCryptoPaymentStatus;
@@ -45,9 +45,9 @@ export function InternationalCryptoPaymentDetail({
   network,
   iconSrc,
   networkIconSrc,
-  exactPayAmount,
-  exactPayCurrency,
-  creditedUsdtAmount,
+  minimumPayAmount,
+  minimumPayCurrency,
+  minimumUsdtAmount,
   address,
   qrDataUrl,
   status,
@@ -85,20 +85,20 @@ export function InternationalCryptoPaymentDetail({
           </span>
           <div>
             <strong>{tokenLabel} · {networkLabel}</strong>
-            <span>Montant crédité : {creditedUsdtAmount} USDT</span>
+            <span>Minimum du dépôt : {minimumUsdtAmount} USDT</span>
           </div>
         </div>
 
         <div className="icx-detail__amount-band">
           <div>
-            <span>Montant exact à envoyer</span>
-            <strong>{exactPayAmount} {exactPayCurrency}</strong>
+            <span>Minimum à envoyer</span>
+            <strong>{minimumPayAmount} {minimumPayCurrency}</strong>
           </div>
           <button
             type="button"
             className="icx-copy-amount"
             onClick={onCopyAmount}
-            aria-label={amountCopied ? "Montant copié" : "Copier le montant exact"}
+            aria-label={amountCopied ? "Minimum copié" : "Copier le montant minimum"}
           >
             {amountCopied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
             {amountCopied ? "Copié" : "Copier"}
