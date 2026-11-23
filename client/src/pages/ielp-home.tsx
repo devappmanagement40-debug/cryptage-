@@ -392,7 +392,9 @@ function HomePage() {
               <video
                 key={videoUrl}
                 className="axiom-home-video__player"
+                autoPlay
                 controls
+                muted
                 playsInline
                 preload="metadata"
                 poster={homeFeatureImage}
