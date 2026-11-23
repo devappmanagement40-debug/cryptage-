@@ -35,7 +35,7 @@
 - [DIAMANT account application entry](diamant-account-application-entry.md) — replace the duplicate About item with an Application entry for installing the user-facing app.
 - [DIAMANT support-agent access](diamant-support-agent-access.md) — support staff are existing member accounts with a separate role limited to support conversations, never admin tools.
 - [Supabase account migration](supabase-account-migration.md) — Supabase is the current account database for Replit and Plesk; Replit PostgreSQL remains legacy; settings and sessions stay separate.
-- [DIAMANT transaction receipts](diamant-transaction-receipts.md) — use white field text on dark receipt bodies, pure green/red status badges, and keep earnings layout distinct.
+- [DIAMANT transaction receipts](diamant-transaction-receipts.md) — keep receipts readable; use compact signed rows across deposit/withdrawal history lists, with earnings separate.
 - [DIAMANT withdrawal error messages](diamant-error-messaging.md) — explain the safe, specific cause in withdrawal notices; never show generic titles or raw technical details.
 - [DIAMANT Mobile Money verification](diamant-mobile-money-verification.md) — shared six-minute screen follows the checkout's navy, white, orange, and blue style; retry checks the same deposit.
 - [DIAMANT Togo Mobile Money](diamant-togo-mobile-money.md) — collect +228, show admin-managed instructions, require a transaction ID after payment, and preserve CI.

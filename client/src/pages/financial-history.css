@@ -11,6 +11,10 @@
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.coupon-page.deposit-history-page {
+  --financial-accent: var(--coupon-accent);
+}
+
 body.ielp-route-theme main.financial-history-page {
   color: #f5f6fa !important;
   background-color: var(--financial-night) !important;
