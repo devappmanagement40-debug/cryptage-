@@ -271,7 +271,7 @@ function RouterComponent() {
       </Route>
       <Route path="/orders">
         <ProtectedRoute>
-          <AppLayout showNavigation={false}>
+          <AppLayout>
             <OrdersPage />
           </AppLayout>
         </ProtectedRoute>

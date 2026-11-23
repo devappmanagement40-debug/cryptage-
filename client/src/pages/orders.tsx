@@ -78,7 +78,7 @@ export default function OrdersPage() {
         <h1 className="text-[17px] font-medium">{headerTitle}</h1>
       </header>
 
-      <div className="flex-1 px-[18px] pb-6 pt-[18px]">
+      <div className="flex-1 px-[18px] pb-[92px] pt-[18px]">
         {isError ? (
           <div
             className="rounded-xl border border-white/15 px-5 py-7 text-center"
