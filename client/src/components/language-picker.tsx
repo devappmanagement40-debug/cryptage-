@@ -1,5 +1,6 @@
 import { CheckCircle2, ChevronDown, Globe, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 import "./language-picker.css";
 
@@ -139,7 +140,7 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
         )}
       </button>
 
-      {open && (
+      {open && createPortal(
         <div
           className="language-picker-overlay"
           onClick={(event) => {
@@ -220,7 +221,8 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
               <p className="language-picker-empty" role="status">{searchCopy[lang].empty}</p>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

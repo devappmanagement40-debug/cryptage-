@@ -1,7 +1,7 @@
 .language-picker-overlay {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 1000;
   display: flex;
   align-items: flex-end;
   background: rgba(8, 13, 20, 0.64);
