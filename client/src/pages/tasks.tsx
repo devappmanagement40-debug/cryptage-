@@ -67,10 +67,10 @@ export default function TasksPage() {
 
   return (
     <main
-      className="min-h-screen bg-[#fbfbfa] pb-[92px]"
+      className="min-h-screen bg-[#10121f] pb-[92px]"
       style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
     >
-      <div className="mx-auto min-h-screen w-full max-w-[480px] overflow-clip bg-[#fbfbfa]">
+      <div className="mx-auto min-h-screen w-full max-w-[480px] overflow-clip bg-[#10121f]">
         <header className="relative z-20 flex h-[58px] items-center justify-center border-b border-[#f1f1f1] bg-white">
           <Link href="/" className="absolute left-3 flex h-9 w-9 items-center justify-center" aria-label={t.back}>
             <ChevronLeft className="h-6 w-6 text-[#222]" strokeWidth={2.4} />
