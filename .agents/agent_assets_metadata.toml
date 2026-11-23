@@ -182,3 +182,17 @@ mtime_ms = 1795083994170
 storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:c5646d21-8ec6-45d8-841d-4104677d9266/ccced829-fb67-4e74-b30f-d10aeb1d82de/0ff8d21d-d66d-4bbc-a94f-9b26d9e7abde"
 storage_version_token = "1795084075128254"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "9fiUqL6RiCX_WFIfa9CMY"
+uri = "file://generated-artifacts/axiom-presentation/axiom-group-presentation-1080p-90s.mp4"
+type = "video"
+title = "Vidéo de présentation Axiom — 90 s"
+description = "MP4 paysage 16:9, 1080p, 90 secondes (~54 Mo). Logo officiel, acteurs IA photoréalistes et visuels illustratifs des produits, avec titres anglais. Version sans voix off."
+logical_id = "5cf94612-6ce4-4ee2-8ce8-bdffbac2f2b2"
+content_hash = "sha256:5fc24dba5eef0819f214e5da1ed53f862583a565c0ef1511eb7f035a730aa939"
+size = 53890468
+mtime_ms = 1795410156852
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:c5646d21-8ec6-45d8-841d-4104677d9266/5cf94612-6ce4-4ee2-8ce8-bdffbac2f2b2/724fb67c-d661-4766-a03f-0f7a3c4f0148"
+storage_version_token = "1795410231138869"
+content_type = "video/mp4"
