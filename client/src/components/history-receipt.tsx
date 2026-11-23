@@ -320,7 +320,7 @@ export function ReceiptEmptyState({ kind }: { kind: ReceiptKind }) {
 
 export function HistoryDecor({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-screen bg-white pb-8">
+    <main className="min-h-screen bg-[#0f111d] pb-8">
       <div className="mx-auto w-full max-w-[480px]">{children}</div>
     </main>
   );

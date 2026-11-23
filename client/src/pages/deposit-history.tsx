@@ -42,7 +42,7 @@ export default function DepositHistoryPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#0f111d]">
       <HistoryPageHeader title={t.depositHistory || "Deposit history"} backHref="/deposit" replaceBack />
       <HistoryDecor>
         <section className="space-y-3" aria-live="polite">
