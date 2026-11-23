@@ -2,6 +2,18 @@
 // falling back to the field's default when the setting is absent or empty.
 import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
 import { DEFAULT_MIN_DEPOSIT_USDT, DEFAULT_MIN_WITHDRAWAL_USDT } from "@shared/financial-settings";
+import { ALL_CONTENT_FIELDS } from "@shared/content-fields";
+
+const HOME_POPUP_CONTENT_FIELDS = ALL_CONTENT_FIELDS.filter(
+  ({ key }) => key === "content_home_popupTitle" || /^content_home_popupLine[1-8]$/.test(key),
+);
+const HOME_POPUP_CONTENT_DEFAULTS = new Map(
+  HOME_POPUP_CONTENT_FIELDS.map(({ key, defaultValue }) => [key, defaultValue]),
+);
+const HOME_POPUP_NUMBERED_LINE_KEYS = Array.from(
+  { length: 7 },
+  (_, index) => `content_home_popupLine${index + 2}`,
+);
 
 const NON_MINING_ABOUT_TERMS = /(électri|electr|énerg|energy|mobilit|mobility|vélo|velo|scooter|cyclomoteur|recharg|charging)/i;
 const LEGACY_COMPANY_COPY = /\b(?:DIAMANT|TGOOD|TGOOG|IELP)\b|entreprise\s+minière|secteur\s+minier|mining\s+company/i;
@@ -141,4 +153,24 @@ export function formatSettingPlaceholders(
       });
     },
   );
+}
+
+export function getHomePopupContentDefault(key: string): string {
+  return HOME_POPUP_CONTENT_DEFAULTS.get(key) ?? "";
+}
+
+export function getHomeAnnouncementBody(settings: Record<string, string> | undefined) {
+  const introKey = "content_home_popupLine1";
+  const intro = formatSettingPlaceholders(
+    getContent(settings, introKey, getHomePopupContentDefault(introKey)),
+    settings,
+  );
+  const lines = HOME_POPUP_NUMBERED_LINE_KEYS.map((key) =>
+    formatSettingPlaceholders(
+      getContent(settings, key, getHomePopupContentDefault(key)),
+      settings,
+    ),
+  );
+
+  return { intro, lines };
 }

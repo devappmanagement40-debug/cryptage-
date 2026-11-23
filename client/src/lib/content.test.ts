@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatSettingPlaceholders, getContent, hasObsoletePaymentCopy, rebrandText } from "./content";
+import {
+  formatSettingPlaceholders,
+  getContent,
+  getHomeAnnouncementBody,
+  hasObsoletePaymentCopy,
+  rebrandText,
+} from "./content";
 
 test("legacy brand names are updated at display time", () => {
   assert.equal(rebrandText("Bienvenue sur DIAMANT"), "Bienvenue sur Axiom");
@@ -31,6 +37,33 @@ test("home announcement replaces stored legacy currency and payment-method copy"
     getContent(settings, "content_home_popupLine3", "Minimum : {{minDeposit}} USDT."),
     "Minimum : {{minDeposit}} USDT.",
   );
+});
+
+test("home announcement displays all seven editable numbered lines in order", () => {
+  const settings = Object.fromEntries([
+    ["content_home_popupLine1", "Introduction modifiée"],
+    ...Array.from({ length: 7 }, (_, index) => [
+      `content_home_popupLine${index + 2}`,
+      `Information ${index + 2} modifiée`,
+    ]),
+  ]);
+
+  assert.deepEqual(getHomeAnnouncementBody(settings), {
+    intro: "Introduction modifiée",
+    lines: Array.from({ length: 7 }, (_, index) => `Information ${index + 2} modifiée`),
+  });
+});
+
+test("home announcement resolves live deposit and withdrawal settings", () => {
+  const body = getHomeAnnouncementBody({
+    minDepositUsdt: "12",
+    minWithdrawalUsdt: "0.5",
+    withdrawalFees: "3",
+  });
+
+  assert.match(body.lines[1], /12 USDT/);
+  assert.match(body.lines[2], /0,50 USDT/);
+  assert.match(body.lines[2], /3 %/);
 });
 
 test("financial CMS copy falls back when old payment methods are still saved", () => {
