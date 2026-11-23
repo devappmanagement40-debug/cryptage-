@@ -412,7 +412,7 @@ function RouterComponent() {
       </Route>
       <Route path="/about">
         <ProtectedRoute>
-          <AppLayout>
+          <AppLayout showNavigation={false}>
             <AboutPage />
           </AppLayout>
         </ProtectedRoute>

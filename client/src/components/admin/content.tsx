@@ -12,6 +12,7 @@ import { Loader2, Save, FileText } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { CONTENT_GROUPS, ALL_CONTENT_FIELDS } from "@shared/content-fields";
 import { getContent } from "@/lib/content";
+import AxiomPresentationEditor from "@/components/admin/axiom-presentation-editor";
 
 export default function AdminContent() {
   const { toast } = useToast();
@@ -65,6 +66,8 @@ export default function AdminContent() {
       <p className="text-xs text-muted-foreground">
         Les seuils VIP, les conditions des produits, les limites de dépôt et de retrait, les commissions et les récompenses affichés dans la FAQ sont repris des réglages actuels et s’actualisent automatiquement. Modifiez ici les explications, sans recopier ces montants en dur.
       </p>
+
+      <AxiomPresentationEditor />
 
       {CONTENT_GROUPS.map((group) => (
         <Card key={group.id}>

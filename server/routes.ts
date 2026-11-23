@@ -20,6 +20,11 @@ import {
 import bcrypt from "bcryptjs";
 import { PRODUCT_MARKETS, PRODUCT_TYPES, registerSchema, loginSchema, type PaymentNumber } from "@shared/schema";
 import { getInternationalCryptoMethod } from "@shared/international-crypto";
+import {
+  axiomPresentationContentSchema,
+  DEFAULT_AXIOM_PRESENTATION_CONTENT,
+  parseAxiomPresentationContent,
+} from "@shared/axiom-presentation-content";
 import { normalizeProductType, ownsActiveStabilityProduct } from "@shared/product-categories";
 import { normalizeProductCardColor } from "@shared/product-card-color";
 import {
@@ -3019,6 +3024,41 @@ export async function registerRoutes(
        res.json(normalizePublicSettings(publicSettings));
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/axiom-presentation", async (_req, res) => {
+    try {
+      const savedContent = await storage.getSetting("axiomPresentationContent");
+      res.json(parseAxiomPresentationContent(savedContent ?? DEFAULT_AXIOM_PRESENTATION_CONTENT));
+    } catch (error: any) {
+      res.status(500).json({ message: "Impossible de charger la présentation." });
+    }
+  });
+
+  app.post("/api/admin/axiom-presentation", requireAdmin, requireSameOrigin, async (req, res) => {
+    const parsed = axiomPresentationContentSchema.safeParse(req.body?.content);
+    if (!parsed.success) {
+      return res.status(400).json({
+        message: "La présentation contient un bloc invalide. Vérifiez les textes et les images.",
+      });
+    }
+
+    try {
+      await storage.setSetting(
+        "axiomPresentationContent",
+        JSON.stringify(parsed.data),
+        req.session.userId,
+      );
+      await storage.logAdminAction(
+        req.session.userId!,
+        "update_axiom_presentation",
+        null,
+        "Présentation Axiom mise à jour",
+      );
+      res.json(parsed.data);
+    } catch (error: any) {
+      res.status(500).json({ message: "Impossible d’enregistrer la présentation." });
     }
   });
 

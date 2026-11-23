@@ -15,7 +15,13 @@ import HomeAnnouncementModal from "@/components/home-announcement-modal";
 import BannerCarousel from "@/components/banner-carousel";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
-import { AXIOM_PRESENTATION } from "@/lib/axiom-presentation";
+import {
+  AXIOM_PRESENTATION,
+  DEFAULT_AXIOM_PRESENTATION_CONTENT,
+  parseAxiomPresentationContent,
+  type AxiomPresentationBlock,
+  type AxiomPresentationContent,
+} from "@/lib/axiom-presentation";
 import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
 import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
 import dekraIso45001 from "@assets/dekra-iso-45001_1795345996606.png";
@@ -252,6 +258,21 @@ function HomePage() {
   const { user } = useAuth();
   const copy = COPY[lang];
   const presentation = AXIOM_PRESENTATION[lang];
+  const { data: savedPresentation } = useQuery<AxiomPresentationContent>({
+    queryKey: ["/api/axiom-presentation"],
+  });
+  const presentationContent = parseAxiomPresentationContent(
+    savedPresentation ?? DEFAULT_AXIOM_PRESENTATION_CONTENT,
+  )[lang];
+  const presentationExcerpt = presentationContent.blocks
+    .filter(
+      (block): block is Extract<AxiomPresentationBlock, { type: "lead" | "paragraph" }> =>
+        block.type === "lead" || block.type === "paragraph",
+    )
+    .slice(0, 3)
+    .map((block) => block.text.trim())
+    .filter(Boolean)
+    .join(" ");
   const depositBalance = Number(user?.balanceUsdt);
   const earningsBalance = Number(user?.totalEarningsUsdt);
   const totalBalance = Number.isFinite(earningsBalance) ? earningsBalance : 0;
@@ -349,7 +370,7 @@ function HomePage() {
 
           <section className="axiom-home-profile" aria-labelledby="axiom-home-profile-title">
             <div className="axiom-home-profile__heading">
-              <h2 id="axiom-home-profile-title">{presentation.cardTitle}</h2>
+              <h2 id="axiom-home-profile-title">{presentationContent.pageTitle || presentation.cardTitle}</h2>
               <Link
                 className="axiom-home-profile__cta"
                 href="/about"
@@ -362,7 +383,7 @@ function HomePage() {
                 />
               </Link>
             </div>
-            <p>{presentation.paragraphs.join(" ")}</p>
+            <p>{presentationExcerpt || presentation.excerpt}</p>
           </section>
 
           <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">

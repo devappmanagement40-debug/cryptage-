@@ -1,98 +1,148 @@
+.axiom-presentation-page {
+  --presentation-surface: #24283b;
+  --presentation-cyan: #13a8d4;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
 .axiom-presentation-shell {
-  padding-bottom: 24px;
+  min-height: 100dvh;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
 }
 
 .axiom-presentation-header {
-  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  width: 100%;
+  height: 50px;
+  padding: 0 12px;
+  color: #08283d;
+  background: var(--axiom-brand-green);
 }
 
 .axiom-presentation-back {
   display: inline-flex;
-  min-height: 36px;
+  width: 40px;
+  height: 50px;
   align-items: center;
-  gap: 5px;
-  padding: 0 10px;
-  border: 1px solid rgba(168, 207, 63, 0.48);
-  border-radius: 999px;
-  color: #f3f6f7;
-  font-size: 12px;
-  font-weight: 650;
+  justify-content: flex-start;
+  color: #08283d;
   text-decoration: none;
 }
 
+.axiom-presentation-header-title {
+  overflow: hidden;
+  color: #08283d;
+  font-size: 17px;
+  font-weight: 500;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.axiom-presentation-header-spacer {
+  width: 40px;
+}
+
 .axiom-presentation-content {
-  display: grid;
-  gap: 17px;
-  padding: 22px 17px 32px;
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: 18px 17px 28px;
 }
 
 .axiom-presentation-card {
-  padding: 21px 17px;
-  border: 1px solid rgba(168, 207, 63, 0.42);
-  border-radius: 15px;
-  background: #171b2b;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
-}
-
-.axiom-presentation-eyebrow {
-  display: inline-block;
-  margin-bottom: 7px;
-  color: var(--axiom-brand-green);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  padding: 19px 17px 20px;
+  border: 1px solid rgba(168, 207, 63, 0.55);
+  border-radius: 12px;
+  color: #f3f6f7;
+  background: var(--presentation-surface);
 }
 
 .axiom-presentation-card h1 {
-  margin: 0 0 15px;
-  color: #f3f6f7;
-  font-size: 22px;
+  margin: 0 0 24px;
+  color: #f7f8fa;
+  font-size: 19px;
   font-weight: 750;
-  line-height: 1.25;
+  line-height: 1.35;
 }
 
 .axiom-presentation-copy {
   display: grid;
-  gap: 12px;
+  gap: 24px;
 }
 
 .axiom-presentation-copy p {
   margin: 0;
-  color: rgba(243, 246, 247, 0.88);
-  font-size: 14px;
-  line-height: 1.8;
+  color: rgba(247, 248, 250, 0.96);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
-.axiom-presentation-home-button {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 16px;
-  border: 1px solid var(--axiom-brand-green);
-  border-radius: 10px;
-  color: #08283d;
-  background: var(--axiom-brand-green);
-  font-size: 13px;
+.axiom-presentation-copy .axiom-presentation-lead {
+  color: var(--presentation-cyan);
   font-weight: 750;
-  text-decoration: none;
-  transition: background-color 140ms ease, transform 100ms ease;
 }
 
-.axiom-presentation-home-button:hover {
-  background: #b8dc4b;
+.axiom-presentation-section-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.45;
 }
 
-.axiom-presentation-home-button:active {
-  transform: scale(0.98);
+.axiom-presentation-accent--cyan {
+  color: var(--presentation-cyan);
+}
+
+.axiom-presentation-accent--lime {
+  color: var(--axiom-brand-green);
+}
+
+.axiom-presentation-accent--blue {
+  color: #63b7f5;
+}
+
+.axiom-presentation-benefit {
+  display: grid;
+  gap: 4px;
+}
+
+.axiom-presentation-divider {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(247, 248, 250, 0.55);
+}
+
+.axiom-presentation-image {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.axiom-presentation-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  object-fit: contain;
+}
+
+.axiom-presentation-image figcaption {
+  color: rgba(247, 248, 250, 0.72);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .axiom-presentation-page a:focus-visible {
-  outline: 2px solid var(--axiom-brand-green);
+  outline: 2px solid #13a8d4;
   outline-offset: 3px;
 }
 
@@ -102,9 +152,8 @@
     padding-left: 12px;
   }
 
-  .axiom-home-profile__cta {
-    gap: 2px;
-    padding: 0 7px;
-    font-size: 9px;
+  .axiom-presentation-card {
+    padding-right: 14px;
+    padding-left: 14px;
   }
 }

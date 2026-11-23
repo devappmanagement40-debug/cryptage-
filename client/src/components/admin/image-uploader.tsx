@@ -14,6 +14,7 @@ interface ImageUploaderProps {
   label?: string;
   maxSizeMb?: number;
   previewHeight?: number;
+  removeLabel?: string;
 }
 
 export default function ImageUploader({
@@ -22,6 +23,7 @@ export default function ImageUploader({
   label = "Image",
   maxSizeMb = 5,
   previewHeight = 120,
+  removeLabel = "Supprimer l’image",
 }: ImageUploaderProps) {
   const { toast } = useToast();
   const fileRef  = useRef<HTMLInputElement>(null);
@@ -79,7 +81,7 @@ export default function ImageUploader({
             type="button"
             onClick={() => onChange("")}
             className="absolute top-1 right-1 bg-destructive text-white rounded-full p-0.5 hover:opacity-80 transition"
-            aria-label="Supprimer l’image du produit"
+            aria-label={removeLabel}
             title="Supprimer l’image"
           >
             <X className="w-3.5 h-3.5" />
