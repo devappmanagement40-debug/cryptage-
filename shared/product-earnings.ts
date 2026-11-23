@@ -2,6 +2,7 @@ import { normalizeProductType } from "./product-categories";
 
 export type ProductEarningsSettlementInput = {
   productType: unknown;
+  earningsMode?: "daily_24h";
   dailyEarnings: number;
   cyclesToAccrue: number;
   previousTotal: number;
@@ -16,12 +17,29 @@ export type ProductEarningsSettlement = {
   pendingEarnings: number;
   payout: number;
   isExplore: boolean;
+  isDaily: boolean;
 };
 
 const roundCurrency = (value: number) => Number(value.toFixed(2));
 
+export function getUnpaidProductEarnings({
+  earningsMode,
+  previousTotal,
+  previousPending,
+  collectAtEnd,
+}: {
+  earningsMode?: "daily_24h";
+  previousTotal: number;
+  previousPending: number;
+  collectAtEnd: boolean;
+}): number {
+  if (earningsMode === "daily_24h") return previousPending;
+  return collectAtEnd ? previousTotal : previousPending;
+}
+
 export function calculateProductEarningsSettlement({
   productType,
+  earningsMode,
   dailyEarnings,
   cyclesToAccrue,
   previousTotal,
@@ -30,16 +48,18 @@ export function calculateProductEarningsSettlement({
   collectAtEnd,
 }: ProductEarningsSettlementInput): ProductEarningsSettlement {
   const isExplore = normalizeProductType(productType) === "stability";
+  const isDaily = earningsMode === "daily_24h" || isExplore;
   const accrued = roundCurrency(dailyEarnings * cyclesToAccrue);
   const totalEarned = roundCurrency(previousTotal + accrued);
 
-  if (isExplore) {
-    // Active Explore purchases switch from the old end-of-cycle rule. Until the
-    // switch, collectAtEnd purchases kept accrued gains in totalEarned, while
-    // other purchases kept them in pendingEarnings.
-    const previouslyUnpaid = collectAtEnd
-      ? Math.max(previousTotal, previousPending)
-      : previousPending;
+  if (isDaily) {
+    // New daily purchases have already paid previousTotal; only release
+    // pending amounts if any. Legacy Explore keeps its rollout catch-up rule.
+    const previouslyUnpaid = earningsMode === "daily_24h"
+      ? previousPending
+      : collectAtEnd
+        ? Math.max(previousTotal, previousPending)
+        : previousPending;
 
     return {
       accrued,
@@ -47,6 +67,7 @@ export function calculateProductEarningsSettlement({
       pendingEarnings: 0,
       payout: roundCurrency(previouslyUnpaid + accrued),
       isExplore,
+      isDaily,
     };
   }
 
@@ -64,5 +85,6 @@ export function calculateProductEarningsSettlement({
         : pendingEarnings
       : 0,
     isExplore,
+    isDaily,
   };
 }

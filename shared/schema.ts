@@ -135,7 +135,13 @@ export const products = pgTable("products", {
   isUnavailable: boolean("is_unavailable").notNull().default(false),
 });
 
-export type ProductSnapshot = typeof products.$inferSelect;
+export type ProductSnapshot = typeof products.$inferSelect & {
+  /**
+   * New user purchases snapshot their 24-hour payout policy here.
+   * Older purchase snapshots omit this field and keep their previous policy.
+   */
+  earningsMode?: "daily_24h";
+};
 
 // User products (investments)
 export const userProducts = pgTable("user_products", {

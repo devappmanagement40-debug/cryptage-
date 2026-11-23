@@ -8,7 +8,7 @@ import {
   type PaymentChannel, type PaymentNumber, type DepositChannel, type StakingProduct, type UserStaking, type ReferralCommission, type Task, type UserTask,
   type LeaderSalaryTier, type UserLeaderSalaryClaim, type Transaction, type PlatformSetting,
   type GiftCode, type GiftCodeClaim, type Country, type SupportChatMessage, type SupportChatSenderRole,
-  type SupportChatAttachmentType, type SupportChatConversation, type ProductMarket
+  type SupportChatAttachmentType, type SupportChatConversation, type ProductMarket, type ProductSnapshot
 } from "@shared/schema";
 import { db, pool } from "./db";
 import { eq, and, asc, desc, sql, gte, lt, lte, or, inArray, isNotNull, isNull, ne } from "drizzle-orm";
@@ -29,7 +29,10 @@ import {
   normalizeProductType,
   ownsActiveStabilityProduct,
 } from "@shared/product-categories";
-import { calculateProductEarningsSettlement } from "@shared/product-earnings";
+import {
+  calculateProductEarningsSettlement,
+  getUnpaidProductEarnings,
+} from "@shared/product-earnings";
 import {
   calculateVipProgress,
   getEffectiveRequiredVipLevel,
@@ -1022,7 +1025,7 @@ export class DatabaseStorage implements IStorage {
         .values(Array.from({ length: quantity }, () => ({
           userId,
           productId,
-          productSnapshot: product,
+          productSnapshot: { ...product, earningsMode: "daily_24h" as const },
           daysRemaining: product.cycleDays,
           assignedByAdmin: false,
           lastEarningDate: purchaseDate,
@@ -1128,14 +1131,14 @@ export class DatabaseStorage implements IStorage {
       await this.updateUser(userId, { hasActiveProduct: true });
     }
 
-    // The full cycle runs before any product gains are credited.
+    // Product snapshots preserve payout terms; new user purchases use the daily 24-hour mode.
     const productCatalog = isPaidUserPurchase && isVipProductType(product.productType)
       ? await this.getProducts()
       : [];
     const [userProduct] = await db.insert(userProducts).values({
       userId,
       productId,
-      productSnapshot: product,
+      productSnapshot: assignedByAdmin ? product : { ...product, earningsMode: "daily_24h" as const },
       daysRemaining: product.cycleDays,
       assignedByAdmin,
       lastEarningDate: new Date(),
@@ -1513,7 +1516,7 @@ export class DatabaseStorage implements IStorage {
             .from(products)
             .where(eq(products.id, current.productId));
           if (!currentProduct) throw new Error(`Produit introuvable pour l'achat ${current.id}`);
-          const originalProduct = current.productSnapshot ?? currentProduct;
+          const originalProduct: ProductSnapshot = current.productSnapshot ?? currentProduct;
           if (current.productSnapshot?.currency?.toUpperCase() !== "USDT") return;
 
           const purchaseDate = new Date(current.purchaseDate);
@@ -1545,6 +1548,7 @@ export class DatabaseStorage implements IStorage {
 
           const settlement = calculateProductEarningsSettlement({
             productType: originalProduct.productType ?? currentProduct.productType,
+            earningsMode: originalProduct.earningsMode,
             dailyEarnings: earningsPerCycle,
             cyclesToAccrue,
             previousTotal,
@@ -1589,8 +1593,8 @@ export class DatabaseStorage implements IStorage {
               type: "earning",
               amount: payout.toFixed(2),
               currency: earningCurrency,
-              description: settlement.isExplore
-                ? `Crédit automatique — gains journaliers Explore ${originalProduct.name}`
+              description: settlement.isDaily
+                ? `Crédit automatique — gains journaliers ${originalProduct.name}`
                 : `Crédit automatique — fin du cycle ${originalProduct.name}`,
             });
           }
@@ -1634,12 +1638,16 @@ export class DatabaseStorage implements IStorage {
             .from(products)
             .where(eq(products.id, current.productId));
           if (!product) throw new Error(`Produit introuvable pour l'achat ${current.id}`);
-          const originalProduct = current.productSnapshot ?? product;
+          const originalProduct: ProductSnapshot = current.productSnapshot ?? product;
           if (current.productSnapshot?.currency?.toUpperCase() !== "USDT") return;
 
-          const unpaidEarnings = Number(
-            originalProduct.collectAtEnd ? current.totalEarned || "0" : current.pendingEarnings || "0",
-          );
+          const isDailySnapshot = originalProduct.earningsMode === "daily_24h";
+          const unpaidEarnings = getUnpaidProductEarnings({
+            earningsMode: originalProduct.earningsMode,
+            previousTotal: Number(current.totalEarned || "0"),
+            previousPending: Number(current.pendingEarnings || "0"),
+            collectAtEnd: Boolean(originalProduct.collectAtEnd),
+          });
           if (!Number.isFinite(unpaidEarnings) || unpaidEarnings < 0) {
             throw new Error(`Montant de gain invalide pour l'achat ${current.id}`);
           }
@@ -1671,7 +1679,9 @@ export class DatabaseStorage implements IStorage {
               type: "earning",
               amount: unpaidEarnings.toFixed(2),
               currency: earningCurrency,
-              description: `Crédit automatique — fin du cycle ${originalProduct.name}`,
+              description: isDailySnapshot
+                ? `Crédit automatique — gains journaliers ${originalProduct.name}`
+                : `Crédit automatique — fin du cycle ${originalProduct.name}`,
             });
           }
 

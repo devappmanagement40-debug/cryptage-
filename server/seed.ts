@@ -31,6 +31,10 @@ const COUNTRY_WITHDRAWAL_OPERATOR_POLICY_MIGRATION_KEY = "__migration_country_wi
 const PRODUCT_CATALOG_INITIALIZED_KEY = "__migration_product_catalog_initialized_v1";
 const LEADER_SALARY_CATALOG_INITIALIZED_KEY = "leaderSalaryCatalogInitialized";
 const STAKING_CATALOG_INITIALIZED_KEY = "__migration_staking_catalog_initialized_v1";
+const NEW_PURCHASE_EARNINGS_COPY =
+  "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions. Aucune collecte manuelle n’est nécessaire.";
+const NEW_PURCHASE_EARNINGS_POPUP_COPY =
+  "🔥 Nouvel achat : gains crédités automatiquement après chaque période complète de 24 h à compter de l’achat.";
 
 async function migrateReferralCodes(): Promise<number> {
   return db.transaction(async (tx) => {
@@ -482,7 +486,7 @@ export async function seed() {
     { key: "popupLine4", value: "" },
     { key: "popupLine5", value: "👥 Invitez vos amis et gagnez des commissions" },
     { key: "popupLine6", value: "🕘 Retraits et support disponibles de 09:00 à 17:00" },
-    { key: "popupLine7", value: "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle" },
+    { key: "popupLine7", value: NEW_PURCHASE_EARNINGS_POPUP_COPY },
     { key: "popupLine8", value: "📖 Consultez les règles de la plateforme avant toute opération" },
     { key: "floatingSupportTarget", value: "support1" },
     { key: "supportEnabled", value: "true" },
@@ -975,11 +979,85 @@ export async function seed() {
     }
   }
 
+  const scheduleCopyMigrations: Array<{ key: string; oldValues: string[]; newValue: string }> = [
+    {
+      key: "popupLine7",
+      oldValues: [
+        "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle",
+        "🔥 Explore : gains après chaque période complète de 24 h; Parcours et Offres : gains en fin de cycle",
+        "🔥 Les gains sont crédités automatiquement à la fin du cycle du produit",
+      ],
+      newValue: NEW_PURCHASE_EARNINGS_POPUP_COPY,
+    },
+    {
+      key: "content_home_popupLine6",
+      oldValues: [
+        "Explore : gains crédités après chaque période complète de 24 h; Parcours et Offres : gains crédités à la fin du cycle.",
+        "Les gains des produits sont crédités automatiquement à la fin de leur cycle.",
+      ],
+      newValue: "Pour les nouveaux achats, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions.",
+    },
+    {
+      key: "content_orders_infoLine1",
+      oldValues: [
+        "Explore : les gains sont crédités après chaque période complète de 24 h. Parcours et Offres : les gains sont crédités à la fin du cycle.",
+        "Les revenus du produit sont crédités automatiquement selon le cycle défini sur sa fiche.",
+        "Le premier gain est disponible immédiatement après l'achat. Collectez vos gains dans la section Revenu, puis collectez un nouveau gain toutes les 24 heures.",
+        "Les gains du produit sont crédités automatiquement sur le solde des gains à la fin du cycle indiqué. Aucune collecte manuelle n'est nécessaire.",
+      ],
+      newValue: "Pour les nouveaux achats, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions.",
+    },
+    {
+      key: "content_rules_section3Body",
+      oldValues: [
+        "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Explore : gains après chaque période complète de 24 h; Parcours et Offres : gains à la fin du cycle\n- Consultez les conditions du produit avant de confirmer",
+        "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Les gains sont crédités automatiquement sur le solde des gains à la fin du cycle\n- Consultez les conditions du produit avant de confirmer",
+        "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Le premier gain est disponible immédiatement après l'achat\n- Collectez vos gains dans la section Revenu, puis collectez un nouveau gain toutes les 24 heures",
+      ],
+      newValue: "- Chaque produit affiche son prix, sa durée et ses revenus avant l'achat\n- Pour les nouveaux achats, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l'achat\n- Les achats antérieurs gardent leurs conditions de crédit",
+    },
+    {
+      key: "content_rulespage_exploreAnswer",
+      oldValues: [
+        "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Consultez chaque fiche pour connaître son prix et les revenus annoncés.",
+        "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Les gains Explore sont crédités sur le solde des gains après chaque période complète de 24 heures suivant l’achat, sans versement supplémentaire à la fin du cycle. Consultez chaque fiche pour connaître son prix et les revenus annoncés.",
+      ],
+      newValue: "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Pour tout nouvel achat, les gains sont crédités après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions.",
+    },
+    {
+      key: "content_rulespage_s1b2",
+      oldValues: [
+        "Les gains sont crédités automatiquement selon la catégorie : Explore après chaque période complète de 24 heures; Parcours et Offres à la fin du cycle. Aucune collecte manuelle n’est nécessaire.",
+        "Les gains sont crédités automatiquement selon la catégorie : Explore après chaque période complète de 24 heures; Parcours, Offres et VIP à la fin du cycle. Aucune collecte manuelle n’est nécessaire.",
+        "Explore : gains crédités après chaque période complète de 24 h; Parcours et Offres : gains crédités à la fin du cycle.",
+      ],
+      newValue: NEW_PURCHASE_EARNINGS_COPY,
+    },
+    {
+      key: "content_rulespage_earningsAnswer",
+      oldValues: [
+        "Explore crédite les gains après chaque période complète de 24 heures. Parcours et Offres créditent leurs gains à la fin du cycle. Les crédits sont automatiques : aucune collecte manuelle n’est nécessaire.",
+        "Explore crédite les gains après chaque période complète de 24 heures. Parcours, Offres et VIP créditent leurs gains à la fin du cycle. Les crédits sont automatiques : aucune collecte manuelle n’est nécessaire.",
+      ],
+      newValue: NEW_PURCHASE_EARNINGS_COPY,
+    },
+  ];
+  const settingsAfterDefaultMigrations = await db.select().from(platformSettings);
+  for (const migration of scheduleCopyMigrations) {
+    const current = settingsAfterDefaultMigrations.find((setting) => setting.key === migration.key);
+    if (current && migration.oldValues.includes(current.value)) {
+      await db.update(platformSettings)
+        .set({ value: migration.newValue })
+        .where(eq(platformSettings.key, migration.key));
+      console.log(`Product earnings copy updated: ${migration.key}`);
+    }
+  }
+
   const retiredRewardCopyPattern =
     /(?:\b(?:bonus|prime)\b[\s\S]{0,60}\b(?:inscription|registration|sign[\s-]?up|welcome|bienvenue)\b|\b(?:inscription|registration|sign[\s-]?up|welcome|bienvenue)\b[\s\S]{0,60}\b(?:bonus|prime)\b)/i;
   const retiredRewardCopyReplacements: Record<string, string> = {
     popupLine4: "",
-    content_home_popupLine6: "Explore : gains crédités après chaque période complète de 24 h; Parcours et Offres : gains crédités à la fin du cycle.",
+    content_home_popupLine6: NEW_PURCHASE_EARNINGS_COPY,
     content_rules_section5Title: "5. Sécurité",
     content_rules_section5Body: "Protégez votre compte et ne partagez jamais vos identifiants ou codes de validation.",
   };
@@ -1008,7 +1086,7 @@ export async function seed() {
     popupLine4: "",
     popupLine5: "👥 Invitez vos amis et gagnez des commissions",
     popupLine6: "🕘 Retraits et support disponibles de 09:00 à 17:00",
-    popupLine7: "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle",
+    popupLine7: NEW_PURCHASE_EARNINGS_POPUP_COPY,
     popupLine8: "📖 Consultez les règles de la plateforme avant toute opération",
     content_home_popupTitle: "Axiom Group",
     content_home_popupLine1: "Bienvenue sur la plateforme.",
@@ -1016,7 +1094,7 @@ export async function seed() {
     content_home_popupLine3: "Dépôt minimum : {{minDeposit}} USDT.",
     content_home_popupLine4: "Retrait minimum : {{minWithdrawal}} USDT. Frais de {{withdrawalFees}} %; retraits uniquement en USDT BEP20.",
     content_home_popupLine5: "Les retraits et le support sont disponibles de 09:00 à 17:00.",
-    content_home_popupLine6: "Explore : gains crédités après chaque période complète de 24 h; Parcours et Offres : gains crédités à la fin du cycle.",
+    content_home_popupLine6: NEW_PURCHASE_EARNINGS_COPY,
     content_home_popupLine7: "Invitez vos amis et gagnez des commissions de parrainage.",
     content_home_popupLine8: "Consultez les règles de la plateforme avant toute opération.",
   };

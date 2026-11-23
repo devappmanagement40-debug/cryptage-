@@ -19,7 +19,7 @@
 - [DIAMANT withdrawal proofs](diamant-withdrawal-proofs.md) — publish only after approval, mask phone numbers, and credit any sharing bonus to earnings exactly once.
 - [TGOOD earnings ledger](tgood-earnings-ledger.md) — all rewards and gains credit totalEarnings; balance remains the deposit balance.
 - [TGOOD signup bonus removal](tgood-signup-bonus.md) — new accounts receive no signup bonus; keep old balances and transaction history unchanged.
-- [DIAMANT product earnings schedule](tgood-product-earnings-collection.md) — Explore credits every full 24 hours; Parcours and Offres stay cycle-end, with no manual collection.
+- [DIAMANT product earnings schedule](tgood-product-earnings-collection.md) — all new user purchases credit daily; existing purchases and admin assignments keep their legacy schedule.
 - [DIAMANT purchase snapshots](diamant-purchase-snapshots.md) — existing purchases keep their purchase-time terms; catalog edits or removal must not rewrite or revoke them.
 - [DIAMANT product sections](diamant-product-sections.md) — preserve existing section rules; standalone VIP offers bypass Explore, while category editing stays hidden in admin.
 - [DIAMANT admin-managed product images](diamant-admin-product-images.md) — keep product images editable in admin; remove color controls but preserve colors already saved on existing products.

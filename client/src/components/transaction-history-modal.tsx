@@ -41,6 +41,15 @@ function formatTransactionDescription(description: string | null | undefined, la
       },
     },
     {
+      pattern: /^Crédit automatique — gains journaliers (.+)$/,
+      labels: {
+        fr: "Crédit automatique — gains journaliers : {name}",
+        en: "Automatic credit — daily earnings: {name}",
+        ar: "إضافة تلقائية — أرباح يومية: {name}",
+        zh: "自动入账——每日收益：{name}",
+      },
+    },
+    {
       pattern: /^Crédit automatique — fin du cycle (.+)$/,
       labels: {
         fr: "Crédit automatique — fin du cycle : {name}",

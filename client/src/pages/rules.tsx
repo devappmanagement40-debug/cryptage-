@@ -56,7 +56,7 @@ export default function RulesPage() {
   const rPageTitle = getContent(settings, "content_rulespage_pageTitle", "Règles de la plateforme Axiom");
   const rS1Title = getContent(settings, "content_rulespage_s1Title", "1. Utilisation des produits Axiom");
   const rS1b1 = getContent(settings, "content_rulespage_s1b1", "Chaque produit affiche son prix, sa durée et ses conditions avant l'achat.");
-  const rS1b2 = getContent(settings, "content_rulespage_s1b2", "Les gains sont crédités automatiquement selon la catégorie : Explore après chaque période complète de 24 heures; Parcours, Offres et VIP à la fin du cycle. Aucune collecte manuelle n’est nécessaire.");
+  const rS1b2 = getContent(settings, "content_rulespage_s1b2", "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions. Aucune collecte manuelle n’est nécessaire.");
   const rS1b3 = getContent(settings, "content_rulespage_s1b3", "Consultez les informations du produit avant de confirmer.");
   const productRangeTitle = getContent(settings, "content_rulespage_productRangeTitle", "FAQ — Gamme des produits Explore, Parcours, Offres et VIP");
   const exploreQuestion = getContent(settings, "content_rulespage_exploreQuestion", "Pourquoi la gamme Explore est-elle obligatoire ?");
@@ -74,7 +74,7 @@ export default function RulesPage() {
   const parcoursRequirementsQuestion = getContent(settings, "content_rulespage_parcoursRequirementsQuestion", "Quel montant et quel rang chaque produit Parcours applique-t-il ?");
   const parcoursRequirementsAnswer = getContent(settings, "content_rulespage_parcoursRequirementsAnswer", "Chaque produit affiche son montant minimum d’investissement personnel cumulé, le niveau VIP minimum d’accès et le rang qu’il attribue après achat. Le premier produit attribue VIP 1 sans exiger de VIP préalable; les suivants exigent automatiquement le rang précédent. Il faut aussi posséder un produit Explore actif.");
   const earningsQuestion = getContent(settings, "content_rulespage_earningsQuestion", "Quand les gains des produits sont-ils crédités ?");
-  const earningsAnswer = getContent(settings, "content_rulespage_earningsAnswer", "Explore crédite les gains après chaque période complète de 24 heures. Parcours, Offres et VIP créditent leurs gains à la fin du cycle. Les crédits sont automatiques : aucune collecte manuelle n’est nécessaire.");
+  const earningsAnswer = getContent(settings, "content_rulespage_earningsAnswer", "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions. Aucune collecte manuelle n’est nécessaire.");
   const balancesQuestion = getContent(settings, "content_rulespage_balancesQuestion", "Comment les soldes sont-ils utilisés ?");
   const balancesAnswer = getContent(settings, "content_rulespage_balancesAnswer", "Les achats utilisent d’abord le solde de dépôt, puis le solde des gains si nécessaire. Les retraits sont effectués depuis le solde des gains.");
   const rS2Title = getContent(settings, "content_rulespage_s2Title", "2. Dépôts et retraits");

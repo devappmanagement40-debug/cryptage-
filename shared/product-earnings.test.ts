@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateProductEarningsSettlement } from "./product-earnings";
+import { calculateProductEarningsSettlement, getUnpaidProductEarnings } from "./product-earnings";
 
 test("Explore credits each completed 24-hour period without waiting for cycle end", () => {
   const result = calculateProductEarningsSettlement({
@@ -19,6 +19,7 @@ test("Explore credits each completed 24-hour period without waiting for cycle en
     pendingEarnings: 0,
     payout: 1.25,
     isExplore: true,
+    isDaily: true,
   });
 });
 
@@ -39,6 +40,7 @@ test("active Explore catches up unpaid 24-hour gains once, including old pending
     pendingEarnings: 0,
     payout: 2.5,
     isExplore: true,
+    isDaily: true,
   });
 });
 
@@ -55,6 +57,51 @@ test("active Explore releases previously accrued gains even before another 24 ho
 
   assert.equal(result.payout, 2);
   assert.equal(result.pendingEarnings, 0);
+});
+
+test("new purchases of every product type pay after each full 24-hour period", () => {
+  for (const productType of ["stability", "wellness", "activity", "vip"]) {
+    const result = calculateProductEarningsSettlement({
+      productType,
+      earningsMode: "daily_24h",
+      dailyEarnings: 1.25,
+      cyclesToAccrue: 1,
+      previousTotal: 0,
+      previousPending: 0,
+      cycleCompleted: false,
+      collectAtEnd: true,
+    });
+
+    assert.equal(result.payout, 1.25, `${productType} payout`);
+    assert.equal(result.pendingEarnings, 0, `${productType} pending earnings`);
+    assert.equal(result.isDaily, true, `${productType} schedule`);
+  }
+});
+
+test("new daily purchases do not pay previously credited totals again at cycle end", () => {
+  const result = calculateProductEarningsSettlement({
+    productType: "wellness",
+    earningsMode: "daily_24h",
+    dailyEarnings: 1.25,
+    cyclesToAccrue: 1,
+    previousTotal: 8.75,
+    previousPending: 0,
+    cycleCompleted: true,
+    collectAtEnd: true,
+  });
+
+  assert.equal(result.totalEarned, 10);
+  assert.equal(result.payout, 1.25);
+  assert.equal(result.pendingEarnings, 0);
+});
+
+test("completed daily purchases never pay cumulative credited earnings a second time", () => {
+  assert.equal(getUnpaidProductEarnings({
+    earningsMode: "daily_24h",
+    previousTotal: 10,
+    previousPending: 0,
+    collectAtEnd: true,
+  }), 0);
 });
 
 test("active Explore releases accrued total from legacy collect-at-end snapshots", () => {
@@ -109,6 +156,7 @@ test("Parcours and Offres keep cycle-end payouts", () => {
   });
 
   assert.equal(inProgress.payout, 0);
+  assert.equal(inProgress.isDaily, false);
   assert.equal(inProgress.pendingEarnings, 4);
   assert.equal(completed.payout, 6);
   assert.equal(completed.pendingEarnings, 6);

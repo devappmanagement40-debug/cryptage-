@@ -1060,7 +1060,7 @@ export async function registerRoutes(
   app.get("/api/user/products", requireAuth, async (req, res) => {
     try {
       const userId = req.session.userId!;
-      // Accrue complete 24-hour periods; Explore pays daily and other categories at cycle end.
+      // Accrue complete 24-hour periods; each purchase snapshot determines its payout schedule.
       await storage.processEarningsForUser(userId);
       const userProductsList = (await storage.getAllUserProducts(userId))
         .filter((up) => up.userProduct.productSnapshot?.currency?.toUpperCase() === "USDT");
@@ -1068,17 +1068,16 @@ export async function registerRoutes(
       const formattedProducts = userProductsList.map(up => {
         const isActive = up.userProduct.isActive && up.userProduct.daysRemaining > 0;
         const isExplore = normalizeProductType(up.product.productType) === "stability";
+        const isDailyEarnings = isExplore || up.userProduct.productSnapshot?.earningsMode === "daily_24h";
         const lastEarningDate = up.userProduct.lastEarningDate
           ? new Date(up.userProduct.lastEarningDate)
           : null;
         const purchasedAt = new Date(up.userProduct.purchaseDate);
         const nextCollectionAt = !isActive
           ? null
-          : isExplore && lastEarningDate
-            ? new Date(lastEarningDate.getTime() + 24 * 60 * 60 * 1000)
-            : !isExplore
-              ? new Date(purchasedAt.getTime() + Number(up.product.cycleDays) * 24 * 60 * 60 * 1000)
-              : null;
+          : isDailyEarnings
+            ? new Date((lastEarningDate ?? purchasedAt).getTime() + 24 * 60 * 60 * 1000)
+            : new Date(purchasedAt.getTime() + Number(up.product.cycleDays) * 24 * 60 * 60 * 1000);
 
         return {
           id: up.userProduct.id,
@@ -1105,7 +1104,7 @@ export async function registerRoutes(
   // Keep the old paths explicit for outdated clients; neither route can pay out manually.
   app.post("/api/user/collect-earnings", requireAuth, (_req, res) => {
     return res.status(410).json({
-      message: "La collecte manuelle n'est plus disponible. Les gains sont crédités automatiquement selon la catégorie du produit.",
+      message: "La collecte manuelle n'est plus disponible. Les gains sont crédités automatiquement selon les conditions de l'achat.",
     });
   });
 
