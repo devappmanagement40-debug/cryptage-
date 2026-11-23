@@ -355,15 +355,14 @@ function HomePage() {
                 href="/about"
                 aria-label={presentation.openLabel}
               >
-                {presentation.openLabel}
                 <ChevronRight
-                  size={18}
+                  size={26}
                   aria-hidden="true"
                   className={lang === "ar" ? "rotate-180" : undefined}
                 />
               </Link>
             </div>
-            <p>{presentation.excerpt}</p>
+            <p>{presentation.paragraphs.join(" ")}</p>
           </section>
 
           <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">

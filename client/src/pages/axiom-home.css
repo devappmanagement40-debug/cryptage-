@@ -137,7 +137,7 @@
 
 .axiom-home-profile {
   min-height: 0;
-  padding: 17px 13px;
+  padding: 12px 10px 14px;
   border-radius: 13px;
   color: #08283d;
   background: var(--axiom-brand-green);
@@ -160,18 +160,16 @@
 
 .axiom-home-profile__cta {
   display: inline-flex;
+  width: 32px;
   min-height: 34px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 9px;
-  border: 1px solid rgba(8, 40, 61, 0.42);
-  border-radius: 999px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   color: #08283d;
-  background: rgba(255, 255, 255, 0.22);
-  font-size: 10px;
-  font-weight: 750;
+  background: transparent;
   text-decoration: none;
   transition: background-color 140ms ease, color 140ms ease, transform 100ms ease;
 }
@@ -185,12 +183,17 @@
   transform: scale(0.97);
 }
 
+.axiom-home-profile__cta:focus-visible {
+  outline: 2px solid #13a8d4;
+  outline-offset: 3px;
+}
+
 .axiom-home-profile p {
   max-width: none;
   margin: 12px 0 0;
   color: rgba(8, 40, 61, 0.84);
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: 16px;
+  line-height: 1.8;
 }
 
 .axiom-home-video,
@@ -437,9 +440,6 @@
     width: 74px;
   }
 
-  .axiom-home-profile p {
-    font-size: 13px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
