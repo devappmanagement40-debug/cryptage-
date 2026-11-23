@@ -67,10 +67,10 @@ export default function HomeAnnouncementModal() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        className="grid aspect-[3/4] max-h-[calc(100dvh-20px)] w-[calc(100%-20px)] max-w-[700px] grid-rows-[26%_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-[12px] border border-[#f2e6b8] bg-white p-0 text-[#292929] shadow-[0_22px_72px_rgba(0,0,0,0.42)] [&>button]:hidden"
+        className="grid aspect-[3/4] max-h-[calc(100dvh-20px)] w-[calc(100%-20px)] max-w-[700px] grid-rows-[26%_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-[12px] border border-[#13a8d4] bg-white p-0 text-[#292929] shadow-[0_22px_72px_rgba(3,9,22,0.42)] [&>button]:hidden"
       >
-        <header className="relative min-h-0 overflow-hidden bg-[#fddc5a]">
-          <DialogTitle className="absolute left-[11%] top-1/2 z-10 max-w-[61%] -translate-y-1/2 font-['Arial'] text-[clamp(18px,4.5vw,36px)] font-bold leading-[1.08] tracking-[-0.025em] text-[#302f35]">
+        <header className="relative min-h-0 overflow-hidden bg-[#101827]">
+          <DialogTitle className="absolute left-[11%] top-1/2 z-10 max-w-[61%] -translate-y-1/2 font-['Arial'] text-[clamp(18px,4.5vw,36px)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
             {popupTitle}
           </DialogTitle>
           <img
@@ -114,10 +114,10 @@ export default function HomeAnnouncementModal() {
             type="button"
             onClick={() => telegramUrl && window.open(telegramUrl, "_blank", "noopener,noreferrer")}
             disabled={!telegramUrl}
-            className="flex min-h-[clamp(48px,12.2vw,88px)] w-full items-center justify-center gap-[clamp(8px,1.8vw,14px)] rounded-[9px] border border-[#efd458] bg-[#ffe16b] px-3 py-2 text-center text-[clamp(14px,3.5vw,24px)] font-normal leading-[1.2] text-[#39352d] shadow-[0_2px_6px_rgba(123,99,15,0.12)] transition-[transform,filter,box-shadow] hover:brightness-[1.02] active:translate-y-px active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#258ec6] focus-visible:ring-offset-2"
+            className="flex min-h-[clamp(48px,12.2vw,88px)] w-full items-center justify-center gap-[clamp(8px,1.8vw,14px)] rounded-[9px] border border-[#8cb135] bg-[#a8cf3f] px-3 py-2 text-center text-[clamp(14px,3.5vw,24px)] font-normal leading-[1.2] text-[#171925] shadow-[0_2px_8px_rgba(168,207,63,0.24)] transition-[transform,filter,box-shadow] hover:brightness-[1.04] active:translate-y-px active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#13a8d4] focus-visible:ring-offset-2"
             data-testid="button-popup-telegram"
           >
-            <span className="flex h-[clamp(30px,7vw,50px)] w-[clamp(30px,7vw,50px)] shrink-0 items-center justify-center rounded-full bg-[#229fdf] text-white">
+            <span className="flex h-[clamp(30px,7vw,50px)] w-[clamp(30px,7vw,50px)] shrink-0 items-center justify-center rounded-full bg-[#13a8d4] text-white">
               <Send
                 className="h-[clamp(17px,3.7vw,27px)] w-[clamp(17px,3.7vw,27px)]"
                 fill="currentColor"
@@ -134,7 +134,7 @@ export default function HomeAnnouncementModal() {
           <DialogClose asChild>
             <button
               type="button"
-              className="min-h-[clamp(44px,10vw,74px)] w-full rounded-[9px] bg-[#30304f] px-4 py-2 text-[clamp(16px,3.6vw,25px)] font-medium leading-tight text-white transition-colors hover:bg-[#39395d] active:bg-[#272743] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#30304f] focus-visible:ring-offset-2"
+              className="min-h-[clamp(44px,10vw,74px)] w-full rounded-[9px] border border-[#13a8d4] bg-[#191c27] px-4 py-2 text-[clamp(16px,3.6vw,25px)] font-medium leading-tight text-white transition-colors hover:bg-[#252a36] active:bg-[#111522] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#13a8d4] focus-visible:ring-offset-2"
               data-testid="button-announcement-confirm"
             >
               {popupConfirmLabel}

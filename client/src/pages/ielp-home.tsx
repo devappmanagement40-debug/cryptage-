@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import { BalanceActionCard } from "@/components/balance-action-card";
+import HomeAnnouncementModal from "@/components/home-announcement-modal";
 import BannerCarousel from "@/components/banner-carousel";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
@@ -449,6 +450,7 @@ function HomePage() {
         </div>
       </div>
 
+      <HomeAnnouncementModal />
       <FloatingSupport placement="home" />
     </main>
   );
