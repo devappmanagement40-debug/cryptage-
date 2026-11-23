@@ -299,11 +299,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
         title: "Signalement envoyé",
         description: "Votre déclaration de dépôt est en cours de vérification.",
       });
-      if (startInIssue) {
-        navigate("/support-chat");
-      } else {
-        setView("main");
-      }
+      setView("main");
       setTransactionId("");
       setDepositNumber("");
       setProof(null);
@@ -706,10 +702,6 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
   };
 
   const leaveIssueForm = () => {
-    if (startInIssue) {
-      navigate("/support-chat");
-      return;
-    }
     setView("main");
   };
 

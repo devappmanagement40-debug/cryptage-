@@ -328,7 +328,6 @@ export default function AccountPage() {
     setShowPinModal(true);
   };
 
-  const openSupportAgentDesk = () => navigate("/support-agent");
 
   return (
     <main className="ielp-home-page ielp-account-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
@@ -347,8 +346,8 @@ export default function AccountPage() {
             <button
               type="button"
               className="ielp-account-avatar-button"
-              onClick={user.isAdmin ? openAdmin : user.isSupportAgent ? openSupportAgentDesk : undefined}
-              aria-label={user.isAdmin ? t.adminPanel : user.isSupportAgent ? "Espace service client" : copy.accountMenu}
+              onClick={user.isAdmin ? openAdmin : undefined}
+              aria-label={user.isAdmin ? t.adminPanel : copy.accountMenu}
               data-testid="button-account-menu"
             >
               <span className="ielp-account-avatar" aria-hidden="true">

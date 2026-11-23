@@ -54,7 +54,6 @@ import crypto from "crypto";
 import { getSafeRasterImageExtension } from "./public-image-validation";
 import { getSafeHomeVideoExtension } from "./home-video-validation";
 import { isSecureShareLink } from "./share-report-validation";
-import { supportChatEditMessageSchema, supportChatMessageSchema } from "./support-chat-validation";
 import { hasAdminPanelAccess, hasSupportInboxAccess } from "./authorization";
 import {
   toPublicWithdrawalProofFeedItem,
@@ -2152,13 +2151,14 @@ export async function registerRoutes(
     }
   });
 
+  // Keep the stored conversation history readable for archival access. The send
+  // and upload endpoints below are retired, and reads no longer change history.
   app.get("/api/support-chat/messages", requireAuth, async (req, res) => {
     try {
       const userId = req.session.userId!;
       const user = await storage.getUser(userId);
       if (!user) return res.status(401).json({ message: "Non authentifié" });
 
-      await storage.markSupportChatMessagesRead(userId, "user");
       return res.json(await storage.getSupportChatMessages(userId));
     } catch (error) {
       console.error("Support chat history error:", error);
@@ -2166,39 +2166,8 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/support-chat/messages", requireAuth, requireSameOrigin, async (req, res) => {
-    try {
-      const payload = supportChatMessageSchema.parse(req.body);
-      const userId = req.session.userId!;
-      const user = await storage.getUser(userId);
-      if (!user) return res.status(401).json({ message: "Non authentifié" });
-
-      const message = await storage.createSupportChatMessage({
-        userId,
-        senderId: userId,
-        senderRole: "user",
-        message: payload.message,
-        attachmentUrl: payload.attachmentUrl ?? null,
-        attachmentType: payload.attachmentType ?? null,
-        attachmentName: payload.attachmentName ?? null,
-      });
-      notifyAdminTelegram({
-        kind: "support_message",
-        userId,
-        userName: user.fullName || "Membre",
-        country: user.country,
-        message: payload.message,
-        attachmentType: payload.attachmentType,
-        attachmentName: payload.attachmentName,
-      });
-      return res.status(201).json(message);
-    } catch (error: any) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: error.errors[0]?.message || "Message invalide" });
-      }
-      console.error("Support chat send error:", error);
-      return res.status(500).json({ message: "Impossible d'envoyer le message pour le moment" });
-    }
+  app.post("/api/support-chat/messages", (_req, res) => {
+    return res.status(410).json({ message: "Le chat interne est désactivé." });
   });
 
   app.post("/api/deposit-issues", requireAuth, requireSameOrigin, async (req, res) => {
@@ -3334,7 +3303,6 @@ export async function registerRoutes(
       const user = await storage.getUser(userId);
       if (!user) return res.status(404).json({ message: "Membre introuvable" });
 
-      await storage.markSupportChatMessagesRead(userId, "admin");
       return res.json(await storage.getSupportChatMessages(userId));
     } catch (error) {
       console.error("Admin support chat history error:", error);
@@ -3342,66 +3310,12 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/admin/support-chat/conversations/:userId/messages", requireSupportStaff, requireSameOrigin, async (req, res) => {
-    try {
-      const userId = Number.parseInt(String(req.params.userId), 10);
-      if (!Number.isInteger(userId) || userId < 1) {
-        return res.status(400).json({ message: "Identifiant de membre invalide" });
-      }
-
-      const payload = supportChatMessageSchema.parse(req.body);
-      const user = await storage.getUser(userId);
-      if (!user) return res.status(404).json({ message: "Membre introuvable" });
-
-      const message = await storage.createSupportChatMessage({
-        userId,
-        senderId: req.session.userId!,
-        senderRole: "admin",
-        message: payload.message,
-        attachmentUrl: payload.attachmentUrl ?? null,
-        attachmentType: payload.attachmentType ?? null,
-        attachmentName: payload.attachmentName ?? null,
-      });
-      return res.status(201).json(message);
-    } catch (error: any) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: error.errors[0]?.message || "Message invalide" });
-      }
-      console.error("Admin support chat send error:", error);
-      return res.status(500).json({ message: "Impossible d'envoyer la réponse pour le moment" });
-    }
+  app.post("/api/admin/support-chat/conversations/:userId/messages", (_req, res) => {
+    return res.status(410).json({ message: "Les réponses du chat interne sont désactivées." });
   });
 
-  app.patch("/api/admin/support-chat/conversations/:userId/messages/:messageId", requireSupportStaff, requireSameOrigin, async (req, res) => {
-    try {
-      const userId = Number(req.params.userId);
-      const messageId = Number(req.params.messageId);
-      if (!Number.isSafeInteger(userId) || userId < 1 || !Number.isSafeInteger(messageId) || messageId < 1) {
-        return res.status(400).json({ message: "Identifiant de conversation ou de message invalide" });
-      }
-
-      const payload = supportChatEditMessageSchema.parse(req.body);
-      const user = await storage.getUser(userId);
-      if (!user) return res.status(404).json({ message: "Membre introuvable" });
-
-      const updatedMessage = await storage.updateOwnAdminSupportChatMessage(
-        userId,
-        messageId,
-        req.session.userId!,
-        payload.message,
-      );
-      if (!updatedMessage) {
-        return res.status(404).json({ message: "Message introuvable ou non modifiable" });
-      }
-
-      return res.json(updatedMessage);
-    } catch (error: any) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: error.errors[0]?.message || "Message invalide" });
-      }
-      console.error("Admin support chat edit error:", error);
-      return res.status(500).json({ message: "Impossible de modifier le message pour le moment" });
-    }
+  app.patch("/api/admin/support-chat/conversations/:userId/messages/:messageId", (_req, res) => {
+    return res.status(410).json({ message: "La modification des messages du chat interne est désactivée." });
   });
 
   app.post("/api/admin/share-reports/:id/:action", requireAdmin, requireSameOrigin, async (req, res) => {
@@ -4182,24 +4096,6 @@ export async function registerRoutes(
           });
           await storage.logAdminAction(req.session.userId!, "toggle_banker", userId, `Bankier: ${newBankerStatus}`);
           break;
-        case "toggle-support-agent": {
-          const supportTarget = await storage.getUser(userId);
-          if (!supportTarget) {
-            return res.status(404).json({ message: "Utilisateur introuvable" });
-          }
-          if (supportTarget.isAdmin || supportTarget.isSuperAdmin || supportTarget.isBanker) {
-            return res.status(400).json({ message: "Le rôle service client est réservé aux comptes membres non administrateurs." });
-          }
-          const isSupportAgent = !supportTarget.isSupportAgent;
-          await storage.updateUser(userId, { isSupportAgent });
-          await storage.logAdminAction(
-            req.session.userId!,
-            "toggle_support_agent",
-            userId,
-            `Accès service client ${isSupportAgent ? "accordé" : "retiré"}`,
-          );
-          break;
-        }
         case "total-earnings-usdt": {
           const amount = String(value ?? "").trim();
           if (!/^\d+(?:\.\d{1,8})?$/.test(amount) || !Number.isFinite(Number(amount)) || Number(amount) > 1_000_000_000) {
@@ -5319,39 +5215,6 @@ export async function registerRoutes(
     }
   });
 
-  const supportChatFileRules: Record<string, { extension: string; type: "image" | "video" | "file" }> = {
-    "image/jpeg": { extension: ".jpg", type: "image" },
-    "image/png": { extension: ".png", type: "image" },
-    "image/webp": { extension: ".webp", type: "image" },
-    "image/gif": { extension: ".gif", type: "image" },
-    "video/mp4": { extension: ".mp4", type: "video" },
-    "video/webm": { extension: ".webm", type: "video" },
-    "application/pdf": { extension: ".pdf", type: "file" },
-  };
-
-  const supportChatUpload = multer({
-    storage: multer.diskStorage({
-      destination: (_req, _file, cb) => cb(null, supportChatUploadsDir),
-      filename: (_req, file, cb) => {
-        const rule = supportChatFileRules[file.mimetype];
-        cb(null, `support-${crypto.randomBytes(16).toString("hex")}${rule?.extension || ".bin"}`);
-      },
-    }),
-    limits: {
-      fileSize: 10 * 1024 * 1024,
-      files: 1,
-      fields: 5,
-      parts: 6,
-      fieldNameSize: 100,
-      fieldNestingDepth: 2,
-      fieldArrayIndexLimit: 100,
-    } as typeof adminUploadLimits,
-    fileFilter: (_req, file, cb) => {
-      if (supportChatFileRules[file.mimetype]) cb(null, true);
-      else cb(new Error("Formats acceptés : image, vidéo MP4/WebM ou PDF"));
-    },
-  });
-
   app.get("/api/support-chat/files/:fileName", requireAuth, async (req, res) => {
     try {
       const fileName = String(req.params.fileName);
@@ -5382,25 +5245,8 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/support-chat/upload", requireAuth, requireSameOrigin, (req, res) => {
-    supportChatUpload.single("file")(req, res, (error: any) => {
-      if (error) {
-        const status = error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE" ? 413 : 400;
-        return res.status(status).json({ message: error.message || "Impossible de recevoir le fichier" });
-      }
-      if (!req.file) return res.status(400).json({ message: "Aucun fichier reçu" });
-
-      const rule = supportChatFileRules[req.file.mimetype];
-      if (!rule) return res.status(400).json({ message: "Format de fichier non accepté" });
-
-      const name = path.basename(req.file.originalname).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 180) || "Fichier";
-      return res.status(201).json({
-        url: `/api/support-chat/files/${req.file.filename}`,
-        type: rule.type,
-        mimeType: req.file.mimetype,
-        name,
-      });
-    });
+  app.post("/api/support-chat/upload", (_req, res) => {
+    return res.status(410).json({ message: "L’envoi de fichiers par le chat interne est désactivé." });
   });
 
   // ==================== BANKER ROUTES ====================

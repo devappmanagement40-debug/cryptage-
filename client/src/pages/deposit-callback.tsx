@@ -3,10 +3,12 @@ import { Link, useParams } from "wouter";
 import { CheckCircle, Loader2, XCircle, Headphones } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { useTelegramSupportLink } from "@/lib/telegram-support";
 
 export default function DepositCallbackPage() {
   const { refreshUser } = useAuth();
   const { t } = useI18n();
+  const telegramSupportLink = useTelegramSupportLink();
 
   const { id: depositId } = useParams<{ id: string }>();
 
@@ -127,13 +129,16 @@ export default function DepositCallbackPage() {
             {t.depositRefLabel} {ref}
           </p>
         )}
-        <Link href="/support-chat">
-          <button
-            className="w-full min-h-[52px] rounded-xl bg-gradient-to-r from-[#6947f5] to-[#7b36ed] px-4 py-3.5 text-center font-bold leading-5 text-white shadow-[0_5px_15px_rgba(40,20,120,.4)] transition hover:brightness-110"
+        {telegramSupportLink && (
+          <a
+            href={telegramSupportLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full min-h-[52px] items-center justify-center rounded-xl bg-gradient-to-r from-[#6947f5] to-[#7b36ed] px-4 py-3.5 text-center font-bold leading-5 text-white shadow-[0_5px_15px_rgba(40,20,120,.4)] transition hover:brightness-110"
           >
             {t.depositContactSupport}
-          </button>
-        </Link>
+          </a>
+        )}
         <Link href="/">
           <button className="w-full min-h-[48px] rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-center text-sm font-medium leading-5 text-white/85 transition hover:bg-white/10">
             {t.depositGoHome}

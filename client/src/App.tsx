@@ -57,7 +57,6 @@ const ShareInformationPage = lazy(() => import("@/pages/share-information"));
 const WithdrawalProofsPage = lazy(() => import("@/pages/withdrawal-proofs"));
 const AccountPage = lazy(() => import("@/pages/account"));
 const AdminPage = lazy(() => import("@/pages/admin"));
-const SupportAgentPage = lazy(() => import("@/pages/admin").then((module) => ({ default: module.SupportAgentPage })));
 const AdminTeamPage = lazy(() => import("@/pages/admin-team"));
 const BankerPage = lazy(() => import("@/pages/banker"));
 const DepositPage = lazy(() => import("@/pages/deposit"));
@@ -65,7 +64,6 @@ const WithdrawalPage = lazy(() => import("@/pages/withdrawal"));
 const DepositHistoryPage = lazy(() => import("@/pages/deposit-history"));
 const DepositsHistoryPage = lazy(() => import("@/pages/deposit-history-real"));
 const HistoryPage = lazy(() => import("@/pages/history"));
-const SupportChatPage = lazy(() => import("@/components/support-chat/SupportChatPage"));
 const ChangePasswordPage = lazy(() => import("@/pages/change-password"));
 const ChangeWithdrawalPinPage = lazy(() => import("@/pages/change-withdrawal-pin"));
 const ChangeAdminPinPage = lazy(() => import("@/pages/change-admin-pin"));
@@ -378,11 +376,7 @@ function RouterComponent() {
         </ProtectedRoute>
       </Route>
       <Route path="/support-chat">
-        <ProtectedRoute>
-          <AppLayout>
-            <SupportChatPage />
-          </AppLayout>
-        </ProtectedRoute>
+        <Redirect to="/account" />
       </Route>
       <Route path="/wallet">
         <ProtectedRoute>
@@ -460,11 +454,7 @@ function RouterComponent() {
         </ProtectedRoute>
       </Route>
       <Route path="/support-agent">
-        <ProtectedRoute>
-          <AppLayout>
-            <SupportAgentPage />
-          </AppLayout>
-        </ProtectedRoute>
+        <Redirect to="/account" />
       </Route>
       <Route path="/admin">
         <AdminRoute>

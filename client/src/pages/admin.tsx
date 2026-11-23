@@ -19,7 +19,6 @@ import AdminContent from "@/components/admin/content";
 import AdminVipSettings from "@/components/admin/vip-settings";
 import AdminBannerConfig from "@/components/admin/banner-config";
 import AdminShareReports from "@/components/admin/share-reports";
-import AdminSupportInbox from "@/components/support-chat/AdminSupportInbox";
 import AdminWithdrawalProofs from "@/components/admin/withdrawal-proofs";
 
 export default function AdminPage() {
@@ -53,7 +52,6 @@ export default function AdminPage() {
               <TabsTrigger value="dashboard" data-testid="tab-dashboard">{t.adminTabDashboard}</TabsTrigger>
               <TabsTrigger value="content" data-testid="tab-content">{t.adminTabContent}</TabsTrigger>
               <TabsTrigger value="deposits" data-testid="tab-deposits">{t.adminTabDeposits}</TabsTrigger>
-              <TabsTrigger value="support-chat" data-testid="tab-support-chat">Support client</TabsTrigger>
               <TabsTrigger value="share-reports" data-testid="tab-share-reports">Rapports partagés</TabsTrigger>
               <TabsTrigger value="withdrawal-proofs" data-testid="tab-withdrawal-proofs">Preuves de retrait</TabsTrigger>
               <TabsTrigger value="withdrawals" data-testid="tab-withdrawals">{t.adminTabWithdrawals}</TabsTrigger>
@@ -75,9 +73,6 @@ export default function AdminPage() {
 
           <TabsContent value="deposits" className="mt-4">
             <AdminDeposits />
-          </TabsContent>
-          <TabsContent value="support-chat" className="mt-4">
-            <AdminSupportInbox />
           </TabsContent>
           <TabsContent value="share-reports" className="mt-4">
             <AdminShareReports />
@@ -130,29 +125,6 @@ export default function AdminPage() {
             <AdminVipSettings />
           </TabsContent>
         </Tabs>
-      </div>
-    </div>
-  );
-}
-
-export function SupportAgentPage() {
-  const { user } = useAuth();
-  const [, navigate] = useLocation();
-
-  if (!user?.isSupportAgent || user.isAdmin) return null;
-
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="bg-secondary px-4 py-4 flex items-center gap-4 sticky top-0 z-50">
-        <Button size="icon" variant="ghost" onClick={() => navigate("/account")} data-testid="button-back">
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h1 className="text-xl font-bold text-secondary-foreground" data-testid="text-support-agent-title">
-          Service client
-        </h1>
-      </header>
-      <div className="p-4">
-        <AdminSupportInbox />
       </div>
     </div>
   );

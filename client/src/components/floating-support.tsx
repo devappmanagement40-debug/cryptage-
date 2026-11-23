@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { useI18n } from "@/lib/i18n";
-import { useLocation } from "wouter";
+import { openTelegramSupportLink, useTelegramSupportLink } from "@/lib/telegram-support";
 import authSupportAvatar from "@assets/generated_images/axiom-asian-customer-service-avatar.jpg";
 
 interface FloatingSupportProps {
@@ -17,7 +17,7 @@ export function FloatingSupport({
   zIndex = 200,
 }: FloatingSupportProps) {
   const { t } = useI18n();
-  const [, navigate] = useLocation();
+  const telegramSupportLink = useTelegramSupportLink();
 
   // Drag state
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -97,14 +97,11 @@ export function FloatingSupport({
     const wasDragged = didDrag.current;
     didDrag.current = false;
     if (!wasDragged) {
-      // Finish the tap on this button before changing routes. Navigating from
-      // pointerup can let mobile's synthesized click activate the new page's
-      // card underneath the floating button.
-      navigate("/support-chat");
+      openTelegramSupportLink(telegramSupportLink);
     }
   };
 
-  if (pos === null) return null;
+  if (pos === null || !telegramSupportLink) return null;
 
   return (
     <button

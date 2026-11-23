@@ -83,8 +83,8 @@ For draggable fixed support buttons, pointer-up should only finish the drag. Nav
 
 ## Public service page removal
 
-The public customer-service landing page and top-right customer-service shortcuts on member-page headers are retired. Keep language controls, the separate authenticated support conversation and history, and the floating support button; route remaining support entry points to the chat instead of restoring the landing page.
+The public customer-service landing page and top-right customer-service shortcuts on member-page headers are retired. Keep language controls and use the configured Telegram link for the floating support button; hide it until a valid Telegram link is configured. Retire the in-app member chat and admin inbox, disable new in-app messages and uploads, and preserve existing conversations and attachments.
 
-**Why:** The user first removed the homepage help button and Service client page, then asked to remove the top-right customer-service button from every page. They did not ask to remove the floating button or support conversations.
+**Why:** The user first removed the public Service page and top-right shortcut, then chose Telegram instead of the in-app support service and asked to remove both member and admin chat interfaces while keeping the history.
 
-**How to apply:** Remove top-right customer-service icons/buttons from all member-page headers while keeping language selectors. Keep the floating support affordance when it leads to the authenticated chat, remove retired public page routes, and repoint remaining active app controls to the chat. Preserve service-related settings and conversation records unless the user explicitly asks to delete them.
+**How to apply:** Keep the support-link settings available for the Telegram URL and target selection. Do not restore the in-app chat or delete its stored conversations or files unless the user separately requests it.

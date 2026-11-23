@@ -526,7 +526,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
             <div className={`space-y-2 rounded-xl border p-3 ${supportEnabled ? "" : "bg-muted/30 opacity-70"}`}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Lien 1 — Service client 1</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Lien 1 — Telegram du support</p>
                   {!supportEnabled && <p className="mt-1 text-xs text-muted-foreground">Désactivé : aucune configuration requise</p>}
                 </div>
                 <FormField control={form.control} name="supportEnabled" render={({ field }) => (
@@ -548,7 +548,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
                 <FormField control={form.control} name="supportLabel" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Nom affiché</FormLabel>
-                    <FormControl><Input {...field} placeholder="Support" /></FormControl>
+                    <FormControl><Input {...field} placeholder="Telegram" /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
@@ -581,7 +581,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
             <div className={`space-y-2 rounded-xl border p-3 ${support2Enabled ? "" : "bg-muted/30 opacity-70"}`}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Lien 2 — Service client 2</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-gray-500">Lien 2 — Telegram du support</p>
                   {!support2Enabled && <p className="mt-1 text-xs text-muted-foreground">Désactivé : aucune configuration requise</p>}
                 </div>
                 <FormField control={form.control} name="support2Enabled" render={({ field }) => (
@@ -744,27 +744,27 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
             <div className="border border-blue-400 rounded-lg p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <span className="text-lg">💬</span>
-                <p className="text-sm font-semibold text-blue-600">Bouton flottant service client</p>
+                <p className="text-sm font-semibold text-blue-600">Bouton Telegram flottant</p>
               </div>
               <p className="text-xs text-muted-foreground">
-                Le bouton rond avec l'avatar qui flotte sur l'écran. Choisissez vers quel lien il redirige l'utilisateur.
+                Le bouton flottant ouvre le lien Telegram sélectionné lorsqu’il est configuré. Il reste masqué tant qu’aucun lien Telegram valide n’est renseigné.
               </p>
               <FormField control={form.control} name="floatingSupportTarget" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Lien du bouton flottant</FormLabel>
+                  <FormLabel>Lien Telegram du bouton flottant</FormLabel>
                   <FormControl>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Choisir un service client" />
+                        <SelectValue placeholder="Choisir un lien Telegram" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="support1">Service client 1</SelectItem>
-                        <SelectItem value="support2">Service client 2</SelectItem>
+                        <SelectItem value="support1">Telegram 1</SelectItem>
+                        <SelectItem value="support2">Telegram 2</SelectItem>
                       </SelectContent>
                     </Select>
                   </FormControl>
                   <FormDescription>
-                    "Service client 1" ou "Service client 2" selon le lien configuré ci-dessus.
+                    Le bouton utilise le lien Telegram 1 ou 2 choisi ici.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
