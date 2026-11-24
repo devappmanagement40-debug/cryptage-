@@ -16,7 +16,6 @@ import AdminSettings from "@/components/admin/settings";
 import AdminGiftCodes from "@/components/admin/gift-codes";
 import AdminCountries from "@/components/admin/countries";
 import AdminContent from "@/components/admin/content";
-import AdminVipSettings from "@/components/admin/vip-settings";
 import AdminBannerConfig from "@/components/admin/banner-config";
 import AdminShareReports from "@/components/admin/share-reports";
 import AdminWithdrawalProofs from "@/components/admin/withdrawal-proofs";
@@ -63,7 +62,6 @@ export default function AdminPage() {
               <TabsTrigger value="giftcodes" data-testid="tab-giftcodes">{t.adminTabGiftCodes}</TabsTrigger>
               <TabsTrigger value="settings" data-testid="tab-settings">{t.adminTabSettings}</TabsTrigger>
               <TabsTrigger value="banners" data-testid="tab-banners">🖼 Bannières</TabsTrigger>
-              <TabsTrigger value="vip" data-testid="tab-vip">⭐ VIP</TabsTrigger>
             </TabsList>
           </div>
 
@@ -121,9 +119,6 @@ export default function AdminPage() {
             <AdminBannerConfig />
           </TabsContent>
 
-          <TabsContent value="vip" className="mt-4">
-            <AdminVipSettings />
-          </TabsContent>
         </Tabs>
       </div>
     </div>

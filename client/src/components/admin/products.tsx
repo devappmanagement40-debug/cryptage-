@@ -11,49 +11,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useConfirmDialog, useTextPromptDialog } from "@/components/ui/confirm-dialog-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { rebrandText } from "@/lib/content";
 import { Edit, Image as ImageIcon, Loader2, Plus, Trash2, ShoppingBag } from "lucide-react";
 import type { Product } from "@shared/schema";
-import { isVipProductType, normalizeProductType } from "@shared/product-categories";
 import { DEFAULT_EXPLORE_CYCLE_DAYS } from "@shared/product-settings";
-import { MAX_VIP_LEVEL } from "@shared/vip-progress";
 import ImageUploader from "@/components/admin/image-uploader";
 import { getProductImageUrl } from "@/lib/product-visuals";
 
 const productSchema = z.object({
   name: z.string().min(2, "Nom requis"),
-  productType: z.enum(["stability", "wellness", "activity", "vip"]),
   price: z.string().min(1, "Prix requis"),
   dailyEarnings: z.string().min(1, "Gains journaliers requis"),
   cycleDays: z.string().min(1, "Durée requise"),
   imageUrl: z.string().optional(),
-  requiredVipLevel: z.string(),
-  requiredInvestmentUsdt: z.string(),
   maxOwned: z.string().optional(),
   stockPercentage: z.number().min(0).max(100).optional(),
-}).superRefine((data, context) => {
-  const requiredVipLevel = Number.parseInt(data.requiredVipLevel, 10);
-  if (
-    isVipProductType(data.productType) &&
-    (!Number.isInteger(requiredVipLevel) || requiredVipLevel < 0 || requiredVipLevel > MAX_VIP_LEVEL)
-  ) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["requiredVipLevel"],
-      message: "Choisis un niveau VIP valide entre 0 et 7.",
-    });
-  }
-  if (!/^\d+(?:\.\d{1,2})?$/.test(data.requiredInvestmentUsdt.trim())) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["requiredInvestmentUsdt"],
-      message: "Saisis un montant USDT valide avec deux décimales maximum.",
-    });
-  }
 });
 
 type ProductForm = z.infer<typeof productSchema>;
@@ -87,11 +62,10 @@ interface ProductFormFieldsProps {
   isPending: boolean;
   submitLabel: string;
   currency: "USDT";
-  isFirstParcoursProduct: boolean;
   onSubmit: (data: ProductForm) => void;
 }
 
-function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParcoursProduct, onSubmit }: ProductFormFieldsProps) {
+function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }: ProductFormFieldsProps) {
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       {/* Name */}
@@ -157,50 +131,6 @@ function ProductFormFields({ form, isPending, submitLabel, currency, isFirstParc
             </FormItem>
           )} />
         </div>
-        {isVipProductType(form.watch("productType")) && (
-          <>
-            <FormField control={form.control} name="requiredInvestmentUsdt" render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-xs">Investissement personnel cumulé minimum</FormLabel>
-                <div className="flex items-center gap-2">
-                  <FormControl><Input {...field} type="number" min="0" step="0.01" placeholder="0.00" /></FormControl>
-                  <span className="text-xs text-muted-foreground">USDT</span>
-                </div>
-                <p className="text-[10px] text-muted-foreground">
-                  Total des achats personnels payants confirmés dans Explore, Parcours et Offres. Les produits gratuits, attribués par l’administration et les achats de filleuls ne comptent pas.
-                </p>
-                <FormMessage />
-              </FormItem>
-            )} />
-            {isFirstParcoursProduct ? (
-              <p className="text-[10px] text-muted-foreground">
-                La première offre de la séquence VIP n’exige aucun rang préalable et attribue VIP 1 après l’achat.
-              </p>
-            ) : (
-              <FormField control={form.control} name="requiredVipLevel" render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-xs">Niveau VIP minimum requis</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger><SelectValue placeholder="Choisir le niveau requis" /></SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {Array.from({ length: MAX_VIP_LEVEL + 1 }, (_, level) => (
-                        <SelectItem key={level} value={String(level)}>
-                          {level === 0 ? "Aucun niveau supplémentaire" : `VIP ${level}`}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-[10px] text-muted-foreground">
-                    Le rang attribué suit l’ordre des produits Parcours actifs. Chaque produit suivant exige automatiquement le rang précédent; ce réglage peut imposer un niveau supérieur. Les cartes publiques n’affichent pas ces montants.
-                  </p>
-                  <FormMessage />
-                </FormItem>
-              )} />
-            )}
-          </>
-        )}
       </div>
 
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
@@ -280,22 +210,13 @@ export default function AdminProducts() {
       product.market === "international" &&
       product.currency?.toUpperCase() === "USDT",
   );
-  const activeVipProducts = visibleProducts
-    .filter((product) =>
-      product.isActive &&
-      !product.isFree &&
-      product.currency.toUpperCase() === "USDT" &&
-      isVipProductType(product.productType),
-    )
-    .sort((left, right) => left.sortOrder - right.sortOrder || left.id - right.id);
-  const isFirstParcoursForCreate = activeVipProducts.length === 0;
   const { data: legacyPositionSummary } = useQuery<{ activeCount: number }>({
     queryKey: ["/api/admin/currency-migration/summary"],
   });
 
   const defaultValues: ProductForm = {
-    name: "", productType: "stability", price: "", dailyEarnings: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
-    imageUrl: "", requiredVipLevel: "0", requiredInvestmentUsdt: "0.00", maxOwned: "0", stockPercentage: 0,
+    name: "", price: "", dailyEarnings: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
+    imageUrl: "", maxOwned: "0", stockPercentage: 0,
   };
 
   const editForm = useForm<ProductForm>({ resolver: zodResolver(productSchema), defaultValues });
@@ -306,6 +227,8 @@ export default function AdminProducts() {
       const res = await apiRequest("POST", "/api/admin/products", {
         ...data,
         productType: "stability",
+        requiredVipLevel: 0,
+        requiredInvestmentUsdt: "0.00",
         market: "international",
         currency: "USDT",
       });
@@ -333,8 +256,6 @@ export default function AdminProducts() {
         cycleDays: parseInt(data.cycleDays),
         totalReturn: parseFloat((parseFloat(data.dailyEarnings) * parseInt(data.cycleDays)).toFixed(2)),
         imageUrl: data.imageUrl || null,
-        requiredVipLevel: Number.parseInt(data.requiredVipLevel, 10),
-        requiredInvestmentUsdt: data.requiredInvestmentUsdt,
         maxOwned: parseInt(data.maxOwned || "0") || 0,
         stockPercentage: Math.min(100, Math.max(0, data.stockPercentage ?? 0)),
       };
@@ -419,13 +340,10 @@ export default function AdminProducts() {
     setSelectedProduct(product);
     editForm.reset({
       name: rebrandText(product.name),
-      productType: normalizeProductType(product.productType),
       price: product.currency === "USDT" ? product.price.toString() : "",
       dailyEarnings: product.currency === "USDT" ? product.dailyEarnings.toString() : "",
       cycleDays: product.cycleDays.toString(),
       imageUrl: product.imageUrl || "",
-      requiredVipLevel: activeVipProducts[0]?.id === product.id ? "0" : String(product.requiredVipLevel ?? 0),
-      requiredInvestmentUsdt: String(product.requiredInvestmentUsdt ?? "0.00"),
       maxOwned: String(product.maxOwned ?? 0),
       stockPercentage: product.stockPercentage ?? 0,
     });
@@ -513,11 +431,6 @@ export default function AdminProducts() {
                        <p className="text-sm font-medium text-amber-700">Anciennes valeurs non converties — reconfigurer en USDT</p>
                      )}
                     <div className="flex gap-2 mt-0.5 flex-wrap">
-                      {isVipProductType(product.productType) && (
-                        <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">
-                          VIP minimum : {Number(product.requiredVipLevel) || 0}
-                        </span>
-                      )}
                       {Number(product.maxOwned) > 0 && (
                         <span className="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full">
                           🛒 Max {product.maxOwned}/utilisateur
@@ -600,7 +513,6 @@ export default function AdminProducts() {
               isPending={createMutation.isPending}
               submitLabel="Créer"
               currency="USDT"
-              isFirstParcoursProduct={isFirstParcoursForCreate}
               onSubmit={(d) => createMutation.mutate(d)}
             />
           </Form>
@@ -617,7 +529,6 @@ export default function AdminProducts() {
               isPending={updateMutation.isPending}
               submitLabel="Enregistrer"
               currency="USDT"
-              isFirstParcoursProduct={activeVipProducts[0]?.id === selectedProduct?.id}
               onSubmit={(d) => { if (selectedProduct) updateMutation.mutate({ id: selectedProduct.id, data: d }); }}
             />
           </Form>
