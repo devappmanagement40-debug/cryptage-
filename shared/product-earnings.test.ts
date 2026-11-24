@@ -173,3 +173,32 @@ test("Parcours and Offres keep cycle-end payouts", () => {
   assert.equal(vip.payout, 0);
   assert.equal(vip.pendingEarnings, 6);
 });
+
+test("converted purchase snapshots preserve their original payout schedules", () => {
+  const legacyExplore = calculateProductEarningsSettlement({
+    productType: "stability",
+    earningsMode: "legacy_explore_daily",
+    dailyEarnings: 0.5,
+    cyclesToAccrue: 1,
+    previousTotal: 1,
+    previousPending: 0,
+    cycleCompleted: false,
+    collectAtEnd: false,
+  });
+  const legacyCycleEnd = calculateProductEarningsSettlement({
+    productType: "stability",
+    earningsMode: "legacy_cycle_end",
+    dailyEarnings: 0.5,
+    cyclesToAccrue: 1,
+    previousTotal: 1,
+    previousPending: 1,
+    cycleCompleted: false,
+    collectAtEnd: false,
+  });
+
+  assert.equal(legacyExplore.payout, 0.5);
+  assert.equal(legacyExplore.isDaily, true);
+  assert.equal(legacyCycleEnd.payout, 0);
+  assert.equal(legacyCycleEnd.isDaily, false);
+  assert.equal(legacyCycleEnd.pendingEarnings, 1.5);
+});

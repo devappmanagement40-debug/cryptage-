@@ -99,7 +99,8 @@ export type ProductSeries = typeof productSeries.$inferSelect;
 export type InsertProductSeries = typeof productSeries.$inferInsert;
 
 // Products table
-export const PRODUCT_TYPES = ["stability", "wellness", "activity", "vip"] as const;
+// Kept as an internal compatibility column; every catalog item now uses one type.
+export const PRODUCT_TYPES = ["stability"] as const;
 export type ProductType = typeof PRODUCT_TYPES[number];
 export const PRODUCT_MARKETS = ["legacy", "international"] as const;
 export type ProductMarket = typeof PRODUCT_MARKETS[number];
@@ -137,10 +138,10 @@ export const products = pgTable("products", {
 
 export type ProductSnapshot = typeof products.$inferSelect & {
   /**
-   * New user purchases snapshot their 24-hour payout policy here.
-   * Older purchase snapshots omit this field and keep their previous policy.
+   * Payout policy is snapshotted independently from the single catalog type so
+   * converting old product categories cannot rewrite existing payment timing.
    */
-  earningsMode?: "daily_24h";
+  earningsMode?: "daily_24h" | "legacy_explore_daily" | "legacy_cycle_end";
 };
 
 // User products (investments)

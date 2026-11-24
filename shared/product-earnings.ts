@@ -1,8 +1,11 @@
-import { normalizeProductType } from "./product-categories";
+export type ProductEarningsMode =
+  | "daily_24h"
+  | "legacy_explore_daily"
+  | "legacy_cycle_end";
 
 export type ProductEarningsSettlementInput = {
   productType: unknown;
-  earningsMode?: "daily_24h";
+  earningsMode?: ProductEarningsMode;
   dailyEarnings: number;
   cyclesToAccrue: number;
   previousTotal: number;
@@ -28,13 +31,26 @@ export function getUnpaidProductEarnings({
   previousPending,
   collectAtEnd,
 }: {
-  earningsMode?: "daily_24h";
+  earningsMode?: ProductEarningsMode;
   previousTotal: number;
   previousPending: number;
   collectAtEnd: boolean;
 }): number {
   if (earningsMode === "daily_24h") return previousPending;
   return collectAtEnd ? previousTotal : previousPending;
+}
+
+function isLegacyExploreType(productType: unknown): boolean {
+  return productType === "stability" || productType === "all" || productType == null;
+}
+
+export function isDailyProductEarnings({
+  productType,
+  earningsMode,
+}: Pick<ProductEarningsSettlementInput, "productType" | "earningsMode">): boolean {
+  if (earningsMode === "daily_24h" || earningsMode === "legacy_explore_daily") return true;
+  if (earningsMode === "legacy_cycle_end") return false;
+  return isLegacyExploreType(productType);
 }
 
 export function calculateProductEarningsSettlement({
@@ -47,8 +63,9 @@ export function calculateProductEarningsSettlement({
   cycleCompleted,
   collectAtEnd,
 }: ProductEarningsSettlementInput): ProductEarningsSettlement {
-  const isExplore = normalizeProductType(productType) === "stability";
-  const isDaily = earningsMode === "daily_24h" || isExplore;
+  const isExplore = earningsMode === "legacy_explore_daily" ||
+    (!earningsMode && isLegacyExploreType(productType));
+  const isDaily = isDailyProductEarnings({ productType, earningsMode });
   const accrued = roundCurrency(dailyEarnings * cyclesToAccrue);
   const totalEarned = roundCurrency(previousTotal + accrued);
 

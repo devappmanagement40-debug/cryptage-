@@ -17,12 +17,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
-import {
-  DEFAULT_VIP_CONFIGS,
-  mergeAdminVipConfig,
-} from "@/lib/vip";
+import { DEFAULT_VIP_CONFIGS } from "@/lib/vip";
 import { calculateVipProgress } from "@shared/vip-progress";
-import type { Product } from "@shared/schema";
 import "./account.css";
 
 type AccountCopy = {
@@ -240,14 +236,8 @@ export default function AccountPage() {
   const { data: userProducts = [] } = useQuery<any[]>({
     queryKey: ["/api/user/products"],
   });
-  const { data: vipCatalog = [] } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
-  });
-  const { data: settings = {} } = useQuery<Record<string, string>>({
-    queryKey: ["/api/settings"],
-  });
-  const vipConfigs = mergeAdminVipConfig(DEFAULT_VIP_CONFIGS, settings);
-  const vipProgress = calculateVipProgress(userProducts, vipCatalog);
+  const vipConfigs = DEFAULT_VIP_CONFIGS;
+  const vipProgress = calculateVipProgress(userProducts);
   const vipLevel = vipProgress.level;
   const currentVip = vipConfigs[vipLevel] ?? DEFAULT_VIP_CONFIGS[0];
 

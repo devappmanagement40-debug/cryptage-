@@ -24,22 +24,10 @@ import bcrypt from "bcryptjs";
 import { generateReferralCode } from "./referral-codes";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 import {
-  canPurchaseProductType,
-  isVipProductType,
-  normalizeProductType,
-  ownsActiveStabilityProduct,
-} from "@shared/product-categories";
-import {
   calculateProductEarningsSettlement,
   getUnpaidProductEarnings,
 } from "@shared/product-earnings";
-import {
-  calculateVipProgress,
-  getEffectiveRequiredVipLevel,
-  getParcoursProductRank,
-  isVipLevelUnlocked,
-  parseUsdtAmountCents,
-} from "@shared/vip-progress";
+import { parseUsdtAmountCents } from "@shared/vip-progress";
 import { getCustomerMarket, getMarketCurrency, isSupportedMarketCountryCode } from "@shared/country-codes";
 import { formatUsdtWithdrawalAmount, parseUsdtWithdrawalAmount } from "@shared/withdrawal-fees";
 import {
@@ -654,13 +642,28 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     const nextSortOrder = Math.max(0, (lastProduct?.sortOrder ?? -1) + 1);
     const [product] = await db.insert(products)
-      .values({ ...data, sortOrder: nextSortOrder } as any)
+      .values({
+        ...data,
+        productType: "stability",
+        seriesId: null,
+        minInviteCount: 0,
+        requiredVipLevel: 0,
+        requiredInvestmentUsdt: "0.00",
+        sortOrder: nextSortOrder,
+      } as any)
       .returning();
     return product;
   }
 
   async updateProduct(id: number, data: Partial<Product>): Promise<Product> {
-    const [product] = await db.update(products).set(data).where(eq(products.id, id)).returning();
+    const [product] = await db.update(products).set({
+      ...data,
+      productType: "stability",
+      seriesId: null,
+      minInviteCount: 0,
+      requiredVipLevel: 0,
+      requiredInvestmentUsdt: "0.00",
+    }).where(eq(products.id, id)).returning();
     return product;
   }
 
@@ -819,74 +822,6 @@ export class DatabaseStorage implements IStorage {
         );
       }
 
-      const historyRows = await tx.select({
-        userProduct: userProducts,
-        product: products,
-      })
-        .from(userProducts)
-        .innerJoin(products, eq(userProducts.productId, products.id))
-        .where(eq(userProducts.userId, userId));
-      const purchaseHistory = historyRows.map((row) => {
-        const snapshot = row.userProduct.productSnapshot ?? row.product;
-        return {
-          userProduct: row.userProduct,
-          product: {
-            ...snapshot,
-            imageUrl: snapshot.imageUrl || row.product.imageUrl,
-            cardColor: row.product.cardColor,
-          },
-        };
-      });
-      const sameCurrencyPurchaseHistory = purchaseHistory.filter(
-        ({ product: heldProduct }) => (heldProduct.currency || "XOF") === productCurrency,
-      );
-      const parcoursCatalog = await tx.select().from(products)
-        .where(eq(products.isActive, true))
-        .orderBy(products.sortOrder, products.id);
-
-      if (!canPurchaseProductType(product.productType, false)) {
-        const hasActiveExploreProduct = ownsActiveStabilityProduct(
-          sameCurrencyPurchaseHistory.map(({ userProduct, product: heldProduct }) => ({
-            isActive: userProduct.isActive,
-            daysRemaining: userProduct.daysRemaining,
-            productType: heldProduct.productType,
-          })),
-        );
-        if (!canPurchaseProductType(product.productType, hasActiveExploreProduct)) {
-          throw new Error(
-            "Vous devez posséder un produit Explore actif avant d'acheter des produits Parcours ou Offres.",
-          );
-        }
-      }
-
-      if (isVipProductType(product.productType)) {
-        const vipProductLabel = normalizeProductType(product.productType) === "vip" ? "VIP" : "Parcours";
-        const vipProgress = calculateVipProgress(purchaseHistory, parcoursCatalog);
-        const requiredInvestmentCents = parseUsdtAmountCents(product.requiredInvestmentUsdt);
-        if (requiredInvestmentCents === null) {
-          throw new Error(`Le montant d’investissement requis pour ce produit ${vipProductLabel} n’est pas correctement configuré.`);
-        }
-        const investedCents = Math.round(vipProgress.totalInvestmentUsdt * 100);
-        if (investedCents < requiredInvestmentCents) {
-          const remaining = ((requiredInvestmentCents - investedCents) / 100).toFixed(2);
-          throw new Error(
-            `Vous devez avoir investi au total ${((requiredInvestmentCents) / 100).toFixed(2)} USDT dans vos achats personnels payants avant d’acheter ce produit ${vipProductLabel}. Il vous manque ${remaining} USDT.`,
-          );
-        }
-        const productRank = getParcoursProductRank(product, parcoursCatalog);
-        const requiredVipLevel = getEffectiveRequiredVipLevel(
-          product.productType,
-          product.requiredVipLevel,
-          productRank,
-        );
-        const currentVipLevel = vipProgress.level;
-        if (!isVipLevelUnlocked(currentVipLevel, requiredVipLevel)) {
-          throw new Error(
-            `Vous devez atteindre le niveau VIP ${requiredVipLevel} pour acheter ce produit ${vipProductLabel}.`,
-          );
-        }
-      }
-
       const unitPriceCents = amountToXofCents(product.price);
       const depositBalanceCents = amountToXofCents(productCurrency === "USDT" ? user.balanceUsdt : user.balance);
       const earningsBalanceCents = amountToXofCents(productCurrency === "USDT" ? user.totalEarningsUsdt : user.totalEarnings);
@@ -1018,9 +953,6 @@ export class DatabaseStorage implements IStorage {
       }
 
       const purchaseDate = new Date();
-      const awardedVipLevel = isVipProductType(product.productType)
-        ? getParcoursProductRank(product, parcoursCatalog)
-        : null;
       const purchases = await tx.insert(userProducts)
         .values(Array.from({ length: quantity }, () => ({
           userId,
@@ -1033,7 +965,7 @@ export class DatabaseStorage implements IStorage {
           pendingEarnings: "0",
           earningsPaidAt: null,
           isActive: product.cycleDays > 0,
-          vipLevelAwarded: awardedVipLevel,
+          vipLevelAwarded: null,
         })))
         .returning();
 
@@ -1053,45 +985,6 @@ export class DatabaseStorage implements IStorage {
     if (!user) throw new Error("Utilisateur non trouvé");
 
     const isPaidUserPurchase = !product.isFree && !assignedByAdmin;
-    let purchaseHistory: { userProduct: UserProduct; product: Product }[] | null = null;
-    if (!product.isFree && !assignedByAdmin && !canPurchaseProductType(product.productType, false)) {
-      purchaseHistory = await this.getAllUserProducts(userId);
-      const hasActiveStabilityProduct = ownsActiveStabilityProduct(purchaseHistory.map(({ userProduct, product: holdingProduct }) => ({
-        isActive: userProduct.isActive,
-        daysRemaining: userProduct.daysRemaining,
-        productType: holdingProduct.productType,
-      })));
-      if (!canPurchaseProductType(product.productType, hasActiveStabilityProduct)) {
-        throw new Error("Vous devez posséder un produit Explore actif avant d'acheter des produits Parcours ou Offres.");
-      }
-    }
-
-    if (isPaidUserPurchase && isVipProductType(product.productType)) {
-      const vipProductLabel = normalizeProductType(product.productType) === "vip" ? "VIP" : "Parcours";
-      purchaseHistory ??= await this.getAllUserProducts(userId);
-      const catalog = await this.getProducts();
-      const vipProgress = calculateVipProgress(purchaseHistory, catalog);
-      const requiredInvestmentCents = parseUsdtAmountCents(product.requiredInvestmentUsdt);
-      if (requiredInvestmentCents === null) {
-        throw new Error(`Le montant d’investissement requis pour ce produit ${vipProductLabel} n’est pas correctement configuré.`);
-      }
-      const investedCents = Math.round(vipProgress.totalInvestmentUsdt * 100);
-      if (investedCents < requiredInvestmentCents) {
-        throw new Error(
-          `Vous devez avoir investi au total ${(requiredInvestmentCents / 100).toFixed(2)} USDT avant d’acheter ce produit ${vipProductLabel}.`,
-        );
-      }
-      const productRank = getParcoursProductRank(product, catalog);
-      const currentVipLevel = vipProgress.level;
-      const requiredVipLevel = getEffectiveRequiredVipLevel(
-        product.productType,
-        product.requiredVipLevel,
-        productRank,
-      );
-      if (!isVipLevelUnlocked(currentVipLevel, requiredVipLevel)) {
-        throw new Error(`Vous devez atteindre le niveau VIP ${requiredVipLevel} pour acheter ce produit ${vipProductLabel}.`);
-      }
-    }
 
     if (!product.isFree && !assignedByAdmin) {
       const parsedDepositBalance = Number.parseFloat(user.balance || "0");
@@ -1132,9 +1025,6 @@ export class DatabaseStorage implements IStorage {
     }
 
     // Product snapshots preserve payout terms; new user purchases use the daily 24-hour mode.
-    const productCatalog = isPaidUserPurchase && isVipProductType(product.productType)
-      ? await this.getProducts()
-      : [];
     const [userProduct] = await db.insert(userProducts).values({
       userId,
       productId,
@@ -1146,9 +1036,7 @@ export class DatabaseStorage implements IStorage {
       pendingEarnings: "0",
       earningsPaidAt: null,
       isActive: product.cycleDays > 0,
-      vipLevelAwarded: isPaidUserPurchase && isVipProductType(product.productType)
-        ? getParcoursProductRank(product, productCatalog)
-        : null,
+      vipLevelAwarded: null,
     }).returning();
 
     return userProduct;
@@ -3183,7 +3071,7 @@ export class DatabaseStorage implements IStorage {
 
     const level1Refs = await this.getReferrals(userId, 1);
     // Active member = direct referral not banned who has at least one active
-    // purchase of a non-free product (VIP 1 or higher).
+    // paid product.
     // We do NOT use hasActiveProduct because it is also set for free products.
     let currentInvites = 0;
     if (level1Refs.length > 0) {

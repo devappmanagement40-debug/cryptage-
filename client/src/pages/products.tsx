@@ -11,11 +11,6 @@ import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import { DiamantBrand } from "@/components/diamant-brand";
 import type { Product } from "@shared/schema";
-import {
-  isVipProductType,
-  normalizeProductType,
-  requiresActiveStabilityProduct,
-} from "@shared/product-categories";
 import { getProductImageUrl } from "@/lib/product-visuals";
 import { rebrandText } from "@/lib/content";
 import { PRODUCT_CARD_COPY } from "@/lib/product-card-copy";
@@ -39,13 +34,6 @@ const INVEST_COPY: Record<Lang, {
   investNow: string;
   soldOut: string;
   unavailable: string;
-  stabilityRequiredButton: string;
-  accessConditionsRequired: string;
-  investmentRequirement: string;
-  investmentProgress: string;
-  vipRequirement: string;
-  vipRankAward: string;
-  exploreRequired: string;
   purchaseHint: string;
   multipleHint: string;
   purchaseLimit: string;
@@ -70,14 +58,7 @@ const INVEST_COPY: Record<Lang, {
     investNow: "Adhérer maintenant",
     soldOut: "Épuisé",
     unavailable: "Bientôt disponible",
-    stabilityRequiredButton: "Explore requis",
-    accessConditionsRequired: "Conditions requises",
-    investmentRequirement: "Montant cumulé requis pour ce produit : {0} USDT",
-    investmentProgress: "Investissements personnels confirmés : {0} USDT. Montant restant : {1} USDT.",
-    vipRequirement: "Niveau VIP minimum pour acheter : VIP {0}.",
-    vipRankAward: "Après l’achat, cette offre attribue VIP {0} dans l’ordre des offres VIP.",
-    exploreRequired: "Vous devez posséder au moins un produit Explore actif.",
-    purchaseHint: "Explore : gains crédités après chaque période complète de 24 h. Parcours, Offres et VIP : gains crédités à la fin du cycle.",
+    purchaseHint: "Pour tout nouvel achat, les gains sont crédités après chaque période complète de 24 h.",
     multipleHint: "Vous pouvez acheter plusieurs produits pour augmenter vos revenus.",
     purchaseLimit: "Max. achats par utilisateur : {0}",
     unlimitedPurchases: "Illimité",
@@ -97,18 +78,11 @@ const INVEST_COPY: Record<Lang, {
   en: {
     ...PRODUCT_CARD_COPY.en,
     genericProduct: "Product",
-    overview: "Explore Axiom investment products",
+    overview: "Browse Axiom products",
     investNow: "Buy",
     soldOut: "Sold out",
     unavailable: "Unavailable",
-    stabilityRequiredButton: "Stability required",
-    accessConditionsRequired: "Requirements not met",
-    investmentRequirement: "Cumulative investment required for this product: {0} USDT",
-    investmentProgress: "Confirmed personal investments: {0} USDT. Amount remaining: {1} USDT.",
-    vipRequirement: "Minimum VIP level to purchase: VIP {0}.",
-    vipRankAward: "After purchase, this offer awards VIP {0} in the VIP offer sequence.",
-    exploreRequired: "You must own at least one active Explore product.",
-    purchaseHint: "Explore earnings are credited after each full 24-hour period. Parcours, Offres, and VIP earnings are credited at the end of the cycle.",
+    purchaseHint: "For each new purchase, earnings are credited after every complete 24-hour period.",
     multipleHint: "You can purchase multiple products to increase your earnings.",
     purchaseLimit: "Maximum purchases per user: {0}",
     unlimitedPurchases: "Unlimited",
@@ -132,14 +106,7 @@ const INVEST_COPY: Record<Lang, {
     investNow: "شراء",
     soldOut: "نفد المخزون",
     unavailable: "غير متاح",
-    stabilityRequiredButton: "الاستقرار مطلوب",
-    accessConditionsRequired: "لم تُستوفَ الشروط",
-    investmentRequirement: "الاستثمار التراكمي المطلوب لهذا المنتج: {0} USDT",
-    investmentProgress: "الاستثمارات الشخصية المؤكدة: {0} USDT. المبلغ المتبقي: {1} USDT.",
-    vipRequirement: "الحد الأدنى لمستوى الشراء: VIP {0}.",
-    vipRankAward: "بعد الشراء، تمنح هذه الخطة VIP {0} حسب ترتيب عروض VIP.",
-    exploreRequired: "يجب امتلاك منتج Explore نشط واحد على الأقل.",
-    purchaseHint: "تُضاف أرباح Explore بعد كل فترة كاملة مدتها 24 ساعة. أما أرباح Parcours وOffres وVIP فتُضاف عند نهاية الدورة.",
+    purchaseHint: "لكل عملية شراء جديدة، تُضاف الأرباح بعد كل فترة كاملة مدتها 24 ساعة.",
     multipleHint: "يمكنك شراء عدة منتجات لزيادة أرباحك.",
     purchaseLimit: "الحد الأقصى للمشتريات لكل مستخدم: {0}",
     unlimitedPurchases: "غير محدود",
@@ -163,14 +130,7 @@ const INVEST_COPY: Record<Lang, {
     investNow: "购买",
     soldOut: "已售罄",
     unavailable: "暂不可用",
-    stabilityRequiredButton: "需要稳健产品",
-    accessConditionsRequired: "尚未满足条件",
-    investmentRequirement: "购买此产品所需的累计投资：{0} USDT",
-    investmentProgress: "已确认的个人投资：{0} USDT。还需：{1} USDT。",
-    vipRequirement: "购买所需最低 VIP 等级：VIP {0}。",
-    vipRankAward: "购买后，此计划按 VIP 产品顺序授予 VIP {0}。",
-    exploreRequired: "您必须至少拥有一个有效的 Explore 产品。",
-    purchaseHint: "Explore 收益在每个完整的 24 小时后入账；Parcours、Offres 和 VIP 收益在周期结束时入账。",
+    purchaseHint: "每笔新购买的收益会在每个完整的 24 小时后入账。",
     multipleHint: "您可以购买多个产品以增加收益。",
     purchaseLimit: "每位用户最多购买：{0}",
     unlimitedPurchases: "不限",
@@ -206,13 +166,6 @@ function safeUsdtCents(value: number): number | null {
 type ProductWithOwnership = Product & {
   isOwned?: boolean;
   ownedCount?: number;
-  userHasActiveStabilityProduct?: boolean;
-  userVipLevel?: number;
-  vipLocked?: boolean;
-  investmentLocked?: boolean;
-  currentInvestmentUsdt?: number;
-  vipAwardedLevel?: number | null;
-  effectiveRequiredVipLevel?: number | null;
 };
 
 export default function ProductsPage() {
@@ -306,7 +259,6 @@ export default function ProductsPage() {
   const earningsDebitCents = purchaseAllocation?.earningsDebitCents ?? 0;
   const productLimitReached = remainingProductLimit === 0;
   const paidProducts = (products || []).filter((product) => !product.isFree);
-  const hasActiveStabilityProduct = products?.some((product) => product.userHasActiveStabilityProduct === true) ?? false;
   const productIndexes = new Map(paidProducts.map((product, index) => [product.id, index]));
   const getDisplayName = (product: Product) => rebrandText(product.name);
   const getProductImage = (product: Product) => getProductImageUrl(product.imageUrl);
@@ -314,19 +266,6 @@ export default function ProductsPage() {
     setPurchaseQuantity(1);
     setConfirmProduct(product);
   };
-  const confirmHasVipRules = confirmProduct !== null && isVipProductType(confirmProduct.productType);
-  const confirmRequiresExplore = confirmProduct !== null &&
-    requiresActiveStabilityProduct(confirmProduct.productType) &&
-    confirmProduct.userHasActiveStabilityProduct === false;
-  const confirmRequiredInvestment = Math.max(0, Number(confirmProduct?.requiredInvestmentUsdt) || 0);
-  const confirmCurrentInvestment = Math.max(0, Number(confirmProduct?.currentInvestmentUsdt) || 0);
-  const confirmRemainingInvestment = Math.max(0, confirmRequiredInvestment - confirmCurrentInvestment);
-  const confirmRequiredVipLevel = Math.max(0, Number(confirmProduct?.effectiveRequiredVipLevel) || 0);
-  const confirmAccessLocked = confirmHasVipRules && (
-    Boolean(confirmProduct?.investmentLocked) ||
-    Boolean(confirmProduct?.vipLocked) ||
-    confirmRequiresExplore
-  );
 
   return (
     <main className="ielp-home-page diamant-invest-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
@@ -371,26 +310,13 @@ export default function ProductsPage() {
                 const stock = Math.min(100, Math.max(0, Number(product.stockPercentage) || 0));
                 const isSoldOut = stock >= 100;
                 const isUnavailable = !!product.isUnavailable;
-                const productType = normalizeProductType(product.productType);
-                const stabilityPrerequisiteApplies =
-                  requiresActiveStabilityProduct(productType) && !hasActiveStabilityProduct;
-                const requiredVipLevel = Number(product.requiredVipLevel) || 0;
-                const vipLocked = isVipProductType(productType) &&
-                  (product.vipLocked ?? Number(product.userVipLevel ?? 0) < Number(product.effectiveRequiredVipLevel ?? requiredVipLevel));
-                const investmentLocked = isVipProductType(productType) &&
-                  Boolean(product.investmentLocked);
-                const isHardBlocked = isSoldOut || isUnavailable || stabilityPrerequisiteApplies;
-                const isBlocked = isHardBlocked || vipLocked || investmentLocked;
+                const isBlocked = isSoldOut || isUnavailable;
                 const displayName = getDisplayName(product) || `${copy.genericProduct} ${index + 1}`;
                 const actionStatusLabel = isUnavailable
                   ? copy.unavailable
                   : isSoldOut
                     ? copy.soldOut
-                    : stabilityPrerequisiteApplies
-                      ? copy.stabilityRequiredButton
-                      : vipLocked || investmentLocked
-                        ? copy.accessConditionsRequired
-                        : undefined;
+                    : undefined;
 
                 return (
                   <ProductCatalogCard
@@ -401,8 +327,8 @@ export default function ProductsPage() {
                     actionLabel={copy.investNow}
                     actionStatusLabel={actionStatusLabel}
                     actionAriaLabel={`${actionStatusLabel ?? copy.investNow}: ${displayName}`}
-                    onAction={() => !isHardBlocked && handleBuy(product)}
-                    disabled={purchaseMutation.isPending || isHardBlocked}
+                    onAction={() => !isBlocked && handleBuy(product)}
+                    disabled={purchaseMutation.isPending || isBlocked}
                     blocked={isBlocked}
                     pending={isPending}
                     rootTestId={`product-card-${product.id}`}
@@ -447,33 +373,6 @@ export default function ProductsPage() {
                   {copy.unitPrice.replace("{0}", formatMoney(Number(confirmProduct.price))).replace("{1}", accountCurrency)}
                 </p>
                 <p className="diamant-purchase-dialog__hint diamant-purchase-dialog__hint--subtle">{copy.multipleHint}</p>
-                {confirmHasVipRules && (
-                  <div className="diamant-purchase-dialog__hint" role="note">
-                    {confirmRequiredInvestment > 0 && (
-                      <>
-                        <p>{copy.investmentRequirement.replace("{0}", confirmRequiredInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))}</p>
-                        <p className="mt-1">
-                          {copy.investmentProgress
-                            .replace("{0}", confirmCurrentInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))
-                            .replace("{1}", confirmRemainingInvestment.toLocaleString(lang, { maximumFractionDigits: 2 }))}
-                        </p>
-                      </>
-                    )}
-                    {confirmRequiredVipLevel > 0 && (
-                      <p className="mt-1">
-                        {copy.vipRequirement.replace("{0}", String(confirmRequiredVipLevel))}
-                      </p>
-                    )}
-                    {confirmProduct.vipAwardedLevel && (
-                      <p className="mt-1">
-                        {copy.vipRankAward.replace("{0}", String(confirmProduct.vipAwardedLevel))}
-                      </p>
-                    )}
-                    {confirmRequiresExplore && (
-                      <p className="mt-1">{copy.exploreRequired}</p>
-                    )}
-                  </div>
-                )}
                 <p
                   className="diamant-purchase-dialog__hint diamant-purchase-dialog__hint--subtle"
                   data-testid="purchase-limit"
@@ -556,8 +455,7 @@ export default function ProductsPage() {
                     !purchaseAllocation ||
                     maxSelectableQuantity === 0 ||
                     purchaseQuantity > maxSelectableQuantity ||
-                    purchaseAllocation.shortfallCents > 0 ||
-                    confirmAccessLocked
+                    purchaseAllocation.shortfallCents > 0
                   }
                   data-testid="button-confirm-purchase"
                 >

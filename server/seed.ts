@@ -29,10 +29,11 @@ const USDT_MINIMUM_LIMITS_MIGRATION_KEY = "__migration_usdt_minimum_limits_v1";
 const COUNTRY_BOOTSTRAP_MIGRATION_KEY = "__migration_country_bootstrap_v1";
 const COUNTRY_WITHDRAWAL_OPERATOR_POLICY_MIGRATION_KEY = "__migration_country_withdrawal_operator_policy_v1";
 const PRODUCT_CATALOG_INITIALIZED_KEY = "__migration_product_catalog_initialized_v1";
+const SINGLE_PRODUCT_CATEGORY_MIGRATION_KEY = "__migration_single_product_category_v1";
 const LEADER_SALARY_CATALOG_INITIALIZED_KEY = "leaderSalaryCatalogInitialized";
 const STAKING_CATALOG_INITIALIZED_KEY = "__migration_staking_catalog_initialized_v1";
 const NEW_PURCHASE_EARNINGS_COPY =
-  "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions. Aucune collecte manuelle n’est nécessaire.";
+  "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs conservent leur calendrier de gains. Aucune collecte manuelle n’est nécessaire.";
 const NEW_PURCHASE_EARNINGS_POPUP_COPY =
   "🔥 Nouvel achat : gains crédités automatiquement après chaque période complète de 24 h à compter de l’achat.";
 
@@ -160,6 +161,96 @@ export async function seed() {
     WHERE up."product_id" = p."id"
       AND up."product_snapshot" IS NULL
   `);
+
+  // Convert the old categorized catalog and purchase snapshots into one list.
+  // Keep every financial field and snapshot payout schedule unchanged; store
+  // the former schedule before replacing the category used by older purchases.
+  const productCategoryConverted = await db.transaction(async (tx) => {
+    const [claim] = await tx.insert(platformSettings)
+      .values({ key: SINGLE_PRODUCT_CATEGORY_MIGRATION_KEY, value: "complete" })
+      .onConflictDoNothing()
+      .returning({ id: platformSettings.id });
+    if (!claim) return false;
+
+    await tx.execute(sql`
+      UPDATE "user_products" AS up
+      SET "product_snapshot" = jsonb_set(
+        jsonb_set(
+          jsonb_set(
+            jsonb_set(
+              jsonb_set(
+                CASE
+                  WHEN COALESCE(up."product_snapshot", '{}'::jsonb)->>'earningsMode'
+                    IN ('daily_24h', 'legacy_explore_daily', 'legacy_cycle_end')
+                  THEN COALESCE(up."product_snapshot", '{}'::jsonb)
+                  ELSE jsonb_set(
+                    COALESCE(up."product_snapshot", '{}'::jsonb),
+                    '{earningsMode}',
+                    to_jsonb(
+                      CASE
+                        WHEN COALESCE(up."product_snapshot"->>'productType', p."product_type", 'stability')
+                          IN ('stability', 'all')
+                        THEN 'legacy_explore_daily'
+                        ELSE 'legacy_cycle_end'
+                      END
+                    ),
+                    true
+                  )
+                END,
+                '{productType}', to_jsonb('stability'::text), true
+              ),
+              '{seriesId}', 'null'::jsonb, true
+            ),
+            '{minInviteCount}', to_jsonb(0), true
+          ),
+          '{requiredVipLevel}', to_jsonb(0), true
+        ),
+        '{requiredInvestmentUsdt}', to_jsonb('0.00'::text), true
+      ),
+      "vip_level_awarded" = NULL
+      FROM "products" AS p
+      WHERE up."product_id" = p."id"
+    `);
+    await tx.execute(sql`
+      UPDATE "products"
+      SET "product_type" = 'stability',
+          "series_id" = NULL,
+          "min_invite_count" = 0,
+          "required_vip_level" = 0,
+          "required_investment_usdt" = 0
+      WHERE "product_type" IS DISTINCT FROM 'stability'
+         OR "series_id" IS NOT NULL
+         OR "min_invite_count" <> 0
+         OR "required_vip_level" <> 0
+         OR "required_investment_usdt" <> 0
+    `);
+    await tx.execute(sql`DELETE FROM "product_series"`);
+    await tx.execute(sql`
+      DELETE FROM "platform_settings"
+      WHERE "key" ~ '^vip[0-7]'
+         OR "key" IN (
+           'content_rulespage_productRangeTitle',
+           'content_rulespage_exploreQuestion',
+           'content_rulespage_exploreAnswer',
+           'content_rulespage_parcoursQuestion',
+           'content_rulespage_parcoursAnswer',
+           'content_rulespage_offresQuestion',
+           'content_rulespage_offresAnswer',
+           'content_rulespage_productAccessQuestion',
+           'content_rulespage_productAccessAnswer',
+           'content_rulespage_vipProgressQuestion',
+           'content_rulespage_vipProgressAnswer',
+           'content_rulespage_vipThresholdsTitle',
+           'content_rulespage_vipThresholdsAnswer',
+           'content_rulespage_parcoursRequirementsQuestion',
+           'content_rulespage_parcoursRequirementsAnswer'
+         )
+    `);
+    return true;
+  });
+  if (productCategoryConverted) {
+    console.log("Product catalog and purchase history converted to one category; financial records preserved");
+  }
 
   // Create session table for connect-pg-simple (if not exists)
   await db.execute(sql`
@@ -521,43 +612,9 @@ export async function seed() {
     { key: "westpayApiKey_TG", value: "" },
     { key: "westpayApiKey_CM", value: "" },
     { key: "westpayApiKey_ML", value: "" }, // gardé pour WestPay même si Mali retiré du login
-    // VIP descriptions & advantages (insert only — never force-update custom copy)
-    { key: "vip0Description", value: "Aucun achat d’offre VIP ou de produit Parcours n’a encore attribué de rang." },
-    { key: "vip0Advantages", value: "Les offres restent accessibles selon leurs conditions." },
-    { key: "vip1Description", value: "Rang attribué après l’achat de la première offre de la séquence VIP." },
-    { key: "vip1Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
-    { key: "vip2Description", value: "Rang attribué par la deuxième offre de la séquence VIP." },
-    { key: "vip2Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
-    { key: "vip3Description", value: "Rang attribué par la troisième offre de la séquence VIP." },
-    { key: "vip3Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
-    { key: "vip4Description", value: "Rang attribué par la quatrième offre de la séquence VIP." },
-    { key: "vip4Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
-    { key: "vip5Description", value: "Rang attribué par la cinquième offre de la séquence VIP." },
-    { key: "vip5Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
-    { key: "vip6Description", value: "Rang attribué par la sixième offre de la séquence VIP." },
-    { key: "vip6Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
-    { key: "vip7Description", value: "Rang maximal attribué par la progression des offres VIP." },
-    { key: "vip7Advantages", value: "Accès aux offres selon les conditions de chaque fiche." },
-    // VIP labels (insert only)
-    { key: "vip0Label", value: "VIP 0" }, { key: "vip1Label", value: "VIP 1" },
-    { key: "vip2Label", value: "VIP 2" }, { key: "vip3Label", value: "VIP 3" },
-    { key: "vip4Label", value: "VIP 4" }, { key: "vip5Label", value: "VIP 5" },
-    { key: "vip6Label", value: "VIP 6" }, { key: "vip7Label", value: "VIP 7" },
-    // VIP conditions (insert only — admin can override)
-    { key: "vip2MinDirectA",   value: "3"    },
-    { key: "vip3MinDirectA",   value: "3"    },
-    { key: "vip3MinLevelB",    value: "1"    },
-    { key: "vip4MinTotalTeam", value: "100"  },
-    { key: "vip5MinTotalTeam", value: "300"  },
-    { key: "vip6MinTotalTeam", value: "600"  },
-    { key: "vip7MinTotalTeam", value: "1000" },
-    // VIP rewards (insert only — admin can override)
-    { key: "vip2Reward", value: "500"  },
-    { key: "vip3Reward", value: "1000" },
-    { key: "vip4Reward", value: "2000" },
-    { key: "vip5Reward", value: "3500" },
-    { key: "vip6Reward", value: "5000" },
-    { key: "vip7Reward", value: "7500" },
+    { key: "content_rulespage_productsTitle", value: "Produits" },
+    { key: "content_rulespage_productsQuestion", value: "Comment choisir et acheter un produit ?" },
+    { key: "content_rulespage_productsAnswer", value: "Tous les produits sont regroupés dans une seule liste. Consultez le prix, la durée et les gains indiqués sur chaque fiche avant de confirmer votre achat." },
     { key: "banner1Images", value: "[]" },
     { key: "banner2Images", value: "[]" },
   ];

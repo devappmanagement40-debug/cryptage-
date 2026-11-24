@@ -25,16 +25,8 @@ import {
   DEFAULT_AXIOM_PRESENTATION_CONTENT,
   parseAxiomPresentationContent,
 } from "@shared/axiom-presentation-content";
-import { isVipProductType, normalizeProductType, ownsActiveStabilityProduct } from "@shared/product-categories";
 import { normalizeProductCardColor } from "@shared/product-card-color";
-import {
-  calculateVipProgress,
-  getEffectiveRequiredVipLevel,
-  getParcoursProductRank,
-  isVipLevelUnlocked,
-  parseUsdtAmountCents,
-  parseVipLevel,
-} from "@shared/vip-progress";
+import { isDailyProductEarnings } from "@shared/product-earnings";
 import { isValidTogoUssdTemplate } from "@shared/togo-ussd";
 import { validateTogoTransactionId } from "@shared/togo-transaction-id";
 import {
@@ -954,13 +946,6 @@ export async function registerRoutes(
       const userProductsList = allUserProducts.filter(
         ({ userProduct }) => userProduct.productSnapshot?.currency?.toUpperCase() === marketCurrency,
       );
-      const userHasActiveStabilityProduct = ownsActiveStabilityProduct(userProductsList.map(({ userProduct, product }) => ({
-        isActive: userProduct.isActive,
-        daysRemaining: userProduct.daysRemaining,
-        productType: product.productType,
-      })));
-      const vipProgress = calculateVipProgress(userProductsList, products);
-      const vipLevel = vipProgress.level;
       
       const productCounts = new Map<number, number>();
       userProductsList.forEach(({ userProduct }) => {
@@ -969,32 +954,11 @@ export async function registerRoutes(
         }
       });
       
-      const productsWithOwnership = currentMarketProducts.map((p) => {
-        const parcoursRank = getParcoursProductRank(p, currentMarketProducts);
-        const effectiveRequiredVipLevel = getEffectiveRequiredVipLevel(
-          p.productType,
-          p.requiredVipLevel,
-          parcoursRank,
-        );
-        const currentInvestmentCents = parseUsdtAmountCents(vipProgress.totalInvestmentUsdt) ?? 0;
-        const requiredInvestmentCents = parseUsdtAmountCents(p.requiredInvestmentUsdt ?? "0");
-        return {
-          ...p,
-          isOwned: productCounts.has(p.id),
-          ownedCount: productCounts.get(p.id) || 0,
-          userHasActiveStabilityProduct,
-          userVipLevel: vipLevel,
-          currentInvestmentUsdt: vipProgress.totalInvestmentUsdt,
-          investmentLocked:
-            isVipProductType(p.productType) &&
-            (requiredInvestmentCents === null || currentInvestmentCents < requiredInvestmentCents),
-          vipAwardedLevel: parcoursRank,
-          effectiveRequiredVipLevel,
-          vipLocked:
-            isVipProductType(p.productType) &&
-            !isVipLevelUnlocked(vipLevel, effectiveRequiredVipLevel),
-        };
-      });
+      const productsWithOwnership = currentMarketProducts.map((p) => ({
+        ...p,
+        isOwned: productCounts.has(p.id),
+        ownedCount: productCounts.get(p.id) || 0,
+      }));
 
       res.json(productsWithOwnership);
     } catch (error: any) {
@@ -1005,7 +969,7 @@ export async function registerRoutes(
   // Deprecated compatibility route: product gains can no longer be collected manually.
   app.post("/api/user/collect-final/:userProductId", requireAuth, (_req, res) => {
     return res.status(410).json({
-      message: "La collecte manuelle n'est plus disponible. Les gains sont crédités automatiquement selon la catégorie du produit.",
+      message: "La collecte manuelle n'est plus disponible. Les gains sont crédités automatiquement selon les conditions de l'achat.",
     });
   });
 
@@ -1067,8 +1031,10 @@ export async function registerRoutes(
       
       const formattedProducts = userProductsList.map(up => {
         const isActive = up.userProduct.isActive && up.userProduct.daysRemaining > 0;
-        const isExplore = normalizeProductType(up.product.productType) === "stability";
-        const isDailyEarnings = isExplore || up.userProduct.productSnapshot?.earningsMode === "daily_24h";
+        const isDailyEarnings = isDailyProductEarnings({
+          productType: up.userProduct.productSnapshot?.productType ?? up.product.productType,
+          earningsMode: up.userProduct.productSnapshot?.earningsMode,
+        });
         const lastEarningDate = up.userProduct.lastEarningDate
           ? new Date(up.userProduct.lastEarningDate)
           : null;
@@ -1088,7 +1054,6 @@ export async function registerRoutes(
           totalEarned: up.userProduct.totalEarned,
           pendingEarnings: up.userProduct.pendingEarnings,
           assignedByAdmin: up.userProduct.assignedByAdmin,
-          vipLevelAwarded: up.userProduct.vipLevelAwarded,
           nextCollectionAt,
           status: isActive ? "active" : "completed",
           product: up.product,
@@ -4301,8 +4266,11 @@ export async function registerRoutes(
       // This legacy switch no longer controls payout behavior. Preserve stored
       // values so existing purchases can still be interpreted correctly.
       delete body.collectAtEnd;
-      // Categories of existing products are historical business rules, not editable types.
+      // Product categories and category-specific purchase rules are retired.
       delete body.productType;
+      delete body.seriesId;
+      delete body.requiredVipLevel;
+      delete body.requiredInvestmentUsdt;
       // Product invitation gates are retired; ignore stale clients that still
       // submit the legacy field.
       delete body.minInviteCount;
@@ -4312,20 +4280,6 @@ export async function registerRoutes(
         } catch (error: any) {
           return res.status(400).json({ message: error.message });
         }
-      }
-      if (body.requiredVipLevel !== undefined) {
-        const requiredVipLevel = parseVipLevel(body.requiredVipLevel);
-        if (requiredVipLevel === null) {
-          return res.status(400).json({ message: "Le niveau VIP requis doit être un entier entre 0 et 7." });
-        }
-        body.requiredVipLevel = requiredVipLevel;
-      }
-      if (body.requiredInvestmentUsdt !== undefined) {
-        const requiredInvestmentCents = parseUsdtAmountCents(body.requiredInvestmentUsdt);
-        if (requiredInvestmentCents === null) {
-          return res.status(400).json({ message: "Le montant requis doit être un montant USDT valide à deux décimales maximum." });
-        }
-        body.requiredInvestmentUsdt = (requiredInvestmentCents / 100).toFixed(2);
       }
       // Normalize numeric fields when present
       if (body.maxOwned !== undefined) body.maxOwned = parseInt(body.maxOwned) || 0;
@@ -4597,10 +4551,14 @@ export async function registerRoutes(
         "level3Commission",
       ]);
       const withdrawalFeeSettingKey = "withdrawalFees";
-      const vipInvestmentSettingKeyPattern = /^vip[0-7]MinInvestmentUsdt$/;
-      if (entries.some(([key]) => vipInvestmentSettingKeyPattern.test(key))) {
+      const retiredVipSettingKeyPattern = /^vip[0-7]/;
+      const retiredProductFaqKeyPattern =
+        /^content_rulespage_(?:productRange|explore|parcours|offres|productAccess|vipProgress|vipThresholds|parcoursRequirements)/;
+      if (entries.some(([key]) =>
+        retiredVipSettingKeyPattern.test(key) || retiredProductFaqKeyPattern.test(key),
+      )) {
         return res.status(400).json({
-          message: "Les seuils VIP globaux sont désactivés; configurez le montant requis sur chaque produit Parcours.",
+          message: "Les anciens réglages VIP et catégories de produits ont été supprimés.",
         });
       }
       if (entries.some(([key]) => key === "xofPerUsdt")) {

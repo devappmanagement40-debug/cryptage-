@@ -7,9 +7,7 @@ import {
   DEFAULT_MIN_DEPOSIT_USDT,
   DEFAULT_MIN_WITHDRAWAL_USDT,
 } from "@shared/financial-settings";
-import { getParcoursVipFaqRows } from "@shared/rules-faq";
-import type { Product } from "@shared/schema";
-import { getContent, rebrandText } from "@/lib/content";
+import { getContent } from "@/lib/content";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 
 function FaqItem({ question, children }: { question: string; children: ReactNode }) {
@@ -34,13 +32,6 @@ export default function RulesPage() {
   const { data: settings } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
   });
-  const {
-    data: products = [],
-    isLoading: productsLoading,
-    isError: productsError,
-  } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
-  });
 
   const minDeposit = settings?.minDepositUsdt || DEFAULT_MIN_DEPOSIT_USDT;
   const minWithdrawal = settings?.minWithdrawalUsdt || DEFAULT_MIN_WITHDRAWAL_USDT;
@@ -51,30 +42,17 @@ export default function RulesPage() {
   const lv1 = settings?.level1Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission;
   const lv2 = settings?.level2Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission;
   const lv3 = settings?.level3Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission;
-  const parcoursRequirementRows = getParcoursVipFaqRows(products);
 
   const rPageTitle = getContent(settings, "content_rulespage_pageTitle", "Règles de la plateforme Axiom");
   const rS1Title = getContent(settings, "content_rulespage_s1Title", "1. Utilisation des produits Axiom");
   const rS1b1 = getContent(settings, "content_rulespage_s1b1", "Chaque produit affiche son prix, sa durée et ses conditions avant l'achat.");
-  const rS1b2 = getContent(settings, "content_rulespage_s1b2", "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions. Aucune collecte manuelle n’est nécessaire.");
+  const rS1b2 = getContent(settings, "content_rulespage_s1b2", "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs conservent leur calendrier de gains. Aucune collecte manuelle n’est nécessaire.");
   const rS1b3 = getContent(settings, "content_rulespage_s1b3", "Consultez les informations du produit avant de confirmer.");
-  const productRangeTitle = getContent(settings, "content_rulespage_productRangeTitle", "FAQ — Gamme des produits Explore, Parcours, Offres et VIP");
-  const exploreQuestion = getContent(settings, "content_rulespage_exploreQuestion", "Pourquoi la gamme Explore est-elle obligatoire ?");
-  const exploreAnswer = getContent(settings, "content_rulespage_exploreAnswer", "Explore est la gamme d’entrée obligatoire. Chaque produit Explore a une durée de 150 jours. Vous devez posséder au moins un produit Explore actif avant de pouvoir acheter un produit Parcours ou Offres. Consultez chaque fiche pour connaître son prix et les revenus annoncés.");
-  const parcoursQuestion = getContent(settings, "content_rulespage_parcoursQuestion", "Quelles sont les conditions d’achat des produits Parcours ?");
-  const parcoursAnswer = getContent(settings, "content_rulespage_parcoursAnswer", "Un produit Explore actif reste obligatoire, mais ne suffit pas. Chaque fiche Parcours peut exiger un montant cumulatif d’investissement personnel avant l’achat. Tous vos achats personnels payants confirmés en USDT dans Explore, Parcours et Offres comptent pour ce montant; les produits gratuits, attribués par l’administration et les achats de filleuls ne comptent pas. Le premier produit Parcours n’exige pas de VIP préalable et attribue VIP 1 après l’achat.");
-  const offresQuestion = getContent(settings, "content_rulespage_offresQuestion", "Comment fonctionnent les produits Offres ?");
-  const offresAnswer = getContent(settings, "content_rulespage_offresAnswer", "De nouveaux produits Offres sont lancés chaque semaine et le nombre d’achats est limité. Ces produits annoncent des revenus potentiellement plus élevés, selon les conditions de leur fiche. Une fois la limite d’achats atteinte, l’offre peut ne plus être disponible. Vérifiez toujours le prix, la durée et les revenus affichés avant l’achat; aucun revenu n’est garanti.");
-  const productAccessQuestion = getContent(settings, "content_rulespage_productAccessQuestion", "Un produit Explore doit-il rester actif pour acheter Parcours ou Offres ?");
-  const productAccessAnswer = getContent(settings, "content_rulespage_productAccessAnswer", "Oui. Il faut posséder au moins un produit Explore actif pour acheter Parcours ou Offres. Chaque produit Parcours applique aussi son montant minimum configuré; le premier produit Parcours ne demande pas de VIP préalable. Un produit terminé, révoqué ou inactif ne satisfait pas la condition Explore.");
-  const vipProgressQuestion = getContent(settings, "content_rulespage_vipProgressQuestion", "Comment progresse-t-on dans les niveaux VIP ?");
-  const vipProgressAnswer = getContent(settings, "content_rulespage_vipProgressAnswer", "Les rangs VIP sont attribués par les offres VIP et les produits Parcours selon l’ordre de la séquence : la première offre attribue VIP 1, puis chaque suivante attribue le rang correspondant. Les offres VIP n’exigent pas de produit Explore actif; les produits Parcours conservent leurs conditions. Explore et Offres ne donnent pas de rang VIP. Les achats personnels payants USDT sont comptés dès leur confirmation; les produits gratuits, attribués par l’administration et les achats de filleuls sont exclus.");
-  const vipThresholdsTitle = getContent(settings, "content_rulespage_vipThresholdsTitle", "Montants requis par produit Parcours");
-  const vipThresholdsAnswer = getContent(settings, "content_rulespage_vipThresholdsAnswer", "L’administration configure le montant cumulatif minimum sur chaque fiche Parcours. Le total comprend les achats personnels payants confirmés en Explore, Parcours et Offres; l’achat du produit Parcours attribue ensuite le rang indiqué par l’ordre du catalogue.");
-  const parcoursRequirementsQuestion = getContent(settings, "content_rulespage_parcoursRequirementsQuestion", "Quel montant et quel rang chaque produit Parcours applique-t-il ?");
-  const parcoursRequirementsAnswer = getContent(settings, "content_rulespage_parcoursRequirementsAnswer", "Chaque produit affiche son montant minimum d’investissement personnel cumulé, le niveau VIP minimum d’accès et le rang qu’il attribue après achat. Le premier produit attribue VIP 1 sans exiger de VIP préalable; les suivants exigent automatiquement le rang précédent. Il faut aussi posséder un produit Explore actif.");
+  const productsTitle = getContent(settings, "content_rulespage_productsTitle", "Produits");
+  const productsQuestion = getContent(settings, "content_rulespage_productsQuestion", "Comment choisir et acheter un produit ?");
+  const productsAnswer = getContent(settings, "content_rulespage_productsAnswer", "Tous les produits sont regroupés dans une seule liste. Consultez le prix, la durée et les gains indiqués sur chaque fiche avant de confirmer votre achat.");
   const earningsQuestion = getContent(settings, "content_rulespage_earningsQuestion", "Quand les gains des produits sont-ils crédités ?");
-  const earningsAnswer = getContent(settings, "content_rulespage_earningsAnswer", "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions. Aucune collecte manuelle n’est nécessaire.");
+  const earningsAnswer = getContent(settings, "content_rulespage_earningsAnswer", "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs conservent leur calendrier de gains. Aucune collecte manuelle n’est nécessaire.");
   const balancesQuestion = getContent(settings, "content_rulespage_balancesQuestion", "Comment les soldes sont-ils utilisés ?");
   const balancesAnswer = getContent(settings, "content_rulespage_balancesAnswer", "Les achats utilisent d’abord le solde de dépôt, puis le solde des gains si nécessaire. Les retraits sont effectués depuis le solde des gains.");
   const rS2Title = getContent(settings, "content_rulespage_s2Title", "2. Dépôts et retraits");
@@ -114,48 +92,10 @@ export default function RulesPage() {
 
         <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
           <h2 className="ielp-rules-heading border-l-4 border-[#00a651] pl-3 text-lg font-bold text-[#087a38]">
-            {productRangeTitle}
+            {productsTitle}
           </h2>
           <div className="space-y-4">
-            <FaqItem question={exploreQuestion}><p>{exploreAnswer}</p></FaqItem>
-            <FaqItem question={parcoursQuestion}><p>{parcoursAnswer}</p></FaqItem>
-            <FaqItem question={offresQuestion}><p>{offresAnswer}</p></FaqItem>
-            <FaqItem question={productAccessQuestion}><p>{productAccessAnswer}</p></FaqItem>
-            <FaqItem question={vipProgressQuestion}>
-              <p>{vipProgressAnswer}</p>
-              <h4 className="mt-3 font-semibold text-[#26352d]">{vipThresholdsTitle}</h4>
-              <p>{vipThresholdsAnswer}</p>
-            </FaqItem>
-            <FaqItem question={parcoursRequirementsQuestion}>
-              <p>{parcoursRequirementsAnswer}</p>
-              {productsLoading ? (
-                <p className="mt-2">Chargement des conditions actuelles…</p>
-              ) : productsError ? (
-                <p className="mt-2">Impossible de charger les conditions actuelles des produits.</p>
-              ) : parcoursRequirementRows.length === 0 ? (
-                <p className="mt-2">Aucun produit Parcours USDT actif n’est publié actuellement.</p>
-              ) : (
-                <ul className="mt-2 list-disc space-y-1 pl-5">
-                  {parcoursRequirementRows.map((product) => (
-                    <li key={product.id}>
-                      {rebrandText(product.name)} :{" "}
-                      {product.requiredInvestmentUsdt === null
-                        ? "montant d’investissement non configuré"
-                        : product.requiredInvestmentUsdt === 0
-                          ? "aucun montant minimum configuré"
-                          : `investissement personnel cumulé minimum : ${formatUsdtAmount(product.requiredInvestmentUsdt)}`}
-                      {`; attribue VIP ${product.awardedVipLevel}`}
-                      {product.requiredVipLevel === null
-                        ? " ; condition VIP d’accès non configurée"
-                        : product.requiredVipLevel === 0
-                          ? " ; aucun VIP préalable requis"
-                          : ` ; VIP ${product.requiredVipLevel} minimum pour l’achat`}
-                      {product.unavailable ? " (indisponible actuellement)" : ""}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </FaqItem>
+            <FaqItem question={productsQuestion}><p>{productsAnswer}</p></FaqItem>
             <FaqItem question={earningsQuestion}><p>{earningsAnswer}</p></FaqItem>
             <FaqItem question={balancesQuestion}><p>{balancesAnswer}</p></FaqItem>
           </div>
