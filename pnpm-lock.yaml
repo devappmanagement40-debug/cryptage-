@@ -261,9 +261,6 @@ importers:
       '@types/express-session':
         specifier: ^1.19.0
         version: 1.19.0
-      '@types/pg':
-        specifier: 8.23.1
-        version: 8.23.1
       '@types/node':
         specifier: ^20.19.27
         version: 20.19.43
@@ -273,6 +270,9 @@ importers:
       '@types/passport-local':
         specifier: ^1.0.38
         version: 1.0.38
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       '@types/react':
         specifier: ^18.3.31
         version: 18.3.31
