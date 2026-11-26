@@ -107,9 +107,11 @@ process.on("uncaughtException", (err) => {
     `[config] public URL source=${appUrlInfo?.source || "none"}; ` +
       `HTTPS callback=${callbackUrlConfigured ? "valid" : "invalid or missing"}`,
   );
-  // Seed database with initial data
-  await seed().catch(console.error);
-  try {
+  // A Replit preview can share the live Supabase database. Do not seed or
+  // migrate its records just because the development server was started.
+  if (process.env.NODE_ENV !== "development") {
+    await seed().catch(console.error);
+    try {
     const migratedTransactionPasswords = await storage.migrateLegacyTransactionPasswords();
     if (migratedTransactionPasswords > 0) {
       log(`${migratedTransactionPasswords} legacy transaction password(s) secured`, "security");
@@ -120,7 +122,10 @@ process.on("uncaughtException", (err) => {
         "the server will continue and retry on the next restart.",
       error,
     );
-   }
+    }
+  } else {
+    console.info("[database] Startup seeding and data migrations are disabled in development.");
+  }
   
   await registerRoutes(httpServer, app);
 

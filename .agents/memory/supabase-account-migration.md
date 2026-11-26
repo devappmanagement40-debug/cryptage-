@@ -12,3 +12,9 @@ The Replit database pane can point to a different database from the application'
 **Why:** The user wants to continue on Supabase without losing existing accounts, balances, purchases, and history, while avoiding accidental transfer of unrelated settings or payment secrets. Successful Plesk sign-in after a Supabase password reset confirms that account changes in the configured Supabase are visible to the live site.
 
 **How to apply:** Keep future account transfers non-destructive and source-preserving. For Plesk account/login issues, first check the Replit-configured Supabase account data; if changes stop appearing on Plesk, verify both environments still target the same Supabase project before making another write. If the user requests a complete application-state migration, scope global settings and credentials separately and move secrets only through the approved secrets flow. During incident diagnosis, confirm `current_database()` using the runtime pool rather than assuming the Replit SQL pane is the production database.
+
+Treat restoring missing dependencies or database secrets as potentially starting the application automatically, not merely preparing it.
+
+**Why:** During an import setup, the managed workflow restarted and executed database initialization before the next manual start. This project can share its Supabase database with the live Plesk site.
+
+**How to apply:** Check startup write behavior before dependency installation or secret restoration, and prevent automatic schema/data initialization in previews. Do not assume that stopping a workflow once prevents later environment changes from starting it again.

@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "npm run db:push && NODE_ENV=development node --import tsx server/index.ts",
+    "dev": "NODE_ENV=development node --import tsx server/index.ts",
     "build": "tsx script/build.ts",
     "start": "node index.cjs",
     "check": "tsc",

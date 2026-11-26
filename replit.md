@@ -10,12 +10,21 @@ Full-stack investment and payments platform. Express + TypeScript backend, React
 - **Payments**: NowPayments (crypto)
 
 ## Running the app
+Install the imported dependencies with `pnpm install --frozen-lockfile`.
+Set `SUPABASE_DATABASE_URL` and `SESSION_SECRET` in Replit Secrets, then use
+the **Run** button (`Start application`) to start the existing app on port 5000.
+
 ```bash
 npm run dev       # development (port 5000)
 npm run build     # production build
 npm start         # serve production build
-npm run db:push   # push schema to database
+npm run db:push   # explicit schema change: review the target database first
 ```
+
+Development does not run `db:push`, startup seeding, or legacy-data migrations.
+The Supabase connection can target the same database as Plesk: normal actions
+such as registration, purchases, and admin edits still write to that database.
+Do not test financial operations against live accounts.
 
 ## Required Secrets
 - `SUPABASE_DATABASE_URL` — Supabase PostgreSQL pooler connection string
@@ -26,7 +35,7 @@ npm run db:push   # push schema to database
 - `APP_URL` / `PUBLIC_URL` — optional public HTTPS URL overrides (set in the Plesk environment for production; `APP_URL` has priority; the verified production URL is used if both are missing)
 
 ## Notes
-- The seed script runs on every startup and is idempotent (preserves existing data)
+- Production startup retains its existing seeding and migration behavior.
 - Production deployment targets Plesk (nginx reverse proxy + Passenger)
 - See `.agents/memory/` for architecture decisions and known quirks
 
