@@ -13,7 +13,13 @@ import {
   DEFAULT_WITHDRAWAL_FEE_PERCENT,
   parseUsdtWithdrawalAmount,
 } from "@shared/withdrawal-fees";
-import { DEFAULT_MIN_WITHDRAWAL_USDT } from "@shared/financial-settings";
+import {
+  DEFAULT_MAX_WITHDRAWAL_USDT,
+  DEFAULT_MIN_WITHDRAWAL_USDT,
+  DEFAULT_WITHDRAWAL_DAYS,
+  DEFAULT_WITHDRAWAL_END_HOUR,
+  DEFAULT_WITHDRAWAL_START_HOUR,
+} from "@shared/financial-settings";
 import { getSafeWithdrawalErrorMessage } from "@/lib/withdrawal-errors";
 import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
 import tetherTokenIcon from "@/assets/crypto/tether.png";
@@ -221,7 +227,7 @@ export default function WithdrawalPage() {
   });
 
   const minWithdrawal = withdrawalSettings?.minWithdrawal ?? Number(DEFAULT_MIN_WITHDRAWAL_USDT);
-  const maxWithdrawal = withdrawalSettings?.maxWithdrawal ?? 1_000_000;
+  const maxWithdrawal = withdrawalSettings?.maxWithdrawal ?? Number(DEFAULT_MAX_WITHDRAWAL_USDT);
   const withdrawalFeePercent = withdrawalSettings?.withdrawalFees ?? DEFAULT_WITHDRAWAL_FEE_PERCENT;
   const withdrawalEnabled = withdrawalSettings?.withdrawalEnabled === true;
   const amountValue = amount.trim() ? Number(amount) : Number.NaN;
@@ -244,9 +250,9 @@ export default function WithdrawalPage() {
   const payoutNet = Number(payoutEstimateUsdt?.netAmount || "0");
   const rawEarningsBalance = Number(user?.totalEarningsUsdt ?? 0);
   const earningsBalance = Number.isFinite(rawEarningsBalance) ? Math.max(0, rawEarningsBalance) : 0;
-  const withdrawalStartHour = withdrawalSettings?.withdrawalStartHour ?? 9;
-  const withdrawalEndHour = withdrawalSettings?.withdrawalEndHour ?? 17;
-  const withdrawalDaysRaw = withdrawalSettings?.withdrawalDays ?? "1,2,3,4,5";
+  const withdrawalStartHour = withdrawalSettings?.withdrawalStartHour ?? Number(DEFAULT_WITHDRAWAL_START_HOUR);
+  const withdrawalEndHour = withdrawalSettings?.withdrawalEndHour ?? Number(DEFAULT_WITHDRAWAL_END_HOUR);
+  const withdrawalDaysRaw = withdrawalSettings?.withdrawalDays ?? DEFAULT_WITHDRAWAL_DAYS;
 
   const allowedDayNums = withdrawalDaysRaw.split(",").map(d => parseInt(d.trim())).filter(n => !isNaN(n));
   const sortedAllowedDayNums = [...allowedDayNums].sort((a, b) => a - b);
@@ -422,12 +428,18 @@ export default function WithdrawalPage() {
   // Use admin instructions when configured, otherwise generate the defaults.
   const instructions = [
     getContent(allSettings, "content_withdrawal_instruction1", copy.minimumRule(formatUsdt(minWithdrawal), currency)),
-    getContent(allSettings, "content_withdrawal_instruction2", copy.dailyRule),
+    formatSettingPlaceholders(
+      getContent(allSettings, "content_withdrawal_instruction2", copy.dailyRule),
+      allSettings,
+    ),
     formatSettingPlaceholders(
       getContent(allSettings, "content_withdrawal_instruction3", copy.feeRule(formatUsdt(withdrawalFeePercent))),
       allSettings,
     ),
-    getContent(allSettings, "content_withdrawal_instruction4", copy.scheduleRule(daysLabel, scheduleHours)),
+    formatSettingPlaceholders(
+      getContent(allSettings, "content_withdrawal_instruction4", copy.scheduleRule(daysLabel, scheduleHours)),
+      allSettings,
+    ),
     getContent(allSettings, "content_withdrawal_instruction5", copy.addressRule),
     getContent(allSettings, "content_withdrawal_instruction6", copy.securityRule),
   ];

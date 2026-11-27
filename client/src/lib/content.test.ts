@@ -59,11 +59,25 @@ test("home announcement resolves live deposit and withdrawal settings", () => {
     minDepositUsdt: "12",
     minWithdrawalUsdt: "0.5",
     withdrawalFees: "3",
+    withdrawalStartHour: "10",
+    withdrawalEndHour: "16",
+    maxWithdrawalsPerDay: "4",
   });
 
   assert.match(body.lines[1], /12 USDT/);
   assert.match(body.lines[2], /0,50 USDT/);
   assert.match(body.lines[2], /3 %/);
+  assert.match(body.lines[3], /10h à 16h/);
+});
+
+test("replaces withdrawal schedule placeholders with current settings", () => {
+  assert.equal(
+    formatSettingPlaceholders(
+      "{{withdrawalStartHour}}:00–{{withdrawalEndHour}}:00; maximum {{maxWithdrawalsPerDay}}",
+      { withdrawalStartHour: "8", withdrawalEndHour: "19", maxWithdrawalsPerDay: "3" },
+    ),
+    "8:00–19:00; maximum 3",
+  );
 });
 
 test("financial CMS copy falls back when old payment methods are still saved", () => {

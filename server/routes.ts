@@ -74,7 +74,12 @@ import {
   DEFAULT_MIN_DEPOSIT_XOF,
   DEFAULT_MIN_WITHDRAWAL_XOF,
   DEFAULT_XOF_PER_USDT,
+  parseWithdrawalSchedule,
   parseXofPerUsdt,
+} from "@shared/financial-settings";
+import {
+  DEFAULT_WITHDRAWAL_END_HOUR,
+  DEFAULT_WITHDRAWAL_START_HOUR,
 } from "@shared/financial-settings";
 import { parseProductPurchaseQuantity } from "@shared/product-purchase-policy";
 import { notifyAdminTelegram } from "./telegram-admin";
@@ -83,11 +88,6 @@ import {
   isValidAdminAccessPin,
   verifyAdminAccessPin,
 } from "./admin-pin-security";
-
-function parsePositiveIntegerSetting(value: string | undefined, fallback: number): number | null {
-  const parsed = value?.trim() ? Number(value.trim()) : fallback;
-  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
-}
 
 /**
  * Résout les paramètres WestPay.
@@ -2549,15 +2549,18 @@ export async function registerRoutes(
         });
       }
 
+      const schedule = parseWithdrawalSchedule(settingsForWithdrawal);
+      if (!schedule) {
+        console.error("Invalid withdrawal schedule in platform settings");
+        return res.status(500).json({ message: "Les horaires de retrait sont mal configurés. Contactez l'administration." });
+      }
+
       // ── Vérification jour + heure (fuseau Côte d'Ivoire = UTC+0) ──
       {
         const nowCI = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Abidjan" }));
         const currentDay = nowCI.getDay();   // 0=Dim, 1=Lun … 6=Sam
         const currentHour = nowCI.getHours();
-        const allowedDays = (settingsForWithdrawal.withdrawalDays || "1,2,3,4,5")
-          .split(",").map((d: string) => parseInt(d.trim())).filter((n: number) => !isNaN(n));
-        const startHour = parseInt(settingsForWithdrawal.withdrawalStartHour || "10");
-        const endHour   = parseInt(settingsForWithdrawal.withdrawalEndHour   || "16");
+        const { days: allowedDays, startHour, endHour } = schedule;
 
         const DAY_NAMES: Record<number, string> = {
           0: "Dimanche", 1: "Lundi", 2: "Mardi", 3: "Mercredi",
@@ -2641,11 +2644,7 @@ export async function registerRoutes(
         });
       }
 
-      const maxPerDay = parsePositiveIntegerSetting(settingsForWithdrawal.maxWithdrawalsPerDay, 1);
-      if (maxPerDay === null) {
-        console.error("Invalid daily withdrawal limit in platform settings");
-        return res.status(500).json({ message: "La limite quotidienne de retrait est mal configurée. Contactez l'administration." });
-      }
+      const maxPerDay = schedule.maxPerDay;
 
       // Withdrawals can only use the earnings balance, never the deposit balance.
       // Debit and pending request creation are one transaction so a failed
@@ -3040,8 +3039,8 @@ export async function registerRoutes(
         support2Enabled: normalizedSettings.support2Enabled ?? "true",
         channelEnabled: normalizedSettings.channelEnabled ?? "true",
         groupEnabled: normalizedSettings.groupEnabled ?? "true",
-        withdrawalStartHour: normalizedSettings.withdrawalStartHour || "9",
-        withdrawalEndHour: normalizedSettings.withdrawalEndHour || "17",
+        withdrawalStartHour: normalizedSettings.withdrawalStartHour || DEFAULT_WITHDRAWAL_START_HOUR,
+        withdrawalEndHour: normalizedSettings.withdrawalEndHour || DEFAULT_WITHDRAWAL_END_HOUR,
         floatingSupportTarget: normalizedSettings.floatingSupportTarget || "support1",
       });
     } catch (error: any) {
@@ -3066,12 +3065,12 @@ export async function registerRoutes(
       const maxWithdrawalUsdtMicros = parseUsdtWithdrawalAmount(
         settings.maxWithdrawalUsdt ?? DEFAULT_MAX_WITHDRAWAL_USDT,
       );
-      const maxWithdrawalsPerDay = parsePositiveIntegerSetting(settings.maxWithdrawalsPerDay, 1);
+      const schedule = parseWithdrawalSchedule(settings);
       if (
         minWithdrawalUsdtMicros === null
         || maxWithdrawalUsdtMicros === null
         || maxWithdrawalUsdtMicros < minWithdrawalUsdtMicros
-        || maxWithdrawalsPerDay === null
+        || !schedule
       ) {
         return res.status(500).json({ message: "Les limites de retrait sont mal configurées." });
       }
@@ -3084,10 +3083,10 @@ export async function registerRoutes(
           settings.withdrawalMode,
           isNowPaymentsPayoutConfigured(),
         ),
-        withdrawalStartHour: parseInt(settings.withdrawalStartHour || "9"),
-        withdrawalEndHour: parseInt(settings.withdrawalEndHour || "17"),
-        withdrawalDays: settings.withdrawalDays || "1,2,3,4,5",
-        maxWithdrawalsPerDay,
+        withdrawalStartHour: schedule.startHour,
+        withdrawalEndHour: schedule.endHour,
+        withdrawalDays: schedule.days.join(","),
+        maxWithdrawalsPerDay: schedule.maxPerDay,
         minWithdrawal,
         maxWithdrawal,
         withdrawalFees,
@@ -4581,6 +4580,22 @@ export async function registerRoutes(
         if (parseWithdrawalFeePercent(value) === null) {
           return res.status(400).json({
             message: "Les frais de retrait doivent être un taux entre 0 et 99 %, avec au plus 2 décimales.",
+          });
+        }
+      }
+
+      const withdrawalScheduleKeys = new Set([
+        "withdrawalStartHour",
+        "withdrawalEndHour",
+        "withdrawalDays",
+        "maxWithdrawalsPerDay",
+      ]);
+      if (entries.some(([key]) => withdrawalScheduleKeys.has(key))) {
+        const current = await storage.getSettings();
+        const merged = { ...current, ...Object.fromEntries(entries) };
+        if (!parseWithdrawalSchedule(merged)) {
+          return res.status(400).json({
+            message: "Vérifiez les jours, les horaires et la limite quotidienne de retrait.",
           });
         }
       }

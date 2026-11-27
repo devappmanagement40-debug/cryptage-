@@ -20,6 +20,10 @@ import {
   DEFAULT_MIN_DEPOSIT_USDT,
   DEFAULT_MIN_WITHDRAWAL_USDT,
   DEFAULT_MAX_WITHDRAWAL_USDT,
+  DEFAULT_MAX_WITHDRAWALS_PER_DAY,
+  DEFAULT_WITHDRAWAL_DAYS,
+  DEFAULT_WITHDRAWAL_END_HOUR,
+  DEFAULT_WITHDRAWAL_START_HOUR,
 } from "@shared/financial-settings";
 import { DEFAULT_WITHDRAWAL_OPERATORS_BY_COUNTRY } from "./country-operator-policy";
 import { LEADER_SALARY_STARTER_TIERS } from "@shared/leader-salary-defaults";
@@ -576,7 +580,7 @@ export async function seed() {
     { key: "popupLine3", value: "💚 Les frais de retrait sont affichés avant confirmation." },
     { key: "popupLine4", value: "" },
     { key: "popupLine5", value: "👥 Invitez vos amis et gagnez des commissions" },
-    { key: "popupLine6", value: "🕘 Retraits et support disponibles de 09:00 à 17:00" },
+    { key: "popupLine6", value: NEW_PURCHASE_EARNINGS_POPUP_COPY },
     { key: "popupLine7", value: NEW_PURCHASE_EARNINGS_POPUP_COPY },
     { key: "popupLine8", value: "📖 Consultez les règles de la plateforme avant toute opération" },
     { key: "floatingSupportTarget", value: "support1" },
@@ -591,9 +595,10 @@ export async function seed() {
     { key: "withdrawalEnabled", value: "true" },
     { key: "withdrawalMode", value: "manual" },
     { key: "withdrawalFees", value: String(DEFAULT_WITHDRAWAL_FEE_PERCENT) },
-    { key: "withdrawalStartHour", value: "9" },
-    { key: "withdrawalEndHour", value: "17" },
-    { key: "maxWithdrawalsPerDay", value: "1" },
+    { key: "withdrawalStartHour", value: DEFAULT_WITHDRAWAL_START_HOUR },
+    { key: "withdrawalEndHour", value: DEFAULT_WITHDRAWAL_END_HOUR },
+    { key: "withdrawalDays", value: DEFAULT_WITHDRAWAL_DAYS },
+    { key: "maxWithdrawalsPerDay", value: DEFAULT_MAX_WITHDRAWALS_PER_DAY },
     { key: "level1Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission },
     { key: "level2Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission },
     { key: "level3Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission },
@@ -1026,6 +1031,38 @@ export async function seed() {
     },
   ];
   knownDefaultSettingUpdates.push(...vipAndFaqDefaultMigrations);
+  knownDefaultSettingUpdates.push(
+    {
+      key: "content_home_popupLine5",
+      oldValue: "Les retraits et le support sont disponibles de 09:00 à 17:00.",
+      newValue: "Les retraits sont disponibles de {{withdrawalStartHour}}h à {{withdrawalEndHour}}h.",
+    },
+    {
+      key: "popupLine6",
+      oldValue: "🕘 Retraits et support disponibles de 09:00 à 17:00",
+      newValue: NEW_PURCHASE_EARNINGS_POPUP_COPY,
+    },
+    {
+      key: "content_rules_section2Body",
+      oldValue: "- Minimum : {{minWithdrawal}} USDT\n- Frais de retrait : {{withdrawalFees}} % retenus sur le montant demandé\n- Retraits disponibles uniquement sur une adresse USDT BEP20\n- Horaires : 09:00 - 17:00\n- Maximum 1 retrait par jour\n- Un produit actif et un portefeuille enregistré sont requis",
+      newValue: "- Minimum : {{minWithdrawal}} USDT\n- Frais de retrait : {{withdrawalFees}} % retenus sur le montant demandé\n- Retraits disponibles uniquement sur une adresse USDT BEP20\n- Horaires : {{withdrawalStartHour}}:00 - {{withdrawalEndHour}}:00\n- Maximum {{maxWithdrawalsPerDay}} retrait(s) par jour\n- Un produit actif et un portefeuille enregistré sont requis",
+    },
+    {
+      key: "content_rules_section4Body",
+      oldValue: "- Les taux des niveaux 1, 2 et 3 sont ceux affichés dans les paramètres\n- Les commissions sont créditées selon les conditions du programme\n- Toute tentative de manipulation peut entraîner la suspension du compte",
+      newValue: "- Les taux de tous les niveaux de parrainage sont affichés ci-dessous et suivent les paramètres de la plateforme.\n- Les commissions sont créditées selon les conditions du programme\n- Toute tentative de manipulation peut entraîner la suspension du compte",
+    },
+    {
+      key: "content_withdrawal_instruction2",
+      oldValue: "2. Un seul retrait par jour est autorisé, selon les paramètres actuels de la plateforme.",
+      newValue: "2. La limite quotidienne est de {{maxWithdrawalsPerDay}} retrait(s), selon les paramètres actuels.",
+    },
+    {
+      key: "content_withdrawal_instruction4",
+      oldValue: "4. Les retraits sont disponibles de 09:00 à 17:00. Le délai de traitement dépend de la vérification de la demande.",
+      newValue: "4. Les retraits sont disponibles de {{withdrawalStartHour}}:00 à {{withdrawalEndHour}}:00. Le délai de traitement dépend de la vérification de la demande.",
+    },
+  );
 
   for (const update of knownDefaultSettingUpdates) {
     const existing = existingSettings.find((setting) => setting.key === update.key);
@@ -1143,7 +1180,7 @@ export async function seed() {
     popupLine3: "💚 Les frais et le montant net sont affichés avant confirmation.",
     popupLine4: "",
     popupLine5: "👥 Invitez vos amis et gagnez des commissions",
-    popupLine6: "🕘 Retraits et support disponibles de 09:00 à 17:00",
+    popupLine6: NEW_PURCHASE_EARNINGS_POPUP_COPY,
     popupLine7: NEW_PURCHASE_EARNINGS_POPUP_COPY,
     popupLine8: "📖 Consultez les règles de la plateforme avant toute opération",
     content_home_popupTitle: "Axiom Group",
@@ -1151,7 +1188,7 @@ export async function seed() {
     content_home_popupLine2: "Dépôts en USDT crypto uniquement. Utilisez le réseau indiqué sur la page de dépôt.",
     content_home_popupLine3: "Dépôt minimum : {{minDeposit}} USDT.",
     content_home_popupLine4: "Retrait minimum : {{minWithdrawal}} USDT. Frais de {{withdrawalFees}} %; retraits uniquement en USDT BEP20.",
-    content_home_popupLine5: "Les retraits et le support sont disponibles de 09:00 à 17:00.",
+    content_home_popupLine5: "Les retraits sont disponibles de {{withdrawalStartHour}}h à {{withdrawalEndHour}}h.",
     content_home_popupLine6: NEW_PURCHASE_EARNINGS_COPY,
     content_home_popupLine7: "Invitez vos amis et gagnez des commissions de parrainage.",
     content_home_popupLine8: "Consultez les règles de la plateforme avant toute opération.",

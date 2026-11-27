@@ -17,9 +17,6 @@ export default function RulesModal({ open, onClose }: RulesModalProps) {
 
   const minDeposit = settings?.minDepositUsdt || DEFAULT_MIN_DEPOSIT_USDT;
   const minWithdrawal = settings?.minWithdrawalUsdt || DEFAULT_MIN_WITHDRAWAL_USDT;
-  const withdrawalStartHour = settings?.withdrawalStartHour || "9";
-  const withdrawalEndHour = settings?.withdrawalEndHour || "17";
-  const maxWithdrawalsPerDay = settings?.maxWithdrawalsPerDay || "1";
   const lv1 = settings?.level1Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission;
   const lv2 = settings?.level2Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission;
   const lv3 = settings?.level3Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission;
@@ -33,13 +30,19 @@ export default function RulesModal({ open, onClose }: RulesModalProps) {
   );
   const s2Title = getContent(settings, "content_rules_section2Title", "2. Withdrawals");
   const s2Body = formatSettingPlaceholders(
-    getContent(settings, "content_rules_section2Body", `- Minimum : {{minWithdrawal}} USDT\n- Frais de retrait : {{withdrawalFees}} % retenus sur le montant demandé\n- Retraits disponibles uniquement en USDT BEP20\n- Horaires : ${withdrawalStartHour}h - ${withdrawalEndHour}h\n- Maximum ${maxWithdrawalsPerDay} retrait(s) par jour\n- Un produit actif et un portefeuille de retrait enregistré sont requis`),
+    getContent(settings, "content_rules_section2Body", "- Minimum : {{minWithdrawal}} USDT\n- Frais de retrait : {{withdrawalFees}} % retenus sur le montant demandé\n- Retraits disponibles uniquement en USDT BEP20\n- Horaires : {{withdrawalStartHour}}h - {{withdrawalEndHour}}h\n- Maximum {{maxWithdrawalsPerDay}} retrait(s) par jour\n- Un produit actif et un portefeuille de retrait enregistré sont requis"),
     settings,
   );
   const s3Title = getContent(settings, "content_rules_section3Title", "3. Products");
   const s3Body = getContent(settings, "content_rules_section3Body", "");
   const s4Title = getContent(settings, "content_rules_section4Title", "4. Referral");
-  const s4Body = getContent(settings, "content_rules_section4Body", `- Level 1: ${lv1}% commission\n- Level 2: ${lv2}% commission\n- Level 3: ${lv3}% commission\n- Level 4: ${lv4}% commission\n- Commissions on product purchases`);
+  const s4Body = getContent(settings, "content_rules_section4Body", "- Les taux configurés pour tous les niveaux sont appliqués aux achats payants admissibles.");
+  const referralRates = [
+    `Niveau 1 : ${lv1}%`,
+    `Niveau 2 : ${lv2}%`,
+    `Niveau 3 : ${lv3}%`,
+    `Niveau 4 : ${lv4}%`,
+  ];
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -75,6 +78,9 @@ export default function RulesModal({ open, onClose }: RulesModalProps) {
               <h4 className="font-medium text-foreground mb-2">{s4Title}</h4>
               <ul className="space-y-1">
                 {s4Body.split("\n").map((line, i) => <li key={i}>{line}</li>)}
+              </ul>
+              <ul className="mt-2 space-y-1">
+                {referralRates.map((line) => <li key={line}>{line}</li>)}
               </ul>
             </section>
           </div>

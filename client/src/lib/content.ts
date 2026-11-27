@@ -1,7 +1,14 @@
 // Helper to read admin-editable text content from the /api/settings key-value map,
 // falling back to the field's default when the setting is absent or empty.
 import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
-import { DEFAULT_MIN_DEPOSIT_USDT, DEFAULT_MIN_WITHDRAWAL_USDT } from "@shared/financial-settings";
+import {
+  DEFAULT_MAX_WITHDRAWALS_PER_DAY,
+  DEFAULT_MIN_DEPOSIT_USDT,
+  DEFAULT_MIN_WITHDRAWAL_USDT,
+  DEFAULT_WITHDRAWAL_END_HOUR,
+  DEFAULT_WITHDRAWAL_START_HOUR,
+  MAX_WITHDRAWALS_PER_DAY,
+} from "@shared/financial-settings";
 import { ALL_CONTENT_FIELDS } from "@shared/content-fields";
 
 const HOME_POPUP_CONTENT_FIELDS = ALL_CONTENT_FIELDS.filter(
@@ -79,22 +86,43 @@ const DEFAULT_SETTING_PLACEHOLDERS = {
   minDeposit: DEFAULT_MIN_DEPOSIT_USDT,
   minWithdrawal: DEFAULT_MIN_WITHDRAWAL_USDT,
   withdrawalFees: String(DEFAULT_WITHDRAWAL_FEE_PERCENT),
+  withdrawalStartHour: DEFAULT_WITHDRAWAL_START_HOUR,
+  withdrawalEndHour: DEFAULT_WITHDRAWAL_END_HOUR,
+  maxWithdrawalsPerDay: DEFAULT_MAX_WITHDRAWALS_PER_DAY,
 } as const;
+const PLACEHOLDER_SETTING_KEYS: Record<keyof typeof DEFAULT_SETTING_PLACEHOLDERS, string> = {
+  minDeposit: "minDepositUsdt",
+  minWithdrawal: "minWithdrawalUsdt",
+  withdrawalFees: "withdrawalFees",
+  withdrawalStartHour: "withdrawalStartHour",
+  withdrawalEndHour: "withdrawalEndHour",
+  maxWithdrawalsPerDay: "maxWithdrawalsPerDay",
+};
 
 export function formatSettingPlaceholders(
   value: string,
   settings: Record<string, string> | undefined,
 ): string {
   return value.replace(
-    /\{\{\s*(minDeposit|minWithdrawal|withdrawalFees)\s*\}\}/g,
+    /\{\{\s*(minDeposit|minWithdrawal|withdrawalFees|withdrawalStartHour|withdrawalEndHour|maxWithdrawalsPerDay)\s*\}\}/g,
     (_match, key: keyof typeof DEFAULT_SETTING_PLACEHOLDERS) => {
-      const settingKey = key === "minDeposit" ? "minDepositUsdt" : key === "minWithdrawal" ? "minWithdrawalUsdt" : key;
-      const rawValue = settings?.[settingKey] ?? DEFAULT_SETTING_PLACEHOLDERS[key];
+      const rawValue = settings?.[PLACEHOLDER_SETTING_KEYS[key]] ?? DEFAULT_SETTING_PLACEHOLDERS[key];
       if (key === "withdrawalFees") {
         const percent = Number(rawValue);
         return Number.isFinite(percent) && percent >= 0 && percent <= 99
           ? percent.toLocaleString("fr-FR", { maximumFractionDigits: 2 })
           : DEFAULT_SETTING_PLACEHOLDERS.withdrawalFees;
+      }
+      if (key === "withdrawalStartHour" || key === "withdrawalEndHour") {
+        return /^(?:0?[0-9]|1[0-9]|2[0-3])$/.test(String(rawValue).trim())
+          ? String(Number(rawValue))
+          : String(Number(DEFAULT_SETTING_PLACEHOLDERS[key]));
+      }
+      if (key === "maxWithdrawalsPerDay") {
+        const dailyLimit = Number(rawValue);
+        return Number.isSafeInteger(dailyLimit) && dailyLimit >= 1 && dailyLimit <= MAX_WITHDRAWALS_PER_DAY
+          ? String(dailyLimit)
+          : DEFAULT_SETTING_PLACEHOLDERS.maxWithdrawalsPerDay;
       }
       const normalizedValue = String(rawValue).trim();
       const amount = /^\d{1,15}(?:\.\d{1,6})?$/.test(normalizedValue)

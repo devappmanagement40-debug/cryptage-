@@ -2,7 +2,14 @@ import pg from "pg";
 import bcrypt from "bcryptjs";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "../shared/referral-commission-settings";
 import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "../shared/withdrawal-fees";
-import { DEFAULT_MIN_DEPOSIT_XOF, DEFAULT_MIN_WITHDRAWAL_XOF } from "../shared/financial-settings";
+import {
+  DEFAULT_MIN_DEPOSIT_XOF,
+  DEFAULT_MIN_WITHDRAWAL_XOF,
+  DEFAULT_MAX_WITHDRAWALS_PER_DAY,
+  DEFAULT_WITHDRAWAL_DAYS,
+  DEFAULT_WITHDRAWAL_END_HOUR,
+  DEFAULT_WITHDRAWAL_START_HOUR,
+} from "../shared/financial-settings";
 import { DEFAULT_WITHDRAWAL_OPERATORS_BY_COUNTRY } from "./country-operator-policy";
 
 const { Pool } = pg;
@@ -358,7 +365,10 @@ async function run() {
     // ── Seed platform settings ──
     const settings = [
       ["minDeposit", String(DEFAULT_MIN_DEPOSIT_XOF)], ["minWithdrawal", String(DEFAULT_MIN_WITHDRAWAL_XOF)], ["withdrawalFees", String(DEFAULT_WITHDRAWAL_FEE_PERCENT)],
-      ["withdrawalStartHour", "9"], ["withdrawalEndHour", "17"], ["maxWithdrawalsPerDay", "1"],
+      ["withdrawalStartHour", DEFAULT_WITHDRAWAL_START_HOUR],
+      ["withdrawalEndHour", DEFAULT_WITHDRAWAL_END_HOUR],
+      ["withdrawalDays", DEFAULT_WITHDRAWAL_DAYS],
+      ["maxWithdrawalsPerDay", DEFAULT_MAX_WITHDRAWALS_PER_DAY],
       ["level1Commission", DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission],
       ["level2Commission", DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission],
       ["level3Commission", DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission],

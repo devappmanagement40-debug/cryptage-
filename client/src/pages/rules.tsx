@@ -6,6 +6,9 @@ import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
 import {
   DEFAULT_MIN_DEPOSIT_USDT,
   DEFAULT_MIN_WITHDRAWAL_USDT,
+  DEFAULT_MAX_WITHDRAWALS_PER_DAY,
+  DEFAULT_WITHDRAWAL_END_HOUR,
+  DEFAULT_WITHDRAWAL_START_HOUR,
 } from "@shared/financial-settings";
 import { getContent } from "@/lib/content";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
@@ -36,9 +39,9 @@ export default function RulesPage() {
   const minDeposit = settings?.minDepositUsdt || DEFAULT_MIN_DEPOSIT_USDT;
   const minWithdrawal = settings?.minWithdrawalUsdt || DEFAULT_MIN_WITHDRAWAL_USDT;
   const withdrawalFees = settings?.withdrawalFees ?? String(DEFAULT_WITHDRAWAL_FEE_PERCENT);
-  const withdrawalStartHour = settings?.withdrawalStartHour || "9";
-  const withdrawalEndHour = settings?.withdrawalEndHour || "17";
-  const maxWithdrawalsPerDay = settings?.maxWithdrawalsPerDay || "1";
+  const withdrawalStartHour = settings?.withdrawalStartHour || DEFAULT_WITHDRAWAL_START_HOUR;
+  const withdrawalEndHour = settings?.withdrawalEndHour || DEFAULT_WITHDRAWAL_END_HOUR;
+  const maxWithdrawalsPerDay = settings?.maxWithdrawalsPerDay || DEFAULT_MAX_WITHDRAWALS_PER_DAY;
   const lv1 = settings?.level1Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission;
   const lv2 = settings?.level2Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission;
   const lv3 = settings?.level3Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission;

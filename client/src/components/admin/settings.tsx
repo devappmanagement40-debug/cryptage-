@@ -21,9 +21,15 @@ import {
 } from "@shared/withdrawal-fees";
 import {
   DEFAULT_DEPOSIT_PRESET_AMOUNTS_USDT,
+  DEFAULT_MAX_WITHDRAWALS_PER_DAY,
   DEFAULT_MAX_WITHDRAWAL_USDT,
   DEFAULT_MIN_DEPOSIT_USDT,
   DEFAULT_MIN_WITHDRAWAL_USDT,
+  DEFAULT_WITHDRAWAL_DAYS,
+  DEFAULT_WITHDRAWAL_END_HOUR,
+  DEFAULT_WITHDRAWAL_START_HOUR,
+  MAX_WITHDRAWALS_PER_DAY,
+  parseWithdrawalSchedule,
 } from "@shared/financial-settings";
 
 const LEGACY_COMPANY_COPY = /\b(?:DIAMANT|TGOOD|TGOOG|IELP)\b|entreprise\s+minière|secteur\s+minier|mining\s+company/i;
@@ -146,6 +152,14 @@ const settingsSchema = z.object({
     if (!item.label) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: [`${item.prefix}Label`], message: "Label requis pour un lien actif" });
     }
+  }
+
+  if (!parseWithdrawalSchedule(data)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["withdrawalStartHour"],
+      message: "Vérifiez les jours, les horaires et la limite quotidienne de retrait.",
+    });
   }
 });
 
@@ -294,11 +308,11 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       withdrawalFees: String(DEFAULT_WITHDRAWAL_FEE_PERCENT),
       maxWithdrawalUsdt: DEFAULT_MAX_WITHDRAWAL_USDT,
       withdrawalEnabled: true,
-      maxWithdrawalsPerDay: "1",
+      maxWithdrawalsPerDay: DEFAULT_MAX_WITHDRAWALS_PER_DAY,
       withdrawalInstructions: "",
-      withdrawalDays: "1,2,3,4,5",
-      withdrawalStartHour: "9",
-      withdrawalEndHour: "17",
+      withdrawalDays: DEFAULT_WITHDRAWAL_DAYS,
+      withdrawalStartHour: DEFAULT_WITHDRAWAL_START_HOUR,
+      withdrawalEndHour: DEFAULT_WITHDRAWAL_END_HOUR,
       level1Commission: DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission,
       level2Commission: DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission,
       level3Commission: DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission,
@@ -343,11 +357,11 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       withdrawalFees:         settings.withdrawalFees         ?? String(DEFAULT_WITHDRAWAL_FEE_PERCENT),
       maxWithdrawalUsdt:      settings.maxWithdrawalUsdt      ?? DEFAULT_MAX_WITHDRAWAL_USDT,
       withdrawalEnabled:      settings.withdrawalEnabled      !== "false",
-      maxWithdrawalsPerDay:   settings.maxWithdrawalsPerDay   ?? "1",
+      maxWithdrawalsPerDay:   settings.maxWithdrawalsPerDay   ?? DEFAULT_MAX_WITHDRAWALS_PER_DAY,
       withdrawalInstructions: settings.withdrawalInstructions ?? "",
-      withdrawalDays:         settings.withdrawalDays         ?? "1,2,3,4,5",
-      withdrawalStartHour:    settings.withdrawalStartHour    ?? "9",
-      withdrawalEndHour:      settings.withdrawalEndHour      ?? "17",
+      withdrawalDays:         settings.withdrawalDays         ?? DEFAULT_WITHDRAWAL_DAYS,
+      withdrawalStartHour:    settings.withdrawalStartHour    ?? DEFAULT_WITHDRAWAL_START_HOUR,
+      withdrawalEndHour:      settings.withdrawalEndHour      ?? DEFAULT_WITHDRAWAL_END_HOUR,
       level1Commission:       settings.level1Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission,
       level2Commission:       settings.level2Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission,
       level3Commission:       settings.level3Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission,
@@ -876,7 +890,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
               <FormField control={form.control} name="maxWithdrawalsPerDay" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Nb. max de retraits par jour</FormLabel>
-                  <FormControl><Input {...field} type="number" min="1" max="10" /></FormControl>
+                  <FormControl><Input {...field} type="number" min="1" max={MAX_WITHDRAWALS_PER_DAY} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )} />

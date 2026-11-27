@@ -19,6 +19,8 @@ import AdminContent from "@/components/admin/content";
 import AdminBannerConfig from "@/components/admin/banner-config";
 import AdminShareReports from "@/components/admin/share-reports";
 import AdminWithdrawalProofs from "@/components/admin/withdrawal-proofs";
+import AdminChannels from "@/components/admin/channels";
+import AdminDepositChannels from "@/components/admin/deposit-channels";
 
 export default function AdminPage() {
   const { user } = useAuth();
@@ -59,6 +61,8 @@ export default function AdminPage() {
               <TabsTrigger value="tasks" data-testid="tab-tasks">{t.adminTabTasks}</TabsTrigger>
               <TabsTrigger value="leader-salary" data-testid="tab-leader-salary">{leaderSalaryTabLabel}</TabsTrigger>
               <TabsTrigger value="countries" data-testid="tab-countries">{t.adminTabCountries}</TabsTrigger>
+              <TabsTrigger value="payment-channels" data-testid="tab-payment-channels">Moyens de paiement</TabsTrigger>
+              <TabsTrigger value="deposit-channels" data-testid="tab-deposit-channels">Canaux de dépôt</TabsTrigger>
               <TabsTrigger value="giftcodes" data-testid="tab-giftcodes">{t.adminTabGiftCodes}</TabsTrigger>
               <TabsTrigger value="settings" data-testid="tab-settings">{t.adminTabSettings}</TabsTrigger>
               <TabsTrigger value="banners" data-testid="tab-banners">🖼 Bannières</TabsTrigger>
@@ -101,6 +105,14 @@ export default function AdminPage() {
 
           <TabsContent value="countries" className="mt-4">
             <AdminCountries />
+          </TabsContent>
+
+          <TabsContent value="payment-channels" className="mt-4">
+            <AdminChannels isSuperAdmin={user.isSuperAdmin} />
+          </TabsContent>
+
+          <TabsContent value="deposit-channels" className="mt-4">
+            <AdminDepositChannels />
           </TabsContent>
 
           <TabsContent value="giftcodes" className="mt-4">
