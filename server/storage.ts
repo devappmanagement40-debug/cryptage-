@@ -22,7 +22,9 @@ import type { LeaderSalaryTierCreateInput, LeaderSalaryTierUpdateInput } from "@
 import { canClaimLeaderSalaryTier } from "@shared/leader-salary-policy";
 import bcrypt from "bcryptjs";
 import { generateReferralCode } from "./referral-codes";
-import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
+import {
+  getReferralCommissionRates,
+} from "@shared/referral-commission-settings";
 import {
   calculateProductEarningsSettlement,
   getUnpaidProductEarnings,
@@ -767,17 +769,7 @@ export class DatabaseStorage implements IStorage {
       throw new Error("Prix affiché invalide.");
     }
     const settings = await this.getSettings();
-    const getRate = (value: string | undefined, fallback: string) => {
-      const parsed = value?.trim() ? Number(value) : Number.NaN;
-      return (Number.isFinite(parsed) && parsed >= 0 && parsed <= 100
-        ? parsed
-        : Number(fallback)) / 100;
-    };
-    const commissionRates = [
-      getRate(settings.level1Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission),
-      getRate(settings.level2Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission),
-      getRate(settings.level3Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission),
-    ];
+    const commissionRates = getReferralCommissionRates(settings);
 
     return db.transaction(async (tx) => {
       // Lock the buyer first so simultaneous orders cannot spend the same
@@ -1310,18 +1302,7 @@ export class DatabaseStorage implements IStorage {
     if (!user || !user.referredBy) return;
 
     const settings = await this.getSettings();
-    const getRate = (value: string | undefined, fallback: string) => {
-      const parsed = value?.trim() ? Number(value) : Number.NaN;
-      return (Number.isFinite(parsed) && parsed >= 0 && parsed <= 100
-        ? parsed
-        : Number(fallback)) / 100;
-    };
-    const commissionRates = [
-      getRate(settings.level1Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission),
-      getRate(settings.level2Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission),
-      getRate(settings.level3Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission),
-      getRate(settings.level4Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission),
-    ];
+    const commissionRates = getReferralCommissionRates(settings);
 
     let referrerCode: string | null | undefined = user.referredBy;
     for (let level = 1; level <= commissionRates.length && referrerCode; level++) {

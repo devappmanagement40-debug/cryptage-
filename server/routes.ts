@@ -29,6 +29,7 @@ import { normalizeProductCardColor } from "@shared/product-card-color";
 import { isDailyProductEarnings } from "@shared/product-earnings";
 import { isValidTogoUssdTemplate } from "@shared/togo-ussd";
 import { validateTogoTransactionId } from "@shared/togo-transaction-id";
+import { parseReferralCommissionRate } from "@shared/referral-commission-settings";
 import {
   getCustomerMarket,
   getMarketCurrency,
@@ -4568,12 +4569,7 @@ export async function registerRoutes(
 
       for (const [key, value] of entries) {
         if (!referralCommissionSettingKeys.has(key)) continue;
-        const rate = typeof value === "number"
-          ? value
-          : typeof value === "string" && value.trim() !== ""
-            ? Number(value.trim())
-            : Number.NaN;
-        if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+        if (parseReferralCommissionRate(value) === null) {
           return res.status(400).json({
             message: "Chaque taux de commission doit être un nombre entre 0 et 100",
           });
@@ -4642,7 +4638,7 @@ export async function registerRoutes(
           }
           await storage.setSetting(key, mode, req.session.userId);
         } else if (referralCommissionSettingKeys.has(key)) {
-          const rate = typeof value === "number" ? value : Number(String(value).trim());
+          const rate = parseReferralCommissionRate(value)!;
           await storage.setSetting(key, String(rate), req.session.userId);
         } else if (key === withdrawalFeeSettingKey) {
           const rate = parseWithdrawalFeePercent(value)!;

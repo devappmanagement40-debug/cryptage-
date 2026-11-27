@@ -1,6 +1,33 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DatabaseStorage } from "./storage";
+import {
+  DEFAULT_REFERRAL_COMMISSION_RATES,
+  getReferralCommissionRates,
+  parseReferralCommissionRate,
+} from "@shared/referral-commission-settings";
+
+test("valide un taux de commission admin et refuse les valeurs hors limites", () => {
+  assert.equal(parseReferralCommissionRate("1.5"), 1.5);
+  assert.equal(parseReferralCommissionRate("0"), 0);
+  assert.equal(parseReferralCommissionRate("100"), 100);
+  assert.equal(parseReferralCommissionRate(""), null);
+  assert.equal(parseReferralCommissionRate("-0.01"), null);
+  assert.equal(parseReferralCommissionRate("100.01"), null);
+  assert.equal(parseReferralCommissionRate("NaN"), null);
+});
+
+test("utilise les taux par défaut et applique le taux admin du niveau 4", () => {
+  assert.equal(DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission, "2");
+  assert.deepEqual(
+    getReferralCommissionRates({ level4Commission: "1.5" }),
+    [0.12, 0.03, 0.02, 0.015],
+  );
+  assert.deepEqual(
+    getReferralCommissionRates({}),
+    [0.12, 0.03, 0.02, 0.02],
+  );
+});
 
 test("crédite les commissions de parrainage sur chacun des achats payants", async () => {
   const service = Object.create(DatabaseStorage.prototype) as DatabaseStorage;
