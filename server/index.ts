@@ -7,6 +7,7 @@ import { seed } from "./seed";
 import { storage } from "./storage";
 import { getConfiguredAppUrlInfo, getNowPaymentsCallbackUrl } from "./nowpayments";
 import { startAdminTelegramBot } from "./telegram-admin";
+import { runStartupDatabaseMaintenance, scheduleAutomaticStartupJobs } from "./startup-safety";
 
 const app = express();
 const httpServer = createServer(app);
@@ -109,21 +110,24 @@ process.on("uncaughtException", (err) => {
   );
   // A Replit preview can share the live Supabase database. Do not seed or
   // migrate its records just because the development server was started.
-  if (process.env.NODE_ENV !== "development") {
-    await seed().catch(console.error);
-    try {
-    const migratedTransactionPasswords = await storage.migrateLegacyTransactionPasswords();
-    if (migratedTransactionPasswords > 0) {
-      log(`${migratedTransactionPasswords} legacy transaction password(s) secured`, "security");
-    }
-  } catch (error) {
-    console.error(
-      "[security] Legacy transaction-password migration failed during startup; " +
-        "the server will continue and retry on the next restart.",
-      error,
-    );
-    }
-  } else {
+  const startupMaintenanceRan = await runStartupDatabaseMaintenance(process.env.NODE_ENV, {
+    seed: () => seed().catch(console.error),
+    migrateLegacyTransactionPasswords: async () => {
+      try {
+        const migratedTransactionPasswords = await storage.migrateLegacyTransactionPasswords();
+        if (migratedTransactionPasswords > 0) {
+          log(`${migratedTransactionPasswords} legacy transaction password(s) secured`, "security");
+        }
+      } catch (error) {
+        console.error(
+          "[security] Legacy transaction-password migration failed during startup; " +
+            "the server will continue and retry on the next restart.",
+          error,
+        );
+      }
+    },
+  });
+  if (!startupMaintenanceRan) {
     console.info("[database] Startup seeding and data migrations are disabled in development.");
   }
   
@@ -144,16 +148,6 @@ process.on("uncaughtException", (err) => {
     }
   };
   
-  if (process.env.NODE_ENV === "development") {
-    console.info("[background-jobs] Earnings processing is disabled in development.");
-  } else {
-    // Run immediately on startup
-    setTimeout(processEarningsInterval, 5000);
-
-    // Then run every 5 minutes to ensure timely earnings processing
-    setInterval(processEarningsInterval, 5 * 60 * 1000);
-  }
-
   // Clean up deposit screenshots: approved/rejected deposits lose their image after 24h
   const cleanupScreenshots = async () => {
     try {
@@ -163,9 +157,20 @@ process.on("uncaughtException", (err) => {
       console.error("Error cleaning up deposit screenshots:", error);
     }
   };
-  if (process.env.NODE_ENV !== "development") {
-    setTimeout(cleanupScreenshots, 10000);
-    setInterval(cleanupScreenshots, 60 * 60 * 1000); // every hour
+
+  const automaticJobsScheduled = scheduleAutomaticStartupJobs(
+    process.env.NODE_ENV,
+    {
+      processFinancials: () => {
+        void processEarningsInterval();
+      },
+      cleanupDepositScreenshots: () => {
+        void cleanupScreenshots();
+      },
+    },
+  );
+  if (!automaticJobsScheduled) {
+    console.info("[background-jobs] Earnings processing is disabled in development.");
   }
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
