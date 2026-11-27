@@ -32,7 +32,7 @@ Do not test financial operations against live accounts.
 
 ## Environment Variables
 - `PORT` — defaults to 5000
-- `APP_URL` / `PUBLIC_URL` — optional public HTTPS URL overrides (set in the Plesk environment for production; `APP_URL` has priority; the verified production URL is used if both are missing)
+- `APP_URL` / `PUBLIC_URL` — public HTTPS URL read from the Plesk environment (`APP_URL` has priority); no hard-coded domain fallback is used, and payment callbacks remain unavailable until one is valid
 
 ## Notes
 - Production startup retains its existing seeding and migration behavior.
