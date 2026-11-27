@@ -18,3 +18,9 @@ Treat restoring missing dependencies or database secrets as potentially starting
 **Why:** During an import setup, the managed workflow restarted and executed database initialization before the next manual start. This project can share its Supabase database with the live Plesk site.
 
 **How to apply:** Check startup write behavior before dependency installation or secret restoration, and prevent automatic schema/data initialization in previews. Do not assume that stopping a workflow once prevents later environment changes from starting it again.
+
+Post-merge setup must not run `db:push` automatically against the Supabase database shared with Plesk; schema changes remain explicit.
+
+**Why:** Automatic post-merge setup exceeded its timeout while also invoking a production-capable schema push, making both reliability and database-write timing unclear.
+
+**How to apply:** Keep the hook to reproducible dependency installation and build steps. Apply schema updates only through a separately reviewed, explicitly scoped operation.
