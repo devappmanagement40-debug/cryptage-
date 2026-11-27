@@ -19,6 +19,7 @@ import {
 } from "@shared/leader-salary-validation";
 import bcrypt from "bcryptjs";
 import { PRODUCT_MARKETS, registerSchema, loginSchema, type PaymentNumber } from "@shared/schema";
+import { hasMinimumPasswordLength } from "@shared/password-strength";
 import { getInternationalCryptoMethod } from "@shared/international-crypto";
 import {
   axiomPresentationContentSchema,
@@ -810,6 +811,9 @@ export async function registerRoutes(
       if (!accountPassword || !newPin.trim()) {
         return res.status(400).json({ message: "Veuillez remplir tous les champs" });
       }
+      if (!hasMinimumPasswordLength(newPin)) {
+        return res.status(400).json({ message: "Le PIN de retrait doit contenir au moins 8 caractères" });
+      }
       if (Buffer.byteLength(newPin, "utf8") > 72) {
         return res.status(400).json({ message: "Le code PIN ne peut pas dépasser 72 octets" });
       }
@@ -848,6 +852,9 @@ export async function registerRoutes(
       const newPin = typeof req.body.newPin === "string" ? req.body.newPin : "";
       if (!currentPin || !newPin.trim()) {
         return res.status(400).json({ message: "Veuillez remplir tous les champs" });
+      }
+      if (!hasMinimumPasswordLength(newPin)) {
+        return res.status(400).json({ message: "Le PIN de retrait doit contenir au moins 8 caractères" });
       }
       if (Buffer.byteLength(newPin, "utf8") > 72) {
         return res.status(400).json({ message: "Le nouveau code PIN ne peut pas dépasser 72 octets" });
@@ -900,14 +907,15 @@ export async function registerRoutes(
 
   app.post("/api/change-password", requireAuth, async (req, res) => {
     try {
-      const { currentPassword, newPassword } = req.body;
+      const currentPassword = typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "";
+      const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
       
       if (!currentPassword || !newPassword) {
         return res.status(400).json({ message: "Veuillez remplir tous les champs" });
       }
 
-      if (newPassword.length < 6) {
-        return res.status(400).json({ message: "Le nouveau mot de passe doit contenir au moins 6 caracteres" });
+      if (!hasMinimumPasswordLength(newPassword)) {
+        return res.status(400).json({ message: "Le nouveau mot de passe doit contenir au moins 8 caractères" });
       }
 
       const user = await storage.getUser(req.session.userId!);
@@ -3955,6 +3963,9 @@ export async function registerRoutes(
           break;
         }
         case "password":
+          if (typeof value !== "string" || !hasMinimumPasswordLength(value)) {
+            return res.status(400).json({ message: "Le mot de passe doit contenir au moins 8 caractères" });
+          }
           await storage.updateUser(userId, { password: value });
           await storage.logAdminAction(req.session.userId!, "reset_password", userId, `Mot de passe réinitialisé`);
           break;

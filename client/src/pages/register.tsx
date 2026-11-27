@@ -14,6 +14,8 @@ import { AuthMethodTabs, type AuthMethod } from "@/components/auth-method-tabs";
 import { fetchAuthCountries, type CountryOption } from "@/lib/countries";
 import { DEFAULT_AUTH_COUNTRY_CODE } from "@shared/auth-country-catalog";
 import { isCountryCode } from "@shared/country-codes";
+import { hasMinimumPasswordLength, MIN_PASSWORD_LENGTH } from "@shared/password-strength";
+import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
 
 interface CaptchaResponse {
   image: string;
@@ -57,9 +59,11 @@ export default function RegisterPage() {
     email: z.string().optional(),
     phone: z.string().optional(),
     country: z.string().refine(isCountryCode, t.selectCountry),
-    password: z.string().min(6, t.errMinPassword),
+    password: z.string().refine(hasMinimumPasswordLength, t.errMinPassword),
     confirmPassword: z.string().min(1, t.errConfirmPassword),
-    transactionPassword: z.string().min(1, t.errTransactionPasswordRequired),
+    transactionPassword: z.string()
+      .min(1, t.errTransactionPasswordRequired)
+      .refine(hasMinimumPasswordLength, t.errMinPassword),
     invitationCode: z.string().optional(),
     captchaCode: z.string().trim().min(1, t.authCaptchaRequired),
   }).superRefine((data, context) => {
@@ -117,6 +121,8 @@ export default function RegisterPage() {
     refetchOnWindowFocus: false,
   });
   const selectedCountry = form.watch("country");
+  const passwordValue = form.watch("password") ?? "";
+  const transactionPasswordValue = form.watch("transactionPassword") ?? "";
   const countryData = countries.find(country => country.code === selectedCountry);
 
   function changeRegistrationMethod(method: AuthMethod) {
@@ -244,6 +250,7 @@ export default function RegisterPage() {
             {...form.register("password")}
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
+            minLength={MIN_PASSWORD_LENGTH}
             aria-label={t.authPasswordLabel}
             placeholder={t.authPasswordLabel}
             data-testid="input-password"
@@ -258,6 +265,7 @@ export default function RegisterPage() {
             {showPassword ? <EyeOff size={21} /> : <Eye size={21} />}
           </button>
         </div>
+        <PasswordStrengthIndicator value={passwordValue} />
         {form.formState.errors.password && <p className="auth-form-error" role="alert">{form.formState.errors.password.message}</p>}
 
         <div className="auth-input">
@@ -277,6 +285,7 @@ export default function RegisterPage() {
             {...form.register("transactionPassword")}
             type={showPin ? "text" : "password"}
             autoComplete="new-password"
+            minLength={MIN_PASSWORD_LENGTH}
             aria-label={t.authPinLabel}
             placeholder={t.authPinLabel}
             data-testid="input-transaction-password"
@@ -291,6 +300,7 @@ export default function RegisterPage() {
             {showPin ? <EyeOff size={21} /> : <Eye size={21} />}
           </button>
         </div>
+        <PasswordStrengthIndicator value={transactionPasswordValue} />
         {form.formState.errors.transactionPassword && <p className="auth-form-error" role="alert">{form.formState.errors.transactionPassword.message}</p>}
 
         <div className="auth-input">

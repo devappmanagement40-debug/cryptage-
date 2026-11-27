@@ -13,6 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useConfirmDialog } from "@/components/ui/confirm-dialog-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { rebrandText } from "@/lib/content";
+import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
+import { hasMinimumPasswordLength, MIN_PASSWORD_LENGTH } from "@shared/password-strength";
 import { Search, Edit, Ban, Shield, Lock, Unlock, Star, Users, Loader2, UserPlus, ChevronDown, ChevronUp, Trash2, ChevronLeft, ChevronRight, Landmark } from "lucide-react";
 import type { User, Product } from "@shared/schema";
 
@@ -762,18 +764,20 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                   <label className="text-sm font-medium">Reinitialiser mot de passe</label>
                   <div className="flex gap-2 mt-1">
                     <Input
-                      type="text"
+                      type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Nouveau mot de passe"
+                      minLength={MIN_PASSWORD_LENGTH}
                     />
                     <Button
                       onClick={() => updateMutation.mutate({ userId: selectedUser.id, action: "password", value: newPassword })}
-                      disabled={updateMutation.isPending || !newPassword}
+                      disabled={updateMutation.isPending || !hasMinimumPasswordLength(newPassword)}
                     >
                       {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "OK"}
                     </Button>
                   </div>
+                  <PasswordStrengthIndicator value={newPassword} />
                 </div>
 
                 <div>

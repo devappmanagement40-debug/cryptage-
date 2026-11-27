@@ -5,6 +5,7 @@
 - [DIAMANT withdrawal policy](tgood-withdrawal-policy.md) — withdrawals are manual USDT BEP20 by default; the minimum is 0.50 USDT and the fee is 3%.
 - [Global USDT deposit policy](diamant-usdt-deposit-conversion.md) — keep USDT as ledger currency; credit supported crypto deposits from the provider-verified actual value.
 - [DIAMANT withdrawal security PIN](diamant-withdrawal-security-pin.md) — use a personal hashed PIN; admins can require a targeted reset but cannot view or set the replacement.
+- [DIAMANT password strength](diamant-password-strength.md) — login passwords and new withdrawal PINs need eight characters; show red, yellow, and green strength levels.
 - [TGOOD admin password seeding](tgood-admin-password-seeding.md) — seed defaults may create the first admin but must never overwrite an existing admin password at startup.
 - [DIAMANT admin panel PIN](diamant-admin-panel-pin.md) — hash panel PINs, keep them out of user responses, and preserve admin-managed PIN changes across restarts.
 - [Static interface translations](tgood-i18n-static-text.md) — English mode must cover legacy JSX labels as well as typed catalog entries.

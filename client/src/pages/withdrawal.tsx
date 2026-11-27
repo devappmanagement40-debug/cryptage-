@@ -21,6 +21,8 @@ import {
   DEFAULT_WITHDRAWAL_START_HOUR,
 } from "@shared/financial-settings";
 import { getSafeWithdrawalErrorMessage } from "@/lib/withdrawal-errors";
+import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
+import { hasMinimumPasswordLength, MIN_PASSWORD_LENGTH } from "@shared/password-strength";
 import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
 import tetherTokenIcon from "@/assets/crypto/tether.png";
 import bnbNetworkIcon from "@/assets/crypto/bnb.png";
@@ -483,6 +485,10 @@ export default function WithdrawalPage() {
                 toast({ title: t.errPasswordMismatch, variant: "destructive" });
                 return;
               }
+              if (!hasMinimumPasswordLength(newTransactionPin)) {
+                toast({ title: t.errMinPassword, variant: "destructive" });
+                return;
+              }
               transactionPinResetMutation.mutate({
                 accountPassword: resetAccountPassword,
                 newPin: newTransactionPin,
@@ -514,9 +520,11 @@ export default function WithdrawalPage() {
               onChange={(event) => setNewTransactionPin(event.target.value)}
               placeholder={t.authPinLabel}
               maxLength={72}
+              minLength={MIN_PASSWORD_LENGTH}
               className="axiom-withdrawal-input"
               data-testid="input-pin-reset-new"
             />
+            <PasswordStrengthIndicator value={newTransactionPin} />
 
             <label htmlFor="pin-reset-confirm">{t.withdrawalPinResetConfirm}</label>
             <input
@@ -536,7 +544,7 @@ export default function WithdrawalPage() {
               disabled={
                 transactionPinResetMutation.isPending
                 || !resetAccountPassword
-                || !newTransactionPin
+                || !hasMinimumPasswordLength(newTransactionPin)
                 || !confirmTransactionPin
               }
               className="axiom-withdrawal-submit"

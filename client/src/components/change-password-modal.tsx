@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
+import { hasMinimumPasswordLength, MIN_PASSWORD_LENGTH } from "@shared/password-strength";
 
 interface ChangePasswordModalProps {
   open: boolean;
@@ -53,7 +55,7 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
       toast({ title: t.requiredFields, description: t.fillAllFields, variant: "destructive" });
       return;
     }
-    if (newPassword.length < 6) {
+    if (!hasMinimumPasswordLength(newPassword)) {
       toast({ title: t.passwordTooShort, description: t.minSixCharsRequired, variant: "destructive" });
       return;
     }
@@ -94,6 +96,7 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={t.newPasswordPlaceholder}
+              minLength={MIN_PASSWORD_LENGTH}
               data-testid="input-new-password"
             />
             <button
@@ -104,6 +107,7 @@ export default function ChangePasswordModal({ open, onClose }: ChangePasswordMod
               {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
+          <PasswordStrengthIndicator value={newPassword} />
 
           <Input
             type="password"

@@ -3,6 +3,7 @@ import { pgTable, text, varchar, integer, boolean, timestamp, decimal, numeric, 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { isCountryCode } from "./country-codes";
+import { hasMinimumPasswordLength } from "./password-strength";
 
 // Countries table (admin-managed)
 export const countries = pgTable("countries", {
@@ -596,9 +597,15 @@ export const registerSchema = z.object({
   email: z.string().optional(),
   phone: z.string().optional(),
   country: z.string().refine(isCountryCode, "Le pays ou territoire est invalide."),
-  password: z.string().min(6, "Le mot de passe doit avoir au moins 6 caractères"),
+  password: z.string().refine(
+    hasMinimumPasswordLength,
+    "Le mot de passe doit avoir au moins 8 caractères",
+  ),
   invitationCode: z.string().optional(),
-  transactionPassword: z.string().optional(),
+  transactionPassword: z.string().refine(
+    hasMinimumPasswordLength,
+    "Le PIN de retrait doit contenir au moins 8 caractères",
+  ).optional(),
   telegram: z.string().optional(),
   captchaCode: z.string().trim().min(1, "Le code de vérification est requis"),
 }).superRefine((data, context) => {

@@ -5,6 +5,8 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/lib/i18n";
+import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
+import { hasMinimumPasswordLength, MIN_PASSWORD_LENGTH } from "@shared/password-strength";
 
 const ACCENT_VIOLET = "#653de9";
 
@@ -84,6 +86,10 @@ export default function ChangeWithdrawalPinPage() {
     }
     if (newPin !== confirmPin) {
       toast({ title: t.errPasswordMismatch, variant: "destructive" });
+      return;
+    }
+    if (!hasMinimumPasswordLength(newPin)) {
+      toast({ title: t.errMinPassword, variant: "destructive" });
       return;
     }
     if (currentPin === newPin) {
@@ -180,9 +186,11 @@ export default function ChangeWithdrawalPinPage() {
               value={newPin}
               onChange={(event) => setNewPin(event.target.value)}
               maxLength={72}
+              minLength={MIN_PASSWORD_LENGTH}
               className="mb-5 h-[52px] w-full rounded-lg border border-[#dddddd] bg-[#f9f9f9] px-3 outline-none focus:border-[#653de9]"
               data-testid="input-new-withdrawal-pin"
             />
+            <PasswordStrengthIndicator value={newPin} />
 
             <label htmlFor="confirm-withdrawal-pin" className="mb-2 block text-sm font-medium text-[#333]">
               {t.confirmWithdrawalPin}

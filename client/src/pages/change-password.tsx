@@ -6,6 +6,8 @@ import { Loader2, Eye, EyeOff, ChevronLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { FloatingSupport } from "@/components/floating-support";
+import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
+import { hasMinimumPasswordLength, MIN_PASSWORD_LENGTH } from "@shared/password-strength";
 import "./change-password.css";
 
 const COPY: Record<Lang, {
@@ -100,7 +102,7 @@ export default function ChangePasswordPage() {
       toast({ title: t.requiredFields, description: t.fillAllFields, variant: "destructive" });
       return;
     }
-    if (newPassword.length < 6) {
+    if (!hasMinimumPasswordLength(newPassword)) {
       toast({ title: t.passwordTooShort, description: t.minSixCharsRequired, variant: "destructive" });
       return;
     }
@@ -163,28 +165,32 @@ export default function ChangePasswordPage() {
 
         <form className="axiom-password-form" onSubmit={handleSubmit}>
           {fields.map((field) => (
-            <div className="axiom-password-field" key={field.id}>
-              <input
-                id={`password-${field.id}`}
-                type={field.show ? "text" : "password"}
-                value={field.value}
-                onChange={(event) => field.onChange(event.target.value)}
-                placeholder={field.placeholder}
-                aria-label={field.placeholder}
-                autoComplete={field.autoComplete}
-                data-testid={field.testId}
-              />
-              <button
-                type="button"
-                className="axiom-password-field__toggle"
-                onClick={field.toggleShow}
-                aria-label={field.show ? copy.hide(field.placeholder) : copy.show(field.placeholder)}
-                data-testid={`button-toggle-${field.id}-password`}
-              >
-                {field.show
-                  ? <EyeOff size={19} strokeWidth={2} aria-hidden="true" />
-                  : <Eye size={19} strokeWidth={2} aria-hidden="true" />}
-              </button>
+            <div key={field.id}>
+              <div className="axiom-password-field">
+                <input
+                  id={`password-${field.id}`}
+                  type={field.show ? "text" : "password"}
+                  value={field.value}
+                  onChange={(event) => field.onChange(event.target.value)}
+                  placeholder={field.placeholder}
+                  aria-label={field.placeholder}
+                  autoComplete={field.autoComplete}
+                  minLength={field.id === "new" ? MIN_PASSWORD_LENGTH : undefined}
+                  data-testid={field.testId}
+                />
+                <button
+                  type="button"
+                  className="axiom-password-field__toggle"
+                  onClick={field.toggleShow}
+                  aria-label={field.show ? copy.hide(field.placeholder) : copy.show(field.placeholder)}
+                  data-testid={`button-toggle-${field.id}-password`}
+                >
+                  {field.show
+                    ? <EyeOff size={19} strokeWidth={2} aria-hidden="true" />
+                    : <Eye size={19} strokeWidth={2} aria-hidden="true" />}
+                </button>
+              </div>
+              {field.id === "new" && <PasswordStrengthIndicator value={newPassword} />}
             </div>
           ))}
 
