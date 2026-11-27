@@ -27,9 +27,11 @@ interface DetailedTeam {
   level1: TeamMember[];
   level2: TeamMember[];
   level3: TeamMember[];
+  level4: TeamMember[];
   totalLevel1Invested: number;
   totalLevel2Invested: number;
   totalLevel3Invested: number;
+  totalLevel4Invested: number;
 }
 
 export default function AdminTeamPage() {
@@ -175,7 +177,7 @@ export default function AdminTeamPage() {
           <>
             <Card className="mb-4">
               <CardContent className="p-4">
-                <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="grid grid-cols-2 gap-4 text-center sm:grid-cols-4">
                   <div>
                     <p className="text-2xl font-bold text-primary">{teamData.level1.length}</p>
                     <p className="text-xs text-muted-foreground">{t.teamLevel1}</p>
@@ -188,18 +190,22 @@ export default function AdminTeamPage() {
                     <p className="text-2xl font-bold text-muted-foreground">{teamData.level3.length}</p>
                     <p className="text-xs text-muted-foreground">{t.teamLevel3}</p>
                   </div>
+                  <div>
+                    <p className="text-2xl font-bold text-muted-foreground">{teamData.level4.length}</p>
+                    <p className="text-xs text-muted-foreground">{t.teamLevelShort} 4</p>
+                  </div>
                 </div>
                 <div className="mt-4 pt-4 border-t text-center">
                   <p className="text-xs text-muted-foreground">{t.teamTotalTeamInvested}</p>
                   <p className="text-2xl font-bold text-primary">
-                    {(teamData.totalLevel1Invested + teamData.totalLevel2Invested + teamData.totalLevel3Invested).toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT
+                    {(teamData.totalLevel1Invested + teamData.totalLevel2Invested + teamData.totalLevel3Invested + teamData.totalLevel4Invested).toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT
                   </p>
                 </div>
               </CardContent>
             </Card>
 
             <Tabs defaultValue="level1" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-4">
+              <TabsList className="grid w-full grid-cols-4 mb-4">
                 <TabsTrigger value="level1">
                   {t.teamLevelShort} 1 ({teamData.level1.length})
                 </TabsTrigger>
@@ -208,6 +214,9 @@ export default function AdminTeamPage() {
                 </TabsTrigger>
                 <TabsTrigger value="level3">
                   {t.teamLevelShort} 3 ({teamData.level3.length})
+                </TabsTrigger>
+                <TabsTrigger value="level4">
+                  {t.teamLevelShort} 4 ({teamData.level4.length})
                 </TabsTrigger>
               </TabsList>
 
@@ -257,6 +266,24 @@ export default function AdminTeamPage() {
                 />
                 {teamData.level3.length > 0 ? (
                   teamData.level3.map(member => (
+                    <TeamMemberCard key={member.id} member={member} />
+                  ))
+                ) : (
+                  <Card>
+                    <CardContent className="p-8 text-center text-muted-foreground">
+                      {t.teamNoLevel4}
+                    </CardContent>
+                  </Card>
+                )}
+              </TabsContent>
+              <TabsContent value="level4">
+                <LevelSummary
+                  total={teamData.totalLevel4Invested}
+                  count={teamData.level4.length}
+                  level={4}
+                />
+                {teamData.level4.length > 0 ? (
+                  teamData.level4.map(member => (
                     <TeamMemberCard key={member.id} member={member} />
                   ))
                 ) : (

@@ -36,6 +36,7 @@ interface UserWithTeam extends User {
   level1Count: number;
   level2Count: number;
   level3Count: number;
+  level4Count: number;
   totalCommission: number;
   referrerName: string | null;
 }
@@ -57,9 +58,11 @@ interface DetailedTeam {
   level1: TeamMember[];
   level2: TeamMember[];
   level3: TeamMember[];
+  level4: TeamMember[];
   totalLevel1Invested: number;
   totalLevel2Invested: number;
   totalLevel3Invested: number;
+  totalLevel4Invested: number;
 }
 
 function TeamMemberCard({ member }: { member: TeamMember; level: number }) {
@@ -410,7 +413,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                   </div>
                   <div>
                     <p className="text-muted-foreground">Equipe</p>
-                    <p className="font-medium text-foreground">{user.level1Count + user.level2Count + user.level3Count}</p>
+                    <p className="font-medium text-foreground">{user.level1Count + user.level2Count + user.level3Count + user.level4Count}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Commissions</p>
@@ -467,7 +470,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
             </div>
           ) : teamData ? (
             <Tabs defaultValue="level1" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="level1">
                   Niveau 1 ({teamData.level1.length})
                 </TabsTrigger>
@@ -476,6 +479,9 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                 </TabsTrigger>
                 <TabsTrigger value="level3">
                   Niveau 3 ({teamData.level3.length})
+                </TabsTrigger>
+                <TabsTrigger value="level4">
+                  Niveau 4 ({teamData.level4.length})
                 </TabsTrigger>
               </TabsList>
 
@@ -530,6 +536,23 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                   ))
                 ) : (
                   <p className="text-center text-muted-foreground py-4">Aucun filleul niveau 3</p>
+                )}
+              </TabsContent>
+              <TabsContent value="level4" className="mt-4">
+                <Card className="mb-3">
+                  <CardContent className="p-3 text-center">
+                    <p className="text-lg font-bold text-primary">
+                      {teamData.totalLevel4Invested.toLocaleString()} USDT
+                    </p>
+                    <p className="text-xs text-muted-foreground">Total investi niveau 4</p>
+                  </CardContent>
+                </Card>
+                {teamData.level4.length > 0 ? (
+                  teamData.level4.map(member => (
+                    <TeamMemberCard key={member.id} member={member} level={4} />
+                  ))
+                ) : (
+                  <p className="text-center text-muted-foreground py-4">Aucun filleul niveau 4</p>
                 )}
               </TabsContent>
             </Tabs>
@@ -600,7 +623,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 text-center text-sm">
+              <div className="grid grid-cols-2 gap-2 text-center text-sm sm:grid-cols-4">
                 <div className="bg-secondary rounded-lg p-3">
                   <Users className="w-5 h-5 text-primary mx-auto mb-1" />
                   <p className="text-xs text-muted-foreground">Niveau 1</p>
@@ -615,6 +638,11 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                   <Users className="w-5 h-5 text-muted-foreground mx-auto mb-1" />
                   <p className="text-xs text-muted-foreground">Niveau 3</p>
                   <p className="font-bold">{selectedUser.level3Count}</p>
+                </div>
+                <div className="bg-secondary rounded-lg p-3">
+                  <Users className="w-5 h-5 text-muted-foreground mx-auto mb-1" />
+                  <p className="text-xs text-muted-foreground">Niveau 4</p>
+                  <p className="font-bold">{selectedUser.level4Count}</p>
                 </div>
               </div>
 

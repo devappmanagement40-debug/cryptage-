@@ -27,6 +27,7 @@ interface TeamDetails {
   level1: TeamMember[];
   level2: TeamMember[];
   level3: TeamMember[];
+  level4: TeamMember[];
 }
 
 /* ── Helpers ─────────────────────────────────────────── */
@@ -85,7 +86,7 @@ function EmptyState() {
 
 /* ── Main component ──────────────────────────────────── */
 export default function MembersPage() {
-  const [activeLevel, setActiveLevel] = useState<1 | 2 | 3>(1);
+  const [activeLevel, setActiveLevel] = useState<1 | 2 | 3 | 4>(1);
   const [, navigate] = useLocation();
   const { t }        = useI18n();
 
@@ -97,6 +98,7 @@ export default function MembersPage() {
     { num: 1 as const, label: "Niveau 1", members: team?.level1 || [] },
     { num: 2 as const, label: "Niveau 2", members: team?.level2 || [] },
     { num: 3 as const, label: "Niveau 3", members: team?.level3 || [] },
+    { num: 4 as const, label: "Niveau 4", members: team?.level4 || [] },
   ];
 
   const members     = levels[activeLevel - 1].members;

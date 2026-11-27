@@ -15,13 +15,16 @@ interface TeamStats {
   level1Count: number;
   level2Count: number;
   level3Count: number;
+  level4Count: number;
   level1ValidCount: number;
   level2ValidCount: number;
   level3ValidCount: number;
+  level4ValidCount: number;
   totalCommission: number;
   level1Commission: number;
   level2Commission: number;
   level3Commission: number;
+  level4Commission: number;
   teamTotalDeposits: number;
   teamTotalWithdrawals: number;
 }
@@ -211,16 +214,23 @@ export default function TeamPage() {
 
   const referralCode = user.referralCode || "";
   const referralLink = buildInvitationUrl(window.location.origin, referralCode);
-  const levelCounts = [stats?.level1Count || 0, stats?.level2Count || 0, stats?.level3Count || 0];
+  const levelCounts = [
+    stats?.level1Count || 0,
+    stats?.level2Count || 0,
+    stats?.level3Count || 0,
+    stats?.level4Count || 0,
+  ];
   const levelValidCounts = [
     stats?.level1ValidCount || 0,
     stats?.level2ValidCount || 0,
     stats?.level3ValidCount || 0,
+    stats?.level4ValidCount || 0,
   ];
   const levelCommissions = [
     stats?.level1Commission || 0,
     stats?.level2Commission || 0,
     stats?.level3Commission || 0,
+    stats?.level4Commission || 0,
   ];
   const levelCards = levelCounts.map((count, index) => ({
     level: index + 1,
@@ -232,11 +242,13 @@ export default function TeamPage() {
     { level: 1, value: settings?.level1Commission },
     { level: 2, value: settings?.level2Commission },
     { level: 3, value: settings?.level3Commission },
+    { level: 4, value: settings?.level4Commission },
   ];
   const totalUsers = [
     allStats?.level1Count ?? stats?.level1Count ?? 0,
     allStats?.level2Count ?? stats?.level2Count ?? 0,
     allStats?.level3Count ?? stats?.level3Count ?? 0,
+    allStats?.level4Count ?? stats?.level4Count ?? 0,
   ].reduce((total, count) => total + count, 0);
   const newMembers = levelCounts.reduce((total, count) => total + count, 0);
   const rechargedMembers = levelValidCounts.reduce((total, count) => total + count, 0);

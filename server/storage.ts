@@ -279,8 +279,18 @@ export interface IStorage {
   getReferrals(userId: number, level: number): Promise<User[]>;
   createReferralCommission(data: Partial<ReferralCommission>): Promise<ReferralCommission>;
   getUserCommissions(userId: number): Promise<number>;
-  getTeamStats(userId: number, date?: string): Promise<{ level1Count: number; level2Count: number; level3Count: number; level1ValidCount: number; level2ValidCount: number; level3ValidCount: number; totalCommission: number; level1Commission: number; level2Commission: number; level3Commission: number; level1Invested: number; level2Invested: number; level3Invested: number; level1Recharged: number; teamTotalDeposits: number; teamTotalWithdrawals: number }>;
-  getTeamStatsSimple(userId: number): Promise<{ level1Count: number; level2Count: number; level3Count: number; totalCommission: number }>;
+  getTeamStats(userId: number, date?: string): Promise<{
+    level1Count: number; level2Count: number; level3Count: number; level4Count: number;
+    level1ValidCount: number; level2ValidCount: number; level3ValidCount: number; level4ValidCount: number;
+    totalCommission: number;
+    level1Commission: number; level2Commission: number; level3Commission: number; level4Commission: number;
+    level1Invested: number; level2Invested: number; level3Invested: number; level4Invested: number;
+    level1Recharged: number; teamTotalDeposits: number; teamTotalWithdrawals: number;
+  }>;
+  getTeamStatsSimple(userId: number): Promise<{
+    level1Count: number; level2Count: number; level3Count: number; level4Count: number;
+    totalCommission: number;
+  }>;
   
   // Tasks
   getTasks(): Promise<Task[]>;
@@ -1306,78 +1316,39 @@ export class DatabaseStorage implements IStorage {
         ? parsed
         : Number(fallback)) / 100;
     };
-    const level1Rate = getRate(settings.level1Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission);
-    const level2Rate = getRate(settings.level2Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission);
-    const level3Rate = getRate(settings.level3Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission);
+    const commissionRates = [
+      getRate(settings.level1Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission),
+      getRate(settings.level2Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission),
+      getRate(settings.level3Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission),
+      getRate(settings.level4Commission, DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission),
+    ];
 
-    // Level 1
-    const level1User = await this.getUserByReferralCode(user.referredBy);
-    if (level1User) {
-      const commission = amount * level1Rate;
-      await this.updateUser(level1User.id, {
-        totalEarnings: (parseFloat(level1User.totalEarnings) + commission).toFixed(2),
+    let referrerCode: string | null | undefined = user.referredBy;
+    for (let level = 1; level <= commissionRates.length && referrerCode; level++) {
+      const referrer = await this.getUserByReferralCode(referrerCode);
+      if (!referrer) break;
+
+      const commission = amount * commissionRates[level - 1];
+      await this.updateUser(referrer.id, {
+        totalEarnings: (parseFloat(referrer.totalEarnings) + commission).toFixed(2),
       });
       await this.createReferralCommission({
-        userId: level1User.id,
+        userId: referrer.id,
         fromUserId: userId,
-        level: 1,
+        level,
         amount: commission.toFixed(2),
         productId,
       });
       await this.createTransaction({
-        userId: level1User.id,
+        userId: referrer.id,
         type: "commission",
         amount: commission.toFixed(2),
-        description: `Commission niveau 1 de ${user.fullName}`,
+        description: level === 1
+          ? `Commission niveau 1 de ${user.fullName}`
+          : `Commission niveau ${level}`,
       });
 
-      // Level 2
-      if (level1User.referredBy) {
-        const level2User = await this.getUserByReferralCode(level1User.referredBy);
-        if (level2User) {
-          const commission2 = amount * level2Rate;
-          await this.updateUser(level2User.id, {
-            totalEarnings: (parseFloat(level2User.totalEarnings) + commission2).toFixed(2),
-          });
-          await this.createReferralCommission({
-            userId: level2User.id,
-            fromUserId: userId,
-            level: 2,
-            amount: commission2.toFixed(2),
-            productId,
-          });
-          await this.createTransaction({
-            userId: level2User.id,
-            type: "commission",
-            amount: commission2.toFixed(2),
-            description: `Commission niveau 2`,
-          });
-
-          // Level 3
-          if (level2User.referredBy) {
-            const level3User = await this.getUserByReferralCode(level2User.referredBy);
-            if (level3User) {
-              const commission3 = amount * level3Rate;
-              await this.updateUser(level3User.id, {
-                totalEarnings: (parseFloat(level3User.totalEarnings) + commission3).toFixed(2),
-              });
-              await this.createReferralCommission({
-                userId: level3User.id,
-                fromUserId: userId,
-                level: 3,
-                amount: commission3.toFixed(2),
-                productId,
-              });
-              await this.createTransaction({
-                userId: level3User.id,
-                type: "commission",
-                amount: commission3.toFixed(2),
-                description: `Commission niveau 3`,
-              });
-            }
-          }
-        }
-      }
+      referrerCode = referrer.referredBy;
     }
   }
 
@@ -2666,36 +2637,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Referrals
-  async getReferrals(userId: number, level: number): Promise<User[]> {
+  private async getReferralLevels(userId: number, maxLevel: number): Promise<User[][]> {
     const user = await this.getUser(userId);
-    if (!user) return [];
+    const levels: User[][] = [];
+    let parentCodes = user ? [user.referralCode] : [];
 
-    if (level === 1) {
-      return await db.select().from(users).where(eq(users.referredBy, user.referralCode));
-    }
-    
-    // For level 2 and 3, we need recursive queries
-    const level1 = await this.getReferrals(userId, 1);
-    if (level === 2) {
-      const level2: User[] = [];
-      for (const l1 of level1) {
-        const refs = await db.select().from(users).where(eq(users.referredBy, l1.referralCode));
-        level2.push(...refs);
+    for (let level = 1; level <= maxLevel; level++) {
+      if (parentCodes.length === 0) {
+        levels.push([]);
+        continue;
       }
-      return level2;
+      const referrals = await db.select()
+        .from(users)
+        .where(inArray(users.referredBy, parentCodes));
+      levels.push(referrals);
+      parentCodes = referrals.map((referral) => referral.referralCode);
     }
-    
-    if (level === 3) {
-      const level2 = await this.getReferrals(userId, 2);
-      const level3: User[] = [];
-      for (const l2 of level2) {
-        const refs = await db.select().from(users).where(eq(users.referredBy, l2.referralCode));
-        level3.push(...refs);
-      }
-      return level3;
-    }
-    
-    return [];
+    return levels;
+  }
+
+  async getReferrals(userId: number, level: number): Promise<User[]> {
+    if (!Number.isInteger(level) || level < 1 || level > 4) return [];
+    const levels = await this.getReferralLevels(userId, level);
+    return levels[level - 1] || [];
   }
 
   async createReferralCommission(data: Partial<ReferralCommission>): Promise<ReferralCommission> {
@@ -2739,44 +2703,19 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getTeamStatsSimple(userId: number): Promise<{ level1Count: number; level2Count: number; level3Count: number; totalCommission: number }> {
+  async getTeamStatsSimple(userId: number): Promise<{
+    level1Count: number;
+    level2Count: number;
+    level3Count: number;
+    level4Count: number;
+    totalCommission: number;
+  }> {
     const user = await this.getUser(userId);
-    if (!user) return { level1Count: 0, level2Count: 0, level3Count: 0, totalCommission: 0 };
-
-    const level1Result = await db.select({ count: sql<number>`count(*)` })
-      .from(users)
-      .where(eq(users.referredBy, user.referralCode));
-    const level1Count = Number(level1Result[0]?.count || 0);
-
-    let level2Count = 0;
-    let level3Count = 0;
-    
-    if (level1Count > 0) {
-      const level1Codes = await db.select({ code: users.referralCode })
-        .from(users)
-        .where(eq(users.referredBy, user.referralCode));
-      
-      if (level1Codes.length > 0) {
-        const level2Result = await db.select({ count: sql<number>`count(*)` })
-          .from(users)
-          .where(sql`${users.referredBy} IN (${sql.join(level1Codes.map(u => sql`${u.code}`), sql`, `)})`);
-        level2Count = Number(level2Result[0]?.count || 0);
-        
-        if (level2Count > 0) {
-          const level2Codes = await db.select({ code: users.referralCode })
-            .from(users)
-            .where(sql`${users.referredBy} IN (${sql.join(level1Codes.map(u => sql`${u.code}`), sql`, `)})`);
-          
-          if (level2Codes.length > 0) {
-            const level3Result = await db.select({ count: sql<number>`count(*)` })
-              .from(users)
-              .where(sql`${users.referredBy} IN (${sql.join(level2Codes.map(u => sql`${u.code}`), sql`, `)})`);
-            level3Count = Number(level3Result[0]?.count || 0);
-          }
-        }
-      }
+    if (!user) {
+      return { level1Count: 0, level2Count: 0, level3Count: 0, level4Count: 0, totalCommission: 0 };
     }
 
+    const [level1, level2, level3, level4] = await this.getReferralLevels(userId, 4);
     const commResult = await db.select({ total: sql<string>`COALESCE(SUM(${referralCommissions.amount}), 0)` })
       .from(referralCommissions)
       .where(and(
@@ -2785,10 +2724,23 @@ export class DatabaseStorage implements IStorage {
       ));
     const totalCommission = parseFloat(commResult[0]?.total || "0");
 
-    return { level1Count, level2Count, level3Count, totalCommission };
+    return {
+      level1Count: level1.length,
+      level2Count: level2.length,
+      level3Count: level3.length,
+      level4Count: level4.length,
+      totalCommission,
+    };
   }
 
-  async getTeamStats(userId: number, date?: string): Promise<{ level1Count: number; level2Count: number; level3Count: number; level1ValidCount: number; level2ValidCount: number; level3ValidCount: number; totalCommission: number; level1Commission: number; level2Commission: number; level3Commission: number; level1Invested: number; level2Invested: number; level3Invested: number; level1Recharged: number; teamTotalDeposits: number; teamTotalWithdrawals: number }> {
+  async getTeamStats(userId: number, date?: string): Promise<{
+    level1Count: number; level2Count: number; level3Count: number; level4Count: number;
+    level1ValidCount: number; level2ValidCount: number; level3ValidCount: number; level4ValidCount: number;
+    totalCommission: number;
+    level1Commission: number; level2Commission: number; level3Commission: number; level4Commission: number;
+    level1Invested: number; level2Invested: number; level3Invested: number; level4Invested: number;
+    level1Recharged: number; teamTotalDeposits: number; teamTotalWithdrawals: number;
+  }> {
     const dateStart = date ? new Date(`${date}T00:00:00.000Z`) : null;
     if (dateStart && Number.isNaN(dateStart.getTime())) {
       throw new Error("Invalid team statistics date");
@@ -2798,12 +2750,11 @@ export class DatabaseStorage implements IStorage {
       member.createdAt >= dateStart && member.createdAt < dateEnd!
     );
 
-    const allLevel1 = await this.getReferrals(userId, 1);
-    const allLevel2 = await this.getReferrals(userId, 2);
-    const allLevel3 = await this.getReferrals(userId, 3);
+    const [allLevel1, allLevel2, allLevel3, allLevel4] = await this.getReferralLevels(userId, 4);
     const level1 = allLevel1.filter(includesDate);
     const level2 = allLevel2.filter(includesDate);
     const level3 = allLevel3.filter(includesDate);
+    const level4 = allLevel4.filter(includesDate);
 
     const totalCommissionFilters = [
       eq(referralCommissions.userId, userId),
@@ -2873,7 +2824,7 @@ export class DatabaseStorage implements IStorage {
       return count;
     };
 
-    const allMembers = [...allLevel1, ...allLevel2, ...allLevel3];
+    const allMembers = [...allLevel1, ...allLevel2, ...allLevel3, ...allLevel4];
     let teamTotalDeposits = 0;
     let teamTotalWithdrawals = 0;
 
@@ -2913,16 +2864,20 @@ export class DatabaseStorage implements IStorage {
       level1Count: level1.length,
       level2Count: level2.length,
       level3Count: level3.length,
+      level4Count: level4.length,
       level1ValidCount: await countRecharged(level1),
       level2ValidCount: await countRecharged(level2),
       level3ValidCount: await countRecharged(level3),
+      level4ValidCount: await countRecharged(level4),
       totalCommission,
       level1Commission: await getCommissionByLevel(1),
       level2Commission: await getCommissionByLevel(2),
       level3Commission: await getCommissionByLevel(3),
+      level4Commission: await getCommissionByLevel(4),
       level1Invested: await countInvested(level1),
       level2Invested: await countInvested(level2),
       level3Invested: await countInvested(level3),
+      level4Invested: await countInvested(level4),
       level1Recharged: await countRecharged(level1),
       teamTotalDeposits,
       teamTotalWithdrawals,
@@ -2930,9 +2885,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDetailedTeam(userId: number): Promise<any> {
-    const level1 = await this.getReferrals(userId, 1);
-    const level2 = await this.getReferrals(userId, 2);
-    const level3 = await this.getReferrals(userId, 3);
+    const [level1, level2, level3, level4] = await this.getReferralLevels(userId, 4);
 
     const enrichUser = async (user: User, vipLevel: number) => {
       const userProductsList = await db.select({ 
@@ -2998,14 +2951,17 @@ export class DatabaseStorage implements IStorage {
     const level1Details = await Promise.all(level1.map(u => enrichUser(u, 1)));
     const level2Details = await Promise.all(level2.map(u => enrichUser(u, 2)));
     const level3Details = await Promise.all(level3.map(u => enrichUser(u, 3)));
+    const level4Details = await Promise.all(level4.map(u => enrichUser(u, 4)));
 
     return {
       level1: level1Details,
       level2: level2Details,
       level3: level3Details,
+      level4: level4Details,
       totalLevel1Invested: level1Details.reduce((sum, u) => sum + u.totalInvested, 0),
       totalLevel2Invested: level2Details.reduce((sum, u) => sum + u.totalInvested, 0),
       totalLevel3Invested: level3Details.reduce((sum, u) => sum + u.totalInvested, 0),
+      totalLevel4Invested: level4Details.reduce((sum, u) => sum + u.totalInvested, 0),
     };
   }
 

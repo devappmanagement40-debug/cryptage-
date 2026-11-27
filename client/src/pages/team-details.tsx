@@ -22,9 +22,11 @@ interface TeamDetails {
   level1: TeamMember[];
   level2: TeamMember[];
   level3: TeamMember[];
+  level4: TeamMember[];
   totalLevel1Invested: number;
   totalLevel2Invested: number;
   totalLevel3Invested: number;
+  totalLevel4Invested: number;
 }
 
 const COPY: Record<Lang, {
@@ -165,7 +167,7 @@ function EmptyState({ text }: { text: string }) {
 }
 
 export default function TeamDetailsPage() {
-  const [activeLevel, setActiveLevel] = useState<1 | 2 | 3>(1);
+  const [activeLevel, setActiveLevel] = useState<1 | 2 | 3 | 4>(1);
   const [location, navigate] = useLocation();
   const { lang } = useI18n();
   const copy = COPY[lang];
@@ -173,15 +175,16 @@ export default function TeamDetailsPage() {
     queryKey: ["/api/team/details"],
   });
 
-  const routeLevel = location.match(/^\/team-details\/([1-3])$/)?.[1];
-  const lockedLevel = routeLevel ? Number(routeLevel) as 1 | 2 | 3 : null;
+  const routeLevel = location.match(/^\/team-details\/([1-4])$/)?.[1];
+  const lockedLevel = routeLevel ? Number(routeLevel) as 1 | 2 | 3 | 4 : null;
   const selectedLevel = lockedLevel ?? activeLevel;
   const levels = [
     { num: 1 as const, label: `${copy.level} 1`, members: team?.level1 || [] },
     { num: 2 as const, label: `${copy.level} 2`, members: team?.level2 || [] },
     { num: 3 as const, label: `${copy.level} 3`, members: team?.level3 || [] },
+    { num: 4 as const, label: `${copy.level} 4`, members: team?.level4 || [] },
   ];
-  const members = levels[selectedLevel - 1].members;
+  const members = levels.find((level) => level.num === selectedLevel)?.members || [];
   const totalCount = members.length;
   const activeCount = members.filter((member) => member.hasDeposited).length;
   const todayMembers = members.filter((member) => member.createdAt && isToday(member.createdAt));

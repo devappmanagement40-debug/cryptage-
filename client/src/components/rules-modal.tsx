@@ -23,6 +23,7 @@ export default function RulesModal({ open, onClose }: RulesModalProps) {
   const lv1 = settings?.level1Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission;
   const lv2 = settings?.level2Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission;
   const lv3 = settings?.level3Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission;
+  const lv4 = settings?.level4Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission;
 
   const title = getContent(settings, "content_rules_title", "Platform Rules");
   const s1Title = getContent(settings, "content_rules_section1Title", "1. Deposits");
@@ -38,7 +39,7 @@ export default function RulesModal({ open, onClose }: RulesModalProps) {
   const s3Title = getContent(settings, "content_rules_section3Title", "3. Products");
   const s3Body = getContent(settings, "content_rules_section3Body", "");
   const s4Title = getContent(settings, "content_rules_section4Title", "4. Referral");
-  const s4Body = getContent(settings, "content_rules_section4Body", `- Level 1: ${lv1}% commission\n- Level 2: ${lv2}% commission\n- Level 3: ${lv3}% commission\n- Commissions on product purchases`);
+  const s4Body = getContent(settings, "content_rules_section4Body", `- Level 1: ${lv1}% commission\n- Level 2: ${lv2}% commission\n- Level 3: ${lv3}% commission\n- Level 4: ${lv4}% commission\n- Commissions on product purchases`);
 
   return (
     <Dialog open={open} onOpenChange={onClose}>

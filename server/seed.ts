@@ -597,6 +597,7 @@ export async function seed() {
     { key: "level1Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission },
     { key: "level2Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission },
     { key: "level3Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission },
+    { key: "level4Commission", value: DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission },
     { key: "soleaspayEnabled", value: "false" },
     { key: "soleaspayCountries", value: "" },
     { key: "soleaspayChannelName", value: "Soleaspay" },

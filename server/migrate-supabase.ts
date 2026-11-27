@@ -362,6 +362,7 @@ async function run() {
       ["level1Commission", DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission],
       ["level2Commission", DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission],
       ["level3Commission", DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission],
+      ["level4Commission", DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission],
       ["soleaspayEnabled", "false"], ["soleaspayCountries", ""],
       ["soleaspayChannelName", "Soleaspay"], ["omnipayEnabled", "false"],
       ["omnipayChannelName", "OmniPay"], ["omnipayCallbackKey", ""],

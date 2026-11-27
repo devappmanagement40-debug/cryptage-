@@ -42,6 +42,7 @@ export default function RulesPage() {
   const lv1 = settings?.level1Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level1Commission;
   const lv2 = settings?.level2Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission;
   const lv3 = settings?.level3Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission;
+  const lv4 = settings?.level4Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission;
 
   const rPageTitle = getContent(settings, "content_rulespage_pageTitle", "Règles de la plateforme Axiom");
   const rS1Title = getContent(settings, "content_rulespage_s1Title", "1. Utilisation des produits Axiom");
@@ -127,6 +128,7 @@ export default function RulesPage() {
               <li>Niveau 1 : {lv1}%.</li>
               <li>Niveau 2 : {lv2}%.</li>
               <li>Niveau 3 : {lv3}%.</li>
+              <li>Niveau 4 : {lv4}%.</li>
             </ul>
             <p className="mt-2">{rS3b4}</p>
           </FaqItem>

@@ -4549,6 +4549,7 @@ export async function registerRoutes(
         "level1Commission",
         "level2Commission",
         "level3Commission",
+        "level4Commission",
       ]);
       const withdrawalFeeSettingKey = "withdrawalFees";
       const retiredVipSettingKeyPattern = /^vip[0-7]/;

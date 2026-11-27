@@ -426,6 +426,7 @@ export const ENGLISH_TRANSLATIONS = {
     teamNoLevel1: "No level 1 members",
     teamNoLevel2: "No level 2 members",
     teamNoLevel3: "No level 3 members",
+    teamNoLevel4: "No level 4 members",
     teamUserNotFound: "User not found",
     teamTeamOf: "Team of",
     adminCancel: "Cancel",

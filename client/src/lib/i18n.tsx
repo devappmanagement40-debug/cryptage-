@@ -504,6 +504,7 @@ export type Translations = {
   teamNoLevel1: string;
   teamNoLevel2: string;
   teamNoLevel3: string;
+  teamNoLevel4: string;
   teamUserNotFound: string;
   teamTeamOf: string;
   adminCancel: string;
@@ -1089,6 +1090,7 @@ const fr: Translations = {
     teamNoLevel1: "Aucun membre niveau 1",
     teamNoLevel2: "Aucun membre niveau 2",
     teamNoLevel3: "Aucun membre niveau 3",
+    teamNoLevel4: "Aucun membre niveau 4",
     teamUserNotFound: "Utilisateur introuvable",
     teamTeamOf: "Équipe de",
     adminCancel: "Annuler",
