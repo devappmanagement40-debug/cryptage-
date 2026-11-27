@@ -85,6 +85,10 @@ import {
 import { parseProductPurchaseQuantity } from "@shared/product-purchase-policy";
 import { notifyAdminTelegram } from "./telegram-admin";
 import {
+  normalizeTelegramSupportUrl,
+  resolveSupportTelegramUrl,
+} from "@shared/support-settings";
+import {
   hashAdminAccessPin,
   isValidAdminAccessPin,
   verifyAdminAccessPin,
@@ -108,19 +112,12 @@ function resolveWestpay(settings: Record<string, string>) {
   };
 }
 
-// Telegram usernames are written with "@" in labels, but never in t.me URLs.
-// Keep invite links such as https://t.me/+AbCd123 unchanged.
-function normalizeTelegramLink(value: string | undefined): string {
-  return (value || "")
-    .trim()
-    .replace(/^(https?:\/\/(?:www\.)?(?:t\.me|telegram\.me)\/)@/i, "$1");
-}
-
 function normalizePublicSettings(settings: Record<string, string>): Record<string, string> {
   const normalized = { ...settings };
   for (const key of ["supportLink", "support2Link", "channelLink", "groupLink"]) {
-    normalized[key] = normalizeTelegramLink(normalized[key]);
+    normalized[key] = normalizeTelegramSupportUrl(normalized[key]);
   }
+  normalized.supportLink = resolveSupportTelegramUrl(normalized.supportLink);
   return normalized;
 }
 
@@ -4676,7 +4673,7 @@ export async function registerRoutes(
             "channelLink",
             "groupLink",
           ].includes(key)
-            ? normalizeTelegramLink(value)
+            ? normalizeTelegramSupportUrl(value)
             : value;
           await storage.setSetting(key, normalizedValue as string, req.session.userId);
         }

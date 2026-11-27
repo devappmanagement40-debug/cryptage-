@@ -21,6 +21,7 @@
     "test:withdrawal-schedule": "tsx --test shared/withdrawal-schedule.test.ts",
     "test:withdrawal-address": "tsx --test shared/withdrawal-address.test.ts",
     "test:password-strength": "tsx --test shared/password-strength.test.ts shared/register-password-validation.test.ts",
+    "test:support-settings": "tsx --test shared/support-settings.test.ts",
     "test:task-rewards": "tsx --test server/task-rewards-policy.test.ts",
     "test:leader-salary": "tsx --test shared/leader-salary-defaults.test.ts shared/leader-salary-policy.test.ts shared/leader-salary-validation.test.ts shared/vip-progress.test.ts",
     "test:startup-safety": "tsx --test server/startup-safety.test.ts",

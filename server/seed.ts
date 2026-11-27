@@ -27,6 +27,7 @@ import {
 } from "@shared/financial-settings";
 import { DEFAULT_WITHDRAWAL_OPERATORS_BY_COUNTRY } from "./country-operator-policy";
 import { LEADER_SALARY_STARTER_TIERS } from "@shared/leader-salary-defaults";
+import { DEFAULT_SUPPORT_TELEGRAM_URL } from "@shared/support-settings";
 
 const REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY = "__migration_referral_commission_defaults_v1";
 const USDT_MINIMUM_LIMITS_MIGRATION_KEY = "__migration_usdt_minimum_limits_v1";
@@ -561,7 +562,7 @@ export async function seed() {
     await db.delete(platformSettings).where(eq(platformSettings.key, obsoleteKey));
   }
   const requiredSettings = [
-    { key: "supportLink", value: "" },
+    { key: "supportLink", value: DEFAULT_SUPPORT_TELEGRAM_URL },
     { key: "supportType", value: "telegram" },
     { key: "supportLabel", value: "Support client" },
     { key: "support2Link", value: "" },

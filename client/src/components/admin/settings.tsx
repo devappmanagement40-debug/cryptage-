@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Loader2, Save, Link, Clock, Users, PowerOff, Power, HandCoins, Zap } from "lucide-react";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
+import { DEFAULT_SUPPORT_TELEGRAM_URL } from "@shared/support-settings";
 import {
   DEFAULT_WITHDRAWAL_FEE_PERCENT,
   parseWithdrawalFeePercent,
@@ -274,7 +275,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
   const form = useForm<SettingsForm>({
     resolver: zodResolver(settingsSchema),
     defaultValues: {
-      supportLink: "",
+      supportLink: DEFAULT_SUPPORT_TELEGRAM_URL,
       supportType: "telegram",
       supportLabel: "Service client",
       support2Link: "",
@@ -333,7 +334,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
     // On utilise ?? (et non ||) pour que les valeurs vides sauvegardées en base
     // ne soient pas écrasées par les valeurs codées en dur ci-dessous.
     form.reset({
-      supportLink:            settings.supportLink            ?? "",
+      supportLink:            settings.supportLink            || DEFAULT_SUPPORT_TELEGRAM_URL,
       supportType:            settings.supportType            ?? "telegram",
       supportLabel:           settings.supportLabel           ?? "",
       support2Link:           settings.support2Link           ?? "",
@@ -764,7 +765,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
                 <p className="text-sm font-semibold text-blue-600">Bouton Telegram flottant</p>
               </div>
               <p className="text-xs text-muted-foreground">
-                Le bouton flottant ouvre le lien Telegram sélectionné lorsqu’il est configuré. Il reste masqué tant qu’aucun lien Telegram valide n’est renseigné.
+                Le bouton ouvre le lien Telegram 1 par défaut. Vous pouvez modifier ce lien ici ou désactiver le support; un lien valide est nécessaire si vous choisissez Telegram 2.
               </p>
               <FormField control={form.control} name="floatingSupportTarget" render={({ field }) => (
                 <FormItem>
