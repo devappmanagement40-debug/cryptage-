@@ -11,10 +11,10 @@ The FAQ should explain the core operational sections. Mutable thresholds, fees, 
 
 **How to apply:** Show live values separately from editable prose and test that changing a setting or product condition changes the corresponding FAQ entry.
 
-The user scoped admin configurability to operational settings and business content only; do not turn every static interface label into a CMS field.
+The user clarified on 2026-11-27: “Je dois pouvoir tout modifier dans le panel administrateur je dis bien tout.” Treat all product settings, business rules, and customer-facing content as in scope; do not assume fixed policies or static copy are exempt without asking.
 
 Product and staking catalog rows are database-owned. Preserve existing rows and let the admin panel create, edit, and delete them; startup code must not seed or delete catalog entries.
 
 **Why:** On 2026-10-07, the user explicitly said to keep all current products, make them editable in the admin panel, and not hardcode catalog entries.
 
-**How to apply:** Before adding a business rule or its explanatory copy, verify the admin field, persisted value, server-side behavior, and every live UI surface all use the same setting. Preserve operational settings, existing product rows, and intentional deletions; keep only essential centralized fallback defaults. Hardcoded examples in tests are fine; fixed operational values and catalog entries in startup code are not.
+**How to apply:** Audit every setting from its admin control through persistence, server behavior, and all live UI surfaces. Add controls for product rules and copy that are still fixed, and remove or wire any admin controls that have no effect. Preserve historical transactions and product snapshots when a setting changes; keep defaults centralized and seed only when missing.
