@@ -1,13 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useMemo } from "react";
+import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ChevronRight,
-  Megaphone,
-  Play,
-} from "lucide-react";
+import { Copy, Link2, UsersRound } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
+import { buildInvitationUrl } from "@/lib/opaque-routes";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import { BalanceActionCard } from "@/components/balance-action-card";
@@ -15,299 +13,268 @@ import HomeAnnouncementModal from "@/components/home-announcement-modal";
 import BannerCarousel from "@/components/banner-carousel";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
-import {
-  AXIOM_PRESENTATION,
-  DEFAULT_AXIOM_PRESENTATION_CONTENT,
-  parseAxiomPresentationContent,
-  type AxiomPresentationBlock,
-  type AxiomPresentationContent,
-} from "@/lib/axiom-presentation";
 import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
-import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
-import dekraIso45001 from "@assets/dekra-iso-45001_1795345996606.png";
-import aeoCertification from "@assets/aeo-certification_1795345996669.png";
-import qualianorCertification from "@assets/qualianor-mainco_1795345996715.jpg";
-import dekraIso14001 from "@assets/dekra-iso-14001_1795345996763.png";
-import duluxPartner from "@assets/e00687d6d28aebc2774acdfa6f877473_1795345996816.png";
 import "./axiom-home.css";
 
 type HomeCopy = {
   bannerLabel: string;
-  announcement: string;
-  videoTitle: string;
-  videoPending: string;
-  videoError: string;
-  communityTitle: string;
-  partnersTitle: string;
+  dashboardKicker: string;
+  dashboardTitle: string;
+  dashboardSubtitle: string;
   totalBalance: string;
   depositBalance: string;
   depositAction: string;
   withdrawAction: string;
   accountActions: string;
+  teamTitle: string;
+  viewTeam: string;
+  teamTotal: string;
+  directReferrals: string;
+  teamDeposits: string;
+  teamWithdrawals: string;
+  totalCommission: string;
+  levels: string;
+  level: string;
+  validMembers: string;
+  registeredMembers: string;
+  statsUnavailable: string;
+  referralTitle: string;
+  copyLink: string;
+  linkCopied: string;
+  copyFailed: string;
+  referralUnavailable: string;
 };
 
 const COPY: Record<Lang, HomeCopy> = {
   fr: {
-    bannerLabel: "Bannière Axiom",
-    announcement: "Annonces Axiom",
-    videoTitle: "Présentation de la plateforme",
-    videoPending: "La vidéo de présentation sera affichée ici après son téléversement.",
-    videoError: "Cette vidéo ne peut pas être lue sur cet appareil.",
-    communityTitle: "Liste des membres",
-    partnersTitle: "Nos partenaires",
+    bannerLabel: "Tableau de bord Axiom",
+    dashboardKicker: "AXIOM GROUP",
+    dashboardTitle: "Tableau de bord",
+    dashboardSubtitle: "Consultez vos soldes et votre équipe en un seul espace.",
     totalBalance: "Solde total (USDT)",
     depositBalance: "Solde de recharge (USDT)",
     depositAction: "Recharger",
     withdrawAction: "Retirer",
     accountActions: "Actions du compte",
+    teamTitle: "Mon équipe",
+    viewTeam: "Voir l’équipe",
+    teamTotal: "Membres au total",
+    directReferrals: "Partenaires directs",
+    teamDeposits: "Recharges équipe",
+    teamWithdrawals: "Retraits équipe",
+    totalCommission: "Commissions totales",
+    levels: "Niveaux de parrainage",
+    level: "Niveau",
+    validMembers: "validés",
+    registeredMembers: "inscrits",
+    statsUnavailable: "Les statistiques de l’équipe sont momentanément indisponibles.",
+    referralTitle: "Votre lien de parrainage",
+    copyLink: "Copier le lien",
+    linkCopied: "Lien copié",
+    copyFailed: "Impossible de copier le lien.",
+    referralUnavailable: "Le lien de parrainage n’est pas disponible pour ce compte.",
   },
   en: {
-    bannerLabel: "Axiom banner",
-    announcement: "Axiom announcements",
-    videoTitle: "Platform presentation",
-    videoPending: "The presentation video will appear here after upload.",
-    videoError: "This video cannot be played on this device.",
-    communityTitle: "Member list",
-    partnersTitle: "Our partners",
+    bannerLabel: "Axiom dashboard",
+    dashboardKicker: "AXIOM GROUP",
+    dashboardTitle: "Dashboard",
+    dashboardSubtitle: "See your balances and team in one place.",
     totalBalance: "Total balance (USDT)",
     depositBalance: "Recharge balance (USDT)",
     depositAction: "Deposit",
     withdrawAction: "Withdraw",
     accountActions: "Account actions",
+    teamTitle: "My team",
+    viewTeam: "View team",
+    teamTotal: "Total members",
+    directReferrals: "Direct partners",
+    teamDeposits: "Team deposits",
+    teamWithdrawals: "Team withdrawals",
+    totalCommission: "Total commissions",
+    levels: "Referral levels",
+    level: "Level",
+    validMembers: "valid",
+    registeredMembers: "registered",
+    statsUnavailable: "Team statistics are temporarily unavailable.",
+    referralTitle: "Your referral link",
+    copyLink: "Copy link",
+    linkCopied: "Link copied",
+    copyFailed: "Could not copy the link.",
+    referralUnavailable: "The referral link is not available for this account.",
   },
   ar: {
-    bannerLabel: "لافتة أكسيوم",
-    announcement: "إعلانات أكسيوم",
-    videoTitle: "عرض المنصة",
-    videoPending: "سيظهر فيديو العرض هنا بعد رفعه.",
-    videoError: "تعذّر تشغيل هذا الفيديو على هذا الجهاز.",
-    communityTitle: "قائمة الأعضاء",
-    partnersTitle: "شركاؤنا",
+    bannerLabel: "لوحة تحكم Axiom",
+    dashboardKicker: "مجموعة AXIOM",
+    dashboardTitle: "لوحة التحكم",
+    dashboardSubtitle: "اطّلع على أرصدتك وفريقك في مكان واحد.",
     totalBalance: "الرصيد الإجمالي (USDT)",
     depositBalance: "رصيد الإيداع (USDT)",
     depositAction: "إيداع",
     withdrawAction: "سحب",
     accountActions: "إجراءات الحساب",
+    teamTitle: "فريقي",
+    viewTeam: "عرض الفريق",
+    teamTotal: "إجمالي الأعضاء",
+    directReferrals: "الشركاء المباشرون",
+    teamDeposits: "إيداعات الفريق",
+    teamWithdrawals: "سحوبات الفريق",
+    totalCommission: "إجمالي العمولات",
+    levels: "مستويات الإحالة",
+    level: "المستوى",
+    validMembers: "مؤكد",
+    registeredMembers: "مسجل",
+    statsUnavailable: "إحصاءات الفريق غير متاحة مؤقتًا.",
+    referralTitle: "رابط الإحالة الخاص بك",
+    copyLink: "نسخ الرابط",
+    linkCopied: "تم نسخ الرابط",
+    copyFailed: "تعذر نسخ الرابط.",
+    referralUnavailable: "رابط الإحالة غير متاح لهذا الحساب.",
   },
   zh: {
-    bannerLabel: "Axiom 横幅",
-    announcement: "Axiom 公告",
-    videoTitle: "平台介绍",
-    videoPending: "介绍视频上传后将在此处播放。",
-    videoError: "此设备无法播放该视频。",
-    communityTitle: "成员列表",
-    partnersTitle: "合作伙伴",
+    bannerLabel: "Axiom 仪表板",
+    dashboardKicker: "AXIOM GROUP",
+    dashboardTitle: "仪表板",
+    dashboardSubtitle: "在同一页面查看余额和团队信息。",
     totalBalance: "总余额 (USDT)",
     depositBalance: "充值余额 (USDT)",
     depositAction: "充值",
     withdrawAction: "提现",
     accountActions: "账户操作",
+    teamTitle: "我的团队",
+    viewTeam: "查看团队",
+    teamTotal: "成员总数",
+    directReferrals: "直接伙伴",
+    teamDeposits: "团队充值",
+    teamWithdrawals: "团队提现",
+    totalCommission: "总佣金",
+    levels: "推荐层级",
+    level: "层级",
+    validMembers: "有效",
+    registeredMembers: "已注册",
+    statsUnavailable: "团队统计暂时不可用。",
+    referralTitle: "您的推荐链接",
+    copyLink: "复制链接",
+    linkCopied: "链接已复制",
+    copyFailed: "无法复制链接。",
+    referralUnavailable: "此账户暂时没有可用的推荐链接。",
   },
 };
 
-const ANNOUNCEMENT_MESSAGES: Record<Lang, string[]> = {
-  fr: [
-    "+856*****55 a reçu 200 USDT",
-    "+225*****42 a reçu 80 USDT",
-    "+221*****18 a terminé une tâche",
-    "+44*****63 a reçu 50 USDT",
-    "+33*****27 a rejoint Axiom",
-    "+234*****41 a reçu 125 USDT",
-    "+91*****72 a terminé une tâche",
-    "+971*****36 a reçu 90 USDT",
-    "+49*****08 a parrainé un membre",
-    "+216*****71 a reçu 300 USDT",
-  ],
-  en: [
-    "+856*****55 received 200 USDT",
-    "+225*****42 received 80 USDT",
-    "+221*****18 completed a task",
-    "+44*****63 received 50 USDT",
-    "+33*****27 joined Axiom",
-    "+234*****41 received 125 USDT",
-    "+91*****72 completed a task",
-    "+971*****36 received 90 USDT",
-    "+49*****08 referred a member",
-    "+216*****71 received 300 USDT",
-  ],
-  ar: [
-    "استلم +856*****55 مبلغ 200 USDT",
-    "استلم +225*****42 مبلغ 80 USDT",
-    "أكمل +221*****18 مهمة",
-    "استلم +44*****63 مبلغ 50 USDT",
-    "انضم +33*****27 إلى Axiom",
-    "استلم +234*****41 مبلغ 125 USDT",
-    "أكمل +91*****72 مهمة",
-    "استلم +971*****36 مبلغ 90 USDT",
-    "أحال +49*****08 عضوًا",
-    "استلم +216*****71 مبلغ 300 USDT",
-  ],
-  zh: [
-    "+856*****55 收到 200 USDT",
-    "+225*****42 收到 80 USDT",
-    "+221*****18 完成了一项任务",
-    "+44*****63 收到 50 USDT",
-    "+33*****27 加入了 Axiom",
-    "+234*****41 收到 125 USDT",
-    "+91*****72 完成了一项任务",
-    "+971*****36 收到 90 USDT",
-    "+49*****08 邀请了一位成员",
-    "+216*****71 收到 300 USDT",
-  ],
-};
+interface TeamStats {
+  level1Count: number;
+  level2Count: number;
+  level3Count: number;
+  level4Count: number;
+  level1ValidCount: number;
+  level2ValidCount: number;
+  level3ValidCount: number;
+  level4ValidCount: number;
+  totalCommission: number;
+  level1Commission: number;
+  level2Commission: number;
+  level3Commission: number;
+  level4Commission: number;
+  teamTotalDeposits: number;
+  teamTotalWithdrawals: number;
+}
 
-const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
-const COMMUNITY_EMAIL_CONTACTS = [
-  "jea*****ssi@gmail.com",
-  "mar*****ore@gmail.com",
-  "dav*****ffi@gmail.com",
-  "pau*****sah@gmail.com",
-  "ale*****llo@gmail.com",
-  "jun*****one@gmail.com",
-  "emm*****yao@gmail.com",
-  "chr*****mba@gmail.com",
-  "mic*****ara@gmail.com",
-  "dan*****jei@gmail.com",
-  "ste*****ame@gmail.com",
-  "pat*****ure@gmail.com",
-  "rol*****kam@gmail.com",
-  "arn*****ffi@gmail.com",
-  "ced*****ble@gmail.com",
-  "kev*****ago@gmail.com",
-  "fra*****nan@gmail.com",
-  "bri*****yao@gmail.com",
-  "ric*****dio@gmail.com",
-  "eri*****san@gmail.com",
-  "san*****one@gmail.com",
-  "gra*****ogo@gmail.com",
-  "est*****llo@gmail.com",
-  "mar*****ssi@gmail.com",
-  "lin*****ore@gmail.com",
-  "glo*****ffi@gmail.com",
-  "jul*****sah@gmail.com",
-  "sar*****nan@gmail.com",
-  "elo*****yao@gmail.com",
-  "ami*****ure@gmail.com",
-];
-const COMMUNITY_SAMPLE_AMOUNTS = [
-  "$ 2 000,00",
-  "$ 3 000,00",
-  "$ 450,00",
-  "$ 1 250,00",
-  "$ 850,00",
-  "$ 500,00",
-  "$ 1 800,00",
-  "$ 700,00",
-];
-const COMMUNITY_PHONE_CONTACTS = [
-  "+225 01 *** 567",
-  "+44 7401 *** 567",
-  "+33 6 *** 78",
-  "+49 1511 *** 678",
-  "+34 612 *** 78",
-  "+351 912 *** 678",
-  "+39 333 *** 567",
-  "+234 803 *** 567",
-  "+233 24 *** 567",
-  "+221 77 *** 67",
-  "+237 6 *** 78",
-  "+228 90 *** 56",
-  "+27 82 *** 567",
-  "+212 6 *** 78",
-  "+20 10 *** 567",
-  "+216 20 *** 456",
-  "+961 70 *** 456",
-  "+971 50 *** 567",
-  "+90 532 *** 67",
-  "+91 98765 *** 210",
-  "+86 138 *** 678",
-  "+81 90 *** 678",
-  "+61 412 *** 678",
-  "+63 917 *** 567",
-  "+62 812 *** 890",
-  "+880 1712 *** 678",
-  "+92 300 *** 567",
-  "+55 11 *** 678",
-  "+52 55 *** 678",
-  "+1 202 *** 123",
-];
-const DEMO_COMMUNITY_MEMBERS = COMMUNITY_EMAIL_CONTACTS.flatMap((contact, index) => {
-  return [
-    {
-      contact,
-      amount: COMMUNITY_SAMPLE_AMOUNTS[index % COMMUNITY_SAMPLE_AMOUNTS.length],
-    },
-    {
-      contact: COMMUNITY_PHONE_CONTACTS[index],
-      amount: COMMUNITY_SAMPLE_AMOUNTS[(index + 1) % COMMUNITY_SAMPLE_AMOUNTS.length],
-    },
-  ];
-});
+function numericValue(value: unknown): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
 
-const PARTNERS = [
-  { name: "DEKRA ISO 45001", src: dekraIso45001 },
-  { name: "AEO Certification", src: aeoCertification },
-  { name: "Qualianor RP Entreprise", src: qualianorCertification },
-  { name: "DEKRA ISO 14001", src: dekraIso14001 },
-  { name: "Dulux", src: duluxPartner, wide: true },
-];
+function formatMoney(value: unknown, lang: Lang): string {
+  return numericValue(value).toLocaleString(lang, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
 
-function HomePage() {
-  const [, navigate] = useLocation();
+function formatCount(value: unknown, lang: Lang): string {
+  return numericValue(value).toLocaleString(lang);
+}
+
+export default function HomePage() {
   const { lang } = useI18n();
   const { user } = useAuth();
+  const { toast } = useToast();
   const copy = COPY[lang];
-  const presentation = AXIOM_PRESENTATION[lang];
-  const { data: savedPresentation } = useQuery<AxiomPresentationContent>({
-    queryKey: ["/api/axiom-presentation"],
-  });
-  const presentationContent = parseAxiomPresentationContent(
-    savedPresentation ?? DEFAULT_AXIOM_PRESENTATION_CONTENT,
-  )[lang];
-  const presentationExcerpt = presentationContent.blocks
-    .filter(
-      (block): block is Extract<AxiomPresentationBlock, { type: "lead" | "paragraph" }> =>
-        block.type === "lead" || block.type === "paragraph",
-    )
-    .slice(0, 3)
-    .map((block) => block.text.trim())
-    .filter(Boolean)
-    .join(" ");
-  const depositBalance = Number(user?.balanceUsdt);
-  const earningsBalance = Number(user?.totalEarningsUsdt);
-  const totalBalance = Number.isFinite(earningsBalance) ? earningsBalance : 0;
-  const [videoError, setVideoError] = useState(false);
   const { data: settings = {} } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
   });
+  const {
+    data: teamStats,
+    isLoading: isTeamStatsLoading,
+    isError: isTeamStatsError,
+  } = useQuery<TeamStats>({
+    queryKey: ["/api/team/stats"],
+    staleTime: 60_000,
+  });
+
   const bannerImages = useMemo(
     () => parseBannerImages(settings.axiomHomeBannerImages, HOME_BANNER_DEFAULT_IMAGES),
     [settings.axiomHomeBannerImages],
   );
-  const configuredVideoUrl = settings.homePresentationVideoUrl || "";
-  const videoUrl = SAFE_HOME_VIDEO_URL.test(configuredVideoUrl) ? configuredVideoUrl : "";
+  const referralCode = user?.referralCode || "";
+  const referralLink = useMemo(() => {
+    if (!referralCode || typeof window === "undefined") return "";
+    return buildInvitationUrl(window.location.origin, referralCode);
+  }, [referralCode]);
 
-  useEffect(() => {
-    setVideoError(false);
-  }, [videoUrl]);
+  const levels = [
+    {
+      level: 1,
+      count: teamStats?.level1Count,
+      valid: teamStats?.level1ValidCount,
+      commission: teamStats?.level1Commission,
+    },
+    {
+      level: 2,
+      count: teamStats?.level2Count,
+      valid: teamStats?.level2ValidCount,
+      commission: teamStats?.level2Commission,
+    },
+    {
+      level: 3,
+      count: teamStats?.level3Count,
+      valid: teamStats?.level3ValidCount,
+      commission: teamStats?.level3Commission,
+    },
+    {
+      level: 4,
+      count: teamStats?.level4Count,
+      valid: teamStats?.level4ValidCount,
+      commission: teamStats?.level4Commission,
+    },
+  ];
+  const totalTeam = levels.reduce((sum, item) => sum + numericValue(item.count), 0);
+
+  async function copyReferralLink() {
+    if (!referralLink) return;
+    try {
+      await navigator.clipboard.writeText(referralLink);
+      toast({ title: copy.linkCopied });
+    } catch {
+      toast({ title: copy.copyFailed, variant: "destructive" });
+    }
+  }
+
+  const totalBalance = Number(user?.totalEarningsUsdt);
+  const depositBalance = Number(user?.balanceUsdt);
 
   return (
     <main
-      className="ielp-home-page axiom-home-page"
+      className="ielp-home-page axiom-home-page axiom-dashboard-page"
       lang={lang}
       dir={lang === "ar" ? "rtl" : "ltr"}
-      data-testid="axiom-home-page"
+      data-testid="axiom-dashboard-page"
     >
-      <div className="ielp-home-shell axiom-home-shell">
-        <header className="ielp-home-header axiom-home-header">
+      <div className="ielp-home-shell axiom-home-shell axiom-dashboard-shell">
+        <header className="ielp-home-header axiom-home-header axiom-dashboard-header">
           <a
-            className="axiom-home-brand"
+            className="axiom-home-brand axiom-dashboard-brand"
             href="/"
             aria-label="Axiom Group"
-            onClick={(event) => {
-              event.preventDefault();
-              navigate("/");
-            }}
           >
             <img src={axiomGroupLogo} alt="Axiom Group" />
           </a>
@@ -316,158 +283,151 @@ function HomePage() {
           </div>
         </header>
 
-        <div className="axiom-home-content">
-          <section className="axiom-home-banner" aria-label={copy.bannerLabel}>
-            <BannerCarousel images={bannerImages} height={202} autoPlayMs={4200} rounded />
-          </section>
-
-          <div
-            className="axiom-home-announcement"
-            role="region"
-            aria-label={copy.announcement}
-          >
-            <Megaphone size={18} aria-hidden="true" />
-            <div className="axiom-home-announcement__viewport">
-              <div
-                className="axiom-home-announcement__track"
-                aria-hidden="true"
-                dir={lang === "ar" ? "rtl" : "ltr"}
-                style={{ animationDuration: `${ANNOUNCEMENT_MESSAGES[lang].length * 4.2}s` }}
-              >
-                {[false, true].map((isDuplicate) => (
-                  <div
-                    className="axiom-home-announcement__group"
-                    key={isDuplicate ? "announcement-duplicate" : "announcement"}
-                  >
-                    {ANNOUNCEMENT_MESSAGES[lang].map((message, index) => (
-                      <span className="axiom-home-announcement__item" key={`${isDuplicate}-${index}`}>
-                        {message}
-                      </span>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <span className="sr-only">{ANNOUNCEMENT_MESSAGES[lang].join(". ")}</span>
-            </div>
-          </div>
-
-          {user && (
-            <BalanceActionCard
-              totalBalance={totalBalance}
-              depositBalance={Number.isFinite(depositBalance) ? depositBalance : 0}
-              lang={lang}
-              labels={{
-                totalBalance: copy.totalBalance,
-                depositBalance: copy.depositBalance,
-                deposit: copy.depositAction,
-                withdraw: copy.withdrawAction,
-                actionsLabel: copy.accountActions,
-              }}
-              testIdPrefix="home"
-              className="axiom-home-balance-card"
-            />
-          )}
-
-          <section className="axiom-home-profile" aria-labelledby="axiom-home-profile-title">
-            <div className="axiom-home-profile__heading">
-              <h2 id="axiom-home-profile-title">{presentationContent.pageTitle || presentation.cardTitle}</h2>
-              <Link
-                className="axiom-home-profile__cta"
-                href="/about"
-                aria-label={presentation.openLabel}
-              >
-                <ChevronRight
-                  size={26}
-                  aria-hidden="true"
-                  className={lang === "ar" ? "rotate-180" : undefined}
-                />
-              </Link>
-            </div>
-            <p>{presentationExcerpt || presentation.excerpt}</p>
-          </section>
-
-          <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">
-            <h2 id="axiom-home-video-title">{copy.videoTitle}</h2>
-            {videoUrl && !videoError ? (
-              <video
-                key={videoUrl}
-                className="axiom-home-video__player"
-                autoPlay
-                controls
-                muted
-                playsInline
-                preload="metadata"
-                poster={homeFeatureImage}
-                aria-label={copy.videoTitle}
-                onError={() => setVideoError(true)}
-              >
-                <source
-                  src={videoUrl}
-                  type={videoUrl.endsWith(".webm") ? "video/webm" : "video/mp4"}
-                />
-              </video>
-            ) : (
-              <div
-                className="axiom-home-video__empty"
-                role={videoError ? "alert" : "status"}
-                style={{ backgroundImage: `linear-gradient(rgba(5, 12, 23, .68), rgba(5, 12, 23, .78)), url("${homeFeatureImage}")` }}
-              >
-                <span className="axiom-home-video__play" aria-hidden="true">
-                  <Play size={19} fill="currentColor" />
-                </span>
-                <span>{videoError ? copy.videoError : copy.videoPending}</span>
-              </div>
-            )}
-          </section>
-
-          <section className="axiom-home-community" aria-labelledby="axiom-home-community-title">
-            <h2 id="axiom-home-community-title">{copy.communityTitle}</h2>
-            <div
-              className="axiom-home-community__list"
-              role="region"
-              aria-label={copy.communityTitle}
-              tabIndex={0}
-            >
-              <div
-                className="axiom-home-community__track"
-                style={{ animationDuration: `${DEMO_COMMUNITY_MEMBERS.length * 2.8}s` }}
-              >
-                {[false, true].map((isDuplicate) => (
-                  <div
-                    className="axiom-home-community__sequence"
-                    aria-hidden={isDuplicate || undefined}
-                    key={isDuplicate ? "duplicate" : "original"}
-                  >
-                    {DEMO_COMMUNITY_MEMBERS.map((member, index) => (
-                      <article
-                        className="axiom-home-community__row"
-                        key={`${isDuplicate ? "duplicate" : "member"}-${index}`}
-                      >
-                        <span className="axiom-home-community__icon" aria-hidden="true">
-                          <img src={axiomGroupLogo} alt="" />
-                        </span>
-                        <strong className="axiom-home-community__contact">{member.contact}</strong>
-                        <span className="axiom-home-community__value">{member.amount}</span>
-                      </article>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="axiom-home-partners" aria-labelledby="axiom-home-partners-title">
-            <h2 id="axiom-home-partners-title">{copy.partnersTitle}</h2>
-            <div className="axiom-home-partners__grid">
-              {PARTNERS.map((partner) => (
-                <div
-                  className={`axiom-home-partners__tile${partner.wide ? " axiom-home-partners__tile--wide" : ""}`}
-                  key={partner.name}
-                >
-                  <img src={partner.src} alt={partner.name} loading="lazy" decoding="async" />
+        <div className="axiom-dashboard-content">
+          <section className="axiom-home-banner axiom-dashboard-hero" aria-label={copy.bannerLabel}>
+            <BannerCarousel
+              images={bannerImages}
+              height={224}
+              autoPlayMs={4200}
+              rounded
+              overlay={
+                <div className="axiom-dashboard-hero__copy">
+                  <span>{copy.dashboardKicker}</span>
+                  <h1>{copy.dashboardTitle}</h1>
+                  <p>{copy.dashboardSubtitle}</p>
                 </div>
+              }
+            />
+          </section>
+
+          <BalanceActionCard
+            totalBalance={totalBalance}
+            depositBalance={depositBalance}
+            lang={lang}
+            labels={{
+              totalBalance: copy.totalBalance,
+              depositBalance: copy.depositBalance,
+              deposit: copy.depositAction,
+              withdraw: copy.withdrawAction,
+              actionsLabel: copy.accountActions,
+            }}
+            testIdPrefix="home"
+            className="axiom-dashboard-balance-card"
+          />
+
+          <section className="axiom-dashboard-card axiom-dashboard-team" aria-labelledby="dashboard-team-title">
+            <header className="axiom-dashboard-card__header">
+              <div>
+                <span className="axiom-dashboard-eyebrow">{copy.levels}</span>
+                <h2 id="dashboard-team-title">{copy.teamTitle}</h2>
+              </div>
+              <Link className="axiom-dashboard-text-link" href="/team">
+                {copy.viewTeam}
+              </Link>
+            </header>
+
+            <div className="axiom-dashboard-team-summary">
+              <article className="axiom-dashboard-team-total">
+                <span className="axiom-dashboard-team-total__icon">
+                  <UsersRound size={19} aria-hidden="true" />
+                </span>
+                <strong>{isTeamStatsLoading ? "…" : formatCount(totalTeam, lang)}</strong>
+                <span>{copy.teamTotal}</span>
+              </article>
+              <article className="axiom-dashboard-stat">
+                <span>{copy.directReferrals}</span>
+                <strong>
+                  {isTeamStatsLoading ? "…" : formatCount(teamStats?.level1Count, lang)}
+                </strong>
+              </article>
+              <article className="axiom-dashboard-stat">
+                <span>{copy.totalCommission}</span>
+                <strong>
+                  {isTeamStatsLoading ? "…" : `${formatMoney(teamStats?.totalCommission, lang)} USDT`}
+                </strong>
+              </article>
+            </div>
+
+            <div className="axiom-dashboard-levels" aria-label={copy.levels}>
+              {levels.map(({ level, count, valid, commission }) => (
+                <article className="axiom-dashboard-level" key={level}>
+                  <span className={`axiom-dashboard-level__number axiom-dashboard-level__number--${level}`}>
+                    {level}
+                  </span>
+                  <div className="axiom-dashboard-level__members">
+                    <strong>{copy.level} {level}</strong>
+                    <span>
+                      {isTeamStatsLoading
+                        ? "…"
+                        : `${formatCount(valid, lang)} ${copy.validMembers} / ${formatCount(count, lang)} ${copy.registeredMembers}`}
+                    </span>
+                  </div>
+                  <div className="axiom-dashboard-level__commission">
+                    <strong>
+                      {isTeamStatsLoading ? "…" : formatMoney(commission, lang)}
+                    </strong>
+                    <span>USDT</span>
+                  </div>
+                </article>
               ))}
             </div>
+
+            {isTeamStatsError && (
+              <p className="axiom-dashboard-error" role="status">
+                {copy.statsUnavailable}
+              </p>
+            )}
+
+            <div className="axiom-dashboard-team-totals">
+              <div>
+                <span>{copy.teamDeposits}</span>
+                <strong>
+                  {isTeamStatsLoading ? "…" : `${formatMoney(teamStats?.teamTotalDeposits, lang)} USDT`}
+                </strong>
+              </div>
+              <div>
+                <span>{copy.teamWithdrawals}</span>
+                <strong>
+                  {isTeamStatsLoading ? "…" : `${formatMoney(teamStats?.teamTotalWithdrawals, lang)} USDT`}
+                </strong>
+              </div>
+            </div>
+          </section>
+
+          <section className="axiom-dashboard-card axiom-dashboard-referral" aria-labelledby="dashboard-referral-title">
+            <div className="axiom-dashboard-card__header">
+              <div className="axiom-dashboard-referral__heading">
+                <span className="axiom-dashboard-referral__icon">
+                  <Link2 size={19} aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="axiom-dashboard-eyebrow">AXIOM GROUP</span>
+                  <h2 id="dashboard-referral-title">{copy.referralTitle}</h2>
+                </div>
+              </div>
+              <Link className="axiom-dashboard-text-link" href="/team" aria-label={copy.viewTeam}>
+                {copy.viewTeam}
+              </Link>
+            </div>
+
+            {referralLink ? (
+              <>
+                <div className="axiom-dashboard-link-value" title={referralLink}>
+                  {referralLink}
+                </div>
+                <button
+                  className="axiom-dashboard-copy-button"
+                  type="button"
+                  onClick={() => void copyReferralLink()}
+                  data-testid="home-copy-referral-link"
+                >
+                  <Copy size={17} aria-hidden="true" />
+                  <span>{copy.copyLink}</span>
+                </button>
+              </>
+            ) : (
+              <p className="axiom-dashboard-empty">{copy.referralUnavailable}</p>
+            )}
           </section>
         </div>
       </div>
@@ -477,5 +437,3 @@ function HomePage() {
     </main>
   );
 }
-
-export default HomePage;

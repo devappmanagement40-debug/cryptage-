@@ -25,13 +25,13 @@ Keep the international deposit screens aligned with the supplied compact mobile 
 
 **How to apply:** Preserve the deposit steps and payment behavior while styling the method list and payment details with the navy-to-blue surfaces, white text, blue copy accent, and violet primary action.
 
-## Home product carousel and information cards
+## Member dashboard and secondary menu
 
-The homepage uses horizontal product cards followed by vertically stacked Information article cards with an image, title, and excerpt. Admin-selected paid products appear in selection order, up to four; when no selection exists, show up to four active paid products by sort order. Popular-product cards open the Products page directly; do not show a “View all” link. Display all popular-product numeric text, including the return-percentage badge, in violet. Do not show the “Invite Friends” promotional card at the bottom.
+The member homepage follows the user's supplied mobile-dashboard direction, adapted to Axiom and limited to existing balances, team/referral statistics, and the personal invitation link. Keep the four referral levels and existing account actions. Move company presentation, video, partner information, and member browsing out of the dashboard and into the existing account menu. Do not add unsupported structures or fabricated member activity, customer identities, or global totals.
 
-**Why:** The user clarified with a screenshot that “Information” means article previews, asked for popular products to be visible in the carousel, requested removal of the Invitation card, then specified that popular products open the Products page, the “View all” link be removed, and green metric text be violet. They also pointed out excessive blank space between the last Information card and the fixed bottom navigation.
+**Why:** The user replaced the previous home-page direction with a dashboard reference and explicitly chose to put secondary content in the existing menu. The old feed contained sample activity rather than verified live events.
 
-**How to apply:** Reuse the existing admin product setting and keep its order; use catalog order only as the empty-selection default, never sales-based guesses. Product-card clicks must use the registered Products route `/invest`. Use violet for green metric text, and omit the “View all” control. Reuse localized DIAMANT article content and images for Information cards rather than inventing external company news or returning to homepage statistics. Keep the Invitation card out of the home layout. Leave only a small safe-area-aware scroll gap between the last Information card and the fixed bottom navigation; avoid a large blank reserve on the homepage.
+**How to apply:** Use only the app's established account, team, and referral data; preserve the existing navigation, support entry, admin-managed banner, and all supported translations. Do not add new business features or invent metrics.
 
 ## Horizontal navigation palette
 
@@ -40,14 +40,6 @@ Keep the member bottom navigation background at `linear-gradient(110deg, rgba(11
 **Why:** The user asked to restore this original horizontal navigation color after a brighter violet/navy treatment was applied.
 
 **How to apply:** Preserve both gradient stops when updating the member bottom navigation; adjust icons or labels separately without changing its background.
-
-## Existing home-card colors
-
-Preserve the prior palettes of existing home cards, including the account/balance panel and quick-action strip. The homepage popular-product and Information cards use the same blue-purple-red gradient as the VIP progression card.
-
-**Why:** The user asked to restore the previous colors of existing cards after a broader home-page recoloring, then specified the VIP progression card as the color reference for the new homepage cards.
-
-**How to apply:** Keep existing account/action card colors unchanged; use `linear-gradient(108deg, #16437e 0%, #5e3658 50%, #b92a2e 100%)` for the popular-product and Information card backgrounds.
 
 ## Homepage banner and administration
 
