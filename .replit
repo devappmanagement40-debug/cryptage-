@@ -58,6 +58,7 @@ expertMode = true
 
 [userenv.shared]
 WESTPAY_MERCHANT_SLUG = "business"
+CUSTOMER_DATA_ENCRYPTION_ENABLED = "true"
 
 [postMerge]
 path = "scripts/post-merge.sh"
