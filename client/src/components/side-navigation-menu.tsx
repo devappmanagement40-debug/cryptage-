@@ -1,0 +1,327 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import {
+  ArrowLeft,
+  BookOpenText,
+  ChevronRight,
+  CircleDollarSign,
+  Coins,
+  CreditCard,
+  FileText,
+  Gift,
+  House,
+  KeyRound,
+  ListChecks,
+  Package,
+  ReceiptText,
+  Shield,
+  Star,
+  UserRound,
+  UsersRound,
+  Wallet,
+  Menu,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { useI18n, type Lang } from "@/lib/i18n";
+import "./side-navigation-menu.css";
+
+type MenuCopy = {
+  openMenu: string;
+  mainTitle: string;
+  accountTitle: string;
+  description: string;
+  back: string;
+  dashboard: string;
+  products: string;
+  vip: string;
+  tasks: string;
+  team: string;
+  account: string;
+  overview: string;
+  deposit: string;
+  withdrawal: string;
+  financialRecords: string;
+  deposits: string;
+  withdrawals: string;
+  earnings: string;
+  leaderSalary: string;
+  coupons: string;
+  password: string;
+  withdrawalPin: string;
+  rules: string;
+  companyDetails: string;
+  teamMembers: string;
+};
+
+const COPY: Record<Lang, MenuCopy> = {
+  fr: {
+    openMenu: "Ouvrir le menu",
+    mainTitle: "Menu",
+    accountTitle: "Mon compte",
+    description: "Accédez aux pages existantes de la plateforme.",
+    back: "Retour au menu principal",
+    dashboard: "Accueil",
+    products: "Mes produits",
+    vip: "VIP",
+    tasks: "Tâches",
+    team: "Équipe",
+    account: "Mon compte",
+    overview: "Profil et soldes",
+    deposit: "Recharger",
+    withdrawal: "Retirer",
+    financialRecords: "Dossiers financiers",
+    deposits: "Historique des recharges",
+    withdrawals: "Historique des retraits",
+    earnings: "Gains",
+    leaderSalary: "Salaire de chef",
+    coupons: "Coupons",
+    password: "Mot de passe",
+    withdrawalPin: "PIN de retrait",
+    rules: "Règles",
+    companyDetails: "Détails de l’entreprise",
+    teamMembers: "Membres de l’équipe",
+  },
+  en: {
+    openMenu: "Open menu",
+    mainTitle: "Menu",
+    accountTitle: "My account",
+    description: "Open existing pages in the platform.",
+    back: "Back to main menu",
+    dashboard: "Home",
+    products: "My products",
+    vip: "VIP",
+    tasks: "Tasks",
+    team: "Team",
+    account: "My account",
+    overview: "Profile and balances",
+    deposit: "Deposit",
+    withdrawal: "Withdraw",
+    financialRecords: "Financial records",
+    deposits: "Deposit history",
+    withdrawals: "Withdrawal history",
+    earnings: "Earnings",
+    leaderSalary: "Team leader salary",
+    coupons: "Coupons",
+    password: "Password",
+    withdrawalPin: "Withdrawal PIN",
+    rules: "Rules",
+    companyDetails: "Company details",
+    teamMembers: "Team members",
+  },
+  ar: {
+    openMenu: "فتح القائمة",
+    mainTitle: "القائمة",
+    accountTitle: "حسابي",
+    description: "افتح الصفحات الموجودة في المنصة.",
+    back: "العودة إلى القائمة الرئيسية",
+    dashboard: "الرئيسية",
+    products: "منتجاتي",
+    vip: "VIP",
+    tasks: "المهام",
+    team: "الفريق",
+    account: "حسابي",
+    overview: "الملف الشخصي والأرصدة",
+    deposit: "إيداع",
+    withdrawal: "سحب",
+    financialRecords: "السجلات المالية",
+    deposits: "سجل الإيداعات",
+    withdrawals: "سجل السحوبات",
+    earnings: "الأرباح",
+    leaderSalary: "راتب قائد الفريق",
+    coupons: "القسائم",
+    password: "كلمة المرور",
+    withdrawalPin: "رمز PIN للسحب",
+    rules: "القواعد",
+    companyDetails: "تفاصيل الشركة",
+    teamMembers: "أعضاء الفريق",
+  },
+  zh: {
+    openMenu: "打开菜单",
+    mainTitle: "菜单",
+    accountTitle: "我的账户",
+    description: "打开平台中已有的页面。",
+    back: "返回主菜单",
+    dashboard: "首页",
+    products: "我的产品",
+    vip: "VIP",
+    tasks: "任务",
+    team: "团队",
+    account: "我的账户",
+    overview: "个人资料和余额",
+    deposit: "充值",
+    withdrawal: "提现",
+    financialRecords: "财务记录",
+    deposits: "充值记录",
+    withdrawals: "提现记录",
+    earnings: "收益",
+    leaderSalary: "团队负责人薪酬",
+    coupons: "优惠券",
+    password: "密码",
+    withdrawalPin: "提现 PIN",
+    rules: "规则",
+    companyDetails: "公司详情",
+    teamMembers: "团队成员",
+  },
+};
+
+const MAIN_LINKS: { key: "dashboard" | "products" | "vip" | "tasks" | "team"; path: string; Icon: LucideIcon }[] = [
+  { key: "dashboard", path: "/", Icon: House },
+  { key: "products", path: "/orders", Icon: Package },
+  { key: "vip", path: "/invest", Icon: Star },
+  { key: "tasks", path: "/tasks", Icon: ListChecks },
+  { key: "team", path: "/team", Icon: UsersRound },
+];
+
+const ACCOUNT_LINKS: { key: keyof MenuCopy; path: string; Icon: LucideIcon }[] = [
+  { key: "overview", path: "/account", Icon: UserRound },
+  { key: "deposit", path: "/deposit", Icon: Wallet },
+  { key: "withdrawal", path: "/withdrawal", Icon: CircleDollarSign },
+  { key: "financialRecords", path: "/history", Icon: ReceiptText },
+  { key: "deposits", path: "/deposits-history", Icon: CreditCard },
+  { key: "withdrawals", path: "/withdrawal-history", Icon: FileText },
+  { key: "earnings", path: "/earnings", Icon: Coins },
+  { key: "leaderSalary", path: "/salary-bonus", Icon: CircleDollarSign },
+  { key: "coupons", path: "/gift-code", Icon: Gift },
+  { key: "password", path: "/change-password", Icon: KeyRound },
+  { key: "withdrawalPin", path: "/change-withdrawal-pin", Icon: Shield },
+  { key: "rules", path: "/rules", Icon: BookOpenText },
+  { key: "companyDetails", path: "/about", Icon: BookOpenText },
+  { key: "teamMembers", path: "/members", Icon: UsersRound },
+];
+
+function isCurrentPath(location: string, path: string) {
+  const current = location.split("?")[0] || "/";
+  return path === "/" ? current === "/" : current === path || current.startsWith(`${path}/`);
+}
+
+export default function SideNavigationMenu({ home = false }: { home?: boolean }) {
+  const [location, navigate] = useLocation();
+  const { lang } = useI18n();
+  const copy = COPY[lang];
+  const [open, setOpen] = useState(false);
+  const [panel, setPanel] = useState<"main" | "account">("main");
+
+  const closeMenu = () => {
+    setOpen(false);
+    setPanel("main");
+  };
+
+  const goTo = (path: string) => {
+    navigate(path);
+    closeMenu();
+  };
+
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setPanel("main");
+      }}
+    >
+      <SheetTrigger asChild>
+        <button
+          type="button"
+          className={`side-navigation-trigger ${home ? "side-navigation-trigger--home" : "side-navigation-trigger--page"}`}
+          aria-label={copy.openMenu}
+          data-testid="button-open-side-menu"
+        >
+          <Menu size={22} strokeWidth={2.3} aria-hidden="true" />
+        </button>
+      </SheetTrigger>
+      <SheetContent
+        side="right"
+        className="side-navigation-sheet"
+        dir={lang === "ar" ? "rtl" : "ltr"}
+        data-testid="side-navigation-panel"
+      >
+        <SheetHeader className="side-navigation-header">
+          {panel === "account" && (
+            <button
+              type="button"
+              className="side-navigation-back"
+              onClick={() => setPanel("main")}
+              aria-label={copy.back}
+              data-testid="button-side-menu-back"
+            >
+              <ArrowLeft
+                size={20}
+                className={lang === "ar" ? "side-navigation-back__icon--rtl" : undefined}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+          <SheetTitle className="side-navigation-title">
+            {panel === "account" ? copy.accountTitle : copy.mainTitle}
+          </SheetTitle>
+          <SheetDescription className="sr-only">{copy.description}</SheetDescription>
+        </SheetHeader>
+
+        <nav
+          className="side-navigation-list"
+          aria-label={panel === "account" ? copy.accountTitle : copy.mainTitle}
+          key={panel}
+        >
+          {panel === "main" ? (
+            <>
+              {MAIN_LINKS.map(({ key, path, Icon }) => {
+                const active = isCurrentPath(location, path);
+                return (
+                  <button
+                    type="button"
+                    className="side-navigation-item"
+                    onClick={() => goTo(path)}
+                    aria-current={active ? "page" : undefined}
+                    key={key}
+                    data-testid={`side-menu-${key}`}
+                  >
+                    <Icon size={20} aria-hidden="true" />
+                    <span>{copy[key]}</span>
+                    <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                className="side-navigation-item"
+                onClick={() => setPanel("account")}
+                aria-expanded={false}
+                data-testid="side-menu-account"
+              >
+                <UserRound size={20} aria-hidden="true" />
+                <span>{copy.account}</span>
+                <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            ACCOUNT_LINKS.map(({ key, path, Icon }) => {
+              const active = isCurrentPath(location, path);
+              return (
+                <button
+                  type="button"
+                  className="side-navigation-item"
+                  onClick={() => goTo(path)}
+                  aria-current={active ? "page" : undefined}
+                  key={key}
+                  data-testid={`side-menu-${String(key)}`}
+                >
+                  <Icon size={20} aria-hidden="true" />
+                  <span>{copy[key]}</span>
+                  <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
+                </button>
+              );
+            })
+          )}
+        </nav>
+      </SheetContent>
+    </Sheet>
+  );
+}

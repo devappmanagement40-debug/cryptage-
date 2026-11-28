@@ -50,7 +50,6 @@ type AccountCopy = {
   adminAccessPin: string;
   support: string;
   companyDetails: string;
-  teamMembers: string;
   application: string;
   logout: string;
   accountMenu: string;
@@ -92,7 +91,6 @@ const COPY: Record<Lang, AccountCopy> = {
     adminAccessPin: "Changer le PIN administrateur",
     support: "Soutien",
     companyDetails: "Détails de l'entreprise Axiom",
-    teamMembers: "Membres de mon équipe",
     application: "Application",
     logout: "Se déconnecter",
     accountMenu: "Compte",
@@ -132,7 +130,6 @@ const COPY: Record<Lang, AccountCopy> = {
     adminAccessPin: "Change admin access PIN",
     support: "Support",
     companyDetails: "Axiom company details",
-    teamMembers: "My team members",
     application: "App",
     logout: "Log out",
     accountMenu: "Account",
@@ -172,7 +169,6 @@ const COPY: Record<Lang, AccountCopy> = {
     adminAccessPin: "تغيير رمز دخول الإدارة",
     support: "الدعم",
     companyDetails: "تفاصيل شركة Axiom",
-    teamMembers: "أعضاء فريقي",
     application: "التطبيق",
     logout: "تسجيل الخروج",
     accountMenu: "حسابي",
@@ -212,7 +208,6 @@ const COPY: Record<Lang, AccountCopy> = {
     adminAccessPin: "更改管理员访问 PIN",
     support: "支持",
     companyDetails: "Axiom 公司详情",
-    teamMembers: "我的团队成员",
     application: "应用",
     logout: "退出登录",
     accountMenu: "我的账户",
@@ -416,24 +411,6 @@ export default function AccountPage() {
               data-testid="account-link-coupons"
             >
               <span>{copy.coupons}</span>
-              <ChevronRight size={21} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="ielp-account-link"
-              onClick={() => navigate("/about")}
-              data-testid="account-link-company-details"
-            >
-              <span>{copy.companyDetails}</span>
-              <ChevronRight size={21} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="ielp-account-link"
-              onClick={() => navigate("/members")}
-              data-testid="account-link-team-members"
-            >
-              <span>{copy.teamMembers}</span>
               <ChevronRight size={21} strokeWidth={2} aria-hidden="true" />
             </button>
             <button

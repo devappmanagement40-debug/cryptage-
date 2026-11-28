@@ -3,19 +3,19 @@ name: DIAMANT web presentation
 description: Approved browser presentation and boundaries for PWA changes.
 ---
 
-Treat the Axiom app as mobile-first: keep its five-tab bottom navigation fixed across member screens, except Team details, Coupons exchange/history, Change password, and Financial records, which intentionally hide the bar to match their supplied references. Use a viewport-locked scroll frame so page headers remain anchored while content scrolls inside the screen. Preserve the Products page's internal list scroll and other flow-specific scroll areas. Do not re-add the removed red floating chat shortcut or retired game shortcuts.
+Treat the Axiom app as mobile-first. Preserve every existing page's content and behavior; the user's current navigation request is to remove the fixed bottom bar and expose the existing destinations through a right-opening menu. Keep the home page and all its sections intact as the dashboard. Use a viewport-locked scroll frame so page headers remain anchored while content scrolls inside the screen. Preserve the Products page's internal list scroll and other flow-specific scroll areas. Do not re-add the removed red floating chat shortcut or retired game shortcuts.
 
-**Why:** The user chose the Products page's full-screen layout and internal scrolling behavior for routed screens, with stable headers; they also explicitly requested the bottom navigation and removal of the red chat and wheel floaters. The supplied Team details, Coupons, Change password, and Financial records references explicitly omit bottom navigation.
+**Why:** The user corrected the prior redesign: only navigation should change; the existing home content and platform behavior must stay as they were.
 
-**How to apply:** Keep page scrolling inside the viewport frame, anchor each page's top header, and preserve the member navigation's fixed bottom placement with safe-area support. Do not render that bar on Team details, Coupons exchange/history, Change password, or Financial records. Keep the Products page header and category tabs stationary while only its product list scrolls. Avoid fixed-background effects, scroll-time card transforms, or heavy backdrop filters on scrolling pages. Preserve existing page palettes and payment-flow scroll behavior.
+**How to apply:** Keep page scrolling inside the viewport frame, anchor each page's top header, and remove bottom-bar spacing while preserving safe-area behavior. Put existing destinations in the right-side menu; selecting Account opens its existing destinations in a nested panel. Keep the Products page header and category tabs stationary while only its product list scrolls. Avoid fixed-background effects, scroll-time card transforms, or heavy backdrop filters on scrolling pages. Preserve existing page palettes and payment-flow scroll behavior.
 
 ## Stable deposit interactions
 
-Keep the deposit page visually stationary when buttons are tapped; do not scale or translate its controls during press animations. Keep only the bottom clearance needed for the fixed navigation and safe area; avoid stacked excess padding after the final deposit section.
+Keep the deposit page visually stationary when buttons are tapped; do not scale or translate its controls during press animations. Keep only safe-area clearance after removing the bottom navigation; avoid stacked excess padding after the final deposit section.
 
 **Why:** the user explicitly said the deposit page should not move or bounce when tapped and later asked to reduce the large blank space at its bottom.
 
-**How to apply:** Scope no-transform press behavior to deposit-page buttons so other app interactions remain unchanged. Account for the app shell's PWA navigation reserve before adding page-level bottom padding.
+**How to apply:** Scope no-transform press behavior to deposit-page buttons so other app interactions remain unchanged. Do not retain the old bottom-navigation reserve in the app shell.
 
 ## International deposit palette
 
@@ -25,21 +25,29 @@ Keep the international deposit screens aligned with the supplied compact mobile 
 
 **How to apply:** Preserve the deposit steps and payment behavior while styling the method list and payment details with the navy-to-blue surfaces, white text, blue copy accent, and violet primary action.
 
-## Member dashboard and secondary menu
+## Home product carousel and information cards
 
-The member homepage follows the user's supplied mobile-dashboard direction, adapted to Axiom and limited to existing balances, team/referral statistics, and the personal invitation link. Keep the four referral levels and existing account actions. Move company presentation, video, partner information, and member browsing out of the dashboard and into the existing account menu. Do not add unsupported structures or fabricated member activity, customer identities, or global totals.
+The homepage uses horizontal product cards followed by vertically stacked Information article cards with an image, title, and excerpt. Admin-selected paid products appear in selection order, up to four; when no selection exists, show up to four active paid products by sort order. Popular-product cards open the Products page directly; do not show a “View all” link. Display all popular-product numeric text, including the return-percentage badge, in violet. Do not show the “Invite Friends” promotional card at the bottom.
 
-**Why:** The user replaced the previous home-page direction with a dashboard reference and explicitly chose to put secondary content in the existing menu. The old feed contained sample activity rather than verified live events.
+**Why:** The user clarified with a screenshot that “Information” means article previews, asked for popular products to be visible in the carousel, requested removal of the Invitation card, then specified that popular products open the Products page, the “View all” link be removed, and green metric text be violet. They also pointed out excessive blank space between the last Information card and the fixed bottom navigation.
 
-**How to apply:** Use only the app's established account, team, and referral data; preserve the existing navigation, support entry, admin-managed banner, and all supported translations. Do not add new business features or invent metrics.
+**How to apply:** Reuse the existing admin product setting and keep its order; use catalog order only as the empty-selection default, never sales-based guesses. Product-card clicks must use the registered Products route `/invest`. Use violet for green metric text, and omit the “View all” control. Reuse localized DIAMANT article content and images for Information cards rather than inventing external company news or returning to homepage statistics. Keep the Invitation card out of the home layout. Leave only a small safe-area-aware scroll gap between the last Information card and the fixed bottom navigation; avoid a large blank reserve on the homepage.
 
-## Horizontal navigation palette
+## Right-side member menu
 
-Keep the member bottom navigation background at `linear-gradient(110deg, rgba(11, 18, 53, .98), rgba(35, 25, 82, .98))`.
+Replace the fixed bottom tabs with a menu that opens from the right. The Account entry opens a nested right-side panel containing existing account destinations; keep all page content and behavior unchanged.
 
-**Why:** The user asked to restore this original horizontal navigation color after a brighter violet/navy treatment was applied.
+**Why:** The user wants the same platform with navigation moved to a right-side menu and account submenus opened there.
 
-**How to apply:** Preserve both gradient stops when updating the member bottom navigation; adjust icons or labels separately without changing its background.
+**How to apply:** Reuse existing routes and actions. Do not redesign the home dashboard, remove sections, or add business features while changing navigation.
+
+## Existing home-card colors
+
+Preserve the prior palettes of existing home cards, including the account/balance panel and quick-action strip. The homepage popular-product and Information cards use the same blue-purple-red gradient as the VIP progression card.
+
+**Why:** The user asked to restore the previous colors of existing cards after a broader home-page recoloring, then specified the VIP progression card as the color reference for the new homepage cards.
+
+**How to apply:** Keep existing account/action card colors unchanged; use `linear-gradient(108deg, #16437e 0%, #5e3658 50%, #b92a2e 100%)` for the popular-product and Information card backgrounds.
 
 ## Homepage banner and administration
 

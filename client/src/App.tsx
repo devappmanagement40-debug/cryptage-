@@ -44,7 +44,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NavigationLoader from "@/components/navigation-loader";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
-import BottomNav from "@/components/bottom-nav";
+import SideNavigationMenu from "@/components/side-navigation-menu";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
 // Do not download the member/admin application before displaying sign-in.
@@ -181,9 +181,12 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 
 function AppLayout({ children, home = false, homeVariant = true, productListScroll = false, showNavigation = true }: { children: React.ReactNode; home?: boolean; homeVariant?: boolean; productListScroll?: boolean; showNavigation?: boolean }) {
   return (
-    <div className={`app-shell min-h-screen ${home ? "ielp-home-app-shell" : showNavigation ? "member-app-shell bg-background" : "bg-background"} ${productListScroll ? "diamant-invest-app-shell" : ""}`}>
+    <div
+      className={`app-shell app-shell--side-menu min-h-screen ${home ? "ielp-home-app-shell" : showNavigation ? "member-app-shell bg-background" : "bg-background"} ${productListScroll ? "diamant-invest-app-shell" : ""}`}
+      data-nav-variant={homeVariant ? "axiom" : "classic"}
+    >
+      <SideNavigationMenu home={home} />
       {children}
-      {showNavigation && <BottomNav home={home} homeVariant={homeVariant} />}
     </div>
   );
 }

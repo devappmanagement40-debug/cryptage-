@@ -2077,3 +2077,34 @@ button[aria-label*="Back"] svg,
 a[aria-label*="Back"] svg {
   color: #191c27;
 }
+
+/* The member navigation now opens from the right; remove the old bottom-bar reserve. */
+.app-shell--side-menu,
+.member-app-shell.app-shell--side-menu {
+  padding-bottom: env(safe-area-inset-bottom) !important;
+}
+
+.app-shell--side-menu .ielp-home-shell,
+.app-shell--side-menu .axiom-home-shell,
+.app-shell--side-menu .ielp-account-page > .ielp-account-shell {
+  padding-bottom: env(safe-area-inset-bottom) !important;
+}
+
+.app-shell--side-menu .ielp-withdrawal-page {
+  height: calc(100dvh - env(safe-area-inset-bottom)) !important;
+  max-height: calc(100dvh - env(safe-area-inset-bottom)) !important;
+}
+
+.app-shell--side-menu .sc-chat-shell,
+.app-shell--side-menu .sc-page {
+  min-height: calc(100dvh - env(safe-area-inset-bottom)) !important;
+}
+
+.app-shell--side-menu .ielp-deposit-fixed-step {
+  height: calc(100dvh - env(safe-area-inset-bottom)) !important;
+  max-height: calc(100dvh - env(safe-area-inset-bottom)) !important;
+}
+
+.pwa-standalone .app-shell--side-menu {
+  padding-bottom: env(safe-area-inset-bottom) !important;
+}
