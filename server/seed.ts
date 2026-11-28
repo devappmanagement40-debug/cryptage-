@@ -1,6 +1,7 @@
 import { db } from "./db";
 import {
   users,
+  customerDataLookups,
   referralCodeAliases,
   tasks,
   leaderSalaryTiers,
@@ -11,7 +12,7 @@ import {
   depositChannels,
 } from "@shared/schema";
 import bcrypt from "bcryptjs";
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { REFERRAL_CODE_PATTERN, generateReferralCode } from "./referral-codes";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
@@ -32,7 +33,7 @@ import {
   createCustomerDataBlindIndex,
   isCustomerDataEncryptionEnabled,
 } from "./customer-data-crypto";
-import { prepareUserForStorage } from "./customer-data-fields";
+import { prepareUserForStorage, prepareUserLookupForStorage } from "./customer-data-fields";
 
 const REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY = "__migration_referral_commission_defaults_v1";
 const USDT_MINIMUM_LIMITS_MIGRATION_KEY = "__migration_usdt_minimum_limits_v1";
@@ -294,13 +295,14 @@ export async function seed() {
     ? createCustomerDataBlindIndex(adminPhone, "users.phone")
     : null;
   const indexedAdmins = adminPhoneHash
-    ? await db.select().from(users).where(eq(users.phoneLookupHash, adminPhoneHash))
+    ? (await db.select({ user: users })
+        .from(customerDataLookups)
+        .innerJoin(users, eq(customerDataLookups.userId, users.id))
+        .where(eq(customerDataLookups.phoneHash, adminPhoneHash)))
+        .map((row) => row.user)
     : [];
   const legacyAdmins = isCustomerDataEncryptionEnabled()
-    ? await db.select().from(users).where(and(
-        eq(users.phone, adminPhone),
-        isNull(users.phoneLookupHash),
-      ))
+    ? []
     : await db.select().from(users).where(eq(users.phone, adminPhone));
   const existingAdmins = [...indexedAdmins, ...legacyAdmins];
   const existingAdmin = existingAdmins.find((user) => user.referralCode === "ADMIN1" || user.isSuperAdmin);
@@ -323,17 +325,27 @@ export async function seed() {
         "Initial super admin was not created; ADMIN_PASSWORD and ADMIN_PIN secrets are required.",
       );
     } else {
-      await db.insert(users).values(prepareUserForStorage({
-        fullName: "Super Admin",
-        phone: adminPhone,
-        country: "CI",
-        password: await bcrypt.hash(adminPassword, 12),
-        referralCode: "ADMIN1",
-        balance: "0",
-        isAdmin: true,
-        isSuperAdmin: true,
-        adminPin: await bcrypt.hash(adminPin, 12),
-      }) as any);
+      await db.transaction(async (tx) => {
+        const [createdAdmin] = await tx.insert(users).values(prepareUserForStorage({
+          fullName: "Super Admin",
+          phone: adminPhone,
+          country: "CI",
+          password: await bcrypt.hash(adminPassword, 12),
+          referralCode: "ADMIN1",
+          balance: "0",
+          isAdmin: true,
+          isSuperAdmin: true,
+          adminPin: await bcrypt.hash(adminPin, 12),
+        }) as any).returning({ id: users.id });
+        if (isCustomerDataEncryptionEnabled()) {
+          await tx.insert(customerDataLookups).values(prepareUserLookupForStorage(
+            createdAdmin.id,
+            null,
+            adminPhone,
+            "CI",
+          ));
+        }
+      });
       console.log("Super admin created");
     }
   } else {

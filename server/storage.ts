@@ -114,6 +114,7 @@ function normalizePhoneSuffix(phone: string | null | undefined): string {
 }
 
 function protectTransactionDescription(description: string): string {
+  if (!isCustomerDataEncryptionEnabled()) return description;
   return encryptCustomerValue(description, "transactions.description") as string;
 }
 
@@ -553,7 +554,6 @@ export class DatabaseStorage implements IStorage {
       .from(users)
       .where(and(
         sql`LOWER(BTRIM(${users.email})) = ${normalizedEmail}`,
-        isNull(users.emailLookupHash),
       ))
       .limit(2);
     return legacyUsers.map(revealUser);

@@ -666,8 +666,6 @@ export async function registerRoutes(
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
-          emailLookupHash: undefined,
-          phoneLookupHash: undefined,
         },
       });
     } catch (error: any) {
@@ -751,8 +749,6 @@ export async function registerRoutes(
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
-          emailLookupHash: undefined,
-          phoneLookupHash: undefined,
         },
       });
     } catch (error: any) {
@@ -782,8 +778,6 @@ export async function registerRoutes(
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
-          emailLookupHash: undefined,
-          phoneLookupHash: undefined,
         },
       });
     } catch (error: any) {
@@ -3871,8 +3865,6 @@ export async function registerRoutes(
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
-          emailLookupHash: undefined,
-          phoneLookupHash: undefined,
           hasTransactionPassword: Boolean(user.transactionPassword),
           ...teamStats,
           referrerName: null,

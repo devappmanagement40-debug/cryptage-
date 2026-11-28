@@ -173,8 +173,14 @@ async function countPlaintextFiles(directory: string): Promise<number> {
 }
 
 async function migrateUsers(client: PoolClient): Promise<number> {
-  await client.query('ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "email_lookup_hash" text');
-  await client.query('ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "phone_lookup_hash" text');
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS customer_data_lookups (
+      user_id integer PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      email_hash text,
+      phone_hash text,
+      country text NOT NULL
+    )
+  `);
 
   let lastId = 0;
   let changedRows = 0;
@@ -188,9 +194,6 @@ async function migrateUsers(client: PoolClient): Promise<number> {
     if (result.rows.length === 0) break;
 
     for (const row of result.rows) {
-      const fullName = typeof row.full_name === "string" && isEncryptedCustomerValue(row.full_name)
-        ? decryptCustomerValue(row.full_name, "users.fullName") as string
-        : row.full_name;
       const email = typeof row.email === "string" && isEncryptedCustomerValue(row.email)
         ? decryptCustomerValue(row.email, "users.email") as string
         : row.email;
@@ -211,30 +214,41 @@ async function migrateUsers(client: PoolClient): Promise<number> {
         seenPhoneCountry.add(uniquenessKey);
       }
 
-      const values = [
+      const encryptedFields = [
         encryptIfNeeded(row.full_name, "users.fullName"),
         encryptIfNeeded(row.email, "users.email"),
         encryptIfNeeded(row.phone, "users.phone"),
         encryptIfNeeded(row.telegram, "users.telegram"),
-        emailLookupHash,
-        phoneLookupHash,
-        row.id,
       ];
+      const needsEncryption = encryptedFields.some((value, index) =>
+        value !== [row.full_name, row.email, row.phone, row.telegram][index],
+      );
+      if (needsEncryption) {
+        await client.query({
+          text: `UPDATE users SET full_name = $1, email = $2, phone = $3, telegram = $4
+             WHERE id = $5`,
+          values: [...encryptedFields, row.id],
+        });
+        changedRows += 1;
+      }
       await client.query({
-        text: `UPDATE users SET full_name = $1, email = $2, phone = $3, telegram = $4,
-           email_lookup_hash = $5, phone_lookup_hash = $6 WHERE id = $7`,
-        values,
+        text: `INSERT INTO customer_data_lookups (user_id, email_hash, phone_hash, country)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (user_id) DO UPDATE
+           SET email_hash = EXCLUDED.email_hash,
+               phone_hash = EXCLUDED.phone_hash,
+               country = EXCLUDED.country`,
+        values: [row.id, emailLookupHash, phoneLookupHash, row.country],
       });
-      changedRows += 1;
       lastId = Number(row.id);
     }
   }
 
   await client.query({
-    text: "CREATE INDEX IF NOT EXISTS users_email_lookup_hash_idx ON users (email_lookup_hash) WHERE email_lookup_hash IS NOT NULL",
+    text: "CREATE INDEX IF NOT EXISTS customer_data_lookups_email_hash_idx ON customer_data_lookups (email_hash) WHERE email_hash IS NOT NULL",
   });
   await client.query({
-    text: "CREATE UNIQUE INDEX IF NOT EXISTS users_phone_lookup_country_nonempty_unique ON users (phone_lookup_hash, country) WHERE phone_lookup_hash IS NOT NULL",
+    text: "CREATE UNIQUE INDEX IF NOT EXISTS customer_data_lookups_phone_country_unique ON customer_data_lookups (phone_hash, country) WHERE phone_hash IS NOT NULL",
   });
   await client.query("DROP INDEX IF EXISTS users_phone_country_nonempty_unique");
   return changedRows;
@@ -298,8 +312,13 @@ async function migrateSupportFiles(directory: string): Promise<number> {
 
     const encrypted = encryptCustomerBuffer(contents, `supportChatAttachments:${entry.name}`);
     const temporaryPath = `${filePath}.encrypting`;
-    await fs.writeFile(temporaryPath, encrypted, { mode: 0o600 });
-    await fs.rename(temporaryPath, filePath);
+    try {
+      await fs.writeFile(temporaryPath, encrypted, { mode: 0o600 });
+      await fs.rename(temporaryPath, filePath);
+    } catch (error) {
+      await fs.unlink(temporaryPath).catch(() => undefined);
+      throw error;
+    }
     changedFiles += 1;
   }
   return changedFiles;
@@ -329,6 +348,23 @@ async function migrateDatabase(): Promise<void> {
         throw new Error(`Required table "${spec.table}" is missing; no changes were committed.`);
       }
       console.log(`${spec.table}: encrypted ${await migrateTable(client, spec)} row(s)`);
+    }
+    const remainingUsers = await countPlaintextRows(client, "users", [
+      { column: "full_name", context: "users.fullName" },
+      { column: "email", context: "users.email" },
+      { column: "phone", context: "users.phone" },
+      { column: "telegram", context: "users.telegram" },
+    ]);
+    if (remainingUsers > 0) {
+      throw new Error("Plaintext customer fields remain in users; migration was rolled back.");
+    }
+    for (const spec of TABLE_SPECS) {
+      if (await tableExists(client, spec.table)) {
+        const remaining = await countPlaintextRows(client, spec.table, spec.fields);
+        if (remaining > 0) {
+          throw new Error(`Plaintext customer fields remain in ${spec.table}; migration was rolled back.`);
+        }
+      }
     }
     await client.query("COMMIT");
   } catch (error) {
