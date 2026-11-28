@@ -1,5 +1,5 @@
 import { 
-  users, products, userProducts, deposits, shareReports, withdrawalProofs, withdrawals, withdrawalWallets,
+  users, customerDataLookups, products, userProducts, deposits, shareReports, withdrawalProofs, withdrawals, withdrawalWallets,
   paymentChannels, paymentNumbers, depositChannels, stakingProducts, userStakings, referralCommissions, tasks, userTasks,
   leaderSalaryTiers, userLeaderSalaryClaims, transactions, platformSettings, adminAuditLog,
   giftCodes, giftCodeClaims, countries, supportChatMessages,
@@ -37,6 +37,31 @@ import {
   calculatePurchaseDebitAllocation,
   parseProductPurchaseQuantity,
 } from "@shared/product-purchase-policy";
+import {
+  prepareAdminAuditForStorage,
+  prepareDepositForStorage,
+  prepareShareReportForStorage,
+  prepareSupportMessageForStorage,
+  prepareTransactionForStorage,
+  prepareUserForStorage,
+  prepareUserLookupForStorage,
+  prepareWithdrawalForStorage,
+  prepareWithdrawalProofForStorage,
+  revealAdminAudit,
+  revealDeposit,
+  revealShareReport,
+  revealSupportMessage,
+  revealTransaction,
+  revealUser,
+  revealWithdrawal,
+  revealWithdrawalProof,
+} from "./customer-data-fields";
+import {
+  createCustomerDataBlindIndex,
+  decryptCustomerValue,
+  encryptCustomerValue,
+  isCustomerDataEncryptionEnabled,
+} from "./customer-data-crypto";
 
 export class TaskHasClaimsError extends Error {
   constructor() {
@@ -86,6 +111,10 @@ export type LeaderSalaryOverview = {
 // (e.g. "0150839909" vs "+22990150839909") by matching on the last 8 digits.
 function normalizePhoneSuffix(phone: string | null | undefined): string {
   return (phone || "").replace(/\D/g, "").slice(-8);
+}
+
+function protectTransactionDescription(description: string): string {
+  return encryptCustomerValue(description, "transactions.description") as string;
 }
 
 function finiteAmount(value: unknown): number {
@@ -466,30 +495,76 @@ export class DatabaseStorage implements IStorage {
   // Users
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user || undefined;
+    return user ? revealUser(user) : undefined;
   }
 
   async getUserByPhone(phone: string, country: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(and(eq(users.phone, phone), eq(users.country, country)));
-    return user || undefined;
+    if (!isCustomerDataEncryptionEnabled()) {
+      const [legacyUser] = await db.select().from(users).where(and(
+        eq(users.phone, phone),
+        eq(users.country, country),
+      ));
+      return legacyUser ? revealUser(legacyUser) : undefined;
+    }
+    const phoneLookupHash = createCustomerDataBlindIndex(phone, "users.phone");
+    if (phoneLookupHash) {
+      const [indexedRow] = await db.select({ user: users })
+        .from(customerDataLookups)
+        .innerJoin(users, eq(customerDataLookups.userId, users.id))
+        .where(and(
+          eq(customerDataLookups.phoneHash, phoneLookupHash),
+          eq(customerDataLookups.country, country),
+        ))
+        .limit(1);
+      if (indexedRow) return revealUser(indexedRow.user);
+    }
+
+    const [legacyUser] = await db.select().from(users).where(and(
+      eq(users.phone, phone),
+      eq(users.country, country),
+    ));
+    return legacyUser ? revealUser(legacyUser) : undefined;
   }
 
   async getUsersByEmail(email: string): Promise<User[]> {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) return [];
+    if (!isCustomerDataEncryptionEnabled()) {
+      const legacyUsers = await db
+        .select()
+        .from(users)
+        .where(sql`LOWER(BTRIM(${users.email})) = ${normalizedEmail}`)
+        .limit(2);
+      return legacyUsers.map(revealUser);
+    }
 
-    return db
+    const emailLookupHash = createCustomerDataBlindIndex(normalizedEmail, "users.email");
+    const indexedUsers = emailLookupHash
+      ? await db.select({ user: users })
+        .from(customerDataLookups)
+        .innerJoin(users, eq(customerDataLookups.userId, users.id))
+        .where(eq(customerDataLookups.emailHash, emailLookupHash))
+        .limit(2)
+      : [];
+    if (indexedUsers.length > 0) return indexedUsers.map((row) => revealUser(row.user));
+
+    const legacyUsers = await db
       .select()
       .from(users)
-      .where(sql`LOWER(BTRIM(${users.email})) = ${normalizedEmail}`)
+      .where(and(
+        sql`LOWER(BTRIM(${users.email})) = ${normalizedEmail}`,
+        isNull(users.emailLookupHash),
+      ))
       .limit(2);
+    return legacyUsers.map(revealUser);
   }
 
   async getSuperAdminByPhone(phone: string): Promise<User | undefined> {
     const phoneSuffix = normalizePhoneSuffix(phone);
     if (!phoneSuffix) return undefined;
 
-    const superAdmins = await db.select().from(users).where(eq(users.isSuperAdmin, true));
+    const superAdmins = (await db.select().from(users).where(eq(users.isSuperAdmin, true)))
+      .map(revealUser);
     return superAdmins.find((user) => normalizePhoneSuffix(user.phone) === phoneSuffix);
   }
 
@@ -498,7 +573,7 @@ export class DatabaseStorage implements IStorage {
     const [user] = await db.select().from(users).where(
       sql`UPPER(${users.referralCode}) = ${normalizedCode}`
     );
-    if (user) return user;
+    if (user) return revealUser(user);
 
     const [alias] = await db.select().from(referralCodeAliases).where(
       sql`UPPER(${referralCodeAliases.aliasCode}) = ${normalizedCode}`
@@ -533,24 +608,57 @@ export class DatabaseStorage implements IStorage {
         throw new Error("Impossible de générer un code de parrainage unique");
       }
 
-      const [user] = await tx.insert(users).values({
+      const [user] = await tx.insert(users).values(prepareUserForStorage({
         ...data,
         password: hashedPassword,
         referralCode,
         balance: "0",
         totalEarnings: "0",
-      } as any).returning();
+      } as any)).returning();
 
-      return user;
+      if (isCustomerDataEncryptionEnabled()) {
+        await tx.insert(customerDataLookups).values(prepareUserLookupForStorage(
+          user.id,
+          data.email,
+          data.phone,
+          data.country!,
+        ));
+      }
+      return revealUser(user);
     });
   }
 
   async updateUser(id: number, data: Partial<User>): Promise<User> {
-    if (data.password) {
-      data.password = await bcrypt.hash(data.password, 10);
+    const updateData: Partial<User> = { ...data };
+    if (updateData.password) {
+      updateData.password = await bcrypt.hash(updateData.password, 10);
     }
-    const [user] = await db.update(users).set(data).where(eq(users.id, id)).returning();
-    return user;
+    return db.transaction(async (tx) => {
+      const [user] = await tx.update(users)
+        .set(prepareUserForStorage(updateData))
+        .where(eq(users.id, id))
+        .returning();
+      if (user && isCustomerDataEncryptionEnabled()) {
+        const visibleUser = revealUser(user);
+        await tx.insert(customerDataLookups).values(prepareUserLookupForStorage(
+          visibleUser.id,
+          visibleUser.email,
+          visibleUser.phone,
+          visibleUser.country,
+        )).onConflictDoUpdate({
+          target: customerDataLookups.userId,
+          set: {
+            emailHash: createCustomerDataBlindIndex(
+              visibleUser.email?.trim().toLowerCase(),
+              "users.email",
+            ),
+            phoneHash: createCustomerDataBlindIndex(visibleUser.phone, "users.phone"),
+            country: visibleUser.country,
+          },
+        });
+      }
+      return revealUser(user);
+    });
   }
 
   async migrateLegacyTransactionPasswords(): Promise<number> {
@@ -601,33 +709,47 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllUsers(filter?: string, limit: number = 50, offset: number = 0): Promise<{ users: User[], total: number }> {
-    let conditions: any[] = [];
-    
-    if (filter && filter.trim()) {
-      const searchTerm = `%${filter.trim().toLowerCase()}%`;
-      conditions.push(
-        or(
-          sql`LOWER(${users.phone}) LIKE ${searchTerm}`,
-          sql`LOWER(${users.fullName}) LIKE ${searchTerm}`,
-          sql`LOWER(${users.referralCode}) LIKE ${searchTerm}`
-        )
-      );
+    const search = filter?.trim().toLowerCase();
+    if (!isCustomerDataEncryptionEnabled()) {
+      const whereClause = search
+        ? or(
+            sql`LOWER(${users.phone}) LIKE ${`%${search}%`}`,
+            sql`LOWER(${users.fullName}) LIKE ${`%${search}%`}`,
+            sql`LOWER(${users.referralCode}) LIKE ${`%${search}%`}`,
+          )
+        : undefined;
+      const [countResult] = await db.select({ count: sql<number>`count(*)` })
+        .from(users)
+        .where(whereClause);
+      const userList = await db.select()
+        .from(users)
+        .where(whereClause)
+        .orderBy(desc(users.createdAt))
+        .limit(limit)
+        .offset(offset);
+      return { users: userList.map(revealUser), total: Number(countResult.count) };
     }
-    
-    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-    
-    const [countResult] = await db.select({ count: sql<number>`count(*)` })
-      .from(users)
-      .where(whereClause);
-    
+    if (search) {
+      const allUsers = (await db.select().from(users).orderBy(desc(users.createdAt)))
+        .map(revealUser);
+      const matches = allUsers.filter((user) =>
+        user.phone.toLowerCase().includes(search)
+        || user.fullName.toLowerCase().includes(search)
+        || user.referralCode.toLowerCase().includes(search),
+      );
+      return {
+        users: matches.slice(Math.max(offset, 0), Math.max(offset, 0) + Math.max(limit, 0)),
+        total: matches.length,
+      };
+    }
+
+    const [countResult] = await db.select({ count: sql<number>`count(*)` }).from(users);
     const userList = await db.select()
       .from(users)
-      .where(whereClause)
       .orderBy(desc(users.createdAt))
       .limit(limit)
       .offset(offset);
-    
-    return { users: userList, total: Number(countResult.count) };
+    return { users: userList.map(revealUser), total: Number(countResult.count) };
   }
 
   // Products
@@ -774,11 +896,12 @@ export class DatabaseStorage implements IStorage {
     return db.transaction(async (tx) => {
       // Lock the buyer first so simultaneous orders cannot spend the same
       // balance or both pass the same per-user product limit.
-      const [user] = await tx.select()
+      const [userRow] = await tx.select()
         .from(users)
         .where(eq(users.id, userId))
         .for("update");
-      if (!user) throw new Error("Utilisateur non trouvé");
+      if (!userRow) throw new Error("Utilisateur non trouvé");
+      const user = revealUser(userRow);
 
       const [product] = await tx.select()
         .from(products)
@@ -857,16 +980,16 @@ export class DatabaseStorage implements IStorage {
         currency: productCurrency,
         description: `Achat ${product.name}`,
       }));
-      await tx.insert(transactions).values(productTransactions);
+      await tx.insert(transactions).values(productTransactions.map(prepareTransactionForStorage));
 
       const referralChain: User[] = [];
       const findUserByReferralCode = async (code: string): Promise<User | undefined> => {
         const normalizedCode = code.trim().toUpperCase();
-        const [directUser] = await tx.select()
+        const [directUserRow] = await tx.select()
           .from(users)
           .where(sql`UPPER(${users.referralCode}) = ${normalizedCode}`)
           .limit(1);
-        if (directUser) return directUser;
+        if (directUserRow) return revealUser(directUserRow);
 
         const [alias] = await tx.select()
           .from(referralCodeAliases)
@@ -874,11 +997,11 @@ export class DatabaseStorage implements IStorage {
           .limit(1);
         if (!alias) return undefined;
 
-        const [aliasedUser] = await tx.select()
+        const [aliasedUserRow] = await tx.select()
           .from(users)
           .where(eq(users.id, alias.userId))
           .limit(1);
-        return aliasedUser;
+        return aliasedUserRow ? revealUser(aliasedUserRow) : undefined;
       };
       let referralCode = user.referredBy;
       const seenSponsorIds = new Set<number>([userId]);
@@ -942,7 +1065,7 @@ export class DatabaseStorage implements IStorage {
 
       if (commissionRows.length > 0) {
         await tx.insert(referralCommissions).values(commissionRows);
-        await tx.insert(transactions).values(commissionTransactions);
+        await tx.insert(transactions).values(commissionTransactions.map(prepareTransactionForStorage));
       }
       for (const [sponsorId, { currency, cents }] of Array.from(commissionTotals.entries())) {
         await tx.update(users)
@@ -1275,7 +1398,7 @@ export class DatabaseStorage implements IStorage {
           amount: depositCredit.toFixed(2),
           amountUsdt: depositCreditUsdt,
           currency: "USDT",
-          description: "Crédit USDT manuel de l’ancien solde de dépôt",
+          description: protectTransactionDescription("Crédit USDT manuel de l’ancien solde de dépôt"),
         });
       }
       if (earningsCredit > 0) {
@@ -1285,7 +1408,7 @@ export class DatabaseStorage implements IStorage {
           amount: earningsCredit.toFixed(2),
           amountUsdt: earningsCreditUsdt,
           currency: "USDT",
-          description: "Crédit USDT manuel des anciens gains",
+          description: protectTransactionDescription("Crédit USDT manuel des anciens gains"),
         });
       }
 
@@ -1433,9 +1556,9 @@ export class DatabaseStorage implements IStorage {
               type: "earning",
               amount: payout.toFixed(2),
               currency: earningCurrency,
-              description: settlement.isDaily
+              description: protectTransactionDescription(settlement.isDaily
                 ? `Crédit automatique — gains journaliers ${originalProduct.name}`
-                : `Crédit automatique — fin du cycle ${originalProduct.name}`,
+                : `Crédit automatique — fin du cycle ${originalProduct.name}`),
             });
           }
 
@@ -1519,9 +1642,9 @@ export class DatabaseStorage implements IStorage {
               type: "earning",
               amount: unpaidEarnings.toFixed(2),
               currency: earningCurrency,
-              description: isDailySnapshot
+              description: protectTransactionDescription(isDailySnapshot
                 ? `Crédit automatique — gains journaliers ${originalProduct.name}`
-                : `Crédit automatique — fin du cycle ${originalProduct.name}`,
+                : `Crédit automatique — fin du cycle ${originalProduct.name}`),
             });
           }
 
@@ -1572,13 +1695,17 @@ export class DatabaseStorage implements IStorage {
 
   // Deposits
   async createDeposit(data: Partial<Deposit>): Promise<Deposit> {
-    const [deposit] = await db.insert(deposits).values(data as any).returning();
-    return deposit;
+    const [deposit] = await db.insert(deposits)
+      .values(prepareDepositForStorage(data) as any)
+      .returning();
+    return revealDeposit(deposit);
   }
 
   async createShareReport(data: Partial<ShareReport>): Promise<ShareReport> {
-    const [shareReport] = await db.insert(shareReports).values(data as any).returning();
-    return shareReport;
+    const [shareReport] = await db.insert(shareReports)
+      .values(prepareShareReportForStorage(data) as any)
+      .returning();
+    return revealShareReport(shareReport);
   }
 
   async getShareReports(status?: string): Promise<(ShareReport & { user: ShareReportUser })[]> {
@@ -1599,12 +1726,18 @@ export class DatabaseStorage implements IStorage {
     }
 
     const results = await query;
-    return results.map((result) => ({ ...result.shareReport, user: result.user }));
+    return results.map((result) => ({
+      ...revealShareReport(result.shareReport),
+      user: revealUser(result.user),
+    }));
   }
 
   async updateShareReport(id: number, data: Partial<ShareReport>): Promise<ShareReport> {
-    const [shareReport] = await db.update(shareReports).set(data).where(eq(shareReports.id, id)).returning();
-    return shareReport;
+    const [shareReport] = await db.update(shareReports)
+      .set(prepareShareReportForStorage(data))
+      .where(eq(shareReports.id, id))
+      .returning();
+    return revealShareReport(shareReport);
   }
 
   async createWithdrawalProof(data: {
@@ -1613,8 +1746,10 @@ export class DatabaseStorage implements IStorage {
     proofImage2?: string | null;
     message: string;
   }): Promise<WithdrawalProof> {
-    const [proof] = await db.insert(withdrawalProofs).values(data).returning();
-    return proof;
+    const [proof] = await db.insert(withdrawalProofs)
+      .values(prepareWithdrawalProofForStorage(data) as any)
+      .returning();
+    return revealWithdrawalProof(proof);
   }
 
   async getWithdrawalProofs(
@@ -1640,7 +1775,10 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(withdrawalProofs.createdAt))
       .limit(Math.min(Math.max(Math.floor(limit), 1), 500));
 
-    return results.map((result) => ({ ...result.proof, user: result.user }));
+    return results.map((result) => ({
+      ...revealWithdrawalProof(result.proof),
+      user: revealUser(result.user),
+    }));
   }
 
   async getWithdrawalProof(id: number): Promise<(WithdrawalProof & { user: WithdrawalProofUser }) | undefined> {
@@ -1657,7 +1795,9 @@ export class DatabaseStorage implements IStorage {
       .where(eq(withdrawalProofs.id, id))
       .limit(1);
 
-    return result ? { ...result.proof, user: result.user } : undefined;
+    return result
+      ? { ...revealWithdrawalProof(result.proof), user: revealUser(result.user) }
+      : undefined;
   }
 
   async deleteWithdrawalProof(
@@ -1680,14 +1820,14 @@ export class DatabaseStorage implements IStorage {
         });
       if (!proof) return undefined;
 
-      await tx.insert(adminAuditLog).values({
+      await tx.insert(adminAuditLog).values(prepareAdminAuditForStorage({
         adminId: deletedBy,
         action: "delete_withdrawal_proof",
         targetUserId: proof.userId,
         details: `Preuve de retrait ${proof.id} supprimée (statut ${proof.status}); aucun ajustement du solde ni de l’historique financier`,
-      });
+      }));
 
-      return proof;
+      return revealWithdrawalProof(proof);
     });
   }
 
@@ -1723,7 +1863,7 @@ export class DatabaseStorage implements IStorage {
           type: "withdrawal_proof_bonus",
           amount: proof.shareBonusUsdt,
           currency: "USDT",
-          description: `Prime de partage de preuve de retrait #${proof.id}`,
+          description: protectTransactionDescription(`Prime de partage de preuve de retrait #${proof.id}`),
         });
         bonusDetails = `prime de partage ${proof.shareBonusUsdt} USDT créditée au solde des gains`;
       }
@@ -1731,14 +1871,14 @@ export class DatabaseStorage implements IStorage {
       const displayDetails = Number(proof.displayAmountUsdt) > 0
         ? `montant indicatif ${proof.displayAmountUsdt} USDT affiché publiquement sans crédit`
         : "aucun montant indicatif affiché";
-      await tx.insert(adminAuditLog).values({
+        await tx.insert(adminAuditLog).values(prepareAdminAuditForStorage({
         adminId: data.processedBy,
         action: "approve_withdrawal_proof",
         targetUserId: proof.userId,
         details: `Preuve de retrait ${proof.id} approuvée; ${bonusDetails}; ${displayDetails}`,
-      });
+        }));
 
-      return proof;
+      return revealWithdrawalProof(proof);
     });
   }
 
@@ -1750,14 +1890,15 @@ export class DatabaseStorage implements IStorage {
       .set(data)
       .where(and(eq(withdrawalProofs.id, id), eq(withdrawalProofs.status, "pending")))
       .returning();
-    return proof;
+    return revealWithdrawalProof(proof);
   }
 
   async getSupportChatMessages(userId: number): Promise<SupportChatMessage[]> {
-    return db.select()
+    const messages = await db.select()
       .from(supportChatMessages)
       .where(eq(supportChatMessages.userId, userId))
       .orderBy(asc(supportChatMessages.createdAt), asc(supportChatMessages.id));
+    return messages.map(revealSupportMessage);
   }
 
   async createSupportChatMessage(data: {
@@ -1769,8 +1910,10 @@ export class DatabaseStorage implements IStorage {
     attachmentType?: SupportChatAttachmentType | null;
     attachmentName?: string | null;
   }): Promise<SupportChatMessage> {
-    const [message] = await db.insert(supportChatMessages).values(data).returning();
-    return message;
+    const [message] = await db.insert(supportChatMessages)
+      .values(prepareSupportMessageForStorage(data) as any)
+      .returning();
+    return revealSupportMessage(message);
   }
 
   async updateOwnAdminSupportChatMessage(
@@ -1780,7 +1923,7 @@ export class DatabaseStorage implements IStorage {
     message: string,
   ): Promise<SupportChatMessage | undefined> {
     const [updatedMessage] = await db.update(supportChatMessages)
-      .set({ message })
+      .set(prepareSupportMessageForStorage({ message }))
       .where(and(
         eq(supportChatMessages.userId, userId),
         eq(supportChatMessages.id, messageId),
@@ -1788,7 +1931,7 @@ export class DatabaseStorage implements IStorage {
         eq(supportChatMessages.senderRole, "admin"),
       ))
       .returning();
-    return updatedMessage;
+    return updatedMessage ? revealSupportMessage(updatedMessage) : undefined;
   }
 
   async markSupportChatMessagesRead(userId: number, readerRole: SupportChatSenderRole): Promise<void> {
@@ -1847,15 +1990,15 @@ export class DatabaseStorage implements IStorage {
     return result.rows.map((row) => ({
       user: {
         id: row.user_id,
-        fullName: row.full_name,
-        phone: row.phone,
+        fullName: decryptCustomerValue(row.full_name, "users.fullName")!,
+        phone: decryptCustomerValue(row.phone, "users.phone")!,
         country: row.country,
       },
       lastMessage: {
-        message: row.message,
+        message: decryptCustomerValue(row.message, "supportChatMessages.message")!,
         senderRole: row.sender_role,
         attachmentType: row.attachment_type,
-        attachmentName: row.attachment_name,
+        attachmentName: decryptCustomerValue(row.attachment_name, "supportChatMessages.attachmentName") || null,
         createdAt: row.created_at,
       },
       unreadCount: Number(row.unread_count),
@@ -1872,12 +2015,12 @@ export class DatabaseStorage implements IStorage {
 
   async getDeposit(id: number): Promise<Deposit | undefined> {
     const [deposit] = await db.select().from(deposits).where(eq(deposits.id, id));
-    return deposit;
+    return deposit ? revealDeposit(deposit) : undefined;
   }
 
   async getDepositByReference(reference: string): Promise<Deposit | undefined> {
     const [deposit] = await db.select().from(deposits).where(eq(deposits.reference, reference));
-    return deposit;
+    return deposit ? revealDeposit(deposit) : undefined;
   }
 
   async getDeposits(status?: string): Promise<(Deposit & { user: User })[]> {
@@ -1893,16 +2036,25 @@ export class DatabaseStorage implements IStorage {
     }
     
     const result = await query;
-    return result.map(r => ({ ...r.deposit, user: r.user }));
+    return result.map((r) => ({
+      ...revealDeposit(r.deposit),
+      user: revealUser(r.user),
+    }));
   }
 
   async getUserDeposits(userId: number): Promise<Deposit[]> {
-    return await db.select().from(deposits).where(eq(deposits.userId, userId)).orderBy(desc(deposits.createdAt));
+    const result = await db.select().from(deposits)
+      .where(eq(deposits.userId, userId))
+      .orderBy(desc(deposits.createdAt));
+    return result.map(revealDeposit);
   }
 
   async updateDeposit(id: number, data: Partial<Deposit>): Promise<Deposit> {
-    const [deposit] = await db.update(deposits).set(data).where(eq(deposits.id, id)).returning();
-    return deposit;
+    const [deposit] = await db.update(deposits)
+      .set(prepareDepositForStorage(data))
+      .where(eq(deposits.id, id))
+      .returning();
+    return revealDeposit(deposit);
   }
 
   async approveManualDepositExactlyOnce(
@@ -1928,7 +2080,7 @@ export class DatabaseStorage implements IStorage {
 
       if (!deposit) {
         const [existing] = await tx.select().from(deposits).where(eq(deposits.id, id));
-        return { deposit: existing, credited: false };
+        return { deposit: existing ? revealDeposit(existing) : undefined, credited: false };
       }
 
       const [creditedUser] = await tx
@@ -1948,12 +2100,12 @@ export class DatabaseStorage implements IStorage {
         userId: deposit.userId,
         type: "deposit",
         amount: deposit.amount.toString(),
-        description: deposit.paymentMethod === "Deposit issue"
+        description: protectTransactionDescription(deposit.paymentMethod === "Deposit issue"
           ? "Réclamation de dépôt approuvée"
-          : "Dépôt validé",
+          : "Dépôt validé"),
       });
 
-      return { deposit, credited: true };
+      return { deposit: revealDeposit(deposit), credited: true };
     });
   }
 
@@ -1998,7 +2150,7 @@ export class DatabaseStorage implements IStorage {
 
       if (!deposit) {
         const [existing] = await tx.select().from(deposits).where(eq(deposits.id, id));
-        return { deposit: existing, credited: false };
+        return { deposit: existing ? revealDeposit(existing) : undefined, credited: false };
       }
 
       const amountUsdt = String(normalizedCreditAmountText ?? deposit.amountUsdt ?? "").trim();
@@ -2030,10 +2182,10 @@ export class DatabaseStorage implements IStorage {
         amount: amountUsdt,
         amountUsdt,
         currency: "USDT",
-        description: "Dépôt crypto validé manuellement par l’administration",
+        description: protectTransactionDescription("Dépôt crypto validé manuellement par l’administration"),
       });
 
-      return { deposit, credited: true };
+      return { deposit: revealDeposit(deposit), credited: true };
     });
   }
 
@@ -2109,12 +2261,12 @@ export class DatabaseStorage implements IStorage {
           )
           .returning();
 
-        if (updated) return { deposit: updated, credited: false };
+        if (updated) return { deposit: revealDeposit(updated), credited: false };
         const [existing] = await tx
           .select()
           .from(deposits)
           .where(eq(deposits.reference, input.reference));
-        return { deposit: existing, credited: false };
+        return { deposit: existing ? revealDeposit(existing) : undefined, credited: false };
       }
 
       const [deposit] = await tx
@@ -2138,7 +2290,7 @@ export class DatabaseStorage implements IStorage {
           .select()
           .from(deposits)
           .where(eq(deposits.reference, input.reference));
-        return { deposit: existing, credited: false };
+        return { deposit: existing ? revealDeposit(existing) : undefined, credited: false };
       }
 
       const isUsdtDeposit = deposit.currency.toUpperCase() === "USDT";
@@ -2162,10 +2314,10 @@ export class DatabaseStorage implements IStorage {
         type: "deposit",
         amount: creditedAmount.toString(),
         currency: isUsdtDeposit ? "USDT" : "XOF",
-        description: `Dépôt crypto confirmé — ${deposit.channelName || "NOWPayments"}`,
+        description: protectTransactionDescription(`Dépôt crypto confirmé — ${deposit.channelName || "NOWPayments"}`),
       });
 
-      return { deposit, credited: true };
+      return { deposit: revealDeposit(deposit), credited: true };
     });
   }
 
@@ -2188,20 +2340,21 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(asc(deposits.createdAt));
 
-    if (candidates.length === 0) return null;
+    const decryptedCandidates = candidates.map(revealDeposit);
+    if (decryptedCandidates.length === 0) return null;
 
     if (payerPhone) {
       const normalized = payerPhone.replace(/^\+/, "");
-      const match = candidates.find((d) => {
+      const match = decryptedCandidates.find((d) => {
         const stored = (d.accountNumber || "").replace(/^\+/, "");
         return stored === normalized || normalized.endsWith(stored) || stored.endsWith(normalized);
       });
       if (match) return match;
       // Phone given but no match and multiple candidates → don't guess
-      if (candidates.length > 1) return null;
+      if (decryptedCandidates.length > 1) return null;
     }
 
-    return candidates[0] ?? null;
+    return decryptedCandidates[0] ?? null;
   }
 
   async approveWestpayDeposit(
@@ -2339,7 +2492,7 @@ export class DatabaseStorage implements IStorage {
 
       const [withdrawal] = await tx
         .insert(withdrawals)
-        .values({
+        .values(prepareWithdrawalForStorage({
           ...data,
           userId,
           amount,
@@ -2351,11 +2504,11 @@ export class DatabaseStorage implements IStorage {
                 amountUsdt,
               }
             : { currency: "XOF" }),
-        } as any)
+        } as any))
         .returning();
       if (!withdrawal) throw new Error("The withdrawal request could not be saved.");
 
-      return { status: "created", withdrawal };
+      return { status: "created", withdrawal: revealWithdrawal(withdrawal) };
     });
   }
 
@@ -2372,16 +2525,25 @@ export class DatabaseStorage implements IStorage {
     }
     
     const result = await query;
-    return result.map(r => ({ ...r.withdrawal, user: r.user }));
+    return result.map((r) => ({
+      ...revealWithdrawal(r.withdrawal),
+      user: revealUser(r.user),
+    }));
   }
 
   async getUserWithdrawals(userId: number): Promise<Withdrawal[]> {
-    return await db.select().from(withdrawals).where(eq(withdrawals.userId, userId)).orderBy(desc(withdrawals.createdAt));
+    const result = await db.select().from(withdrawals)
+      .where(eq(withdrawals.userId, userId))
+      .orderBy(desc(withdrawals.createdAt));
+    return result.map(revealWithdrawal);
   }
 
   async updateWithdrawal(id: number, data: Partial<Withdrawal>): Promise<Withdrawal> {
-    const [withdrawal] = await db.update(withdrawals).set(data).where(eq(withdrawals.id, id)).returning();
-    return withdrawal;
+    const [withdrawal] = await db.update(withdrawals)
+      .set(prepareWithdrawalForStorage(data))
+      .where(eq(withdrawals.id, id))
+      .returning();
+    return revealWithdrawal(withdrawal);
   }
 
   /**
@@ -2410,7 +2572,7 @@ export class DatabaseStorage implements IStorage {
         ),
       )
       .returning();
-    return withdrawal || undefined;
+    return withdrawal ? revealWithdrawal(withdrawal) : undefined;
   }
 
   /**
@@ -2434,9 +2596,9 @@ export class DatabaseStorage implements IStorage {
         sql`${withdrawals.status} NOT IN ('approved', 'rejected', 'failed')`,
       ))
       .returning();
-    if (updated) return updated;
+    if (updated) return revealWithdrawal(updated);
     const [existing] = await db.select().from(withdrawals).where(eq(withdrawals.id, id));
-    return existing || undefined;
+    return existing ? revealWithdrawal(existing) : undefined;
   }
 
   async trackNowPaymentsWithdrawal(
@@ -2459,9 +2621,9 @@ export class DatabaseStorage implements IStorage {
         sql`${withdrawals.status} NOT IN ('approved', 'rejected', 'failed')`,
       ))
       .returning();
-    if (updated) return updated;
+    if (updated) return revealWithdrawal(updated);
     const [existing] = await db.select().from(withdrawals).where(eq(withdrawals.id, id));
-    return existing || undefined;
+    return existing ? revealWithdrawal(existing) : undefined;
   }
 
   /**
@@ -2486,7 +2648,7 @@ export class DatabaseStorage implements IStorage {
         eq(withdrawals.status, "pending_2fa"),
       ))
       .returning();
-    return updated || undefined;
+    return updated ? revealWithdrawal(updated) : undefined;
   }
 
   async markNowPaymentsVerificationForReconciliation(
@@ -2505,7 +2667,7 @@ export class DatabaseStorage implements IStorage {
         eq(withdrawals.status, "pending_2fa"),
       ))
       .returning();
-    return updated || undefined;
+    return updated ? revealWithdrawal(updated) : undefined;
   }
 
   async getWithdrawalByNowPaymentsPayoutId(payoutId: string): Promise<Withdrawal | undefined> {
@@ -2513,7 +2675,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(withdrawals)
       .where(eq(withdrawals.nowPaymentsPayoutId, payoutId));
-    return withdrawal || undefined;
+    return withdrawal ? revealWithdrawal(withdrawal) : undefined;
   }
 
   async getWithdrawalByNowPaymentsBatchId(batchId: string): Promise<Withdrawal | undefined> {
@@ -2521,7 +2683,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(withdrawals)
       .where(eq(withdrawals.nowPaymentsBatchId, batchId));
-    return withdrawal || undefined;
+    return withdrawal ? revealWithdrawal(withdrawal) : undefined;
   }
 
   async refundWithdrawal(
@@ -2567,11 +2729,11 @@ export class DatabaseStorage implements IStorage {
           amount: isUsdtWithdrawal ? "0" : withdrawal.amount.toString(),
           ...(isUsdtWithdrawal ? { amountUsdt: withdrawal.amountUsdt || "0" } : {}),
           currency: isUsdtWithdrawal ? "USDT" : "XOF",
-          description: `Remboursement du retrait ${withdrawal.id}: ${reason}`,
+          description: protectTransactionDescription(`Remboursement du retrait ${withdrawal.id}: ${reason}`),
         });
       }
 
-      return withdrawal;
+      return revealWithdrawal(withdrawal);
     });
   }
 
@@ -2631,8 +2793,9 @@ export class DatabaseStorage implements IStorage {
       const referrals = await db.select()
         .from(users)
         .where(inArray(users.referredBy, parentCodes));
-      levels.push(referrals);
-      parentCodes = referrals.map((referral) => referral.referralCode);
+      const decryptedReferrals = referrals.map(revealUser);
+      levels.push(decryptedReferrals);
+      parentCodes = decryptedReferrals.map((referral) => referral.referralCode);
     }
     return levels;
   }
@@ -3120,7 +3283,7 @@ export class DatabaseStorage implements IStorage {
           type: "task_reward",
           amount: rewardCurrency === "USDT" ? rewardAmount.toFixed(8) : rewardAmount.toFixed(2),
           currency: rewardCurrency,
-          description: `Récompense: ${currentTask.name}`,
+          description: protectTransactionDescription(`Récompense: ${currentTask.name}`),
         });
 
         claimedReward = rewardAmount;
@@ -3225,7 +3388,7 @@ export class DatabaseStorage implements IStorage {
           amount: rewardAmount.toFixed(2),
           amountUsdt: rewardUsdt,
           currency: "USDT",
-          description: `Salaire de chef : ${tier.name}`,
+          description: protectTransactionDescription(`Salaire de chef : ${tier.name}`),
         });
 
         return rewardUsdt;
@@ -3283,20 +3446,24 @@ export class DatabaseStorage implements IStorage {
 
   // Transactions
   async createTransaction(data: Partial<Transaction>): Promise<Transaction> {
-    const [transaction] = await db.insert(transactions).values(data as any).returning();
-    return transaction;
+    const [transaction] = await db.insert(transactions)
+      .values(prepareTransactionForStorage(data) as any)
+      .returning();
+    return revealTransaction(transaction);
   }
 
   async getUserTransactions(userId: number): Promise<Transaction[]> {
-    return await db.select().from(transactions)
+    const result = await db.select().from(transactions)
       .where(eq(transactions.userId, userId))
       .orderBy(desc(transactions.createdAt));
+    return result.map(revealTransaction);
   }
 
   async getUserTransactionsByType(userId: number, type: string): Promise<Transaction[]> {
-    return await db.select().from(transactions)
+    const result = await db.select().from(transactions)
       .where(and(eq(transactions.userId, userId), eq(transactions.type, type)))
       .orderBy(desc(transactions.createdAt));
+    return result.map(revealTransaction);
   }
 
   // Settings
@@ -3428,7 +3595,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async logAdminAction(adminId: number, action: string, targetUserId: number | null, details: string): Promise<void> {
-    await db.insert(adminAuditLog).values({ adminId, action, targetUserId, details });
+    await db.insert(adminAuditLog).values(prepareAdminAuditForStorage({
+      adminId,
+      action,
+      targetUserId,
+      details,
+    }));
   }
 
   async resetStats(): Promise<void> {
@@ -3514,7 +3686,7 @@ export class DatabaseStorage implements IStorage {
         type: "gift_code",
         amount: amount.toFixed(8),
         currency: "USDT",
-        description: `Bonus code cadeau`
+        description: protectTransactionDescription("Bonus code cadeau")
       });
       return { amount, currency: "USDT" };
     });

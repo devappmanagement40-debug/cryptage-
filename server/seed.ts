@@ -11,7 +11,7 @@ import {
   depositChannels,
 } from "@shared/schema";
 import bcrypt from "bcryptjs";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { REFERRAL_CODE_PATTERN, generateReferralCode } from "./referral-codes";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
@@ -28,6 +28,11 @@ import {
 import { DEFAULT_WITHDRAWAL_OPERATORS_BY_COUNTRY } from "./country-operator-policy";
 import { LEADER_SALARY_STARTER_TIERS } from "@shared/leader-salary-defaults";
 import { DEFAULT_SUPPORT_TELEGRAM_URL } from "@shared/support-settings";
+import {
+  createCustomerDataBlindIndex,
+  isCustomerDataEncryptionEnabled,
+} from "./customer-data-crypto";
+import { prepareUserForStorage } from "./customer-data-fields";
 
 const REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY = "__migration_referral_commission_defaults_v1";
 const USDT_MINIMUM_LIMITS_MIGRATION_KEY = "__migration_usdt_minimum_limits_v1";
@@ -285,7 +290,19 @@ export async function seed() {
 
   // Check if admin already exists
   const adminPhone = "0501682811";
-  const existingAdmins = await db.select().from(users).where(eq(users.phone, adminPhone));
+  const adminPhoneHash = isCustomerDataEncryptionEnabled()
+    ? createCustomerDataBlindIndex(adminPhone, "users.phone")
+    : null;
+  const indexedAdmins = adminPhoneHash
+    ? await db.select().from(users).where(eq(users.phoneLookupHash, adminPhoneHash))
+    : [];
+  const legacyAdmins = isCustomerDataEncryptionEnabled()
+    ? await db.select().from(users).where(and(
+        eq(users.phone, adminPhone),
+        isNull(users.phoneLookupHash),
+      ))
+    : await db.select().from(users).where(eq(users.phone, adminPhone));
+  const existingAdmins = [...indexedAdmins, ...legacyAdmins];
   const existingAdmin = existingAdmins.find((user) => user.referralCode === "ADMIN1" || user.isSuperAdmin);
   const existingCiAccount = existingAdmins.find((user) => user.country === "CI");
   // Seed credentials are for initial account creation. Existing admin access
@@ -306,7 +323,7 @@ export async function seed() {
         "Initial super admin was not created; ADMIN_PASSWORD and ADMIN_PIN secrets are required.",
       );
     } else {
-      await db.insert(users).values({
+      await db.insert(users).values(prepareUserForStorage({
         fullName: "Super Admin",
         phone: adminPhone,
         country: "CI",
@@ -316,7 +333,7 @@ export async function seed() {
         isAdmin: true,
         isSuperAdmin: true,
         adminPin: await bcrypt.hash(adminPin, 12),
-      });
+      }) as any);
       console.log("Super admin created");
     }
   } else {

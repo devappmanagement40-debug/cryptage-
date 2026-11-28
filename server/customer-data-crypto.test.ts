@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   createCustomerDataBlindIndex,
+  decryptCustomerBuffer,
   decryptCustomerValue,
+  encryptCustomerBuffer,
   encryptCustomerValue,
   isEncryptedCustomerValue,
   parseCustomerDataKey,
@@ -43,6 +45,20 @@ test("ciphertext tampering is rejected", () => {
 
 test("legacy plaintext remains readable for an explicit backfill", () => {
   assert.equal(decryptCustomerValue("legacy plain value", "users.fullName", TEST_KEY), "legacy plain value");
+});
+
+test("customer file buffers round-trip and preserve legacy files", () => {
+  const original = Buffer.from([0, 1, 2, 3, 255]);
+  const encrypted = encryptCustomerBuffer(original, "supportChatAttachments/example.pdf", TEST_KEY);
+  assert.notDeepEqual(encrypted, original);
+  assert.deepEqual(
+    decryptCustomerBuffer(encrypted, "supportChatAttachments/example.pdf", TEST_KEY),
+    original,
+  );
+  assert.deepEqual(
+    decryptCustomerBuffer(original, "supportChatAttachments/example.pdf", TEST_KEY),
+    original,
+  );
 });
 
 test("empty values remain empty and do not require encryption", () => {

@@ -7,6 +7,7 @@ import {
   LeaderSalaryTierHasClaimsError,
   TaskHasClaimsError,
 } from "./storage";
+import { decryptCustomerBuffer } from "./customer-data-crypto";
 import {
   adminTaskCreateSchema,
   adminTaskUpdateSchema,
@@ -665,6 +666,8 @@ export async function registerRoutes(
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
+          emailLookupHash: undefined,
+          phoneLookupHash: undefined,
         },
       });
     } catch (error: any) {
@@ -748,6 +751,8 @@ export async function registerRoutes(
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
+          emailLookupHash: undefined,
+          phoneLookupHash: undefined,
         },
       });
     } catch (error: any) {
@@ -777,6 +782,8 @@ export async function registerRoutes(
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
+          emailLookupHash: undefined,
+          phoneLookupHash: undefined,
         },
       });
     } catch (error: any) {
@@ -3864,6 +3871,8 @@ export async function registerRoutes(
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
+          emailLookupHash: undefined,
+          phoneLookupHash: undefined,
           hasTransactionPassword: Boolean(user.transactionPassword),
           ...teamStats,
           referrerName: null,
@@ -5199,10 +5208,14 @@ export async function registerRoutes(
       if (!fs.existsSync(filePath)) return res.status(404).json({ message: "Fichier introuvable" });
 
       res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Cache-Control", "private, no-store");
       if (path.extname(fileName).toLowerCase() === ".pdf") {
         res.setHeader("Content-Disposition", "attachment; filename=\"piece-jointe.pdf\"");
       }
-      return res.sendFile(filePath);
+      const storedFile = await fs.promises.readFile(filePath);
+      const fileContents = decryptCustomerBuffer(storedFile, `supportChatAttachments:${fileName}`);
+      res.type(path.extname(fileName));
+      return res.send(fileContents);
     } catch (error) {
       console.error("Support chat attachment access error:", error);
       return res.status(500).json({ message: "Impossible d'ouvrir cette pièce jointe" });

@@ -29,14 +29,17 @@ Do not test financial operations against live accounts.
 ## Required Secrets
 - `SUPABASE_DATABASE_URL` — Supabase PostgreSQL pooler connection string
 - `SESSION_SECRET` — express-session secret
+- `CUSTOMER_DATA_ENCRYPTION_KEY` — 32-byte encryption key encoded as 64 hexadecimal characters; use the exact same key in Replit and Plesk
 
 ## Environment Variables
 - `PORT` — defaults to 5000
 - `APP_URL` / `PUBLIC_URL` — public HTTPS URL read from the Plesk environment (`APP_URL` has priority); no hard-coded domain fallback is used, and payment callbacks remain unavailable until one is valid
+- `CUSTOMER_DATA_ENCRYPTION_ENABLED` — keep unset or `false` until the explicit customer-data migration has completed
 
 ## Notes
 - Production startup retains its existing seeding and migration behavior.
 - Production deployment targets Plesk (nginx reverse proxy + Passenger)
+- Customer-data encryption is activated only after `npm run migrate:customer-data-encryption -- --apply` completes during a planned maintenance window. The command is explicit and never runs at startup; its default mode only reports counts. Configure the same key on both hosts before migration, stop old app instances during the backfill, and enable `CUSTOMER_DATA_ENCRYPTION_ENABLED=true` only after deploying the code that reads encrypted records.
 - See `.agents/memory/` for architecture decisions and known quirks
 
 ## User Preferences

@@ -12,6 +12,10 @@ const AES_GCM_IV_BYTES = 12;
 const AES_GCM_TAG_BYTES = 16;
 const AES_KEY_BYTES = 32;
 
+export function isCustomerDataEncryptionEnabled(): boolean {
+  return process.env.CUSTOMER_DATA_ENCRYPTION_ENABLED === "true";
+}
+
 export function parseCustomerDataKey(value: string | undefined): Buffer {
   if (!value || !/^[a-f0-9]{64}$/i.test(value)) {
     throw new Error(`${ENCRYPTION_KEY_ENV} must be set to 64 hexadecimal characters`);
@@ -90,6 +94,32 @@ export function decryptCustomerValue(
     decipher.update(ciphertext),
     decipher.final(),
   ]).toString("utf8");
+}
+
+export function encryptCustomerBuffer(
+  value: Buffer,
+  context: string,
+  key = getCustomerDataKey(),
+): Buffer {
+  const encrypted = encryptCustomerValue(value.toString("base64"), context, key);
+  if (typeof encrypted !== "string") {
+    throw new Error("Could not encrypt customer file");
+  }
+  return Buffer.from(encrypted, "utf8");
+}
+
+export function decryptCustomerBuffer(
+  value: Buffer,
+  context: string,
+  key = getCustomerDataKey(),
+): Buffer {
+  const envelope = value.toString("utf8");
+  if (!isEncryptedCustomerValue(envelope)) return value;
+  const decrypted = decryptCustomerValue(envelope, context, key);
+  if (typeof decrypted !== "string") {
+    throw new Error("Could not decrypt customer file");
+  }
+  return Buffer.from(decrypted, "base64");
 }
 
 export function createCustomerDataBlindIndex(

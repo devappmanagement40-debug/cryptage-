@@ -22,7 +22,9 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   fullName: text("full_name").notNull(),
   email: text("email"),
+  emailLookupHash: text("email_lookup_hash"),
   phone: text("phone").notNull(),
+  phoneLookupHash: text("phone_lookup_hash"),
   country: text("country").notNull(),
   password: text("password").notNull(),
   referralCode: text("referral_code").notNull().unique(),
@@ -58,10 +60,22 @@ export const users = pgTable("users", {
   telegram: text("telegram"),
   transactionPassword: text("transaction_password"),
   mustResetTransactionPassword: boolean("must_reset_transaction_password").notNull().default(false),
+});
+
+// Searchable HMAC indexes keep exact account lookups possible without leaving
+// email addresses or phone numbers in plaintext beside the encrypted profile.
+export const customerDataLookups = pgTable("customer_data_lookups", {
+  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  emailHash: text("email_hash"),
+  phoneHash: text("phone_hash"),
+  country: text("country").notNull(),
 }, (table) => [
-  uniqueIndex("users_phone_country_nonempty_unique")
-    .on(table.phone, table.country)
-    .where(sql`${table.phone} <> ''`),
+  index("customer_data_lookups_email_hash_idx")
+    .on(table.emailHash)
+    .where(sql`${table.emailHash} IS NOT NULL`),
+  uniqueIndex("customer_data_lookups_phone_country_unique")
+    .on(table.phoneHash, table.country)
+    .where(sql`${table.phoneHash} IS NOT NULL`),
 ]);
 
 // Legacy referral codes kept so links shared before the code-format migration
@@ -691,6 +705,7 @@ export const giftCodeSchema = z.object({
 export type Country = typeof countries.$inferSelect;
 export type InsertCountry = z.infer<typeof insertCountrySchema>;
 export type User = typeof users.$inferSelect;
+export type CustomerDataLookup = typeof customerDataLookups.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Product = typeof products.$inferSelect;
 export type UserProduct = typeof userProducts.$inferSelect;
