@@ -47,6 +47,7 @@ import { I18nProvider } from "@/lib/i18n";
 import SideNavigationMenu from "@/components/side-navigation-menu";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
+const BitCapitalLandingPage = lazy(() => import("@/pages/bit-capital-landing"));
 // Do not download the member/admin application before displaying sign-in.
 const HomePage = lazy(() => import("@/pages/ielp-home"));
 const TasksPage = lazy(() => import("@/pages/tasks"));
@@ -179,6 +180,21 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function RootRoute() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) return <AuthLoadingScreen />;
+  if (!user) return <BitCapitalLandingPage />;
+
+  return (
+    <ProtectedRoute>
+      <AppLayout home homeVariant>
+        <HomePage />
+      </AppLayout>
+    </ProtectedRoute>
+  );
+}
+
 function AppLayout({ children, home = false, homeVariant = true, productListScroll = false, showNavigation = true }: { children: React.ReactNode; home?: boolean; homeVariant?: boolean; productListScroll?: boolean; showNavigation?: boolean }) {
   return (
     <div
@@ -250,11 +266,7 @@ function RouterComponent() {
           </PublicRoute>
         </Route>
         <Route path="/">
-          <ProtectedRoute>
-            <AppLayout home homeVariant>
-              <HomePage />
-            </AppLayout>
-          </ProtectedRoute>
+          <RootRoute />
         </Route>
       <Route path="/tasks">
         <ProtectedRoute>
