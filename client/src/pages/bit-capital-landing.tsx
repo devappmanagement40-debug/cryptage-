@@ -329,8 +329,8 @@ export default function BitCapitalLandingPage() {
             </a>
             {supportLink && (
               <a className="bit-capital-footer__support" href={supportLink} target="_blank" rel="noopener noreferrer">
-                <SiTelegram size={18} color="#24A1DE" aria-hidden="true" />
-                {t.support}<ArrowRight size={16} aria-hidden="true" />
+                <SiTelegram size={26} color="#24A1DE" aria-hidden="true" />
+                <span>{t.support}</span><ArrowRight size={16} aria-hidden="true" />
               </a>
             )}
           </div>
