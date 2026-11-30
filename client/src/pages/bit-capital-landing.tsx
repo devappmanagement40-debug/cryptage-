@@ -24,7 +24,6 @@ const copy: Record<Lang, {
   sectionEyebrow: string;
   sectionTitle: string;
   sectionBody: string;
-  testimonialEyebrow: string;
   testimonialTitle: string;
   testimonialBadge: string;
   footerAbout: string;
@@ -48,7 +47,6 @@ const copy: Record<Lang, {
     sectionEyebrow: "Investing and networking",
     sectionTitle: "Build your network with Bit Capital.",
     sectionBody: "Explore available investment offers, follow your account activity and share your referral link to invite new partners.",
-    testimonialEyebrow: "Illustrative profiles",
     testimonialTitle: "A few illustrative financial journeys.",
     testimonialBadge: "Fictional example",
     footerAbout: "An online investment app to manage your account and grow your network.",
@@ -72,7 +70,6 @@ const copy: Record<Lang, {
     sectionEyebrow: "Investissement et réseau",
     sectionTitle: "Faites grandir votre réseau avec Bit Capital.",
     sectionBody: "Consultez les offres d’investissement disponibles, suivez l’activité de votre compte et partagez votre lien de parrainage pour inviter de nouveaux partenaires.",
-    testimonialEyebrow: "Parcours illustratifs",
     testimonialTitle: "Quelques exemples de parcours financiers.",
     testimonialBadge: "Exemple fictif",
     footerAbout: "Une application d’investissement en ligne pour suivre votre compte et développer votre réseau.",
@@ -96,7 +93,6 @@ const copy: Record<Lang, {
     sectionEyebrow: "الاستثمار وبناء الشبكات",
     sectionTitle: "وسّع شبكتك مع Bit Capital.",
     sectionBody: "استعرض عروض الاستثمار المتاحة، وتابع نشاط حسابك، وشارك رابط الإحالة لدعوة شركاء جدد.",
-    testimonialEyebrow: "نماذج توضيحية",
     testimonialTitle: "أمثلة على مسارات مالية.",
     testimonialBadge: "مثال خيالي",
     footerAbout: "تطبيق للاستثمار عبر الإنترنت لمتابعة حسابك وتوسيع شبكتك.",
@@ -120,7 +116,6 @@ const copy: Record<Lang, {
     sectionEyebrow: "投资与网络拓展",
     sectionTitle: "与 Bit Capital 一起拓展你的网络。",
     sectionBody: "查看可用的投资项目，跟踪账户动态，并分享推荐链接邀请新伙伴。",
-    testimonialEyebrow: "示例故事",
     testimonialTitle: "一些财务历程示例。",
     testimonialBadge: "虚构示例",
     footerAbout: "一款帮助你管理账户并拓展人脉的在线投资应用。",
@@ -281,7 +276,6 @@ export default function BitCapitalLandingPage() {
           <section className="bit-capital-testimonials" aria-labelledby="bit-capital-testimonials-title">
             <div className="bit-capital-testimonials__heading">
               <div>
-                <p className="bit-capital-eyebrow bit-capital-eyebrow--blue"><span />{t.testimonialEyebrow}</p>
                 <h3 id="bit-capital-testimonials-title">{t.testimonialTitle}</h3>
               </div>
             </div>
