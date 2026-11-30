@@ -1,6 +1,7 @@
 import { useLocation, useSearch } from "wouter";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 import { useTelegramSupportLink } from "@/lib/telegram-support";
+import { SiTelegram } from "react-icons/si";
 import { ArrowRight, Check, ChevronDown, Globe2, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
@@ -329,6 +330,7 @@ export default function BitCapitalLandingPage() {
             </a>
             {supportLink && (
               <a className="bit-capital-footer__support" href={supportLink} target="_blank" rel="noopener noreferrer">
+                <SiTelegram size={18} color="#24A1DE" aria-hidden="true" />
                 {t.support}<ArrowRight size={16} aria-hidden="true" />
               </a>
             )}
