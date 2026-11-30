@@ -12,7 +12,6 @@ import "./bit-capital-landing.css";
 const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
 
 const copy: Record<Lang, {
-  ticker: string;
   signIn: string;
   join: string;
   eyebrow: string;
@@ -35,9 +34,8 @@ const copy: Record<Lang, {
   language: string;
 }> = {
   en: {
-    ticker: "Building wealth. Creating value.",
     signIn: "Sign in",
-    join: "Join for free",
+    join: "Join",
     eyebrow: "A connected approach to opportunity",
     title: "Build with purpose.",
     titleAccent: "Stay connected to what’s next.",
@@ -58,9 +56,8 @@ const copy: Record<Lang, {
     language: "Choose language",
   },
   fr: {
-    ticker: "Construire la richesse. Créer de la valeur.",
     signIn: "Connexion",
-    join: "S’inscrire gratuitement",
+    join: "S’inscrire",
     eyebrow: "Une approche connectée des opportunités",
     title: "Construire avec sens.",
     titleAccent: "Rester connecté à la suite.",
@@ -81,9 +78,8 @@ const copy: Record<Lang, {
     language: "Choisir la langue",
   },
   ar: {
-    ticker: "بناء الثروة. وخلق القيمة.",
     signIn: "تسجيل الدخول",
-    join: "إنشاء حساب مجانًا",
+    join: "إنشاء حساب",
     eyebrow: "نهج مترابط للفرص",
     title: "نبني بهدف.",
     titleAccent: "ونبقى على اتصال بما هو قادم.",
@@ -104,9 +100,8 @@ const copy: Record<Lang, {
     language: "اختيار اللغة",
   },
   zh: {
-    ticker: "积累财富，创造价值。",
     signIn: "登录",
-    join: "免费注册",
+    join: "注册",
     eyebrow: "以连接方式探索机遇",
     title: "有目标地建设。",
     titleAccent: "与下一步保持连接。",
@@ -215,13 +210,6 @@ export default function BitCapitalLandingPage() {
 
   return (
     <main className="bit-capital-landing" lang={lang} dir={direction}>
-      <div className="bit-capital-ticker" aria-label={t.ticker}>
-        <span className="bit-capital-ticker__dot" aria-hidden="true" />
-        <span>{t.ticker}</span>
-        <span className="bit-capital-ticker__divider" aria-hidden="true" />
-        <span className="bit-capital-ticker__brand">BIT CAPITAL</span>
-      </div>
-
       <header className="bit-capital-header">
         <a className="bit-capital-brand" href="/" aria-label="Bit Capital — accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
           <img src={bitCapitalIcon} alt="" />
@@ -262,8 +250,8 @@ export default function BitCapitalLandingPage() {
             )}
           </div>
           <a href={`/login${invitationQuery}`} className="bit-capital-nav__login" onClick={onLogin}>{t.signIn}</a>
-          <a href={registerHref} className="bit-capital-nav__join" onClick={onRegister}>{t.join}</a>
         </nav>
+        <a href={registerHref} className="bit-capital-header__join" onClick={onRegister}>{t.join}</a>
         <button
           className="bit-capital-menu-toggle"
           type="button"

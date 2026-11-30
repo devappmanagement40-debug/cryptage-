@@ -31,29 +31,6 @@
   outline-offset: 4px;
 }
 
-.bit-capital-ticker {
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  height: 35px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 0 16px;
-  overflow: hidden;
-  color: #d4deeb;
-  background: #061426;
-  border-bottom: 1px solid rgba(205, 220, 239, .16);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .025em;
-  white-space: nowrap;
-}
-.bit-capital-ticker__dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #8db9e7; }
-.bit-capital-ticker__divider { width: 1px; height: 15px; margin: 0 3px; background: rgba(220, 232, 246, .22); }
-.bit-capital-ticker__brand { color: #a9c8eb; font-size: 10px; letter-spacing: .12em; }
-
 .bit-capital-header {
   position: relative;
   z-index: 5;
@@ -78,9 +55,9 @@
 .bit-capital-language-menu button[aria-checked="true"] { color: #fff; background: rgba(106, 157, 214, .2); }
 .bit-capital-language-menu button[aria-checked="true"] svg { color: #9dc1e9; }
 .bit-capital-nav__login,
-.bit-capital-nav__join { display: inline-flex; min-height: 35px; align-items: center; justify-content: center; padding: 0 13px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.bit-capital-header__join { display: inline-flex; min-height: 35px; align-items: center; justify-content: center; padding: 0 13px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .bit-capital-nav__login { border: 1px solid rgba(244, 248, 255, .76); }
-.bit-capital-nav__join { color: #06264b !important; background: #e5edf7; }
+.bit-capital-header__join { color: #06264b !important; background: #e5edf7; }
 .bit-capital-menu-toggle { display: none; width: 38px; height: 38px; align-items: center; justify-content: center; padding: 0; border: 1px solid rgba(235, 243, 255, .2); border-radius: 50%; background: transparent; }
 
 .bit-capital-hero {
@@ -154,12 +131,11 @@
 [dir="rtl"].bit-capital-landing .bit-capital-followup__inner > p { letter-spacing: 0; }
 
 @media (min-width: 760px) {
-  .bit-capital-ticker { height: 37px; justify-content: flex-start; padding: 0 max(30px, calc((100vw - 1160px) / 2)); }
   .bit-capital-header { min-height: 72px; padding: 0 max(30px, calc((100vw - 1160px) / 2)); }
   .bit-capital-brand { font-size: 18px; }
   .bit-capital-brand img { width: 39px; height: 39px; }
   .bit-capital-nav { gap: 13px; }
-  .bit-capital-nav__login, .bit-capital-nav__join { min-height: 40px; padding: 0 18px; font-size: 13px; }
+  .bit-capital-nav__login, .bit-capital-header__join { min-height: 40px; padding: 0 18px; font-size: 13px; }
   .bit-capital-hero { min-height: 870px; display: grid; grid-template-columns: minmax(0, .95fr) minmax(400px, 1.05fr); align-items: center; gap: 20px; padding: 95px max(48px, calc((100vw - 1120px) / 2)) 85px; }
   .bit-capital-hero__copy { align-self: center; }
   .bit-capital-hero h1 { font-size: clamp(56px, 6vw, 78px); }
@@ -178,21 +154,35 @@
    .bit-capital-footer__actions { flex-direction: column; align-items: flex-start; }
   .bit-capital-footer__bottom { margin-top: 49px; }
 }
+@media (max-width: 759px) {
+  .bit-capital-header { min-height: 62px; padding: 0 18px; }
+  .bit-capital-menu-toggle { display: inline-flex; }
+  .bit-capital-nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 14px;
+    display: none;
+    width: min(280px, calc(100vw - 28px));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 13px;
+    border: 1px solid rgba(227, 239, 252, .18);
+    border-radius: 16px;
+    background: #0b2948;
+    box-shadow: 0 16px 35px rgba(0, 0, 0, .28);
+  }
+  .bit-capital-nav.is-open { display: flex; }
+  .bit-capital-language-wrap { width: 100%; }
+  .bit-capital-language { width: 100%; justify-content: space-between; }
+  .bit-capital-language-menu { top: calc(100% + 6px); right: 0; width: 100%; }
+  .bit-capital-nav__login { width: 100%; min-height: 38px; }
+  .bit-capital-header__join { min-height: 35px; padding: 0 12px; font-size: 11px; }
+}
 @media (max-width: 420px) {
   .bit-capital-header { padding: 0 15px; }
-  .bit-capital-nav { gap: 6px; }
-  .bit-capital-language { gap: 3px; padding: 0 7px; }
-  .bit-capital-language-menu { width: 160px; }
-  .bit-capital-nav__login, .bit-capital-nav__join { min-height: 33px; padding: 0 10px; font-size: 11px; }
   .bit-capital-brand { gap: 7px; font-size: 14px; }
   .bit-capital-brand img { width: 30px; height: 30px; }
-}
-@media (max-width: 360px) {
-  .bit-capital-nav { position: absolute; top: calc(100% + 8px); right: 12px; display: none; flex-direction: column; align-items: stretch; min-width: 186px; padding: 12px; border: 1px solid rgba(227,239,252,.18); border-radius: 16px; background: #0b2948; box-shadow: 0 16px 35px rgba(0,0,0,.25); }
-  .bit-capital-nav.is-open { display: flex; }
-  .bit-capital-menu-toggle { display: inline-flex; }
-  .bit-capital-language { justify-content: center; }
-  .bit-capital-language select { max-width: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bit-capital-landing *, .bit-capital-landing *::before, .bit-capital-landing *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
