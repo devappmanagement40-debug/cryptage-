@@ -1,7 +1,7 @@
 import { useLocation, useSearch } from "wouter";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 import { useTelegramSupportLink } from "@/lib/telegram-support";
-import { ArrowRight, Check, ChevronDown, Globe2, Menu, Pause, Play, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Globe2, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import bitCapitalWordmark from "../assets/bit-capital-landing-wordmark.png";
@@ -26,8 +26,6 @@ const copy: Record<Lang, {
   testimonialEyebrow: string;
   testimonialTitle: string;
   testimonialBadge: string;
-  pauseTestimonials: string;
-  resumeTestimonials: string;
   footerAbout: string;
   footerAccess: string;
   support: string;
@@ -52,8 +50,6 @@ const copy: Record<Lang, {
     testimonialEyebrow: "Fictional examples",
     testimonialTitle: "30 fictional financial success stories.",
     testimonialBadge: "Fictional example",
-    pauseTestimonials: "Pause testimonials",
-    resumeTestimonials: "Resume testimonials",
     footerAbout: "An online investment app to manage your account and grow your network.",
     footerAccess: "Member access",
     support: "Contact support on Telegram",
@@ -78,8 +74,6 @@ const copy: Record<Lang, {
     testimonialEyebrow: "Exemples fictifs",
     testimonialTitle: "30 témoignages fictifs de réussite financière.",
     testimonialBadge: "Exemple fictif",
-    pauseTestimonials: "Mettre les témoignages en pause",
-    resumeTestimonials: "Reprendre les témoignages",
     footerAbout: "Une application d’investissement en ligne pour suivre votre compte et développer votre réseau.",
     footerAccess: "Accès membre",
     support: "Contacter le support sur Telegram",
@@ -104,8 +98,6 @@ const copy: Record<Lang, {
     testimonialEyebrow: "أمثلة خيالية",
     testimonialTitle: "30 قصة نجاح مالية خيالية.",
     testimonialBadge: "مثال خيالي",
-    pauseTestimonials: "إيقاف الشهادات مؤقتًا",
-    resumeTestimonials: "استئناف الشهادات",
     footerAbout: "تطبيق للاستثمار عبر الإنترنت لمتابعة حسابك وتوسيع شبكتك.",
     footerAccess: "دخول الأعضاء",
     support: "تواصل مع الدعم عبر Telegram",
@@ -130,8 +122,6 @@ const copy: Record<Lang, {
     testimonialEyebrow: "虚构示例",
     testimonialTitle: "30 个虚构的财务成功故事。",
     testimonialBadge: "虚构示例",
-    pauseTestimonials: "暂停示例轮播",
-    resumeTestimonials: "继续示例轮播",
     footerAbout: "一款帮助你管理账户并拓展人脉的在线投资应用。",
     footerAccess: "会员入口",
     support: "通过 Telegram 联系支持",
@@ -167,7 +157,6 @@ export default function BitCapitalLandingPage() {
   const supportLink = useTelegramSupportLink();
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
-  const [testimonialsPaused, setTestimonialsPaused] = useState(false);
   const originalTitle = useRef(document.title);
   const languageMenuRef = useRef<HTMLDivElement>(null);
   const t = copy[lang];
@@ -288,22 +277,12 @@ export default function BitCapitalLandingPage() {
           <p className="bit-capital-eyebrow bit-capital-eyebrow--blue"><span />{t.sectionEyebrow}</p>
           <h2 id="bit-capital-followup-title">{t.sectionTitle}</h2>
           <p>{t.sectionBody}</p>
-          <section className={`bit-capital-testimonials${testimonialsPaused ? " is-paused" : ""}`} aria-labelledby="bit-capital-testimonials-title">
+          <section className="bit-capital-testimonials" aria-labelledby="bit-capital-testimonials-title">
             <div className="bit-capital-testimonials__heading">
               <div>
                 <p className="bit-capital-eyebrow bit-capital-eyebrow--blue"><span />{t.testimonialEyebrow}</p>
                 <h3 id="bit-capital-testimonials-title">{t.testimonialTitle}</h3>
               </div>
-              <button
-                className="bit-capital-testimonials__toggle"
-                type="button"
-                aria-label={testimonialsPaused ? t.resumeTestimonials : t.pauseTestimonials}
-                aria-pressed={testimonialsPaused}
-                onClick={() => setTestimonialsPaused((paused) => !paused)}
-              >
-                {testimonialsPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-                <span>{testimonialsPaused ? t.resumeTestimonials : t.pauseTestimonials}</span>
-              </button>
             </div>
             <div className="bit-capital-testimonials__viewport" role="region" tabIndex={0} aria-label={t.testimonialTitle}>
               <div className="bit-capital-testimonials__track" dir="ltr">
