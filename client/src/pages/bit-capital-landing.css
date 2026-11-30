@@ -191,6 +191,91 @@
   to { transform: translateX(-50%); }
 }
 
+.bit-capital-faq {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 76px 24px 88px;
+  color: #f3f7fc;
+  background: #071d36;
+}
+.bit-capital-faq::before,
+.bit-capital-faq::after { position: absolute; z-index: -1; inset: -5%; content: ""; pointer-events: none; }
+.bit-capital-faq::before {
+  background: url("../assets/bit-capital-faq-background.svg") center / cover no-repeat;
+  opacity: .88;
+  animation: bit-capital-faq-drift 28s ease-in-out infinite alternate;
+}
+.bit-capital-faq::after {
+  background: linear-gradient(100deg, rgba(7, 29, 54, .92) 0%, rgba(7, 29, 54, .68) 48%, rgba(7, 29, 54, .79) 100%);
+}
+.bit-capital-faq__inner { position: relative; z-index: 1; width: min(100%, 1080px); margin: 0 auto; }
+.bit-capital-faq__intro { max-width: 650px; margin: 0 0 34px; }
+.bit-capital-faq__intro .bit-capital-eyebrow { margin-bottom: 18px; color: #b6d1ea; }
+.bit-capital-faq__intro .bit-capital-eyebrow > span { background: #42bad9; }
+.bit-capital-faq__intro h2 { max-width: 620px; margin: 0; color: #f8fbff; font-size: clamp(36px, 8vw, 62px); font-weight: 800; letter-spacing: -.05em; line-height: 1.05; }
+.bit-capital-faq__intro > p:last-child { max-width: 570px; margin: 22px 0 0; color: #d0dcea; font-size: 16px; line-height: 1.7; }
+.bit-capital-faq__list { display: grid; gap: 12px; }
+.bit-capital-faq__item {
+  overflow: hidden;
+  border: 1px solid rgba(187, 216, 243, .21);
+  border-radius: 13px;
+  background: rgba(7, 31, 57, .72);
+  box-shadow: 0 12px 32px rgba(1, 13, 27, .17);
+  backdrop-filter: blur(12px);
+  transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+}
+.bit-capital-faq__item:hover { border-color: rgba(99, 194, 224, .55); transform: translateY(-1px); }
+.bit-capital-faq__item[open] { border-color: rgba(88, 194, 221, .58); background: rgba(7, 35, 64, .86); }
+.bit-capital-faq__item summary {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  padding: 14px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.bit-capital-faq__item summary::-webkit-details-marker { display: none; }
+.bit-capital-faq__number { color: #65c6e1; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+.bit-capital-faq__question-wrap { display: grid; gap: 5px; min-width: 0; }
+.bit-capital-faq__heard { color: #91acc7; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.bit-capital-faq__question { color: #f4f8fc; font-size: 16px; font-weight: 750; line-height: 1.4; }
+.bit-capital-faq__chevron { color: #a9c4df; transition: transform .2s ease, color .2s ease; }
+.bit-capital-faq__item[open] .bit-capital-faq__chevron { color: #5fc7e0; transform: rotate(180deg); }
+.bit-capital-faq__answer { display: grid; gap: 18px; padding: 0 22px 21px 68px; animation: bit-capital-faq-answer-in .28s ease both; }
+.bit-capital-faq__concern > p,
+.bit-capital-faq__response > p:first-child { margin: 0 0 6px; color: #68c4df; font-size: 10px; font-weight: 800; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase; }
+.bit-capital-faq__concern > strong { display: block; color: #d9e4ef; font-size: 14px; font-weight: 600; line-height: 1.6; }
+.bit-capital-faq__response > p:last-child { margin: 0; color: #f0f4f9; font-size: 14px; line-height: 1.75; }
+.bit-capital-faq__share {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 38px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid rgba(143, 192, 225, .38);
+  border-radius: 4px;
+  color: #dceafa;
+  background: rgba(26, 89, 138, .28);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.bit-capital-faq__share:hover { border-color: #66c7df; background: rgba(26, 108, 159, .45); }
+@keyframes bit-capital-faq-drift {
+  from { transform: scale(1.02) translate3d(-.4%, 0, 0); }
+  to { transform: scale(1.08) translate3d(.5%, -.7%, 0); }
+}
+@keyframes bit-capital-faq-answer-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .bit-capital-footer { padding: 53px 24px 21px; color: #dce6f2; background: #071629; }
 .bit-capital-footer__top { width: min(100%, 1040px); margin: 0 auto; }
 .bit-capital-footer__brand { display: flex; align-items: center; }
@@ -234,6 +319,10 @@
   .bit-capital-testimonials__heading { width: min(100% - 60px, 1040px); }
   .bit-capital-testimonials__set { gap: 19px; padding-inline-end: 19px; }
   .bit-capital-testimonial { width: 345px; min-height: 300px; padding: 21px; }
+  .bit-capital-faq { padding: 100px 50px 112px; }
+  .bit-capital-faq__inner { display: grid; grid-template-columns: minmax(265px, .72fr) minmax(0, 1.28fr); align-items: start; gap: clamp(36px, 5vw, 76px); }
+  .bit-capital-faq__intro { position: sticky; top: 86px; margin-bottom: 0; }
+  .bit-capital-faq__item summary { min-height: 82px; }
   .bit-capital-footer { padding: 56px 50px 24px; }
   .bit-capital-footer__top { display: grid; grid-template-columns: 1.1fr 1fr auto; align-items: center; gap: 45px; }
    .bit-capital-footer__top > p { margin: 0; }
@@ -264,6 +353,12 @@
   .bit-capital-language-menu { top: calc(100% + 6px); right: 0; width: 100%; }
   .bit-capital-nav__login { width: 100%; min-height: 38px; }
   .bit-capital-header__join { min-height: 35px; padding: 0 12px; font-size: 11px; }
+  .bit-capital-faq { padding: 68px 18px 74px; }
+  .bit-capital-faq__item summary { grid-template-columns: 25px minmax(0, 1fr) 20px; gap: 10px; min-height: 74px; padding: 13px 14px; }
+  .bit-capital-faq__question { font-size: 14px; }
+  .bit-capital-faq__answer { gap: 15px; padding: 0 16px 18px 49px; }
+  .bit-capital-faq__concern > strong,
+  .bit-capital-faq__response > p:last-child { font-size: 13px; }
   .bit-capital-footer__bottom { justify-content: center; flex-wrap: wrap; text-align: center; }
   .bit-capital-footer__bottom span:last-child { flex-basis: 100%; }
 }

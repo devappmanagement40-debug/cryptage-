@@ -2,13 +2,14 @@ import { useLocation, useSearch } from "wouter";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 import { useTelegramSupportLink } from "@/lib/telegram-support";
 import { SiTelegram } from "react-icons/si";
-import { ArrowRight, Check, ChevronDown, Globe2, Menu, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Globe2, Menu, Share2, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import bitCapitalWordmark from "../assets/bit-capital-landing-wordmark.png";
 import networkPhone from "../assets/bit-capital-network-phone.webp";
 import { storyRegions, testimonialStories } from "./bit-capital-testimonial-stories";
 import { BitCapitalTestimonialAvatar } from "./bit-capital-testimonial-avatar";
+import { faqCopy, faqItems, type BitCapitalFaqItem } from "./bit-capital-faq-content";
 import "./bit-capital-landing.css";
 
 const copy: Record<Lang, {
@@ -128,6 +129,11 @@ const countryFlagAssets = import.meta.glob<string>(
   { eager: true, query: "?url", import: "default" },
 );
 
+type FaqShareState = {
+  id: string;
+  result: "shared" | "copied" | "error";
+} | null;
+
 function CountryFlag({ code }: { code: string }) {
   const assetPath = `./bit-capital-country-flags/${code.toLowerCase()}.svg`;
   return <img className="bit-capital-testimonial__flag" src={countryFlagAssets[assetPath]} alt="" aria-hidden="true" />;
@@ -159,12 +165,14 @@ export default function BitCapitalLandingPage() {
   const supportLink = useTelegramSupportLink();
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
+  const [faqShareState, setFaqShareState] = useState<FaqShareState>(null);
   const originalTitle = useRef(document.title);
   const languageMenuRef = useRef<HTMLDivElement>(null);
   const t = copy[lang];
   const direction = lang === "ar" ? "rtl" : "ltr";
   const invitationQuery = search ? `?${search.replace(/^\?/, "")}` : "";
   const registerHref = `/register${invitationQuery}`;
+  const faqText = faqCopy[lang];
 
   useEffect(() => {
     document.title = "Bit Capital | Building Wealth. Creating Value.";
@@ -196,6 +204,24 @@ export default function BitCapitalLandingPage() {
   const onLogin = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     navigate(`/login${invitationQuery}`);
+  };
+  const shareFaqAnswer = async (item: BitCapitalFaqItem) => {
+    const text = `${faqText.heardLabel}: ${item.question}\n\n${faqText.concernLabel}: ${item.concern}\n\n${faqText.answerLabel}: ${item.answer}`;
+    const url = `${window.location.origin}${window.location.pathname}#faq-${item.id}`;
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({ title: item.question, text, url });
+        setFaqShareState({ id: item.id, result: "shared" });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(`${text}\n\n${url}`);
+        setFaqShareState({ id: item.id, result: "copied" });
+      } else {
+        setFaqShareState({ id: item.id, result: "error" });
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setFaqShareState({ id: item.id, result: "error" });
+    }
   };
 
   return (
@@ -314,6 +340,54 @@ export default function BitCapitalLandingPage() {
               </div>
             </div>
           </section>
+        </div>
+      </section>
+
+      <section className="bit-capital-faq" aria-labelledby="bit-capital-faq-title">
+        <div className="bit-capital-faq__inner">
+          <div className="bit-capital-faq__intro">
+            <p className="bit-capital-eyebrow"><span />{faqText.eyebrow}</p>
+            <h2 id="bit-capital-faq-title">{faqText.title}</h2>
+            <p>{faqText.intro}</p>
+          </div>
+          <div className="bit-capital-faq__list">
+            {faqItems[lang].map((item, index) => {
+              const shareResult = faqShareState?.id === item.id ? faqShareState.result : null;
+              const shareLabel = shareResult === "shared"
+                ? faqText.sharedLabel
+                : shareResult === "copied"
+                  ? faqText.copiedLabel
+                  : shareResult === "error"
+                    ? faqText.shareErrorLabel
+                    : faqText.shareLabel;
+              return (
+                <details className="bit-capital-faq__item" id={`faq-${item.id}`} key={item.id} open={index === 0}>
+                  <summary>
+                    <span className="bit-capital-faq__number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="bit-capital-faq__question-wrap">
+                      <span className="bit-capital-faq__heard">{faqText.heardLabel}</span>
+                      <span className="bit-capital-faq__question">{item.question}</span>
+                    </span>
+                    <ChevronDown className="bit-capital-faq__chevron" size={20} aria-hidden="true" />
+                  </summary>
+                  <div className="bit-capital-faq__answer">
+                    <div className="bit-capital-faq__concern">
+                      <p>{faqText.concernLabel}</p>
+                      <strong>{item.concern}</strong>
+                    </div>
+                    <div className="bit-capital-faq__response">
+                      <p>{faqText.answerLabel}</p>
+                      <p>{item.answer}</p>
+                    </div>
+                    <button className="bit-capital-faq__share" type="button" onClick={() => void shareFaqAnswer(item)}>
+                      <Share2 size={16} aria-hidden="true" />
+                      <span>{shareLabel}</span>
+                    </button>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
         </div>
       </section>
 
