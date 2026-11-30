@@ -17,7 +17,6 @@ const marketTickerCopy: Record<Lang, {
   loading: string;
   unavailable: string;
   partial: string;
-  dataNote: string;
   cryptoLabel: string;
   stockLabel: string;
   updatedLabel: string;
@@ -29,7 +28,6 @@ const marketTickerCopy: Record<Lang, {
     loading: "Chargement des cotations du marché…",
     unavailable: "Les cotations sont momentanément indisponibles.",
     partial: "Certaines cotations ne sont pas disponibles actuellement.",
-    dataNote: "Prix issus de CoinGecko (crypto-actifs) et Yahoo Finance (actions). Actualisation automatique; certains marchés peuvent afficher des données différées.",
     cryptoLabel: "CRYPTO",
     stockLabel: "ACTION",
     updatedLabel: "Consulté",
@@ -41,7 +39,6 @@ const marketTickerCopy: Record<Lang, {
     loading: "Loading market quotes…",
     unavailable: "Market quotes are temporarily unavailable.",
     partial: "Some quotes are currently unavailable.",
-    dataNote: "Prices from CoinGecko (crypto assets) and Yahoo Finance (stocks). Updated automatically; some markets may show delayed data.",
     cryptoLabel: "CRYPTO",
     stockLabel: "STOCK",
     updatedLabel: "Fetched",
@@ -53,7 +50,6 @@ const marketTickerCopy: Record<Lang, {
     loading: "جارٍ تحميل أسعار السوق…",
     unavailable: "أسعار السوق غير متاحة مؤقتًا.",
     partial: "بعض الأسعار غير متاحة حاليًا.",
-    dataNote: "الأسعار من CoinGecko للأصول المشفرة وYahoo Finance للأسهم. يتم التحديث تلقائيًا وقد تتأخر بيانات بعض الأسواق.",
     cryptoLabel: "أصول مشفرة",
     stockLabel: "سهم",
     updatedLabel: "وقت الاستعلام",
@@ -65,7 +61,6 @@ const marketTickerCopy: Record<Lang, {
     loading: "正在加载市场报价…",
     unavailable: "市场报价暂时不可用。",
     partial: "部分报价目前不可用。",
-    dataNote: "加密资产价格来自 CoinGecko，股票价格来自 Yahoo Finance。报价自动更新，部分市场数据可能有所延迟。",
     cryptoLabel: "加密资产",
     stockLabel: "股票",
     updatedLabel: "查询于",
@@ -227,10 +222,11 @@ export function BitCapitalMarketTicker({ lang }: { lang: Lang }) {
           </p>
         )}
       </div>
-      <p className="bit-capital-market-ticker__note">
-        {quotes?.partial ? `${copy.partial} ` : ""}
-        {copy.dataNote}
-      </p>
+      {quotes?.partial && (
+        <p className="bit-capital-market-ticker__partial" role="status">
+          {copy.partial}
+        </p>
+      )}
     </section>
   );
 }
