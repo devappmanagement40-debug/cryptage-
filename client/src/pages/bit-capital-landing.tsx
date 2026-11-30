@@ -25,7 +25,7 @@ const copy: Record<Lang, {
   sectionTitle: string;
   sectionBody: string;
   testimonialTitle: string;
-  testimonialBadge: string;
+  testimonialDisclaimer: string;
   footerAbout: string;
   footerAccess: string;
   support: string;
@@ -47,8 +47,8 @@ const copy: Record<Lang, {
     sectionEyebrow: "Investing and networking",
     sectionTitle: "Build your network with Bit Capital.",
     sectionBody: "Explore available investment offers, follow your account activity and share your referral link to invite new partners.",
-    testimonialTitle: "A few illustrative financial journeys.",
-    testimonialBadge: "Fictional example",
+    testimonialTitle: "Illustrative scenarios",
+    testimonialDisclaimer: "Imagined profiles and stories illustrating financial projects; these are not testimonials from real clients.",
     footerAbout: "An online investment app to manage your account and grow your network.",
     footerAccess: "Member access",
     support: "Contact support on Telegram",
@@ -70,8 +70,8 @@ const copy: Record<Lang, {
     sectionEyebrow: "Investissement et réseau",
     sectionTitle: "Faites grandir votre réseau avec Bit Capital.",
     sectionBody: "Consultez les offres d’investissement disponibles, suivez l’activité de votre compte et partagez votre lien de parrainage pour inviter de nouveaux partenaires.",
-    testimonialTitle: "Quelques exemples de parcours financiers.",
-    testimonialBadge: "Exemple fictif",
+    testimonialTitle: "Scénarios illustratifs",
+    testimonialDisclaimer: "Profils et récits imaginés pour illustrer des projets financiers, et non des témoignages de clients réels.",
     footerAbout: "Une application d’investissement en ligne pour suivre votre compte et développer votre réseau.",
     footerAccess: "Accès membre",
     support: "Contacter le support sur Telegram",
@@ -93,8 +93,8 @@ const copy: Record<Lang, {
     sectionEyebrow: "الاستثمار وبناء الشبكات",
     sectionTitle: "وسّع شبكتك مع Bit Capital.",
     sectionBody: "استعرض عروض الاستثمار المتاحة، وتابع نشاط حسابك، وشارك رابط الإحالة لدعوة شركاء جدد.",
-    testimonialTitle: "أمثلة على مسارات مالية.",
-    testimonialBadge: "مثال خيالي",
+    testimonialTitle: "سيناريوهات توضيحية",
+    testimonialDisclaimer: "ملفات وقصص متخيلة لتوضيح مشاريع مالية، وليست شهادات من عملاء حقيقيين.",
     footerAbout: "تطبيق للاستثمار عبر الإنترنت لمتابعة حسابك وتوسيع شبكتك.",
     footerAccess: "دخول الأعضاء",
     support: "تواصل مع الدعم عبر Telegram",
@@ -116,8 +116,8 @@ const copy: Record<Lang, {
     sectionEyebrow: "投资与网络拓展",
     sectionTitle: "与 Bit Capital 一起拓展你的网络。",
     sectionBody: "查看可用的投资项目，跟踪账户动态，并分享推荐链接邀请新伙伴。",
-    testimonialTitle: "一些财务历程示例。",
-    testimonialBadge: "虚构示例",
+    testimonialTitle: "情景示例",
+    testimonialDisclaimer: "这些人物与故事均为虚构，用于说明财务规划情景，并非真实客户见证。",
     footerAbout: "一款帮助你管理账户并拓展人脉的在线投资应用。",
     footerAccess: "会员入口",
     support: "通过 Telegram 联系支持",
@@ -126,6 +126,16 @@ const copy: Record<Lang, {
     language: "选择语言",
   },
 };
+
+const countryFlagAssets = import.meta.glob<string>(
+  "./bit-capital-country-flags/*.svg",
+  { eager: true, query: "?url", import: "default" },
+);
+
+function CountryFlag({ code }: { code: string }) {
+  const assetPath = `./bit-capital-country-flags/${code.toLowerCase()}.svg`;
+  return <img className="bit-capital-testimonial__flag" src={countryFlagAssets[assetPath]} alt="" aria-hidden="true" />;
+}
 
 function NetworkLines({ pale = false }: { pale?: boolean }) {
   return (
@@ -277,6 +287,7 @@ export default function BitCapitalLandingPage() {
             <div className="bit-capital-testimonials__heading">
               <div>
                 <h3 id="bit-capital-testimonials-title">{t.testimonialTitle}</h3>
+                <p className="bit-capital-testimonials__disclaimer">{t.testimonialDisclaimer}</p>
               </div>
             </div>
             <div className="bit-capital-testimonials__viewport" role="region" tabIndex={0} aria-label={t.testimonialTitle}>
@@ -295,13 +306,12 @@ export default function BitCapitalLandingPage() {
                           <div className="bit-capital-testimonial__identity">
                             <h4>{story.name}</h4>
                             <p className="bit-capital-testimonial__place">
-                              {story.country[lang]} <span aria-hidden="true">·</span> {storyRegions[story.region][lang]}
+                              <CountryFlag code={story.countryCode} />
+                              <span>{story.country[lang]}</span> <span aria-hidden="true">·</span> {storyRegions[story.region][lang]}
                             </p>
                           </div>
                         </div>
-                        <span className="bit-capital-testimonial__badge">{t.testimonialBadge}</span>
-                        <p className="bit-capital-testimonial__quote">“{story.quote[lang]}”</p>
-                        <span className="bit-capital-testimonial__mark" aria-hidden="true">“</span>
+                        <p className="bit-capital-testimonial__scenario">{story.scenario[lang]}</p>
                       </article>
                     ))}
                   </div>
