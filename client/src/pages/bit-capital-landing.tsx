@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import bitCapitalWordmark from "../assets/bit-capital-landing-wordmark.png";
 import networkPhone from "../assets/bit-capital-network-phone.webp";
+import { BitCapitalMarketTicker } from "./bit-capital-market-ticker";
 import { storyRegions, testimonialStories } from "./bit-capital-testimonial-stories";
 import { BitCapitalTestimonialAvatar } from "./bit-capital-testimonial-avatar";
 import { faqCopy, faqItems, type BitCapitalFaqItem } from "./bit-capital-faq-content";
@@ -302,6 +303,7 @@ export default function BitCapitalLandingPage() {
       <section className="bit-capital-followup" id="community" aria-labelledby="bit-capital-followup-title">
         <NetworkLines pale />
         <div className="bit-capital-followup__inner">
+          <BitCapitalMarketTicker lang={lang} />
           <p className="bit-capital-eyebrow bit-capital-eyebrow--blue"><span />{t.sectionEyebrow}</p>
           <h2 id="bit-capital-followup-title">{t.sectionTitle}</h2>
           <p>{t.sectionBody}</p>

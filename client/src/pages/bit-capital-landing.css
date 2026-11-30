@@ -100,6 +100,36 @@
 .bit-capital-followup h2 { max-width: 610px; margin: 0; color: #183b5e; font-size: clamp(36px, 10vw, 56px); font-weight: 800; letter-spacing: -.055em; line-height: 1.08; }
 .bit-capital-followup__inner > p:not(.bit-capital-eyebrow) { max-width: 570px; margin: 46px 0 31px; color: #334d68; font-size: 17px; line-height: 1.7; }
 
+.bit-capital-market-ticker { width: 100%; margin: 0 0 52px; }
+.bit-capital-market-ticker__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.bit-capital-market-ticker__title { margin: 0; color: #315b84; font-size: 11px; font-weight: 800; letter-spacing: .14em; line-height: 1.4; text-transform: uppercase; }
+.bit-capital-market-ticker__updated { flex: none; color: #70869b; font-size: 10px; line-height: 1.4; }
+.bit-capital-market-ticker__frame { min-height: 112px; overflow: hidden; border: 1px solid rgba(35, 75, 111, .16); border-radius: 14px; background: rgba(255, 255, 255, .8); box-shadow: 0 9px 24px rgba(23, 57, 89, .055); }
+.bit-capital-market-ticker__viewport { width: 100%; overflow: hidden; padding: 10px 0; }
+.bit-capital-market-ticker__track { display: flex; width: max-content; animation: bit-capital-market-flow 76s linear infinite; will-change: transform; }
+.bit-capital-market-ticker__viewport:hover .bit-capital-market-ticker__track { animation-play-state: paused; }
+.bit-capital-market-ticker__set { display: flex; flex: none; gap: 10px; padding-inline-end: 10px; }
+.bit-capital-market-ticker__item { display: flex; width: clamp(210px, 58vw, 246px); min-height: 90px; flex: none; flex-direction: column; justify-content: space-between; gap: 7px; padding: 11px 13px; border: 1px solid rgba(35, 75, 111, .11); border-radius: 11px; color: #183b5e; background: rgba(255, 255, 255, .84); }
+.bit-capital-market-ticker__item-heading { display: flex; align-items: center; gap: 7px; }
+.bit-capital-market-ticker__item-heading > strong { font-size: 12px; font-weight: 800; letter-spacing: .025em; }
+.bit-capital-market-ticker__asset { display: inline-flex; min-height: 18px; align-items: center; padding: 0 6px; border-radius: 999px; font-size: 8px; font-weight: 800; letter-spacing: .06em; }
+.bit-capital-market-ticker__asset--crypto { color: #135ca3; background: #e6f1fc; }
+.bit-capital-market-ticker__asset--stock { color: #53697e; background: #edf1f5; }
+.bit-capital-market-ticker__name { overflow: hidden; color: #657c91; font-size: 11px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.bit-capital-market-ticker__values { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.bit-capital-market-ticker__values > strong { color: #183b5e; font-size: 15px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
+.bit-capital-market-ticker__change { font-size: 11px; font-weight: 800; white-space: nowrap; }
+.bit-capital-market-ticker__change small { margin-inline-end: 4px; color: #71869a; font-size: 8px; font-weight: 700; }
+.bit-capital-market-ticker__change.is-positive { color: #07875b; }
+.bit-capital-market-ticker__change.is-negative { color: #d34b53; }
+.bit-capital-market-ticker__change.is-neutral { color: #657c91; }
+.bit-capital-market-ticker__status { display: grid; min-height: 110px; place-items: center; margin: 0; padding: 12px; color: #526b84; font-size: 12px; line-height: 1.4; text-align: center; }
+.bit-capital-market-ticker__note { margin: 8px 0 0; color: #61768b; font-size: 10px; line-height: 1.45; }
+@keyframes bit-capital-market-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 .bit-capital-testimonials {
   --testimonial-ink: #183b5e;
   position: relative;
@@ -366,6 +396,9 @@
   .bit-capital-header { padding: 0 15px; }
   .bit-capital-brand { gap: 7px; font-size: 14px; }
   .bit-capital-brand img { width: 30px; height: 30px; }
+  .bit-capital-market-ticker { margin-bottom: 42px; }
+  .bit-capital-market-ticker__heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .bit-capital-market-ticker__item { width: 218px; }
   .bit-capital-testimonials__heading { align-items: flex-start; flex-direction: column; }
   .bit-capital-testimonial { min-height: 316px; }
 }
@@ -374,4 +407,7 @@
   .bit-capital-testimonials__viewport { overflow-x: auto; }
   .bit-capital-testimonials__track { animation: none !important; }
   .bit-capital-testimonials__set[aria-hidden="true"] { display: none; }
+  .bit-capital-market-ticker__viewport { overflow-x: auto; }
+  .bit-capital-market-ticker__track { animation: none !important; }
+  .bit-capital-market-ticker__set[aria-hidden="true"] { display: none; }
 }

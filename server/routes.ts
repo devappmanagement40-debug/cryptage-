@@ -85,6 +85,7 @@ import {
 } from "@shared/financial-settings";
 import { parseProductPurchaseQuantity } from "@shared/product-purchase-policy";
 import { notifyAdminTelegram } from "./telegram-admin";
+import { registerMarketQuoteRoute } from "./market-quotes";
 import {
   normalizeTelegramSupportUrl,
   resolveSupportTelegramUrl,
@@ -522,6 +523,7 @@ export async function registerRoutes(
     "/auth/countries",
     "/settings",
     "/settings/links",
+    "/market-quotes",
     "/nowpayments/ipn",
   ]);
   app.use("/api", (req, res, next) => {
@@ -587,6 +589,8 @@ export async function registerRoutes(
     // 4. Pas admin → page blanche
     return res.status(200).send("");
   });
+
+  registerMarketQuoteRoute(app);
 
   // Auth routes
   app.get("/api/auth/captcha", (req, res) => {
