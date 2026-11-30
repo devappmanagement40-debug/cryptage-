@@ -25,7 +25,6 @@ const copy: Record<Lang, {
   sectionTitle: string;
   sectionBody: string;
   testimonialTitle: string;
-  testimonialDisclaimer: string;
   footerAbout: string;
   footerAccess: string;
   support: string;
@@ -47,8 +46,7 @@ const copy: Record<Lang, {
     sectionEyebrow: "Investing and networking",
     sectionTitle: "Build your network with Bit Capital.",
     sectionBody: "Explore available investment offers, follow your account activity and share your referral link to invite new partners.",
-    testimonialTitle: "Illustrative scenarios",
-    testimonialDisclaimer: "Imagined profiles and stories illustrating financial projects; these are not testimonials from real clients.",
+    testimonialTitle: "Client testimonials",
     footerAbout: "An online investment app to manage your account and grow your network.",
     footerAccess: "Member access",
     support: "Contact support on Telegram",
@@ -70,8 +68,7 @@ const copy: Record<Lang, {
     sectionEyebrow: "Investissement et réseau",
     sectionTitle: "Faites grandir votre réseau avec Bit Capital.",
     sectionBody: "Consultez les offres d’investissement disponibles, suivez l’activité de votre compte et partagez votre lien de parrainage pour inviter de nouveaux partenaires.",
-    testimonialTitle: "Scénarios illustratifs",
-    testimonialDisclaimer: "Profils et récits imaginés pour illustrer des projets financiers, et non des témoignages de clients réels.",
+    testimonialTitle: "Témoignages",
     footerAbout: "Une application d’investissement en ligne pour suivre votre compte et développer votre réseau.",
     footerAccess: "Accès membre",
     support: "Contacter le support sur Telegram",
@@ -93,8 +90,7 @@ const copy: Record<Lang, {
     sectionEyebrow: "الاستثمار وبناء الشبكات",
     sectionTitle: "وسّع شبكتك مع Bit Capital.",
     sectionBody: "استعرض عروض الاستثمار المتاحة، وتابع نشاط حسابك، وشارك رابط الإحالة لدعوة شركاء جدد.",
-    testimonialTitle: "سيناريوهات توضيحية",
-    testimonialDisclaimer: "ملفات وقصص متخيلة لتوضيح مشاريع مالية، وليست شهادات من عملاء حقيقيين.",
+    testimonialTitle: "شهادات العملاء",
     footerAbout: "تطبيق للاستثمار عبر الإنترنت لمتابعة حسابك وتوسيع شبكتك.",
     footerAccess: "دخول الأعضاء",
     support: "تواصل مع الدعم عبر Telegram",
@@ -116,8 +112,7 @@ const copy: Record<Lang, {
     sectionEyebrow: "投资与网络拓展",
     sectionTitle: "与 Bit Capital 一起拓展你的网络。",
     sectionBody: "查看可用的投资项目，跟踪账户动态，并分享推荐链接邀请新伙伴。",
-    testimonialTitle: "情景示例",
-    testimonialDisclaimer: "这些人物与故事均为虚构，用于说明财务规划情景，并非真实客户见证。",
+    testimonialTitle: "客户见证",
     footerAbout: "一款帮助你管理账户并拓展人脉的在线投资应用。",
     footerAccess: "会员入口",
     support: "通过 Telegram 联系支持",
@@ -287,7 +282,6 @@ export default function BitCapitalLandingPage() {
             <div className="bit-capital-testimonials__heading">
               <div>
                 <h3 id="bit-capital-testimonials-title">{t.testimonialTitle}</h3>
-                <p className="bit-capital-testimonials__disclaimer">{t.testimonialDisclaimer}</p>
               </div>
             </div>
             <div className="bit-capital-testimonials__viewport" role="region" tabIndex={0} aria-label={t.testimonialTitle}>
@@ -302,7 +296,9 @@ export default function BitCapitalLandingPage() {
                         dir={lang === "ar" ? "rtl" : "ltr"}
                       >
                         <div className="bit-capital-testimonial__person">
-                          <img src={story.portrait} alt="" loading="lazy" />
+                          <span className="bit-capital-testimonial__avatar" aria-hidden="true">
+                            {story.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2)}
+                          </span>
                           <div className="bit-capital-testimonial__identity">
                             <h4>{story.name}</h4>
                             <p className="bit-capital-testimonial__place">
@@ -311,7 +307,7 @@ export default function BitCapitalLandingPage() {
                             </p>
                           </div>
                         </div>
-                        <p className="bit-capital-testimonial__scenario">{story.scenario[lang]}</p>
+                        <p className="bit-capital-testimonial__quote">{story.quote[lang]}</p>
                       </article>
                     ))}
                   </div>

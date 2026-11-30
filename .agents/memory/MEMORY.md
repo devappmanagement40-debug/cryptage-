@@ -45,3 +45,4 @@
 - [Replit preview verification](replit-preview-verification.md) — test the exact dev link and prevent Vite watcher OOM from dependency symlinks; a local screenshot alone is not enough.
 - [Axiom language support](axiom-language-support.md) — expose only French, English, Arabic, and Chinese until additional languages are fully translated.
 - [Axiom community demo](axiom-community-privacy.md) — homepage member cards are labeled fictional examples; do not show real account identities or balances.
+- [BIT CAPITAL testimonials](bit-capital-testimonials.md) — the user confirms the submitted testimonials are authentic and authorized; keep email addresses private and don't pair them with generated portraits.

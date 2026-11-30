@@ -127,13 +127,6 @@
   letter-spacing: -.045em;
   line-height: 1.1;
 }
-.bit-capital-testimonials__disclaimer {
-  max-width: 650px;
-  margin: 11px 0 0;
-  color: #536b82;
-  font-size: 13px;
-  line-height: 1.55;
-}
 .bit-capital-testimonials__viewport { margin-top: 20px; overflow: hidden; padding: 0 0 8px; }
 .bit-capital-testimonials__track {
   display: flex;
@@ -159,14 +152,19 @@
   box-shadow: 0 9px 24px rgba(23, 57, 89, .055);
 }
 .bit-capital-testimonial__person { display: flex; width: 100%; align-items: center; gap: 12px; }
-.bit-capital-testimonial__person img {
+.bit-capital-testimonial__avatar {
+  display: grid;
   width: 42px;
   height: 42px;
   flex: 0 0 auto;
+  place-items: center;
   border: 2px solid #fff;
   border-radius: 50%;
-  object-fit: cover;
+  color: #fff;
+  background: linear-gradient(140deg, #07509b, #167bce);
   box-shadow: 0 0 0 1px rgba(35, 75, 111, .2);
+  font-size: 12px;
+  font-weight: 800;
 }
 .bit-capital-testimonial__identity { min-width: 0; }
 .bit-capital-testimonial__person h4 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
@@ -181,7 +179,7 @@
   object-fit: contain;
   box-shadow: none;
 }
-.bit-capital-testimonial > .bit-capital-testimonial__scenario {
+.bit-capital-testimonial > .bit-capital-testimonial__quote {
   position: relative;
   z-index: 1;
   margin: 0 !important;
