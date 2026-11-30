@@ -73,7 +73,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
   fr: [
     {
       id: "autre-mlm",
-      question: "« C’est juste un autre MLM. »",
+      question: "« C’est juste un autre investissement en ligne. »",
       concern: "Recommencer la même chose sous un nouveau nom.",
       answer: "Bit Capital met l’investissement en ligne au cœur de la plateforme; son activité n’est pas centrée sur le recrutement. Ses offres portent sur les actions, les crypto-actifs et d’autres actifs. Le parrainage sur quatre niveaux est complémentaire et distinct des placements. La valeur des actifs peut varier et aucun rendement n’est garanti.",
     },
@@ -141,7 +141,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
   en: [
     {
       id: "autre-mlm",
-      question: "“It’s just another MLM.”",
+      question: "“It’s just another online investment.”",
       concern: "Starting over with the same thing under a new name.",
       answer: "Bit Capital puts online investing at the center; its activity is not centered on recruitment. Its offers cover stocks, crypto assets, and other assets. The four-level referral program is complementary and separate from the investments. Asset values can change, and returns are not guaranteed.",
     },
@@ -209,7 +209,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
   ar: [
     {
       id: "autre-mlm",
-      question: "« إنها مجرد شبكة تسويق متعددة المستويات أخرى. »",
+      question: "« إنه مجرد استثمار آخر عبر الإنترنت. »",
       concern: "البدء من جديد في الشيء نفسه تحت اسم جديد.",
       answer: "يركز Bit Capital على الاستثمار عبر الإنترنت، ولا يقوم نشاطه الأساسي على التجنيد. تغطي عروضه الأسهم والأصول المشفرة وغيرها من الأصول. برنامج الإحالة على أربعة مستويات آلية إضافية ومستقلة عن الاستثمارات. قد تتغير قيمة الأصول ولا يوجد عائد مضمون.",
     },
@@ -277,7 +277,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
   zh: [
     {
       id: "autre-mlm",
-      question: "“这不过是另一个多层次营销项目。”",
+      question: "“这不过是另一个在线投资项目。”",
       concern: "担心只是换了个名字，重复同样的经历。",
       answer: "Bit Capital 以在线投资为核心，而不是以招募人员为核心。平台提供股票、加密资产及其他资产类别的投资项目。四级推荐计划是独立的辅助机制，与投资本身分开。资产价值可能波动，收益不作保证。",
     },
