@@ -75,7 +75,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "autre-mlm",
       question: "« C’est juste un autre MLM. »",
       concern: "Recommencer la même chose sous un nouveau nom.",
-      answer: "Bit Capital réunit une application d’investissement en ligne, le suivi du compte et le parrainage. Le parrainage est une fonctionnalité, pas une promesse de revenu; chaque offre comporte ses propres conditions et risques.",
+      answer: "Bit Capital met l’investissement en ligne au cœur de la plateforme; son activité n’est pas centrée sur le recrutement. Ses offres portent sur les actions, les crypto-actifs et d’autres actifs. Le parrainage sur quatre niveaux est complémentaire et distinct des placements. La valeur des actifs peut varier et aucun rendement n’est garanti.",
     },
     {
       id: "trop-tard",
@@ -87,7 +87,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "proches",
       question: "« Je ne veux pas déranger mes proches. »",
       concern: "Mettre une relation personnelle mal à l’aise en parlant d’investissement.",
-      answer: "Le lien de parrainage sert à partager l’accès, pas à faire pression. Parlez-en uniquement avec des personnes intéressées, restez factuel et respectez leur décision.",
+      answer: "Le lien de parrainage permet de partager la plateforme, mais il ne faut pas solliciter tout son entourage. Les quatre niveaux décrivent le programme; invitez uniquement les personnes intéressées, sans pression.",
     },
     {
       id: "technologie",
@@ -117,13 +117,13 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "pas-vendeur",
       question: "« Je ne suis pas un bon vendeur. »",
       concern: "Ne pas savoir convaincre ou trouver les bons mots pour inviter quelqu’un.",
-      answer: "Le parrainage commence par un partage d’informations claires. Vous n’avez pas à promettre de gains: chaque personne décide librement, et aucun revenu de parrainage n’est garanti.",
+      answer: "Vous n’avez pas à jouer au vendeur. Les quatre niveaux décrivent le programme de parrainage, pas une promesse de revenu. Présentez clairement les investissements et leurs risques, sans promettre de gains.",
     },
     {
       id: "petit-reseau",
       question: "« Je n’ai pas un grand réseau. »",
       concern: "Penser qu’il faut beaucoup de contacts pour avoir sa place.",
-      answer: "La taille d’un réseau ne garantit aucun résultat. Si vous partagez votre lien, faites-le avec des personnes réellement intéressées et sans promesse de revenu.",
+      answer: "Le programme prévoit quatre niveaux, mais la taille du réseau ne garantit aucun revenu. Comprenez les offres et partagez les informations avec transparence, sans promesse de gains.",
     },
     {
       id: "fomo",
@@ -135,7 +135,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "avantage",
       question: "« Qu’est-ce que j’y gagne ? »",
       concern: "Savoir concrètement ce que la plateforme met à votre disposition.",
-      answer: "Bit Capital permet de consulter les offres disponibles, de suivre l’activité de votre compte et de partager un lien de parrainage. Les résultats éventuels dépendent des conditions de chaque offre et ne sont jamais garantis.",
+      answer: "Bit Capital donne accès à des offres en actions, en crypto-actifs et dans d’autres actifs, au suivi du compte et au parrainage sur quatre niveaux. La valeur des placements peut varier et aucun résultat n’est garanti.",
     },
   ],
   en: [
@@ -143,7 +143,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "autre-mlm",
       question: "“It’s just another MLM.”",
       concern: "Starting over with the same thing under a new name.",
-      answer: "Bit Capital brings together an online investment app, account tracking, and referrals. Referrals are a feature, not a promise of income; each offer has its own terms and risks.",
+      answer: "Bit Capital puts online investing at the center; its activity is not centered on recruitment. Its offers cover stocks, crypto assets, and other assets. The four-level referral program is complementary and separate from the investments. Asset values can change, and returns are not guaranteed.",
     },
     {
       id: "trop-tard",
@@ -155,7 +155,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "proches",
       question: "“I don’t want to bother people close to me.”",
       concern: "Making a personal relationship uncomfortable by discussing investing.",
-      answer: "A referral link is for sharing access, not applying pressure. Speak only with people who are interested, stay factual, and respect their decision.",
+      answer: "A referral link lets you share the platform, but you do not need to approach everyone you know. The four levels describe the program; invite only people who are interested and respect their decision.",
     },
     {
       id: "technologie",
@@ -185,13 +185,13 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "pas-vendeur",
       question: "“I’m not a good salesperson.”",
       concern: "Not knowing how to persuade someone or what to say when inviting them.",
-      answer: "Referrals start with sharing clear information. You do not need to promise gains: everyone decides freely, and referral income is not guaranteed.",
+      answer: "You do not have to act like a salesperson. The four levels describe the referral program, not a promise of income. Explain investments and risks clearly, without promising gains.",
     },
     {
       id: "petit-reseau",
       question: "“I don’t have a large network.”",
       concern: "Thinking you need many contacts to take part.",
-      answer: "The size of a network does not guarantee any outcome. If you share your link, do so with people who are genuinely interested and never promise income.",
+      answer: "The program has four levels, but network size does not guarantee income. Understand the offers and share information transparently, without promising gains.",
     },
     {
       id: "fomo",
@@ -203,7 +203,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "avantage",
       question: "“What do I get out of it?”",
       concern: "Knowing exactly what the platform makes available to you.",
-      answer: "Bit Capital lets you view available offers, follow your account activity, and share a referral link. Any outcomes depend on each offer’s terms and are never guaranteed.",
+      answer: "Bit Capital provides access to stock, crypto-asset, and other investment offers, account tracking, and a four-level referral program. Investment values can change, and no outcome is guaranteed.",
     },
   ],
   ar: [
@@ -211,7 +211,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "autre-mlm",
       question: "« إنها مجرد شبكة تسويق متعددة المستويات أخرى. »",
       concern: "البدء من جديد في الشيء نفسه تحت اسم جديد.",
-      answer: "يجمع Bit Capital بين تطبيق للاستثمار عبر الإنترنت ومتابعة الحساب والإحالات. الإحالات ميزة في المنصة وليست وعدًا بالدخل؛ ولكل عرض شروطه ومخاطره الخاصة.",
+      answer: "يركز Bit Capital على الاستثمار عبر الإنترنت، ولا يقوم نشاطه الأساسي على التجنيد. تغطي عروضه الأسهم والأصول المشفرة وغيرها من الأصول. برنامج الإحالة على أربعة مستويات آلية إضافية ومستقلة عن الاستثمارات. قد تتغير قيمة الأصول ولا يوجد عائد مضمون.",
     },
     {
       id: "trop-tard",
@@ -223,7 +223,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "proches",
       question: "« لا أريد إزعاج المقربين مني. »",
       concern: "جعل العلاقة الشخصية غير مريحة بسبب الحديث عن الاستثمار.",
-      answer: "رابط الإحالة مخصص لمشاركة الوصول، لا لممارسة الضغط. تحدث فقط مع المهتمين، وكن واضحًا واحترم قرارهم.",
+      answer: "يتيح رابط الإحالة مشاركة المنصة، لكن ليس عليك دعوة كل من تعرفهم. تصف المستويات الأربعة بنية البرنامج؛ ادعُ المهتمين فقط واحترم قرارهم.",
     },
     {
       id: "technologie",
@@ -253,13 +253,13 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "pas-vendeur",
       question: "« لست بارعًا في البيع. »",
       concern: "عدم معرفة كيفية إقناع شخص أو ما الذي ينبغي قوله عند دعوته.",
-      answer: "تبدأ الإحالات بمشاركة معلومات واضحة. لا حاجة إلى الوعد بالأرباح؛ فلكل شخص حرية القرار، ودخل الإحالات غير مضمون.",
+      answer: "لا تحتاج إلى التصرف كبائع. تصف المستويات الأربعة برنامج الإحالة ولا تمثل وعدًا بالدخل. اشرح الاستثمارات ومخاطرها بوضوح ومن دون وعود بالأرباح.",
     },
     {
       id: "petit-reseau",
       question: "« ليس لدي شبكة علاقات كبيرة. »",
       concern: "الاعتقاد بأن المشاركة تتطلب عددًا كبيرًا من المعارف.",
-      answer: "حجم الشبكة لا يضمن أي نتيجة. إذا شاركت رابطك، فافعل ذلك مع المهتمين فعلًا ومن دون وعد بدخل.",
+      answer: "يتضمن البرنامج أربعة مستويات، لكن حجم الشبكة لا يضمن دخلًا. افهم العروض وشارك المعلومات بشفافية ومن دون وعود بالأرباح.",
     },
     {
       id: "fomo",
@@ -271,7 +271,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "avantage",
       question: "« ماذا سأستفيد؟ »",
       concern: "معرفة ما توفره المنصة لك بشكل عملي.",
-      answer: "يتيح لك Bit Capital الاطلاع على العروض المتاحة ومتابعة نشاط حسابك ومشاركة رابط إحالة. وتعتمد أي نتائج على شروط كل عرض ولا تكون مضمونة.",
+      answer: "يتيح Bit Capital الوصول إلى عروض استثمارية في الأسهم والأصول المشفرة وغيرها، ومتابعة الحساب، وبرنامج إحالة على أربعة مستويات. قد تتغير قيمة الاستثمارات ولا توجد نتائج مضمونة.",
     },
   ],
   zh: [
@@ -279,7 +279,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "autre-mlm",
       question: "“这不过是另一个多层次营销项目。”",
       concern: "担心只是换了个名字，重复同样的经历。",
-      answer: "Bit Capital 将在线投资应用、账户跟踪和推荐功能结合起来。推荐只是平台的一项功能，并不代表收入承诺；每项投资都有各自的条款和风险。",
+      answer: "Bit Capital 以在线投资为核心，而不是以招募人员为核心。平台提供股票、加密资产及其他资产类别的投资项目。四级推荐计划是独立的辅助机制，与投资本身分开。资产价值可能波动，收益不作保证。",
     },
     {
       id: "trop-tard",
@@ -291,7 +291,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "proches",
       question: "“我不想打扰身边的人。”",
       concern: "担心谈投资会让亲友关系变得尴尬。",
-      answer: "推荐链接用于分享平台入口，而不是施加压力。只与有兴趣的人交流，客观说明信息，并尊重对方的决定。",
+      answer: "推荐链接用于分享平台，但你不必联系所有认识的人。四个层级说明推荐计划的结构；只邀请有兴趣的人，并尊重对方的决定。",
     },
     {
       id: "technologie",
@@ -321,13 +321,13 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "pas-vendeur",
       question: "“我不擅长销售。”",
       concern: "担心不知道如何说服别人或邀请别人加入。",
-      answer: "推荐从分享清晰的信息开始。无需承诺收益；每个人都可以自行决定，推荐收入也不作保证。",
+      answer: "你不必把自己变成销售人员。四个层级说明推荐计划的结构，并不代表收入承诺。请清楚说明投资和风险，不要承诺收益。",
     },
     {
       id: "petit-reseau",
       question: "“我的人脉不够广。”",
       concern: "认为参与需要认识很多人。",
-      answer: "人脉规模不能保证任何结果。如果分享推荐链接，请只与真正感兴趣的人分享，也不要承诺收入。",
+      answer: "推荐计划设有四个层级，但人脉规模不能保证收入。请先了解投资项目，再透明地分享信息，不要承诺收益。",
     },
     {
       id: "fomo",
@@ -339,7 +339,7 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       id: "avantage",
       question: "“我能从中得到什么？”",
       concern: "想具体了解平台能提供哪些服务。",
-      answer: "Bit Capital 可供你查看可用项目、跟踪账户动态并分享推荐链接。任何结果都取决于各项目的条款，且不作保证。",
+      answer: "Bit Capital 提供股票、加密资产及其他投资项目、账户跟踪和四级推荐计划。投资价值可能变化，任何结果都不作保证。",
     },
   ],
 };
