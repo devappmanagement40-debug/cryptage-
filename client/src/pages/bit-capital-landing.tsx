@@ -17,7 +17,8 @@ const copy: Record<Lang, {
   intro: string;
   primary: string;
   how: string;
-  illustrative: string;
+  artworkAlt: string;
+  financialFreedom: string;
   sectionEyebrow: string;
   sectionTitle: string;
   sectionBody: string;
@@ -37,7 +38,8 @@ const copy: Record<Lang, {
     intro: "A community-led platform designed to bring people and opportunities closer together.",
     primary: "Join for free",
     how: "See how it works",
-    illustrative: "Illustrative interface — not live account data",
+    artworkAlt: "Illustration of the Bit Capital member platform",
+    financialFreedom: "Build your financial freedom with Bit Capital.",
     sectionEyebrow: "A different perspective",
     sectionTitle: "Progress is built together.",
     sectionBody: "Bit Capital brings a connected community together around shared goals, useful tools and a clear view of what comes next.",
@@ -57,7 +59,8 @@ const copy: Record<Lang, {
     intro: "Une plateforme communautaire conçue pour rapprocher les personnes et les opportunités.",
     primary: "S’inscrire gratuitement",
     how: "Voir comment ça fonctionne",
-    illustrative: "Interface illustrative — aucune donnée de compte en direct",
+    artworkAlt: "Illustration de la plateforme membre Bit Capital",
+    financialFreedom: "Construisez votre liberté financière avec Bit Capital.",
     sectionEyebrow: "Un autre regard",
     sectionTitle: "Le progrès se construit ensemble.",
     sectionBody: "Bit Capital rassemble une communauté autour d’objectifs communs, d’outils utiles et d’une vision claire de la suite.",
@@ -77,7 +80,8 @@ const copy: Record<Lang, {
     intro: "منصة مجتمعية مصممة لتقريب الأشخاص والفرص من بعضهم.",
     primary: "إنشاء حساب مجانًا",
     how: "شاهد كيف يعمل",
-    illustrative: "واجهة توضيحية — ليست بيانات حساب مباشرة",
+    artworkAlt: "رسم توضيحي لمنصة أعضاء Bit Capital",
+    financialFreedom: "ابنِ حريتك المالية مع Bit Capital.",
     sectionEyebrow: "رؤية مختلفة",
     sectionTitle: "التقدم نبنيه معًا.",
     sectionBody: "تجمع Bit Capital مجتمعًا مترابطًا حول أهداف مشتركة وأدوات مفيدة ورؤية واضحة للخطوة التالية.",
@@ -97,7 +101,8 @@ const copy: Record<Lang, {
     intro: "一个以社区为核心的平台，旨在让人与机遇彼此靠近。",
     primary: "免费注册",
     how: "了解使用方式",
-    illustrative: "界面仅作示意 — 并非实时账户数据",
+    artworkAlt: "Bit Capital 会员平台示意图",
+    financialFreedom: "与 Bit Capital 一起构建你的财务自由。",
     sectionEyebrow: "不同的视角",
     sectionTitle: "进步，由携手共建。",
     sectionBody: "Bit Capital 将社区连接起来，围绕共同目标、实用工具和清晰的下一步展开协作。",
@@ -244,8 +249,8 @@ export default function BitCapitalLandingPage() {
           </div>
         </div>
         <figure className="bit-capital-artwork">
-          <img src={networkPhone} alt="Illustrative smartphone interface surrounded by connected portrait illustrations" />
-          <figcaption>{t.illustrative}</figcaption>
+          <img src={networkPhone} alt={t.artworkAlt} />
+          <figcaption>{t.financialFreedom}</figcaption>
         </figure>
         <span className="bit-capital-hero__marker" aria-hidden="true"><i />{lang === "fr" ? "votre position" : lang === "ar" ? "موقعك" : lang === "zh" ? "您的位置" : "your position"}</span>
       </section>
@@ -277,6 +282,7 @@ export default function BitCapitalLandingPage() {
           </div>
         </div>
         <div className="bit-capital-footer__bottom">
+          <img className="bit-capital-footer__seal" src={bitCapitalIcon} alt="Bit Capital" />
           <span>© {new Date().getFullYear()} Bit Capital</span>
           <span>Building Wealth. Creating Value.</span>
         </div>

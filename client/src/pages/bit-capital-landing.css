@@ -110,7 +110,8 @@
 .bit-capital-footer__support { display: inline-flex; min-height: 42px; align-items: center; gap: 12px; padding: 0 16px; border: 1px solid rgba(226, 237, 249, .33); border-radius: 999px; font-size: 13px; font-weight: 700; }
 .bit-capital-footer__access:hover,
 .bit-capital-footer__support:hover { background: rgba(255,255,255,.08); }
-.bit-capital-footer__bottom { display: flex; width: min(100%, 1040px); justify-content: space-between; gap: 16px; margin: 45px auto 0; padding-top: 17px; border-top: 1px solid rgba(222, 234, 248, .13); color: #8799ad; font-size: 11px; line-height: 1.5; }
+.bit-capital-footer__bottom { display: flex; width: min(100%, 1040px); align-items: center; justify-content: space-between; gap: 16px; margin: 45px auto 0; padding-top: 17px; border-top: 1px solid rgba(222, 234, 248, .13); color: #8799ad; font-size: 11px; line-height: 1.5; }
+.bit-capital-footer__seal { display: block; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 9px; object-fit: cover; background: #fff; }
 .bit-capital-support { position: fixed; z-index: 20; right: max(17px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; width: 53px; height: 53px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; color: #fff; background: #1162a9; box-shadow: 0 5px 18px rgba(1, 25, 53, .3); cursor: pointer; }
 .bit-capital-support span { position: absolute; right: calc(100% + 10px); width: max-content; max-width: min(240px, 60vw); padding: 8px 12px; border-radius: 8px; color: #eef5fc; background: #102b49; font-size: 12px; opacity: 0; transform: translateX(5px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
 .bit-capital-support:hover span, .bit-capital-support:focus-visible span { opacity: 1; transform: translateX(0); }
@@ -170,6 +171,8 @@
   .bit-capital-language-menu { top: calc(100% + 6px); right: 0; width: 100%; }
   .bit-capital-nav__login { width: 100%; min-height: 38px; }
   .bit-capital-header__join { min-height: 35px; padding: 0 12px; font-size: 11px; }
+  .bit-capital-footer__bottom { justify-content: center; flex-wrap: wrap; text-align: center; }
+  .bit-capital-footer__bottom span:last-child { flex-basis: 100%; }
 }
 @media (max-width: 420px) {
   .bit-capital-header { padding: 0 15px; }
