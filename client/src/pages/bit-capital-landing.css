@@ -85,9 +85,6 @@
 .bit-capital-button--primary:hover { background: #fff; }
 .bit-capital-button--outline { min-width: 218px; border: 1.5px solid rgba(237, 244, 253, .88); color: #f8fbff; background: rgba(3, 20, 39, .17); }
 .bit-capital-button--outline:hover { background: rgba(255,255,255,.08); }
-.bit-capital-button--video { min-width: 188px; border: 1.5px solid rgba(237, 244, 253, .88); color: #f8fbff; background: rgba(3, 20, 39, .17); }
-.bit-capital-button--video:hover { background: rgba(255,255,255,.08); }
-.bit-capital-button__play { display: inline-flex; width: 25px; height: 25px; align-items: center; justify-content: center; border-radius: 50%; color: #072544; background: #d9e7f7; }
 .bit-capital-artwork { position: relative; z-index: 1; width: min(100%, 470px); margin: 46px auto 0; }
 .bit-capital-artwork img { display: block; width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 22px 29px rgba(0, 0, 0, .27)); }
 .bit-capital-artwork figcaption { margin-top: 8px; color: #a9bad0; font-size: 12px; line-height: 1.4; text-align: center; }
@@ -117,11 +114,6 @@
 .bit-capital-support { position: fixed; z-index: 20; right: max(17px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; width: 53px; height: 53px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; color: #fff; background: #1162a9; box-shadow: 0 5px 18px rgba(1, 25, 53, .3); cursor: pointer; }
 .bit-capital-support span { position: absolute; right: calc(100% + 10px); width: max-content; max-width: min(240px, 60vw); padding: 8px 12px; border-radius: 8px; color: #eef5fc; background: #102b49; font-size: 12px; opacity: 0; transform: translateX(5px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
 .bit-capital-support:hover span, .bit-capital-support:focus-visible span { opacity: 1; transform: translateX(0); }
-
-.bit-capital-video-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(2, 13, 27, .82); }
-.bit-capital-video-dialog { position: relative; width: min(100%, 920px); overflow: hidden; border: 1px solid rgba(225, 237, 250, .2); border-radius: 18px; background: #061426; box-shadow: 0 24px 80px rgba(0,0,0,.45); }
-.bit-capital-video-dialog video { display: block; width: 100%; max-height: min(78dvh, 720px); background: #000; }
-.bit-capital-video-close { position: absolute; z-index: 1; top: 10px; right: 10px; display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid rgba(255,255,255,.35); border-radius: 50%; color: #fff; background: rgba(4, 23, 44, .72); cursor: pointer; }
 
 [dir="rtl"].bit-capital-landing .bit-capital-hero__marker { right: 57%; left: auto; }
 [dir="rtl"].bit-capital-landing .bit-capital-eyebrow { letter-spacing: .04em; }

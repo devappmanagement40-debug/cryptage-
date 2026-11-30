@@ -1,15 +1,12 @@
 import { useLocation, useSearch } from "wouter";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 import { useTelegramSupportLink, openTelegramSupportLink } from "@/lib/telegram-support";
-import { ArrowRight, Check, ChevronDown, Globe2, Send, Menu, Play, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Globe2, Send, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { useQuery } from "@tanstack/react-query";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import bitCapitalWordmark from "../assets/bit-capital-landing-wordmark.png";
 import networkPhone from "../assets/bit-capital-network-phone.webp";
 import "./bit-capital-landing.css";
-
-const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
 
 const copy: Record<Lang, {
   signIn: string;
@@ -20,8 +17,6 @@ const copy: Record<Lang, {
   intro: string;
   primary: string;
   how: string;
-  video: string;
-  closeVideo: string;
   illustrative: string;
   sectionEyebrow: string;
   sectionTitle: string;
@@ -42,8 +37,6 @@ const copy: Record<Lang, {
     intro: "A community-led platform designed to bring people and opportunities closer together.",
     primary: "Join for free",
     how: "See how it works",
-    video: "Watch the video",
-    closeVideo: "Close the video",
     illustrative: "Illustrative interface — not live account data",
     sectionEyebrow: "A different perspective",
     sectionTitle: "Progress is built together.",
@@ -64,8 +57,6 @@ const copy: Record<Lang, {
     intro: "Une plateforme communautaire conçue pour rapprocher les personnes et les opportunités.",
     primary: "S’inscrire gratuitement",
     how: "Voir comment ça fonctionne",
-    video: "Voir la vidéo",
-    closeVideo: "Fermer la vidéo",
     illustrative: "Interface illustrative — aucune donnée de compte en direct",
     sectionEyebrow: "Un autre regard",
     sectionTitle: "Le progrès se construit ensemble.",
@@ -86,8 +77,6 @@ const copy: Record<Lang, {
     intro: "منصة مجتمعية مصممة لتقريب الأشخاص والفرص من بعضهم.",
     primary: "إنشاء حساب مجانًا",
     how: "شاهد كيف يعمل",
-    video: "شاهد الفيديو",
-    closeVideo: "إغلاق الفيديو",
     illustrative: "واجهة توضيحية — ليست بيانات حساب مباشرة",
     sectionEyebrow: "رؤية مختلفة",
     sectionTitle: "التقدم نبنيه معًا.",
@@ -108,8 +97,6 @@ const copy: Record<Lang, {
     intro: "一个以社区为核心的平台，旨在让人与机遇彼此靠近。",
     primary: "免费注册",
     how: "了解使用方式",
-    video: "观看视频",
-    closeVideo: "关闭视频",
     illustrative: "界面仅作示意 — 并非实时账户数据",
     sectionEyebrow: "不同的视角",
     sectionTitle: "进步，由携手共建。",
@@ -149,18 +136,12 @@ export default function BitCapitalLandingPage() {
   const supportLink = useTelegramSupportLink();
   const [menuOpen, setMenuOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
-  const [videoOpen, setVideoOpen] = useState(false);
   const originalTitle = useRef(document.title);
   const languageMenuRef = useRef<HTMLDivElement>(null);
-  const { data: settings = {} } = useQuery<Record<string, string>>({
-    queryKey: ["/api/settings"],
-  });
   const t = copy[lang];
   const direction = lang === "ar" ? "rtl" : "ltr";
   const invitationQuery = search ? `?${search.replace(/^\?/, "")}` : "";
   const registerHref = `/register${invitationQuery}`;
-  const configuredVideoUrl = settings.homePresentationVideoUrl || "";
-  const videoUrl = SAFE_HOME_VIDEO_URL.test(configuredVideoUrl) ? configuredVideoUrl : "";
 
   useEffect(() => {
     document.title = "Bit Capital | Building Wealth. Creating Value.";
@@ -168,20 +149,6 @@ export default function BitCapitalLandingPage() {
       document.title = originalTitle.current;
     };
   }, []);
-
-  useEffect(() => {
-    if (!videoOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setVideoOpen(false);
-    };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [videoOpen]);
 
   useEffect(() => {
     if (!languageOpen) return;
@@ -274,22 +241,9 @@ export default function BitCapitalLandingPage() {
               {t.primary}<ArrowRight size={18} aria-hidden="true" />
             </a>
             <a className="bit-capital-button bit-capital-button--outline" href="#community">{t.how}</a>
-            <a
-              className="bit-capital-button bit-capital-button--video"
-              href={videoUrl ? videoUrl : "#presentation"}
-              onClick={(event) => {
-                if (videoUrl) {
-                  event.preventDefault();
-                  setVideoOpen(true);
-                }
-              }}
-            >
-              <span className="bit-capital-button__play"><Play size={13} fill="currentColor" aria-hidden="true" /></span>
-              {t.video}
-            </a>
           </div>
         </div>
-        <figure className="bit-capital-artwork" id="presentation">
+        <figure className="bit-capital-artwork">
           <img src={networkPhone} alt="Illustrative smartphone interface surrounded by connected portrait illustrations" />
           <figcaption>{t.illustrative}</figcaption>
         </figure>
@@ -340,26 +294,6 @@ export default function BitCapitalLandingPage() {
         </button>
       )}
 
-      {videoOpen && videoUrl && (
-        <div
-          className="bit-capital-video-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setVideoOpen(false);
-          }}
-        >
-          <section className="bit-capital-video-dialog" role="dialog" aria-modal="true" aria-label={t.video}>
-            <button
-              className="bit-capital-video-close"
-              type="button"
-              aria-label={t.closeVideo}
-              onClick={() => setVideoOpen(false)}
-            >
-              <X size={22} aria-hidden="true" />
-            </button>
-            <video src={videoUrl} controls autoPlay playsInline />
-          </section>
-        </div>
-      )}
     </main>
   );
 }
