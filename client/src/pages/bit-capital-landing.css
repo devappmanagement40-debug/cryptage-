@@ -104,7 +104,7 @@
   --testimonial-ink: #183b5e;
   position: relative;
   width: calc(100vw - 36px);
-  margin: 78px 0 0 calc((min(100vw - 48px, 660px) - (100vw - 36px)) / 2);
+  margin: 58px 0 0 calc((min(100vw - 48px, 660px) - (100vw - 36px)) / 2);
   padding: 34px 0 31px;
   border-top: 1px solid rgba(36, 76, 114, .18);
   border-bottom: 1px solid rgba(36, 76, 114, .18);
@@ -238,7 +238,7 @@
   .bit-capital-followup__inner { width: min(100% - 100px, 1040px); padding: 150px 0 110px; }
   .bit-capital-followup h2 { max-width: 710px; font-size: clamp(58px, 6.5vw, 82px); }
   .bit-capital-followup__inner > p:not(.bit-capital-eyebrow) { margin-top: 33px; font-size: 19px; }
-  .bit-capital-testimonials { width: calc(100vw - 48px); margin-left: calc((min(100vw - 100px, 1040px) - (100vw - 48px)) / 2); margin-top: 86px; padding: 42px 0 38px; }
+  .bit-capital-testimonials { width: calc(100vw - 48px); margin-left: calc((min(100vw - 100px, 1040px) - (100vw - 48px)) / 2); margin-top: 66px; padding: 42px 0 38px; }
   .bit-capital-testimonials__heading { width: min(100% - 60px, 1040px); }
   .bit-capital-testimonials__set { gap: 19px; padding-inline-end: 19px; }
   .bit-capital-testimonial { width: 345px; min-height: 300px; padding: 21px; }
