@@ -111,6 +111,7 @@
 .bit-capital-market-ticker__set { display: flex; flex: none; gap: 10px; padding-inline-end: 10px; }
 .bit-capital-market-ticker__item { display: flex; width: clamp(210px, 58vw, 246px); min-height: 90px; flex: none; flex-direction: column; justify-content: space-between; gap: 7px; padding: 11px 13px; border: 1px solid rgba(35, 75, 111, .11); border-radius: 11px; color: #183b5e; background: rgba(255, 255, 255, .84); }
 .bit-capital-market-ticker__item-heading { display: flex; align-items: center; gap: 7px; }
+.bit-capital-market-ticker__logo { display: block; width: 21px; height: 21px; flex: none; object-fit: contain; }
 .bit-capital-market-ticker__item-heading > strong { font-size: 12px; font-weight: 800; letter-spacing: .025em; }
 .bit-capital-market-ticker__asset { display: inline-flex; min-height: 18px; align-items: center; padding: 0 6px; border-radius: 999px; font-size: 8px; font-weight: 800; letter-spacing: .06em; }
 .bit-capital-market-ticker__asset--crypto { color: #135ca3; background: #e6f1fc; }

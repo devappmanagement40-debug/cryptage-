@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { marketQuotesResponseSchema, type MarketQuote, type MarketQuotesResponse } from "@shared/market-quotes";
 import type { Lang } from "@/lib/i18n";
+import bitcoinLogo from "@/assets/market-logos/bitcoin.svg";
+import ethereumLogo from "@/assets/market-logos/ethereum.svg";
+import bnbLogo from "@/assets/market-logos/bnb.svg";
+import solanaLogo from "@/assets/market-logos/solana.svg";
+import appleLogo from "@/assets/market-logos/apple.svg";
+import microsoftLogo from "@/assets/market-logos/microsoft.svg";
+import nvidiaLogo from "@/assets/market-logos/nvidia.svg";
+import teslaLogo from "@/assets/market-logos/tesla.svg";
 
 type MarketTickerState = "loading" | "ready" | "unavailable";
 
@@ -71,6 +79,17 @@ const numberLocales: Record<Lang, string> = {
   en: "en-US",
   ar: "ar",
   zh: "zh-CN",
+};
+
+const marketLogoBySymbol: Record<string, string> = {
+  BTC: bitcoinLogo,
+  ETH: ethereumLogo,
+  BNB: bnbLogo,
+  SOL: solanaLogo,
+  AAPL: appleLogo,
+  MSFT: microsoftLogo,
+  NVDA: nvidiaLogo,
+  TSLA: teslaLogo,
 };
 
 function formatPrice(quote: MarketQuote, lang: Lang): string {
@@ -177,6 +196,12 @@ export function BitCapitalMarketTicker({ lang }: { lang: Lang }) {
                       title={`${quote.name} · ${new Date(quote.updatedAt).toLocaleString(numberLocales[lang])}`}
                     >
                       <div className="bit-capital-market-ticker__item-heading">
+                        <img
+                          className="bit-capital-market-ticker__logo"
+                          src={marketLogoBySymbol[quote.symbol]}
+                          alt=""
+                          aria-hidden="true"
+                        />
                         <span className={`bit-capital-market-ticker__asset bit-capital-market-ticker__asset--${quote.assetClass}`}>
                           {quote.assetClass === "crypto" ? copy.cryptoLabel : copy.stockLabel}
                         </span>
