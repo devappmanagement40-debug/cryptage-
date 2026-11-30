@@ -148,18 +148,21 @@
 .bit-capital-testimonials__disclosure {
   width: min(100% - 36px, 1040px);
   margin: 15px auto 23px !important;
-  padding-inline-start: 13px;
-  border-inline-start: 3px solid #5484ad;
-  color: #385875 !important;
-  font-size: 13px !important;
-  font-weight: 650;
+  padding: 13px 16px;
+  border: 1px solid rgba(36, 76, 114, .24);
+  border-inline-start: 4px solid #315f8b;
+  border-radius: 0 10px 10px 0;
+  color: #274a6a !important;
+  background: rgba(207, 224, 240, .67);
+  font-size: 14px !important;
+  font-weight: 750;
   line-height: 1.55 !important;
 }
 .bit-capital-testimonials__viewport { overflow: hidden; padding: 0 0 8px; }
 .bit-capital-testimonials__track {
   display: flex;
   width: max-content;
-  animation: bit-capital-testimonials-flow 52s linear infinite;
+  animation: bit-capital-testimonials-flow 132s linear infinite;
   will-change: transform;
 }
 .bit-capital-testimonials.is-paused .bit-capital-testimonials__track,
@@ -170,10 +173,11 @@
   position: relative;
   display: flex;
   width: clamp(260px, 72vw, 330px);
-  min-height: 192px;
+  min-height: 300px;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 18px 18px 16px;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 19px 18px 20px;
   overflow: hidden;
   border: 1px solid rgba(35, 75, 111, .16);
   border-radius: 15px;
@@ -181,7 +185,7 @@
   background: rgba(255, 255, 255, .78);
   box-shadow: 0 9px 24px rgba(23, 57, 89, .055);
 }
-.bit-capital-testimonial__person { display: flex; align-items: center; gap: 12px; }
+.bit-capital-testimonial__person { display: flex; width: 100%; align-items: center; gap: 12px; }
 .bit-capital-testimonial__person img {
   width: 42px;
   height: 42px;
@@ -191,8 +195,32 @@
   object-fit: cover;
   box-shadow: 0 0 0 1px rgba(35, 75, 111, .2);
 }
+.bit-capital-testimonial__identity { min-width: 0; }
 .bit-capital-testimonial__person h4 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -.01em; }
-.bit-capital-testimonial > p { position: relative; z-index: 1; margin: 20px 0 0 !important; color: #38536e !important; font-size: 15px !important; line-height: 1.58 !important; }
+.bit-capital-testimonial__place { margin: 4px 0 0 !important; color: #657b90 !important; font-size: 11px !important; font-weight: 650; line-height: 1.35 !important; }
+.bit-capital-testimonial__badge {
+  display: inline-flex;
+  min-height: 23px;
+  align-items: center;
+  padding: 0 9px;
+  border: 1px solid rgba(51, 94, 133, .19);
+  border-radius: 999px;
+  color: #345b7d;
+  background: #e9f0f6;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .015em;
+  line-height: 1.25;
+}
+.bit-capital-testimonial > .bit-capital-testimonial__quote {
+  position: relative;
+  z-index: 1;
+  margin: 0 !important;
+  color: #38536e !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  line-height: 1.62 !important;
+}
 .bit-capital-testimonial__mark {
   position: absolute;
   right: 13px;
@@ -247,7 +275,7 @@
   .bit-capital-testimonials { width: calc(100vw - 48px); margin-left: calc((min(100vw - 100px, 1040px) - (100vw - 48px)) / 2); margin-top: 86px; padding: 42px 0 38px; }
   .bit-capital-testimonials__heading, .bit-capital-testimonials__disclosure { width: min(100% - 60px, 1040px); }
   .bit-capital-testimonials__set { gap: 19px; padding-inline-end: 19px; }
-  .bit-capital-testimonial { width: 330px; min-height: 205px; padding: 20px; }
+  .bit-capital-testimonial { width: 345px; min-height: 300px; padding: 21px; }
   .bit-capital-footer { padding: 56px 50px 24px; }
   .bit-capital-footer__top { display: grid; grid-template-columns: 1.1fr 1fr auto; align-items: center; gap: 45px; }
    .bit-capital-footer__top > p { margin: 0; }
@@ -287,6 +315,7 @@
   .bit-capital-brand img { width: 30px; height: 30px; }
   .bit-capital-testimonials__heading { align-items: flex-start; flex-direction: column; }
   .bit-capital-testimonials__toggle { min-height: 36px; }
+  .bit-capital-testimonial { min-height: 316px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bit-capital-landing *, .bit-capital-landing *::before, .bit-capital-landing *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

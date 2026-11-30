@@ -6,11 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import bitCapitalWordmark from "../assets/bit-capital-landing-wordmark.png";
 import networkPhone from "../assets/bit-capital-network-phone.webp";
-import profile1 from "../assets/testimonials/bit-capital-profile-1.webp";
-import profile2 from "../assets/testimonials/bit-capital-profile-2.webp";
-import profile3 from "../assets/testimonials/bit-capital-profile-3.webp";
-import profile4 from "../assets/testimonials/bit-capital-profile-4.webp";
-import profile5 from "../assets/testimonials/bit-capital-profile-5.webp";
+import { storyRegions, testimonialStories } from "./bit-capital-testimonial-stories";
 import "./bit-capital-landing.css";
 
 const copy: Record<Lang, {
@@ -30,9 +26,9 @@ const copy: Record<Lang, {
   testimonialEyebrow: string;
   testimonialTitle: string;
   testimonialDisclosure: string;
+  testimonialBadge: string;
   pauseTestimonials: string;
   resumeTestimonials: string;
-  testimonials: { name: string; quote: string }[];
   footerAbout: string;
   footerAccess: string;
   support: string;
@@ -54,18 +50,12 @@ const copy: Record<Lang, {
     sectionEyebrow: "Investing and networking",
     sectionTitle: "Build your network with Bit Capital.",
     sectionBody: "Explore available investment offers, follow your account activity and share your referral link to invite new partners.",
-    testimonialEyebrow: "A closer look",
-    testimonialTitle: "Designed for everyday clarity.",
-    testimonialDisclosure: "Fictional examples: these names, portraits and quotes are invented and do not represent real Bit Capital customers.",
+    testimonialEyebrow: "Fictional examples",
+    testimonialTitle: "30 fictional financial success stories.",
+    testimonialDisclosure: "Fictional examples for presenting the platform. The names, portraits and stories do not represent real customers or real results.",
+    testimonialBadge: "Fictional example",
     pauseTestimonials: "Pause testimonials",
     resumeTestimonials: "Resume testimonials",
-    testimonials: [
-      { name: "Amina Koné", quote: "I find offers and my account information in one place." },
-      { name: "Daniel Brooks", quote: "The invitation link makes it easier to share the platform with my network." },
-      { name: "Mei Lin", quote: "I appreciate being able to review my account information clearly." },
-      { name: "Arjun Patel", quote: "I can easily share the app with people in my network." },
-      { name: "Camila Reyes", quote: "The navigation helps me quickly find the sections I need." },
-    ],
     footerAbout: "An online investment app to manage your account and grow your network.",
     footerAccess: "Member access",
     support: "Contact support on Telegram",
@@ -87,18 +77,12 @@ const copy: Record<Lang, {
     sectionEyebrow: "Investissement et réseau",
     sectionTitle: "Faites grandir votre réseau avec Bit Capital.",
     sectionBody: "Consultez les offres d’investissement disponibles, suivez l’activité de votre compte et partagez votre lien de parrainage pour inviter de nouveaux partenaires.",
-    testimonialEyebrow: "Au quotidien",
-    testimonialTitle: "Une expérience pensée pour la clarté.",
-    testimonialDisclosure: "Exemples fictifs : ces noms, portraits et citations sont inventés et ne représentent pas de vrais clients de Bit Capital.",
+    testimonialEyebrow: "Exemples fictifs",
+    testimonialTitle: "30 témoignages fictifs de réussite financière.",
+    testimonialDisclosure: "Exemples fictifs destinés à la présentation de la plateforme. Les noms, portraits et récits ne représentent pas des clients réels ni des résultats réels.",
+    testimonialBadge: "Exemple fictif",
     pauseTestimonials: "Mettre les témoignages en pause",
     resumeTestimonials: "Reprendre les témoignages",
-    testimonials: [
-      { name: "Amina Koné", quote: "Je retrouve les offres et les informations de mon compte au même endroit." },
-      { name: "Daniel Brooks", quote: "Le lien d’invitation simplifie le partage de la plateforme avec mon réseau." },
-      { name: "Mei Lin", quote: "J’apprécie de pouvoir consulter clairement les informations de mon compte." },
-      { name: "Arjun Patel", quote: "Je peux partager facilement l’application avec les personnes de mon réseau." },
-      { name: "Camila Reyes", quote: "La navigation m’aide à retrouver rapidement les sections utiles." },
-    ],
     footerAbout: "Une application d’investissement en ligne pour suivre votre compte et développer votre réseau.",
     footerAccess: "Accès membre",
     support: "Contacter le support sur Telegram",
@@ -120,18 +104,12 @@ const copy: Record<Lang, {
     sectionEyebrow: "الاستثمار وبناء الشبكات",
     sectionTitle: "وسّع شبكتك مع Bit Capital.",
     sectionBody: "استعرض عروض الاستثمار المتاحة، وتابع نشاط حسابك، وشارك رابط الإحالة لدعوة شركاء جدد.",
-    testimonialEyebrow: "نظرة أقرب",
-    testimonialTitle: "تجربة واضحة للاستخدام اليومي.",
-    testimonialDisclosure: "أمثلة خيالية: هذه الأسماء والصور والاقتباسات مختلقة ولا تمثل عملاء حقيقيين لدى Bit Capital.",
+    testimonialEyebrow: "أمثلة خيالية",
+    testimonialTitle: "30 قصة نجاح مالية خيالية.",
+    testimonialDisclosure: "أمثلة خيالية لعرض المنصة. الأسماء والصور والقصص لا تمثل عملاء حقيقيين ولا نتائج حقيقية.",
+    testimonialBadge: "مثال خيالي",
     pauseTestimonials: "إيقاف الشهادات مؤقتًا",
     resumeTestimonials: "استئناف الشهادات",
-    testimonials: [
-      { name: "Amina Koné", quote: "أجد العروض ومعلومات حسابي في مكان واحد." },
-      { name: "Daniel Brooks", quote: "يسهّل رابط الدعوة مشاركة المنصة مع شبكتي." },
-      { name: "Mei Lin", quote: "أقدّر إمكانية الاطلاع بوضوح على معلومات حسابي." },
-      { name: "Arjun Patel", quote: "يمكنني مشاركة التطبيق بسهولة مع الأشخاص في شبكتي." },
-      { name: "Camila Reyes", quote: "تساعدني سهولة التنقل في الوصول سريعًا إلى الأقسام المفيدة." },
-    ],
     footerAbout: "تطبيق للاستثمار عبر الإنترنت لمتابعة حسابك وتوسيع شبكتك.",
     footerAccess: "دخول الأعضاء",
     support: "تواصل مع الدعم عبر Telegram",
@@ -153,18 +131,12 @@ const copy: Record<Lang, {
     sectionEyebrow: "投资与网络拓展",
     sectionTitle: "与 Bit Capital 一起拓展你的网络。",
     sectionBody: "查看可用的投资项目，跟踪账户动态，并分享推荐链接邀请新伙伴。",
-    testimonialEyebrow: "进一步了解",
-    testimonialTitle: "让日常使用更清晰。",
-    testimonialDisclosure: "虚构示例：这些姓名、肖像和引言均为虚构，不代表 Bit Capital 的真实客户。",
+    testimonialEyebrow: "虚构示例",
+    testimonialTitle: "30 个虚构的财务成功故事。",
+    testimonialDisclosure: "用于展示平台的虚构示例。姓名、肖像和故事均不代表真实客户或真实结果。",
+    testimonialBadge: "虚构示例",
     pauseTestimonials: "暂停示例轮播",
     resumeTestimonials: "继续示例轮播",
-    testimonials: [
-      { name: "Amina Koné", quote: "我可以在同一处查看可用项目和账户信息。" },
-      { name: "Daniel Brooks", quote: "邀请链接让与人脉分享平台变得更简单。" },
-      { name: "Mei Lin", quote: "我喜欢账户信息清晰易查。" },
-      { name: "Arjun Patel", quote: "我可以轻松地与人脉中的伙伴分享应用。" },
-      { name: "Camila Reyes", quote: "清晰的导航帮助我快速找到需要的板块。" },
-    ],
     footerAbout: "一款帮助你管理账户并拓展人脉的在线投资应用。",
     footerAccess: "会员入口",
     support: "通过 Telegram 联系支持",
@@ -343,22 +315,24 @@ export default function BitCapitalLandingPage() {
               <div className="bit-capital-testimonials__track" dir="ltr">
                 {[false, true].map((isDuplicate) => (
                   <div className="bit-capital-testimonials__set" key={isDuplicate ? "duplicate" : "original"} aria-hidden={isDuplicate}>
-                    {t.testimonials.map((testimonial, index) => (
+                    {testimonialStories.map((story) => (
                       <article
                         className="bit-capital-testimonial"
-                        key={testimonial.name}
+                        key={story.name}
                         lang={lang}
                         dir={lang === "ar" ? "rtl" : "ltr"}
                       >
                         <div className="bit-capital-testimonial__person">
-                          <img
-                            src={[profile1, profile2, profile3, profile4, profile5][index]}
-                            alt=""
-                            loading="lazy"
-                          />
-                          <h4>{testimonial.name}</h4>
+                          <img src={story.portrait} alt="" loading="lazy" />
+                          <div className="bit-capital-testimonial__identity">
+                            <h4>{story.name}</h4>
+                            <p className="bit-capital-testimonial__place">
+                              {story.country[lang]} <span aria-hidden="true">·</span> {storyRegions[story.region][lang]}
+                            </p>
+                          </div>
                         </div>
-                        <p>“{testimonial.quote}”</p>
+                        <span className="bit-capital-testimonial__badge">{t.testimonialBadge}</span>
+                        <p className="bit-capital-testimonial__quote">“{story.quote[lang]}”</p>
                         <span className="bit-capital-testimonial__mark" aria-hidden="true">“</span>
                       </article>
                     ))}
