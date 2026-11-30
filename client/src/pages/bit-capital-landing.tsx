@@ -1,7 +1,7 @@
 import { useLocation, useSearch } from "wouter";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
-import { useTelegramSupportLink, openTelegramSupportLink } from "@/lib/telegram-support";
-import { ArrowRight, Check, ChevronDown, Globe2, Send, Menu, X } from "lucide-react";
+import { useTelegramSupportLink } from "@/lib/telegram-support";
+import { ArrowRight, Check, ChevronDown, Globe2, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import bitCapitalWordmark from "../assets/bit-capital-landing-wordmark.png";
@@ -287,18 +287,6 @@ export default function BitCapitalLandingPage() {
           <span>Building Wealth. Creating Value.</span>
         </div>
       </footer>
-
-      {supportLink && (
-        <button
-          className="bit-capital-support"
-          type="button"
-          aria-label={t.support}
-          onClick={() => openTelegramSupportLink(supportLink)}
-        >
-          <Send size={21} aria-hidden="true" />
-          <span>{t.support}</span>
-        </button>
-      )}
 
     </main>
   );

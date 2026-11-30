@@ -112,10 +112,6 @@
 .bit-capital-footer__support:hover { background: rgba(255,255,255,.08); }
 .bit-capital-footer__bottom { display: flex; width: min(100%, 1040px); align-items: center; justify-content: space-between; gap: 16px; margin: 45px auto 0; padding-top: 17px; border-top: 1px solid rgba(222, 234, 248, .13); color: #8799ad; font-size: 11px; line-height: 1.5; }
 .bit-capital-footer__seal { display: block; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 9px; object-fit: cover; background: #fff; }
-.bit-capital-support { position: fixed; z-index: 20; right: max(17px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; width: 53px; height: 53px; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; color: #fff; background: #1162a9; box-shadow: 0 5px 18px rgba(1, 25, 53, .3); cursor: pointer; }
-.bit-capital-support span { position: absolute; right: calc(100% + 10px); width: max-content; max-width: min(240px, 60vw); padding: 8px 12px; border-radius: 8px; color: #eef5fc; background: #102b49; font-size: 12px; opacity: 0; transform: translateX(5px); transition: opacity .18s ease, transform .18s ease; pointer-events: none; }
-.bit-capital-support:hover span, .bit-capital-support:focus-visible span { opacity: 1; transform: translateX(0); }
-
 [dir="rtl"].bit-capital-landing .bit-capital-hero__marker { right: 57%; left: auto; }
 [dir="rtl"].bit-capital-landing .bit-capital-eyebrow { letter-spacing: .04em; }
 [dir="rtl"].bit-capital-landing .bit-capital-hero h1,
