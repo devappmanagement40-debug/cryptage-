@@ -198,7 +198,7 @@
 .bit-capital-footer__top > p { max-width: 390px; margin: 22px 0 26px; color: #b9c7d7; font-size: 15px; line-height: 1.65; }
 .bit-capital-footer__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .bit-capital-footer__access,
-.bit-capital-footer__support { display: inline-flex; min-height: 42px; align-items: center; gap: 12px; padding: 0 16px; border: 1px solid rgba(226, 237, 249, .33); border-radius: 8px; font-size: 13px; font-weight: 700; }
+.bit-capital-footer__support { display: inline-flex; width: min(100%, 320px); min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border: 1px solid rgba(226, 237, 249, .4); border-radius: 4px; background: rgba(255, 255, 255, .04); font-size: 13px; font-weight: 700; }
 .bit-capital-footer__access:hover,
 .bit-capital-footer__support:hover { background: rgba(255,255,255,.08); }
 .bit-capital-footer__bottom { display: flex; width: min(100%, 1040px); align-items: center; justify-content: space-between; gap: 16px; margin: 45px auto 0; padding-top: 17px; border-top: 1px solid rgba(222, 234, 248, .13); color: #8799ad; font-size: 11px; line-height: 1.5; }
