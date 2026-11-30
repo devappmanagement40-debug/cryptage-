@@ -25,7 +25,6 @@ const copy: Record<Lang, {
   sectionBody: string;
   testimonialEyebrow: string;
   testimonialTitle: string;
-  testimonialDisclosure: string;
   testimonialBadge: string;
   pauseTestimonials: string;
   resumeTestimonials: string;
@@ -52,7 +51,6 @@ const copy: Record<Lang, {
     sectionBody: "Explore available investment offers, follow your account activity and share your referral link to invite new partners.",
     testimonialEyebrow: "Fictional examples",
     testimonialTitle: "30 fictional financial success stories.",
-    testimonialDisclosure: "Fictional examples for presenting the platform. The names, portraits and stories do not represent real customers or real results.",
     testimonialBadge: "Fictional example",
     pauseTestimonials: "Pause testimonials",
     resumeTestimonials: "Resume testimonials",
@@ -79,7 +77,6 @@ const copy: Record<Lang, {
     sectionBody: "Consultez les offres d’investissement disponibles, suivez l’activité de votre compte et partagez votre lien de parrainage pour inviter de nouveaux partenaires.",
     testimonialEyebrow: "Exemples fictifs",
     testimonialTitle: "30 témoignages fictifs de réussite financière.",
-    testimonialDisclosure: "Exemples fictifs destinés à la présentation de la plateforme. Les noms, portraits et récits ne représentent pas des clients réels ni des résultats réels.",
     testimonialBadge: "Exemple fictif",
     pauseTestimonials: "Mettre les témoignages en pause",
     resumeTestimonials: "Reprendre les témoignages",
@@ -106,7 +103,6 @@ const copy: Record<Lang, {
     sectionBody: "استعرض عروض الاستثمار المتاحة، وتابع نشاط حسابك، وشارك رابط الإحالة لدعوة شركاء جدد.",
     testimonialEyebrow: "أمثلة خيالية",
     testimonialTitle: "30 قصة نجاح مالية خيالية.",
-    testimonialDisclosure: "أمثلة خيالية لعرض المنصة. الأسماء والصور والقصص لا تمثل عملاء حقيقيين ولا نتائج حقيقية.",
     testimonialBadge: "مثال خيالي",
     pauseTestimonials: "إيقاف الشهادات مؤقتًا",
     resumeTestimonials: "استئناف الشهادات",
@@ -133,7 +129,6 @@ const copy: Record<Lang, {
     sectionBody: "查看可用的投资项目，跟踪账户动态，并分享推荐链接邀请新伙伴。",
     testimonialEyebrow: "虚构示例",
     testimonialTitle: "30 个虚构的财务成功故事。",
-    testimonialDisclosure: "用于展示平台的虚构示例。姓名、肖像和故事均不代表真实客户或真实结果。",
     testimonialBadge: "虚构示例",
     pauseTestimonials: "暂停示例轮播",
     resumeTestimonials: "继续示例轮播",
@@ -310,8 +305,7 @@ export default function BitCapitalLandingPage() {
                 <span>{testimonialsPaused ? t.resumeTestimonials : t.pauseTestimonials}</span>
               </button>
             </div>
-            <p className="bit-capital-testimonials__disclosure" id="bit-capital-testimonials-disclosure">{t.testimonialDisclosure}</p>
-            <div className="bit-capital-testimonials__viewport" role="region" tabIndex={0} aria-label={t.testimonialTitle} aria-describedby="bit-capital-testimonials-disclosure">
+            <div className="bit-capital-testimonials__viewport" role="region" tabIndex={0} aria-label={t.testimonialTitle}>
               <div className="bit-capital-testimonials__track" dir="ltr">
                 {[false, true].map((isDuplicate) => (
                   <div className="bit-capital-testimonials__set" key={isDuplicate ? "duplicate" : "original"} aria-hidden={isDuplicate}>
