@@ -8,6 +8,7 @@ import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import bitCapitalWordmark from "../assets/bit-capital-landing-wordmark.png";
 import networkPhone from "../assets/bit-capital-network-phone.webp";
 import { storyRegions, testimonialStories } from "./bit-capital-testimonial-stories";
+import { BitCapitalTestimonialAvatar } from "./bit-capital-testimonial-avatar";
 import "./bit-capital-landing.css";
 
 const copy: Record<Lang, {
@@ -288,7 +289,7 @@ export default function BitCapitalLandingPage() {
               <div className="bit-capital-testimonials__track" dir="ltr">
                 {[false, true].map((isDuplicate) => (
                   <div className="bit-capital-testimonials__set" key={isDuplicate ? "duplicate" : "original"} aria-hidden={isDuplicate}>
-                    {testimonialStories.map((story) => (
+                    {testimonialStories.map((story, index) => (
                       <article
                         className="bit-capital-testimonial"
                         key={story.name}
@@ -296,9 +297,7 @@ export default function BitCapitalLandingPage() {
                         dir={lang === "ar" ? "rtl" : "ltr"}
                       >
                         <div className="bit-capital-testimonial__person">
-                          <span className="bit-capital-testimonial__avatar" aria-hidden="true">
-                            {story.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2)}
-                          </span>
+                          <BitCapitalTestimonialAvatar variant={index} />
                           <div className="bit-capital-testimonial__identity">
                             <h4>{story.name}</h4>
                             <p className="bit-capital-testimonial__place">
