@@ -216,7 +216,6 @@ export default function BitCapitalDiscoverPage() {
           </div>
           <figure className="bc-discover__platform-photo" data-reveal>
             <img src={technologyImage} alt={t.platform.imageAlt} loading="lazy" />
-            <figcaption>{t.platform.imageCaption}</figcaption>
             <span className="bc-discover__photo-index" aria-hidden="true">BC / 04</span>
           </figure>
         </section>

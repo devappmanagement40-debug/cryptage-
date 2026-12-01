@@ -74,7 +74,6 @@
     "title": "Gardez une vue d’ensemble, sans perdre le fil.",
     "body": "Depuis votre compte, vous pouvez consulter l’activité associée à vos achats, retrouver votre historique et suivre les étapes utiles. Les informations affichées vous aident à relire votre parcours ; elles ne préjugent pas de résultats futurs.",
     "imageAlt": "Un téléphone tenu à la main à côté d’un ordinateur portable sur un bureau",
-    "imageCaption": "Une scène d’usage numérique, conçue comme illustration éditoriale.",
     "features": [
       { "title": "Achats", "body": "Retrouvez les offres auxquelles vous avez souscrit et les informations qui leur sont associées." },
       { "title": "Activité", "body": "Suivez les mouvements et les mises à jour présentés dans votre espace." },
