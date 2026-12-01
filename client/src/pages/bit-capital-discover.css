@@ -91,7 +91,6 @@
 .bc-discover__button--silver:hover { background: #f3f6f9; }
 .bc-discover__text-link { display: inline-flex; align-items: center; gap: 9px; padding: 9px 0; border: 0; color: #e4edf6; background: transparent; font-size: 12px; cursor: pointer; }
 .bc-discover__text-link:hover { color: #fff; }
-.bc-discover__hero-caption { position: absolute; right: max(7vw, calc((100vw - 1200px) / 2)); bottom: 28px; max-width: 280px; color: #c3d1df; font-size: 9px; line-height: 1.5; text-align: end; }
 .bc-discover__scroll-cue { position: absolute; bottom: 27px; left: max(7vw, calc((100vw - 1200px) / 2)); display: inline-flex; align-items: center; gap: 10px; border: 0; color: #dce6ef; background: transparent; font-size: 10px; cursor: pointer; }
 .bc-discover__scroll-cue span { width: 30px; height: 1px; background: #a6bed4; }
 .bc-discover__hero-index { position: absolute; top: 50%; right: 5.2%; color: #e7eef5a8; font-size: 10px; letter-spacing: .16em; writing-mode: vertical-rl; }
@@ -230,7 +229,6 @@
 [dir="rtl"].bc-discover { text-align: right; }
 [dir="rtl"].bc-discover .bc-discover__hero-shade { background: linear-gradient(270deg, rgba(5, 21, 42, .96) 0%, rgba(7, 29, 56, .84) 42%, rgba(7, 29, 56, .21) 100%), linear-gradient(0deg, rgba(4, 17, 33, .48), transparent 55%); }
 [dir="rtl"].bc-discover .bc-discover__hero-grid { mask-image: linear-gradient(270deg, black, transparent 72%); }
-[dir="rtl"].bc-discover .bc-discover__hero-caption { right: auto; left: max(7vw, calc((100vw - 1200px) / 2)); text-align: start; }
 [dir="rtl"].bc-discover .bc-discover__scroll-cue { right: max(7vw, calc((100vw - 1200px) / 2)); left: auto; }
 [dir="rtl"].bc-discover .bc-discover__hero-index { right: auto; left: 5.2%; }
 [dir="rtl"].bc-discover .bc-discover__language-menu { right: auto; left: 0; }
@@ -269,8 +267,6 @@
   .bc-discover__hero h1 { font-size: clamp(42px, 12vw, 66px); }
   .bc-discover__hero-body { margin-top: 20px; font-size: 14px; }
   .bc-discover__hero-actions { align-items: flex-start; flex-direction: column; gap: 10px; margin-top: 23px; }
-  .bc-discover__hero-caption { right: 22px; bottom: 21px; max-width: 215px; font-size: 8px; }
-  [dir="rtl"].bc-discover .bc-discover__hero-caption { right: auto; left: 22px; }
   .bc-discover__scroll-cue, .bc-discover__hero-index { display: none; }
   .bc-discover__approach, .bc-discover__assets, .bc-discover__read, .bc-discover__platform, .bc-discover__journey, .bc-discover__planning, .bc-discover__network, .bc-discover__withdrawal, .bc-discover__risk { padding: 72px 23px; }
   .bc-discover__approach { display: block; min-height: 0; }

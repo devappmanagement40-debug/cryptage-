@@ -157,7 +157,6 @@ export default function BitCapitalDiscoverPage() {
               <button type="button" className="bc-discover__text-link" onClick={() => goToSection("bc-approach")}>{t.hero.secondary}<ArrowDown size={15} aria-hidden="true" /></button>
             </div>
           </div>
-          <div className="bc-discover__hero-caption">{t.hero.imageCaption}</div>
           <button className="bc-discover__scroll-cue" type="button" onClick={() => goToSection("bc-approach")} aria-label={t.hero.scrollLabel}><span /><ArrowDown size={14} /></button>
           <div className="bc-discover__hero-index" aria-hidden="true">BC / 01</div>
         </section>
