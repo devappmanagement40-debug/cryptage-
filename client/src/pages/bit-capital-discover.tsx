@@ -158,7 +158,6 @@ export default function BitCapitalDiscoverPage() {
             </div>
           </div>
           <button className="bc-discover__scroll-cue" type="button" onClick={() => goToSection("bc-approach")} aria-label={t.hero.scrollLabel}><span /><ArrowDown size={14} /></button>
-          <div className="bc-discover__hero-index" aria-hidden="true">BC / 01</div>
         </section>
 
         <section className="bc-discover__approach bc-section" id="bc-approach" aria-labelledby="bc-approach-title">
@@ -215,7 +214,6 @@ export default function BitCapitalDiscoverPage() {
           </div>
           <figure className="bc-discover__platform-photo" data-reveal>
             <img src={technologyImage} alt={t.platform.imageAlt} loading="lazy" />
-            <span className="bc-discover__photo-index" aria-hidden="true">BC / 04</span>
           </figure>
         </section>
 
@@ -235,8 +233,6 @@ export default function BitCapitalDiscoverPage() {
         <section className="bc-discover__planning bc-section" aria-labelledby="bc-planning-title">
           <figure className="bc-discover__planning-photo" data-reveal>
             <img src={planningImage} alt={t.planning.imageAlt} loading="lazy" />
-            <figcaption>{t.planning.imageCaption}</figcaption>
-            <span className="bc-discover__photo-index" aria-hidden="true">BC / 06</span>
           </figure>
           <div className="bc-discover__planning-copy" data-reveal>
             <p className="bc-discover__eyebrow"><span />{t.planning.eyebrow}</p>
@@ -254,7 +250,6 @@ export default function BitCapitalDiscoverPage() {
           </div>
           <figure className="bc-discover__network-photo" data-reveal>
             <img src={conversationImage} alt={t.network.imageAlt} loading="lazy" />
-            <figcaption>{t.network.imageCaption}</figcaption>
           </figure>
           <div className="bc-discover__levels" data-reveal>
             <h3>{t.network.levelsTitle}</h3>

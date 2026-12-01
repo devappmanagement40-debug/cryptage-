@@ -95,7 +95,6 @@
     "title": "Avant d’agir, faites le point.",
     "body": "Une démarche réfléchie tient compte de vos objectifs, de votre horizon et de votre capacité à supporter une perte. Lisez les conditions applicables, posez vos questions et ne mobilisez pas des fonds dont vous pourriez avoir besoin à court terme.",
     "imageAlt": "Une femme consulte des documents et prend le temps de planifier à son bureau",
-    "imageCaption": "Illustration éditoriale d’un moment de préparation.",
     "checklist": [
       "Ai-je compris le fonctionnement de cette offre ?",
       "Ai-je lu son prix, sa durée et toutes ses conditions ?",
@@ -108,7 +107,6 @@
     "title": "Partager une invitation. Sans confondre les rôles.",
     "body": "Votre compte propose un lien de parrainage à partager. Le programme comprend quatre niveaux et des commissions liées à des opérations éligibles, selon les paramètres et les conditions en vigueur. Une invitation seule ne donne pas droit à une commission.",
     "imageAlt": "Trois adultes échangent autour d’une table avec des carnets ouverts",
-    "imageCaption": "Illustration éditoriale d’une conversation entre adultes ; aucun témoignage ni résultat client n’est représenté.",
     "levelsTitle": "Quatre niveaux de réseau",
     "levels": [
       { "number": "01", "label": "Votre invitation directe" },

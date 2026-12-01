@@ -42,6 +42,8 @@ test("Découvrir has complete, nonempty content in all eight supported languages
     assert.equal("risk" in catalogs[language].footer, false, `${language}: removed footer warning`);
     assert.equal("imageCaption" in catalogs[language].platform, false, `${language}: removed platform image caption`);
     assert.equal("imageCaption" in catalogs[language].hero, false, `${language}: removed hero image caption`);
+    assert.equal("imageCaption" in catalogs[language].planning, false, `${language}: removed planning image caption`);
+    assert.equal("imageCaption" in catalogs[language].network, false, `${language}: removed network image caption`);
     if (language !== "fr") {
       assert.notEqual(catalogs[language].hero.title, catalogs.fr.hero.title, language);
       assert.notEqual(catalogs[language].risk.body, catalogs.fr.risk.body, language);
@@ -107,6 +109,7 @@ test("the landing only changes its discovery destination and the page has no fin
   assert.match(landing, /href=\{`\/discover\$\{invitationQuery\}`\}/);
   const page = read("client/src/pages/bit-capital-discover.tsx");
   assert.match(page, /data-no-static-translation/);
+  assert.doesNotMatch(page, /<figcaption|bc-discover__photo-index|bc-discover__hero-index/);
   assert.match(page, /useSearch/);
   assert.match(page, /useTelegramSupportLink/);
   assert.doesNotMatch(page, /\b(?:useMutation|apiRequest|fetch)\s*\(/);
