@@ -1,4 +1,4 @@
-import { useLocation, useSearch } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useTelegramSupportLink } from "@/lib/telegram-support";
@@ -291,7 +291,7 @@ export default function BitCapitalLandingPage() {
             <a className="bit-capital-button bit-capital-button--primary" href={registerHref} onClick={onRegister}>
               {t.primary}<ArrowRight size={18} aria-hidden="true" />
             </a>
-            <a className="bit-capital-button bit-capital-button--outline" href="#community">{t.how}</a>
+            <Link className="bit-capital-button bit-capital-button--outline" href={`/discover${invitationQuery}`}>{t.how}</Link>
           </div>
         </div>
         <figure className="bit-capital-artwork">

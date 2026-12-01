@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "language": "Español",
+    "direction": "ltr"
+  },
+  "navigation": {
+    "home": "Inicio",
+    "discover": "Descubrir",
+    "approach": "Nuestro enfoque",
+    "offers": "Las ofertas",
+    "journey": "Su recorrido",
+    "referral": "Referidos",
+    "login": "Acceder",
+    "register": "Crear cuenta",
+    "openMenu": "Abrir navegación",
+    "closeMenu": "Cerrar navegación",
+    "chooseLanguage": "Elegir idioma",
+    "skip": "Ir al contenido"
+  },
+  "hero": {
+    "eyebrow": "Invertir con criterio",
+    "title": "Su capital merece",
+    "titleAccent": "una visión más amplia.",
+    "body": "BIT CAPITAL reúne ofertas de inversión, herramientas de seguimiento y una posibilidad de referidos complementaria. Un enfoque en línea para avanzar con método, a su propio ritmo.",
+    "primary": "Descubrir las ofertas",
+    "secondary": "Comprender el enfoque",
+    "imageAlt": "Silueta de edificios contemporáneos frente al agua a la hora azul",
+    "imageCaption": "Ilustración editorial: una perspectiva urbana, sin relación con una sede corporativa.",
+    "scrollLabel": "Desplazar para descubrir"
+  },
+  "intro": {
+    "number": "01 — La idea",
+    "title": "Invertir es el corazón. La red, un complemento.",
+    "body": "Una decisión financiera comienza con una pregunta sencilla: ¿entiendo lo que voy a hacer? BIT CAPITAL le da acceso a ofertas, a su información esencial y al seguimiento de su actividad. El programa de referidos existe junto a este proceso; no lo sustituye.",
+    "noteTitle": "Sin atajos.",
+    "note": "Tómese el tiempo necesario para leer las condiciones, medir los riesgos y elegir según su propia situación."
+  },
+  "assetClasses": {
+    "eyebrow": "02 — Explorar las categorías",
+    "title": "Activos diferentes. Realidades diferentes.",
+    "intro": "Las ofertas disponibles pueden estar asociadas a varias familias de activos. Cada categoría tiene sus mecanismos, horizontes y riesgos: ninguna garantiza un resultado.",
+    "items": [
+      {
+        "index": "01",
+        "title": "Acciones",
+        "body": "Ofertas vinculadas a empresas y al valor de sus acciones. Este valor puede variar, al alza o a la baja."
+      },
+      {
+        "index": "02",
+        "title": "Criptoactivos",
+        "body": "Ofertas vinculadas a activos digitales, cuyos precios pueden experimentar variaciones importantes y rápidas."
+      },
+      {
+        "index": "03",
+        "title": "Otros activos",
+        "body": "Pueden ofrecerse otras categorías. El detalle y las condiciones aplicables deben consultarse para cada oferta."
+      }
+    ],
+    "footnote": "Las categorías describen los tipos de activos a los que pueden estar asociadas las ofertas; no constituyen una indicación de composición, tenencia o ejecución."
+  },
+  "offers": {
+    "eyebrow": "03 — Leer antes de elegir",
+    "title": "Una oferta se comprende en sus detalles.",
+    "body": "Antes de cualquier decisión, conozca los elementos propios de la oferta presentada en su espacio: su precio, duración y condiciones. Esta información puede variar de una oferta a otra y según los parámetros vigentes.",
+    "steps": [
+      {
+        "title": "El precio",
+        "body": "Comprenda el importe solicitado y las modalidades indicadas antes de comprometerse."
+      },
+      {
+        "title": "La duración",
+        "body": "Identifique el horizonte previsto y las fechas o periodos mencionados en las condiciones."
+      },
+      {
+        "title": "Las condiciones",
+        "body": "Lea las reglas y posibles comisiones, especialmente las referentes al seguimiento y solicitudes de retiro."
+      }
+    ],
+    "callout": "No tiene que decidir con prisa. Si algo no queda claro, no continúe hasta haberlo esclarecido."
+  },
+  "platform": {
+    "eyebrow": "04 — Una actividad a seguir",
+    "title": "Mantenga una visión global, sin perder el hilo.",
+    "body": "Desde su cuenta, puede consultar la actividad asociada a sus compras, revisar su historial y seguir los pasos útiles. La información mostrada le ayuda a repasar su trayectoria; no garantiza resultados futuros.",
+    "imageAlt": "Un teléfono sostenido en la mano junto a un portátil sobre un escritorio",
+    "imageCaption": "Escena de uso digital, concebida como ilustración editorial.",
+    "features": [
+      {
+        "title": "Compras",
+        "body": "Consulte las ofertas a las que se ha suscrito y la información asociada a ellas."
+      },
+      {
+        "title": "Actividad",
+        "body": "Siga los movimientos y actualizaciones presentados en su espacio."
+      },
+      {
+        "title": "Historial",
+        "body": "Revise las operaciones pasadas para mantener una referencia clara en el tiempo."
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "05 — Su recorrido",
+    "title": "Un camino legible, paso a paso.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Crear su cuenta",
+        "body": "Abra un espacio personal para acceder a las ofertas y a las funciones de seguimiento."
+      },
+      {
+        "number": "02",
+        "title": "Examinar las ofertas",
+        "body": "Compare la información disponible, luego lea el precio, la duración y las condiciones de la oferta que le interese."
+      },
+      {
+        "number": "03",
+        "title": "Seguir las instrucciones",
+        "body": "Si decide continuar, realice un depósito siguiendo las instrucciones disponibles en su cuenta. Relea las condiciones antes de confirmar la compra de una oferta."
+      },
+      {
+        "number": "04",
+        "title": "Seguir su actividad",
+        "body": "Consulte sus compras, la información asociada y su historial desde su espacio."
+      }
+    ],
+    "note": "Crear una cuenta no le obliga a comprar ninguna oferta. Cada decisión le pertenece a usted."
+  },
+  "planning": {
+    "eyebrow": "06 — Decidir con método",
+    "title": "Antes de actuar, haga balance.",
+    "body": "Un enfoque reflexivo tiene en cuenta sus objetivos, su horizonte y su capacidad para soportar una pérdida. Lea las condiciones aplicables, haga sus preguntas y no movilice fondos que pueda necesitar a corto plazo.",
+    "imageAlt": "Una mujer consulta documentos y toma tiempo para planificar en su escritorio",
+    "imageCaption": "Ilustración editorial de un momento de preparación.",
+    "checklist": [
+      "¿He comprendido el funcionamiento de esta oferta?",
+      "¿He leído su precio, duración y todas sus condiciones?",
+      "¿Puedo aceptar una pérdida de todo o parte del capital comprometido?",
+      "¿Mi decisión se basa en mi propio análisis, sin promesas de rendimiento?"
+    ]
+  },
+  "network": {
+    "eyebrow": "07 — El programa de referidos, como complemento",
+    "title": "Compartir una invitación. Sin confundir roles.",
+    "body": "Su cuenta propone un enlace de referido para compartir. El programa incluye cuatro niveles y comisiones vinculadas a operaciones elegibles, según los parámetros y condiciones vigentes. Una invitación por sí sola no da derecho a una comisión.",
+    "imageAlt": "Tres adultos conversan alrededor de una mesa con cuadernos abiertos",
+    "imageCaption": "Ilustración editorial de una conversación entre adultos; no se representa ningún testimonio ni resultado de cliente.",
+    "levelsTitle": "Cuatro niveles de red",
+    "levels": [
+      {
+        "number": "01",
+        "label": "Su invitación directa"
+      },
+      {
+        "number": "02",
+        "label": "Las invitaciones de sus socios directos"
+      },
+      {
+        "number": "03",
+        "label": "La red proveniente del segundo nivel"
+      },
+      {
+        "number": "04",
+        "label": "La red proveniente del tercer nivel"
+      }
+    ],
+    "clarifierTitle": "El principio sigue siendo sencillo.",
+    "clarifier": "El programa de referidos es una funcionalidad complementaria a la inversión. No convierte las comisiones en rendimiento de inversión, y no debe presentarse como un ingreso asegurado."
+  },
+  "withdrawals": {
+    "eyebrow": "08 — Acceso y seguridad",
+    "title": "Conozca también las modalidades de retiro.",
+    "body": "Las solicitudes de retiro están sujetas a las condiciones aplicables a su cuenta y a las instrucciones disponibles en el momento de la solicitud. Puede requerirse un PIN de seguridad personal. Consulte las reglas antes de depositar o comprar.",
+    "securityLabel": "A verificar en su espacio",
+    "securityItems": [
+      "Las condiciones aplicables a una solicitud de retiro",
+      "Los pasos e información necesarios para enviarla",
+      "La configuración y confidencialidad de su PIN de seguridad"
+    ]
+  },
+  "risk": {
+    "eyebrow": "09 — El riesgo, sin rodeos",
+    "title": "Comprender el riesgo para decidir con libertad.",
+    "body": "Toda decisión de inversión conlleva un riesgo. El valor de los activos puede bajar y usted puede perder todo o parte del capital comprometido. Ningún rendimiento está garantizado. La información presentada no sustituye su propio análisis ni un consejo adaptado a su situación.",
+    "link": "Repasar los pasos antes de comenzar"
+  },
+  "closing": {
+    "eyebrow": "Un primer paso, con conocimiento de causa",
+    "title": "Tómese el tiempo de comprender. Luego elija.",
+    "body": "Explore la información disponible, lea atentamente las condiciones y decida con libertad si BIT CAPITAL se ajusta a su enfoque.",
+    "register": "Crear mi cuenta",
+    "login": "Ya tengo una cuenta"
+  },
+  "footer": {
+    "summary": "Una aplicación de inversión en línea para explorar ofertas, realizar un seguimiento de su cuenta y descubrir un programa de referidos complementario.",
+    "discover": "Descubrir",
+    "login": "Acceder",
+    "register": "Crear cuenta",
+    "risk": "El capital está en riesgo. Es posible una pérdida parcial o total. Ningún rendimiento está garantizado. Lea las condiciones de cada oferta antes de tomar una decisión.",
+    "copyright": "BIT CAPITAL. Todos los derechos reservados.",
+    "support": "Contactar con soporte en Telegram"
+  },
+  "accessibility": {
+    "mainNavigation": "Navegación principal",
+    "languageMenu": "Idiomas disponibles",
+    "sectionNavigation": "Índice de la página",
+    "decorative": "Elemento decorativo",
+    "backToTop": "Volver al inicio de la página"
+  }
+}

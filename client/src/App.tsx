@@ -48,6 +48,7 @@ import SideNavigationMenu from "@/components/side-navigation-menu";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
 const BitCapitalLandingPage = lazy(() => import("@/pages/bit-capital-landing"));
+const BitCapitalDiscoverPage = lazy(() => import("@/pages/bit-capital-discover"));
 // Do not download the member/admin application before displaying sign-in.
 const HomePage = lazy(() => import("@/pages/ielp-home"));
 const TasksPage = lazy(() => import("@/pages/tasks"));
@@ -222,6 +223,7 @@ function RouterComponent() {
       "/register",
       "/invitation",
       "/rejoindre",
+      "/discover",
       "/",
       "/invest",
       "/team",
@@ -245,6 +247,9 @@ function RouterComponent() {
   return (
     <div className="diamant-route-viewport">
       <Switch>
+        <Route path="/discover">
+          <BitCapitalDiscoverPage />
+        </Route>
         <Route path="/login">
           <PublicRoute>
             <LoginPage />

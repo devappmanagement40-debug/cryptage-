@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "language": "Português",
+    "direction": "ltr"
+  },
+  "navigation": {
+    "home": "Início",
+    "discover": "Descobrir",
+    "approach": "Nossa abordagem",
+    "offers": "As ofertas",
+    "journey": "Sua jornada",
+    "referral": "Indicação",
+    "login": "Acesso",
+    "register": "Criar conta",
+    "openMenu": "Abrir navegação",
+    "closeMenu": "Fechar navegação",
+    "chooseLanguage": "Escolher idioma",
+    "skip": "Ir para o conteúdo"
+  },
+  "hero": {
+    "eyebrow": "Investir com discernimento",
+    "title": "Seu capital merece",
+    "titleAccent": "uma visão mais ampla.",
+    "body": "A BIT CAPITAL reúne ofertas de investimento, ferramentas de acompanhamento e uma possibilidade de indicação complementar. Uma abordagem online para avançar com método, no seu próprio ritmo.",
+    "primary": "Descobrir as ofertas",
+    "secondary": "Compreender a abordagem",
+    "imageAlt": "Silhueta de edifícios contemporâneos à beira-mar na hora azul",
+    "imageCaption": "Ilustração editorial — uma perspectiva urbana, sem vínculo com uma sede social.",
+    "scrollLabel": "Rolar para descobrir"
+  },
+  "intro": {
+    "number": "01 — A ideia",
+    "title": "Investir é o essencial. A rede, um complemento.",
+    "body": "Uma decisão financeira começa com uma pergunta simples: eu compreendo o que estou prestes a fazer? A BIT CAPITAL oferece acesso a ofertas, informações essenciais e o acompanhamento da sua atividade. O programa de indicação existe paralelamente a esta iniciativa — ele não a substitui.",
+    "noteTitle": "Sem atalhos.",
+    "note": "Reserve tempo para ler as condições, medir os riscos e escolher de acordo com a sua situação pessoal."
+  },
+  "assetClasses": {
+    "eyebrow": "02 — Explorar categorias",
+    "title": "Ativos diferentes. Realidades diferentes.",
+    "intro": "As ofertas disponíveis podem estar associadas a várias famílias de ativos. Cada categoria possui seus mecanismos, horizontes e riscos: nenhuma garante um resultado.",
+    "items": [
+      {
+        "index": "01",
+        "title": "Ações",
+        "body": "Ofertas vinculadas a empresas e ao valor de suas ações. Este valor pode oscilar, tanto para cima quanto para baixo."
+      },
+      {
+        "index": "02",
+        "title": "Ativos digitais",
+        "body": "Ofertas vinculadas a ativos digitais, cujos preços podem sofrer variações significativas e rápidas."
+      },
+      {
+        "index": "03",
+        "title": "Outros ativos",
+        "body": "Outras categorias podem ser disponibilizadas. Os detalhes e condições aplicáveis devem ser consultados para cada oferta."
+      }
+    ],
+    "footnote": "As categorias descrevem os tipos de ativos aos quais as ofertas podem estar associadas; elas não constituem indicação de composição, detenção ou execução."
+  },
+  "offers": {
+    "eyebrow": "03 — Ler antes de escolher",
+    "title": "Uma oferta se compreende nos detalhes.",
+    "body": "Antes de qualquer decisão, tome conhecimento dos elementos específicos da oferta apresentada em sua área: preço, duração e condições. Estas informações podem variar de uma oferta para outra e conforme os parâmetros vigentes.",
+    "steps": [
+      {
+        "title": "O preço",
+        "body": "Compreenda o montante solicitado e as modalidades indicadas antes de se comprometer."
+      },
+      {
+        "title": "A duração",
+        "body": "Identifique o horizonte previsto e as datas ou períodos mencionados nas condições."
+      },
+      {
+        "title": "As condições",
+        "body": "Leia as regras e eventuais taxas, especialmente aquelas relacionadas ao acompanhamento e pedidos de saque."
+      }
+    ],
+    "callout": "Você não precisa decidir sob pressão. Se algum ponto não estiver claro, não prossiga antes de esclarecê-lo."
+  },
+  "platform": {
+    "eyebrow": "04 — Acompanhamento de atividade",
+    "title": "Mantenha uma visão geral, sem perder o controle.",
+    "body": "A partir da sua conta, você pode consultar a atividade associada às suas compras, recuperar seu histórico e seguir as etapas úteis. As informações exibidas auxiliam a analisar sua trajetória; elas não garantem resultados futuros.",
+    "imageAlt": "Um celular na mão ao lado de um laptop em uma mesa",
+    "imageCaption": "Cena de uso digital, concebida como ilustração editorial.",
+    "features": [
+      {
+        "title": "Compras",
+        "body": "Acesse as ofertas que você subscreveu e as informações associadas a elas."
+      },
+      {
+        "title": "Atividade",
+        "body": "Acompanhe as movimentações e atualizações apresentadas na sua área."
+      },
+      {
+        "title": "Histórico",
+        "body": "Revise as operações passadas para manter uma referência clara ao longo do tempo."
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "05 — Sua jornada",
+    "title": "Um caminho claro, passo a passo.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Criar sua conta",
+        "body": "Abra uma área pessoal para acessar as ofertas e funções de acompanhamento."
+      },
+      {
+        "number": "02",
+        "title": "Examinar as ofertas",
+        "body": "Compare as informações disponíveis, então leia o preço, a duração e as condições da oferta que lhe interessa."
+      },
+      {
+        "number": "03",
+        "title": "Seguir as instruções",
+        "body": "Se decidir prosseguir, efetue um depósito conforme as instruções na sua conta. Releia as condições antes de confirmar a compra de uma oferta."
+      },
+      {
+        "number": "04",
+        "title": "Acompanhar sua atividade",
+        "body": "Consulte suas compras, as informações associadas e seu histórico através da sua área."
+      }
+    ],
+    "note": "Criar uma conta não o obriga a comprar qualquer oferta. Cada decisão é sua."
+  },
+  "planning": {
+    "eyebrow": "06 — Decidir com método",
+    "title": "Antes de agir, avalie.",
+    "body": "Uma iniciativa ponderada leva em conta seus objetivos, horizonte e capacidade de suportar perdas. Leia as condições aplicáveis, tire suas dúvidas e não imobilize fundos que possa necessitar a curto prazo.",
+    "imageAlt": "Uma mulher consulta documentos e dedica tempo ao planejamento em sua mesa",
+    "imageCaption": "Ilustração editorial de um momento de preparação.",
+    "checklist": [
+      "Compreendi o funcionamento desta oferta?",
+      "Li seu preço, duração e todas as condições?",
+      "Posso aceitar uma perda de parte ou de todo o capital investido?",
+      "Minha decisão baseia-se em minha própria análise, sem promessas de rendimento?"
+    ]
+  },
+  "network": {
+    "eyebrow": "07 — A indicação, como complemento",
+    "title": "Compartilhar um convite. Sem confundir os papéis.",
+    "body": "Sua conta disponibiliza um link de indicação para compartilhar. O programa inclui quatro níveis e comissões associadas a operações elegíveis, conforme os parâmetros e condições vigentes. Um convite por si só não confere direito a comissão.",
+    "imageAlt": "Três adultos conversando ao redor de uma mesa com cadernos abertos",
+    "imageCaption": "Ilustração editorial de uma conversa entre adultos; nenhum testemunho ou resultado de cliente é representado.",
+    "levelsTitle": "Quatro níveis de rede",
+    "levels": [
+      {
+        "number": "01",
+        "label": "Seu convite direto"
+      },
+      {
+        "number": "02",
+        "label": "Convites dos seus parceiros diretos"
+      },
+      {
+        "number": "03",
+        "label": "Rede do segundo nível"
+      },
+      {
+        "number": "04",
+        "label": "Rede do terceiro nível"
+      }
+    ],
+    "clarifierTitle": "O princípio continua simples.",
+    "clarifier": "A indicação é uma funcionalidade complementar ao investimento. Ela não transforma comissões em rendimento de investimento e não deve ser apresentada como uma renda assegurada."
+  },
+  "withdrawals": {
+    "eyebrow": "08 — Acesso e segurança",
+    "title": "Conheça também as modalidades de saque.",
+    "body": "Os pedidos de saque estão sujeitos às condições aplicáveis à sua conta e às instruções disponíveis no momento do pedido. Um PIN de segurança pessoal pode ser exigido. Consulte as regras antes de depositar ou comprar.",
+    "securityLabel": "Verifique em sua área",
+    "securityItems": [
+      "As condições aplicáveis a um pedido de saque",
+      "As etapas e informações necessárias para submetê-lo",
+      "A configuração e confidencialidade do seu PIN de segurança"
+    ]
+  },
+  "risk": {
+    "eyebrow": "09 — O risco, sem rodeios",
+    "title": "Compreender o risco para decidir livremente.",
+    "body": "Toda decisão de investimento envolve risco. O valor dos ativos pode cair e você pode perder parte ou a totalidade do capital investido. Nenhum rendimento é garantido. As informações apresentadas não substituem sua própria análise nem um conselho adequado à sua situação.",
+    "link": "Rever as etapas antes de começar"
+  },
+  "closing": {
+    "eyebrow": "Uma primeira etapa, com conhecimento de causa",
+    "title": "Reserve tempo para compreender. Depois, escolha.",
+    "body": "Explore as informações disponíveis, leia atentamente as condições e decida livremente se a BIT CAPITAL corresponde à sua abordagem.",
+    "register": "Criar minha conta",
+    "login": "Já tenho uma conta"
+  },
+  "footer": {
+    "summary": "Uma aplicação de investimento online para explorar ofertas, acompanhar sua conta e descobrir um programa de indicação complementar.",
+    "discover": "Descobrir",
+    "login": "Acesso",
+    "register": "Criar conta",
+    "risk": "O capital está em risco. Uma perda parcial ou total é possível. Nenhum rendimento é garantido. Leia as condições de cada oferta antes de tomar uma decisão.",
+    "copyright": "BIT CAPITAL. Todos os direitos reservados.",
+    "support": "Contatar o suporte no Telegram"
+  },
+  "accessibility": {
+    "mainNavigation": "Navegação principal",
+    "languageMenu": "Idiomas disponíveis",
+    "sectionNavigation": "Resumo da página",
+    "decorative": "Elemento decorativo",
+    "backToTop": "Retornar ao topo da página"
+  }
+}

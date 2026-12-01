@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "language": "Deutsch",
+    "direction": "ltr"
+  },
+  "navigation": {
+    "home": "Startseite",
+    "discover": "Entdecken",
+    "approach": "Unser Ansatz",
+    "offers": "Die Angebote",
+    "journey": "Ihr Weg",
+    "referral": "Empfehlungen",
+    "login": "Anmelden",
+    "register": "Konto erstellen",
+    "openMenu": "Navigation öffnen",
+    "closeMenu": "Navigation schließen",
+    "chooseLanguage": "Sprache wählen",
+    "skip": "Zum Inhalt springen"
+  },
+  "hero": {
+    "eyebrow": "Besonnen investieren",
+    "title": "Ihr Kapital verdient",
+    "titleAccent": "eine breitere Perspektive.",
+    "body": "BIT CAPITAL vereint Investitionsangebote, Monitoring-Tools und eine ergänzende Empfehlungsmöglichkeit. Ein Online-Ansatz, um methodisch und in Ihrem eigenen Tempo voranzukommen.",
+    "primary": "Angebote entdecken",
+    "secondary": "Ansatz verstehen",
+    "imageAlt": "Silhouette moderner Gebäude am Wasser in der blauen Stunde",
+    "imageCaption": "Redaktionelle Illustration — eine urbane Perspektive, ohne Bezug zu einem Firmensitz.",
+    "scrollLabel": "Scrollen zum Entdecken"
+  },
+  "intro": {
+    "number": "01 — Die Idee",
+    "title": "Investieren ist der Kern. Das Netzwerk, eine Ergänzung.",
+    "body": "Eine Finanzentscheidung beginnt mit einer einfachen Frage: Verstehe ich, was ich tun werde? BIT CAPITAL bietet Ihnen Zugang zu Angeboten, deren wesentlichen Informationen und der Nachverfolgung Ihrer Aktivitäten. Das Empfehlungsprogramm existiert parallel zu diesem Ansatz — es ersetzt ihn nicht.",
+    "noteTitle": "Keine Abkürzungen.",
+    "note": "Nehmen Sie sich die Zeit, die Bedingungen zu lesen, die Risiken abzuwägen und auf Basis Ihrer persönlichen Situation zu entscheiden."
+  },
+  "assetClasses": {
+    "eyebrow": "02 — Die Kategorien erkunden",
+    "title": "Verschiedene Vermögenswerte. Verschiedene Realitäten.",
+    "intro": "Die verfügbaren Angebote können verschiedenen Vermögensklassen zugeordnet sein. Jede Kategorie hat ihre Mechanismen, Horizonte und Risiken: Keine garantiert ein Ergebnis.",
+    "items": [
+      {
+        "index": "01",
+        "title": "Aktien",
+        "body": "Angebote bezogen auf Unternehmen und den Wert ihrer Aktien. Dieser Wert kann sich nach oben oder unten entwickeln."
+      },
+      {
+        "index": "02",
+        "title": "Krypto-Assets",
+        "body": "Angebote bezogen auf digitale Vermögenswerte, deren Preise erheblichen und schnellen Schwankungen unterliegen können."
+      },
+      {
+        "index": "03",
+        "title": "Weitere Assets",
+        "body": "Andere Kategorien können ebenfalls angeboten werden. Details und anwendbare Bedingungen sind für jedes Angebot separat zu prüfen."
+      }
+    ],
+    "footnote": "Die Kategorien beschreiben die Art der Vermögenswerte, denen Angebote zugeordnet sein können; sie stellen keine Angabe über Zusammensetzung, Haltung oder Ausführung dar."
+  },
+  "offers": {
+    "eyebrow": "03 — Lesen, bevor Sie wählen",
+    "title": "Ein Angebot versteht man durch seine Details.",
+    "body": "Vor jeder Entscheidung nehmen Sie die spezifischen Elemente des Angebots in Ihrem Bereich zur Kenntnis: Preis, Laufzeit und Bedingungen. Diese Informationen können je nach Angebot und aktuellen Parametern variieren.",
+    "steps": [
+      {
+        "title": "Der Preis",
+        "body": "Verstehen Sie den geforderten Betrag und die Bedingungen, bevor Sie sich festlegen."
+      },
+      {
+        "title": "Die Dauer",
+        "body": "Ermitteln Sie den vorgesehenen Zeithorizont und die in den Bedingungen genannten Daten oder Perioden."
+      },
+      {
+        "title": "Die Bedingungen",
+        "body": "Lesen Sie die Regeln und eventuellen Gebühren, insbesondere jene bezüglich der Nachverfolgung und Auszahlungsanfragen."
+      }
+    ],
+    "callout": "Sie müssen sich nicht überstürzt entscheiden. Wenn ein Punkt unklar bleibt, fahren Sie nicht fort, bevor dieser geklärt ist."
+  },
+  "platform": {
+    "eyebrow": "04 — Aktivität im Blick behalten",
+    "title": "Behalten Sie den Überblick, ohne den Faden zu verlieren.",
+    "body": "Über Ihr Konto können Sie die mit Ihren Käufen verbundene Aktivität einsehen, die Historie abrufen und nützliche Schritte verfolgen. Die angezeigten Informationen helfen Ihnen, Ihren Fortschritt zu prüfen; sie garantieren keine zukünftigen Ergebnisse.",
+    "imageAlt": "Ein Smartphone in der Hand neben einem Laptop auf einem Schreibtisch",
+    "imageCaption": "Eine Szene digitaler Nutzung, konzipiert als redaktionelle Illustration.",
+    "features": [
+      {
+        "title": "Käufe",
+        "body": "Finden Sie die Angebote, die Sie gezeichnet haben, und die damit verbundenen Informationen."
+      },
+      {
+        "title": "Aktivität",
+        "body": "Verfolgen Sie die Bewegungen und Aktualisierungen in Ihrem Bereich."
+      },
+      {
+        "title": "Historie",
+        "body": "Überprüfen Sie vergangene Transaktionen, um eine klare zeitliche Orientierung zu bewahren."
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "05 — Ihr Weg",
+    "title": "Ein lesbarer Weg, Schritt für Schritt.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Konto erstellen",
+        "body": "Eröffnen Sie einen persönlichen Bereich für den Zugriff auf Angebote und Tracking-Funktionen."
+      },
+      {
+        "number": "02",
+        "title": "Angebote prüfen",
+        "body": "Vergleichen Sie verfügbare Informationen und lesen Sie Preis, Laufzeit und Bedingungen des Angebots, das Sie interessiert."
+      },
+      {
+        "number": "03",
+        "title": "Anweisungen befolgen",
+        "body": "Wenn Sie fortfahren möchten, tätigen Sie eine Einzahlung gemäß der in Ihrem Konto verfügbaren Anweisungen. Lesen Sie die Bedingungen erneut, bevor Sie einen Kauf bestätigen."
+      },
+      {
+        "number": "04",
+        "title": "Aktivität verfolgen",
+        "body": "Prüfen Sie Ihre Käufe, die damit verbundenen Informationen und Ihre Historie direkt in Ihrem Bereich."
+      }
+    ],
+    "note": "Die Kontoerstellung verpflichtet Sie nicht zum Kauf eines Angebots. Jede Entscheidung liegt bei Ihnen."
+  },
+  "planning": {
+    "eyebrow": "06 — Methodisch entscheiden",
+    "title": "Bevor Sie handeln, ziehen Sie Bilanz.",
+    "body": "Ein wohlüberlegtes Vorgehen berücksichtigt Ihre Ziele, Ihren Zeithorizont und Ihre Verlusttragfähigkeit. Lesen Sie die geltenden Bedingungen, stellen Sie Ihre Fragen und binden Sie keine Gelder, die Sie kurzfristig benötigen könnten.",
+    "imageAlt": "Eine Frau prüft Dokumente und nimmt sich Zeit für die Planung an ihrem Schreibtisch",
+    "imageCaption": "Redaktionelle Illustration eines Vorbereitungsmoments.",
+    "checklist": [
+      "Habe ich die Funktionsweise dieses Angebots verstanden?",
+      "Habe ich Preis, Dauer und alle Bedingungen gelesen?",
+      "Kann ich einen Verlust des gesamten oder teilweisen eingesetzten Kapitals akzeptieren?",
+      "Beruht meine Entscheidung auf meiner eigenen Analyse, ohne Renditeversprechen?"
+    ]
+  },
+  "network": {
+    "eyebrow": "07 — Empfehlungen als Ergänzung",
+    "title": "Eine Einladung teilen. Ohne Rollen zu vermischen.",
+    "body": "Ihr Konto bietet einen Empfehlungslink zum Teilen. Das Programm umfasst vier Ebenen und Provisionen für qualifizierte Vorgänge, gemäß den geltenden Parametern und Bedingungen. Eine Einladung allein berechtigt nicht zu einer Provision.",
+    "imageAlt": "Drei Erwachsene tauschen sich an einem Tisch mit offenen Notizbüchern aus",
+    "imageCaption": "Redaktionelle Illustration eines Gesprächs zwischen Erwachsenen; weder Zeugnisse noch Kundenergebnisse werden dargestellt.",
+    "levelsTitle": "Vier Netzwerkebenen",
+    "levels": [
+      {
+        "number": "01",
+        "label": "Ihre direkte Einladung"
+      },
+      {
+        "number": "02",
+        "label": "Die Einladungen Ihrer direkten Partner"
+      },
+      {
+        "number": "03",
+        "label": "Das Netzwerk aus der zweiten Ebene"
+      },
+      {
+        "number": "04",
+        "label": "Das Netzwerk aus der dritten Ebene"
+      }
+    ],
+    "clarifierTitle": "Das Prinzip bleibt einfach.",
+    "clarifier": "Empfehlungen sind eine ergänzende Funktion zur Investition. Sie wandeln Provisionen nicht in Investitionsrenditen um und sollten nicht als gesichertes Einkommen dargestellt werden."
+  },
+  "withdrawals": {
+    "eyebrow": "08 — Zugang und Sicherheit",
+    "title": "Kennen Sie auch die Auszahlungsmodalitäten.",
+    "body": "Auszahlungsanfragen unterliegen den für Ihr Konto geltenden Bedingungen und den zum Zeitpunkt der Anfrage verfügbaren Anweisungen. Ein persönlicher Sicherheits-PIN kann erforderlich sein. Prüfen Sie die Regeln vor Einzahlungen oder Käufen.",
+    "securityLabel": "In Ihrem Bereich zu prüfen",
+    "securityItems": [
+      "Die für eine Auszahlungsanfrage geltenden Bedingungen",
+      "Die Schritte und notwendigen Informationen zur Einreichung",
+      "Die Konfiguration und Vertraulichkeit Ihres Sicherheits-PINs"
+    ]
+  },
+  "risk": {
+    "eyebrow": "09 — Risiko, ohne Umschweife",
+    "title": "Risiko verstehen, um frei zu entscheiden.",
+    "body": "Jede Investitionsentscheidung birgt ein Risiko. Der Wert von Assets kann sinken und Sie können das gesamte oder einen Teil des eingesetzten Kapitals verlieren. Es werden keine Renditen garantiert. Die vorgestellten Informationen ersetzen weder Ihre eigene Analyse noch eine auf Ihre Situation abgestimmte Beratung.",
+    "link": "Die Schritte vor dem Start erneut lesen"
+  },
+  "closing": {
+    "eyebrow": "Ein erster Schritt, wohlüberlegt",
+    "title": "Nehmen Sie sich die Zeit zu verstehen. Dann wählen Sie.",
+    "body": "Erkunden Sie die verfügbaren Informationen, lesen Sie die Bedingungen aufmerksam und entscheiden Sie frei, ob BIT CAPITAL Ihrem Vorgehen entspricht.",
+    "register": "Mein Konto erstellen",
+    "login": "Ich habe bereits ein Konto"
+  },
+  "footer": {
+    "summary": "Eine Online-Investitionsanwendung, um Angebote zu erkunden, sein Konto zu verfolgen und ein ergänzendes Empfehlungsprogramm zu entdecken.",
+    "discover": "Entdecken",
+    "login": "Anmelden",
+    "register": "Konto erstellen",
+    "risk": "Das Kapital ist risikobehaftet. Ein teilweiser oder totaler Verlust ist möglich. Keine Rendite ist garantiert. Lesen Sie die Bedingungen jedes Angebots, bevor Sie eine Entscheidung treffen.",
+    "copyright": "BIT CAPITAL. Alle Rechte vorbehalten.",
+    "support": "Support auf Telegram kontaktieren"
+  },
+  "accessibility": {
+    "mainNavigation": "Hauptnavigation",
+    "languageMenu": "Verfügbare Sprachen",
+    "sectionNavigation": "Inhaltsverzeichnis der Seite",
+    "decorative": "Dekoratives Element",
+    "backToTop": "Zurück zum Seitenanfang"
+  }
+}

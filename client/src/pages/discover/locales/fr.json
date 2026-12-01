@@ -1,0 +1,164 @@
+{
+  "meta": {
+    "language": "Français",
+    "direction": "ltr"
+  },
+  "navigation": {
+    "home": "Accueil",
+    "discover": "Découvrir",
+    "approach": "Notre approche",
+    "offers": "Les offres",
+    "journey": "Votre parcours",
+    "referral": "Parrainage",
+    "login": "Connexion",
+    "register": "Créer un compte",
+    "openMenu": "Ouvrir la navigation",
+    "closeMenu": "Fermer la navigation",
+    "chooseLanguage": "Choisir la langue",
+    "skip": "Passer au contenu"
+  },
+  "hero": {
+    "eyebrow": "Investir avec discernement",
+    "title": "Votre capital mérite",
+    "titleAccent": "une vision plus large.",
+    "body": "BIT CAPITAL réunit des offres d’investissement, des outils de suivi et une possibilité de parrainage complémentaire. Une approche en ligne pour avancer avec méthode, à votre rythme.",
+    "primary": "Découvrir les offres",
+    "secondary": "Comprendre l’approche",
+    "imageAlt": "Silhouette de bâtiments contemporains au bord de l’eau à l’heure bleue",
+    "imageCaption": "Illustration éditoriale — une perspective urbaine, sans lien avec un siège social.",
+    "scrollLabel": "Défiler pour découvrir"
+  },
+  "intro": {
+    "number": "01 — L’idée",
+    "title": "Investir est le cœur. Le réseau, un complément.",
+    "body": "Une décision financière commence par une question simple : est-ce que je comprends ce que je m’apprête à faire ? BIT CAPITAL vous donne accès à des offres, à leurs informations essentielles et au suivi de votre activité. Le programme de parrainage existe à côté de cette démarche — il ne la remplace pas.",
+    "noteTitle": "Pas de raccourci.",
+    "note": "Prenez le temps de lire les conditions, de mesurer les risques et de choisir en fonction de votre propre situation."
+  },
+  "assetClasses": {
+    "eyebrow": "02 — Explorer les catégories",
+    "title": "Des actifs différents. Des réalités différentes.",
+    "intro": "Les offres disponibles peuvent être associées à plusieurs familles d’actifs. Chaque catégorie a ses mécanismes, ses horizons et ses risques : aucune ne garantit un résultat.",
+    "items": [
+      {
+        "index": "01",
+        "title": "Actions",
+        "body": "Des offres liées à des entreprises et à la valeur de leurs actions. Cette valeur peut évoluer, à la hausse comme à la baisse."
+      },
+      {
+        "index": "02",
+        "title": "Crypto-actifs",
+        "body": "Des offres liées à des actifs numériques, dont les prix peuvent connaître des variations importantes et rapides."
+      },
+      {
+        "index": "03",
+        "title": "Autres actifs",
+        "body": "D’autres catégories peuvent être proposées. Le détail et les conditions applicables sont à consulter pour chaque offre."
+      }
+    ],
+    "footnote": "Les catégories décrivent les types d’actifs auxquels des offres peuvent être associées ; elles ne constituent pas une indication de composition, de détention ou d’exécution."
+  },
+  "offers": {
+    "eyebrow": "03 — Lire avant de choisir",
+    "title": "Une offre se comprend dans ses détails.",
+    "body": "Avant toute décision, prenez connaissance des éléments propres à l’offre présentée dans votre espace : son prix, sa durée et ses conditions. Ces informations peuvent varier d’une offre à l’autre et selon les paramètres en vigueur.",
+    "steps": [
+      { "title": "Le prix", "body": "Comprenez le montant demandé et les modalités indiquées avant de vous engager." },
+      { "title": "La durée", "body": "Repérez l’horizon prévu et les dates ou périodes mentionnées dans les conditions." },
+      { "title": "Les conditions", "body": "Lisez les règles et les frais éventuels, notamment ceux qui concernent le suivi et les demandes de retrait." }
+    ],
+    "callout": "Vous n’avez pas à décider dans la précipitation. Si un point reste flou, ne poursuivez pas avant de l’avoir éclairci."
+  },
+  "platform": {
+    "eyebrow": "04 — Une activité à suivre",
+    "title": "Gardez une vue d’ensemble, sans perdre le fil.",
+    "body": "Depuis votre compte, vous pouvez consulter l’activité associée à vos achats, retrouver votre historique et suivre les étapes utiles. Les informations affichées vous aident à relire votre parcours ; elles ne préjugent pas de résultats futurs.",
+    "imageAlt": "Un téléphone tenu à la main à côté d’un ordinateur portable sur un bureau",
+    "imageCaption": "Une scène d’usage numérique, conçue comme illustration éditoriale.",
+    "features": [
+      { "title": "Achats", "body": "Retrouvez les offres auxquelles vous avez souscrit et les informations qui leur sont associées." },
+      { "title": "Activité", "body": "Suivez les mouvements et les mises à jour présentés dans votre espace." },
+      { "title": "Historique", "body": "Revenez sur les opérations passées pour garder un repère clair dans le temps." }
+    ]
+  },
+  "journey": {
+    "eyebrow": "05 — Votre parcours",
+    "title": "Un chemin lisible, étape après étape.",
+    "steps": [
+      { "number": "01", "title": "Créer votre compte", "body": "Ouvrez un espace personnel pour accéder aux offres et aux fonctions de suivi." },
+      { "number": "02", "title": "Examiner les offres", "body": "Comparez les informations disponibles, puis lisez le prix, la durée et les conditions de l’offre qui vous intéresse." },
+      { "number": "03", "title": "Suivre les instructions", "body": "Si vous choisissez de poursuivre, effectuez un dépôt selon les instructions disponibles dans votre compte. Relisez les conditions avant de confirmer l’achat d’une offre." },
+      { "number": "04", "title": "Suivre votre activité", "body": "Consultez vos achats, les informations associées et votre historique depuis votre espace." }
+    ],
+    "note": "Créer un compte ne vous oblige pas à acheter une offre. Chaque décision vous appartient."
+  },
+  "planning": {
+    "eyebrow": "06 — Décider avec méthode",
+    "title": "Avant d’agir, faites le point.",
+    "body": "Une démarche réfléchie tient compte de vos objectifs, de votre horizon et de votre capacité à supporter une perte. Lisez les conditions applicables, posez vos questions et ne mobilisez pas des fonds dont vous pourriez avoir besoin à court terme.",
+    "imageAlt": "Une femme consulte des documents et prend le temps de planifier à son bureau",
+    "imageCaption": "Illustration éditoriale d’un moment de préparation.",
+    "checklist": [
+      "Ai-je compris le fonctionnement de cette offre ?",
+      "Ai-je lu son prix, sa durée et toutes ses conditions ?",
+      "Puis-je accepter une perte de tout ou partie du capital engagé ?",
+      "Ma décision repose-t-elle sur ma propre analyse, sans promesse de rendement ?"
+    ]
+  },
+  "network": {
+    "eyebrow": "07 — Le parrainage, en complément",
+    "title": "Partager une invitation. Sans confondre les rôles.",
+    "body": "Votre compte propose un lien de parrainage à partager. Le programme comprend quatre niveaux et des commissions liées à des opérations éligibles, selon les paramètres et les conditions en vigueur. Une invitation seule ne donne pas droit à une commission.",
+    "imageAlt": "Trois adultes échangent autour d’une table avec des carnets ouverts",
+    "imageCaption": "Illustration éditoriale d’une conversation entre adultes ; aucun témoignage ni résultat client n’est représenté.",
+    "levelsTitle": "Quatre niveaux de réseau",
+    "levels": [
+      { "number": "01", "label": "Votre invitation directe" },
+      { "number": "02", "label": "Les invitations de vos partenaires directs" },
+      { "number": "03", "label": "Le réseau issu du deuxième niveau" },
+      { "number": "04", "label": "Le réseau issu du troisième niveau" }
+    ],
+    "clarifierTitle": "Le principe reste simple.",
+    "clarifier": "Le parrainage est une fonctionnalité complémentaire à l’investissement. Il ne transforme pas les commissions en rendement d’investissement, et ne doit pas être présenté comme un revenu assuré."
+  },
+  "withdrawals": {
+    "eyebrow": "08 — Accès et sécurité",
+    "title": "Connaître aussi les modalités de retrait.",
+    "body": "Les demandes de retrait sont soumises aux conditions applicables à votre compte et aux instructions disponibles au moment de la demande. Un PIN de sécurité personnel peut être requis. Consultez les règles avant de déposer ou d’acheter.",
+    "securityLabel": "À vérifier dans votre espace",
+    "securityItems": [
+      "Les conditions applicables à une demande de retrait",
+      "Les étapes et informations nécessaires pour la soumettre",
+      "La configuration et la confidentialité de votre PIN de sécurité"
+    ]
+  },
+  "risk": {
+    "eyebrow": "09 — Le risque, sans détour",
+    "title": "Comprendre le risque pour décider librement.",
+    "body": "Toute décision d’investissement comporte un risque. La valeur des actifs peut baisser et vous pouvez perdre tout ou partie du capital engagé. Aucun rendement n’est garanti. Les informations présentées ne remplacent pas votre propre analyse ni un conseil adapté à votre situation.",
+    "link": "Relire les étapes avant de commencer"
+  },
+  "closing": {
+    "eyebrow": "Une première étape, en connaissance de cause",
+    "title": "Prenez le temps de comprendre. Puis choisissez.",
+    "body": "Explorez les informations disponibles, lisez attentivement les conditions et décidez librement si BIT CAPITAL correspond à votre démarche.",
+    "register": "Créer mon compte",
+    "login": "J’ai déjà un compte"
+  },
+  "footer": {
+    "summary": "Une application d’investissement en ligne pour explorer des offres, suivre son compte et découvrir un programme de parrainage complémentaire.",
+    "discover": "Découvrir",
+    "login": "Connexion",
+    "register": "Créer un compte",
+    "risk": "Le capital est à risque. Une perte partielle ou totale est possible. Aucun rendement n’est garanti. Lisez les conditions de chaque offre avant de prendre une décision.",
+    "copyright": "BIT CAPITAL. Tous droits réservés.",
+    "support": "Contacter le support sur Telegram"
+  },
+  "accessibility": {
+    "mainNavigation": "Navigation principale",
+    "languageMenu": "Langues disponibles",
+    "sectionNavigation": "Sommaire de la page",
+    "decorative": "Élément décoratif",
+    "backToTop": "Retour en haut de page"
+  }
+}

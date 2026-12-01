@@ -54,6 +54,13 @@ function walkDirectory(directory) {
     const text = fs.readFileSync(filename, "utf8");
     const ast = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true, filename.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     function visit(node) {
+      if (ts.isJsxElement(node) && node.openingElement.attributes.properties.some(
+        (attribute) => ts.isJsxAttribute(attribute) && nameOf(attribute.name) === "data-no-static-translation",
+      )) {
+        // These subtrees deliberately bypass the legacy DOM translator.
+        // Explicit catalogs (such as Découvrir) have their own parity tests.
+        return;
+      }
       if (filename.startsWith("server/")) {
         // Only messages explicitly sent to the browser, never logs, credentials,
         // configuration, database rows, or provider payloads.
@@ -144,7 +151,7 @@ function walkDirectory(directory) {
         if (["title", "description", "label", "message", "placeholder", "aria-label", "alt", "answer", "question", "concern"].includes(key) ||
             ["title", "placeholder", "aria-label", "alt"].includes(attribute) ||
             languageConditional ||
-            (ts.isJsxExpression(parent)) ||
+            (ts.isJsxExpression(parent) && !ts.isJsxAttribute(parent.parent)) ||
             (/[àâçéèêëîïôùûüœ]/i.test(value) && value.includes(" ") && !/[#{}<>]|\b(?:const|className|rgba|linear-gradient)\b/.test(value))) {
           add(value);
         }

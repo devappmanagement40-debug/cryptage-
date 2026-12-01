@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "language": "English",
+    "direction": "ltr"
+  },
+  "navigation": {
+    "home": "Home",
+    "discover": "Discover",
+    "approach": "Our approach",
+    "offers": "Offers",
+    "journey": "Your journey",
+    "referral": "Referral",
+    "login": "Login",
+    "register": "Create an account",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation",
+    "chooseLanguage": "Choose language",
+    "skip": "Skip to content"
+  },
+  "hero": {
+    "eyebrow": "Invest with discernment",
+    "title": "Your capital deserves",
+    "titleAccent": "a broader vision.",
+    "body": "BIT CAPITAL brings together investment offers, tracking tools, and a supplementary referral opportunity. An online approach to move forward methodically, at your own pace.",
+    "primary": "Discover offers",
+    "secondary": "Understand the approach",
+    "imageAlt": "Silhouette of contemporary buildings by the waterfront during the blue hour",
+    "imageCaption": "Editorial illustration—an urban perspective, unrelated to a headquarters.",
+    "scrollLabel": "Scroll to discover"
+  },
+  "intro": {
+    "number": "01 — The idea",
+    "title": "Investing is the core. The network, a complement.",
+    "body": "A financial decision begins with a simple question: do I understand what I am about to do? BIT CAPITAL provides access to offers, their essential information, and tracking of your activity. The referral program exists alongside this process—it does not replace it.",
+    "noteTitle": "No shortcuts.",
+    "note": "Take the time to read the terms, assess the risks, and choose based on your own situation."
+  },
+  "assetClasses": {
+    "eyebrow": "02 — Explore categories",
+    "title": "Different assets. Different realities.",
+    "intro": "Available offers may be associated with several asset classes. Each category has its own mechanisms, time horizons, and risks: none guarantee a result.",
+    "items": [
+      {
+        "index": "01",
+        "title": "Equities",
+        "body": "Offers linked to companies and the value of their shares. This value can fluctuate, both up and down."
+      },
+      {
+        "index": "02",
+        "title": "Crypto-assets",
+        "body": "Offers linked to digital assets, the prices of which can experience significant and rapid volatility."
+      },
+      {
+        "index": "03",
+        "title": "Other assets",
+        "body": "Other categories may be offered. Details and applicable terms must be reviewed for each offer."
+      }
+    ],
+    "footnote": "Categories describe the types of assets to which offers may be associated; they do not constitute an indication of composition, holdings, or execution."
+  },
+  "offers": {
+    "eyebrow": "03 — Read before choosing",
+    "title": "An offer is understood through its details.",
+    "body": "Before making any decision, familiarize yourself with the specifics of the offer presented in your space: its price, duration, and conditions. This information may vary from one offer to another and depending on current parameters.",
+    "steps": [
+      {
+        "title": "The price",
+        "body": "Understand the amount requested and the terms indicated before committing."
+      },
+      {
+        "title": "The duration",
+        "body": "Identify the expected time horizon and the dates or periods mentioned in the conditions."
+      },
+      {
+        "title": "The conditions",
+        "body": "Read the rules and any applicable fees, especially those concerning tracking and withdrawal requests."
+      }
+    ],
+    "callout": "You do not have to decide in a hurry. If a point remains unclear, do not proceed until you have clarified it."
+  },
+  "platform": {
+    "eyebrow": "04 — Activity tracking",
+    "title": "Keep an overview, without losing track.",
+    "body": "From your account, you can review activity associated with your purchases, access your history, and follow useful steps. The displayed information helps you review your journey; it does not predict future results.",
+    "imageAlt": "A phone held in hand next to a laptop on a desk",
+    "imageCaption": "A digital usage scene, designed as an editorial illustration.",
+    "features": [
+      {
+        "title": "Purchases",
+        "body": "Find the offers you have subscribed to and their associated information."
+      },
+      {
+        "title": "Activity",
+        "body": "Follow movements and updates presented in your space."
+      },
+      {
+        "title": "History",
+        "body": "Review past operations to keep a clear reference over time."
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "05 — Your journey",
+    "title": "A clear path, step by step.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Create your account",
+        "body": "Open a personal space to access offers and tracking features."
+      },
+      {
+        "number": "02",
+        "title": "Examine offers",
+        "body": "Compare available information, then read the price, duration, and conditions of the offer that interests you."
+      },
+      {
+        "number": "03",
+        "title": "Follow instructions",
+        "body": "If you choose to proceed, make a deposit according to the instructions in your account. Re-read the conditions before confirming the purchase of an offer."
+      },
+      {
+        "number": "04",
+        "title": "Track your activity",
+        "body": "View your purchases, associated information, and history from your space."
+      }
+    ],
+    "note": "Creating an account does not obligate you to purchase an offer. Each decision belongs to you."
+  },
+  "planning": {
+    "eyebrow": "06 — Decide methodically",
+    "title": "Before acting, take stock.",
+    "body": "A thoughtful approach considers your goals, your time horizon, and your ability to bear a loss. Read the applicable terms, ask questions, and do not commit funds you might need in the short term.",
+    "imageAlt": "A woman reviewing documents and taking time to plan at her desk",
+    "imageCaption": "Editorial illustration of a moment of preparation.",
+    "checklist": [
+      "Have I understood how this offer works?",
+      "Have I read its price, duration, and all its conditions?",
+      "Can I accept a loss of all or part of the invested capital?",
+      "Is my decision based on my own analysis, without a promise of return?"
+    ]
+  },
+  "network": {
+    "eyebrow": "07 — The referral program, in complement",
+    "title": "Share an invitation. Without confusing roles.",
+    "body": "Your account offers a referral link to share. The program includes four levels and commissions linked to eligible operations, according to current parameters and conditions. An invitation alone does not entitle you to a commission.",
+    "imageAlt": "Three adults talking around a table with open notebooks",
+    "imageCaption": "Editorial illustration of a conversation between adults; no client testimonials or results are represented.",
+    "levelsTitle": "Four network levels",
+    "levels": [
+      {
+        "number": "01",
+        "label": "Your direct invitation"
+      },
+      {
+        "number": "02",
+        "label": "Invitations from your direct partners"
+      },
+      {
+        "number": "03",
+        "label": "The network from the second level"
+      },
+      {
+        "number": "04",
+        "label": "The network from the third level"
+      }
+    ],
+    "clarifierTitle": "The principle remains simple.",
+    "clarifier": "Referral is a feature complementary to investing. It does not transform commissions into investment returns, and should not be presented as guaranteed income."
+  },
+  "withdrawals": {
+    "eyebrow": "08 — Access and security",
+    "title": "Also know the withdrawal procedures.",
+    "body": "Withdrawal requests are subject to the terms applicable to your account and the instructions available at the time of the request. A personal security PIN may be required. Review the rules before depositing or purchasing.",
+    "securityLabel": "To verify in your space",
+    "securityItems": [
+      "The terms applicable to a withdrawal request",
+      "The steps and information needed to submit it",
+      "The setup and confidentiality of your security PIN"
+    ]
+  },
+  "risk": {
+    "eyebrow": "09 — Risk, straightforwardly",
+    "title": "Understand the risk to decide freely.",
+    "body": "Any investment decision involves risk. The value of assets can decrease, and you may lose all or part of the invested capital. No return is guaranteed. The information presented does not replace your own analysis or advice adapted to your situation.",
+    "link": "Review the steps before starting"
+  },
+  "closing": {
+    "eyebrow": "A first step, with informed awareness",
+    "title": "Take the time to understand. Then choose.",
+    "body": "Explore the available information, read the conditions carefully, and decide freely if BIT CAPITAL aligns with your approach.",
+    "register": "Create my account",
+    "login": "I already have an account"
+  },
+  "footer": {
+    "summary": "An online investment application to explore offers, track your account, and discover a complementary referral program.",
+    "discover": "Discover",
+    "login": "Login",
+    "register": "Create an account",
+    "risk": "Capital is at risk. A partial or total loss is possible. No return is guaranteed. Read the conditions of each offer before making a decision.",
+    "copyright": "BIT CAPITAL. All rights reserved.",
+    "support": "Contact support on Telegram"
+  },
+  "accessibility": {
+    "mainNavigation": "Main navigation",
+    "languageMenu": "Available languages",
+    "sectionNavigation": "Page summary",
+    "decorative": "Decorative element",
+    "backToTop": "Back to top"
+  }
+}

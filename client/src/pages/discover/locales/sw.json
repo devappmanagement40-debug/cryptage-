@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "language": "Kiswahili",
+    "direction": "ltr"
+  },
+  "navigation": {
+    "home": "Nyumbani",
+    "discover": "Gundua",
+    "approach": "Mbinu yetu",
+    "offers": "Ofa",
+    "journey": "Safari yako",
+    "referral": "Urejelezaji",
+    "login": "Ingia",
+    "register": "Fungua akaunti",
+    "openMenu": "Fungua menyu",
+    "closeMenu": "Funga menyu",
+    "chooseLanguage": "Chagua lugha",
+    "skip": "Ruka hadi maudhui"
+  },
+  "hero": {
+    "eyebrow": "Wekeza kwa umakini",
+    "title": "Mtaji wako unastahili",
+    "titleAccent": "mtazamo mpana zaidi.",
+    "body": "BIT CAPITAL huleta pamoja ofa za uwekezaji, zana za ufuatiliaji, na fursa ya ziada ya urejelezaji. Mbinu ya mtandaoni ya kusonga mbele kwa utaratibu, kwa kasi yako mwenyewe.",
+    "primary": "Gundua ofa",
+    "secondary": "Elewa mbinu yetu",
+    "imageAlt": "Muhtasari wa majengo ya kisasa kando ya maji wakati wa machweo",
+    "imageCaption": "Mchoro wa kiuhariri — mtazamo wa mijini, hauna uhusiano na makao makuu.",
+    "scrollLabel": "Tembeza chini ili kugundua"
+  },
+  "intro": {
+    "number": "01 — Wazo",
+    "title": "Uwekezaji ndio msingi. Mtandao, ni nyongeza.",
+    "body": "Uamuzi wa kifedha huanza na swali rahisi: Je, ninaelewa kile ninachotaka kufanya? BIT CAPITAL inakupa uwezo wa kufikia ofa, taarifa zake muhimu, na ufuatiliaji wa shughuli zako. Mpango wa urejelezaji upo kando ya mchakato huu — hauuchukui nafasi yake.",
+    "noteTitle": "Hakuna njia za mkato.",
+    "note": "Chukua muda wako kusoma masharti, kupima hatari, na kufanya uamuzi kulingana na hali yako binafsi."
+  },
+  "assetClasses": {
+    "eyebrow": "02 — Chunguza kategoria",
+    "title": "Rasilimali tofauti. Hali halisi tofauti.",
+    "intro": "Ofa zinazopatikana zinaweza kuhusishwa na familia mbalimbali za rasilimali. Kila kategoria ina utaratibu wake, muda wake, na hatari zake: hakuna inayohakikisha matokeo.",
+    "items": [
+      {
+        "index": "01",
+        "title": "Hisa",
+        "body": "Ofa zinazohusiana na makampuni na thamani ya hisa zao. Thamani hii inaweza kubadilika, kupanda au kushuka."
+      },
+      {
+        "index": "02",
+        "title": "Rasilimali za kidijitali (Crypto)",
+        "body": "Ofa zinazohusiana na rasilimali za kidijitali, ambazo bei zake zinaweza kupata mabadiliko makubwa na ya haraka."
+      },
+      {
+        "index": "03",
+        "title": "Rasilimali nyingine",
+        "body": "Kategoria nyingine zinaweza kutolewa. Maelezo na masharti yanayotumika yanapaswa kusomwa kwa kila ofa."
+      }
+    ],
+    "footnote": "Kategoria zinaelezea aina za rasilimali ambazo ofa zinaweza kuhusishwa nazo; hazitoi dalili ya muundo, umiliki, au utekelezaji."
+  },
+  "offers": {
+    "eyebrow": "03 — Soma kabla ya kuchagua",
+    "title": "Ofa inaeleweka kwa maelezo yake.",
+    "body": "Kabla ya kufanya uamuzi wowote, fahamu vipengele maalum vya ofa iliyowasilishwa katika nafasi yako: bei yake, muda wake, na masharti yake. Taarifa hizi zinaweza kutofautiana kutoka ofa moja hadi nyingine na kulingana na vigezo vilivyopo.",
+    "steps": [
+      {
+        "title": "Bei",
+        "body": "Elewa kiasi kinachohitajika na utaratibu uliotajwa kabla ya kujitolea."
+      },
+      {
+        "title": "Muda",
+        "body": "Baini muda uliopangwa na tarehe au vipindi vilivyotajwa katika masharti."
+      },
+      {
+        "title": "Masharti",
+        "body": "Soma sheria na gharama zozote zinazowezekana, hasa zile zinazohusu ufuatiliaji na maombi ya kutoa fedha."
+      }
+    ],
+    "callout": "Huna haja ya kuamua kwa haraka. Ikiwa jambo fulani halijaeleweka, usiendelee kabla ya kulifafanua."
+  },
+  "platform": {
+    "eyebrow": "04 — Shughuli ya kufuatiliwa",
+    "title": "Endelea kuwa na mtazamo wa jumla, bila kupoteza mwelekeo.",
+    "body": "Kutoka kwa akaunti yako, unaweza kuona shughuli zinazohusiana na ununuzi wako, kupata historia yako, na kufuata hatua muhimu. Taarifa zinazoonyeshwa hukusaidia kupitia upya safari yako; hazihakikishi matokeo ya baadaye.",
+    "imageAlt": "Simu mkononi kando ya kompyuta ndogo mezani",
+    "imageCaption": "Tukio la matumizi ya kidijitali, lililoundwa kama mchoro wa kiuhariri.",
+    "features": [
+      {
+        "title": "Manunuzi",
+        "body": "Pata ofa ulizojiunga nazo na taarifa zinazohusiana nazo."
+      },
+      {
+        "title": "Shughuli",
+        "body": "Fuata mienendo na masasisho yaliyoonyeshwa kwenye nafasi yako."
+      },
+      {
+        "title": "Historia",
+        "body": "Pitia operesheni zilizopita ili kuweka kumbukumbu wazi kwa wakati."
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "05 — Safari yako",
+    "title": "Njia inayosomeka, hatua kwa hatua.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "Fungua akaunti yako",
+        "body": "Fungua nafasi binafsi ili kufikia ofa na kazi za ufuatiliaji."
+      },
+      {
+        "number": "02",
+        "title": "Kagua ofa",
+        "body": "Linganisha taarifa zinazopatikana, kisha soma bei, muda, na masharti ya ofa inayokuvutia."
+      },
+      {
+        "number": "03",
+        "title": "Fuata maelekezo",
+        "body": "Ikiwa utachagua kuendelea, fanya amana kulingana na maelekezo yanayopatikana katika akaunti yako. Soma upya masharti kabla ya kuthibitisha ununuzi wa ofa."
+      },
+      {
+        "number": "04",
+        "title": "Fuata shughuli zako",
+        "body": "Angalia ununuzi wako, taarifa zinazohusiana, na historia yako kutoka kwa nafasi yako."
+      }
+    ],
+    "note": "Kufungua akaunti hakukulazimishi kununua ofa. Kila uamuzi ni wako."
+  },
+  "planning": {
+    "eyebrow": "06 — Kuamua kwa mbinu",
+    "title": "Kabla ya kuchukua hatua, tafakari.",
+    "body": "Mchakato makini huzingatia malengo yako, upeo wako, na uwezo wako wa kuhimili hasara. Soma masharti yanayotumika, uliza maswali yako, na usitumie fedha ambazo unaweza kuzihitaji kwa muda mfupi.",
+    "imageAlt": "Mwanamke anatazama nyaraka na kutumia muda kupanga ofisini kwake",
+    "imageCaption": "Mchoro wa kiuhariri wa muda wa maandalizi.",
+    "checklist": [
+      "Je, nimeelewa jinsi ofa hii inavyofanya kazi?",
+      "Je, nimesoma bei yake, muda wake, na masharti yake yote?",
+      "Je, ninaweza kukubali hasara ya yote au sehemu ya mtaji uliowekwa?",
+      "Je, uamuzi wangu unategemea uchambuzi wangu binafsi, bila ahadi ya faida?"
+    ]
+  },
+  "network": {
+    "eyebrow": "07 — Urejelezaji, kama nyongeza",
+    "title": "Shiriki mwaliko. Bila kuchanganya majukumu.",
+    "body": "Akaunti yako inatoa kiungo cha urejelezaji cha kushiriki. Mpango huu unajumuisha viwango vinne na kamisheni zinazohusiana na operesheni zinazostahiki, kulingana na vigezo na masharti yaliyopo. Mwaliko pekee haukupi haki ya kupata kamisheni.",
+    "imageAlt": "Watu wazima watatu wanazungumza kuzunguka meza na madaftari wazi",
+    "imageCaption": "Mchoro wa kiuhariri wa mazungumzo kati ya watu wazima; hakuna ushuhuda wala matokeo ya mteja yaliyoonyeshwa.",
+    "levelsTitle": "Viwango vinne vya mtandao",
+    "levels": [
+      {
+        "number": "01",
+        "label": "Mwaliko wako wa moja kwa moja"
+      },
+      {
+        "number": "02",
+        "label": "Mialiko ya washirika wako wa moja kwa moja"
+      },
+      {
+        "number": "03",
+        "label": "Mtandao unaotokana na kiwango cha pili"
+      },
+      {
+        "number": "04",
+        "label": "Mtandao unaotokana na kiwango cha tatu"
+      }
+    ],
+    "clarifierTitle": "Kanuni inabaki kuwa rahisi.",
+    "clarifier": "Urejelezaji ni kipengele cha ziada kwa uwekezaji. Haubadilishi kamisheni kuwa faida ya uwekezaji, na haipaswi kuwasilishwa kama mapato yaliyohakikishwa."
+  },
+  "withdrawals": {
+    "eyebrow": "08 — Ufikiaji na usalama",
+    "title": "Fahamu pia taratibu za kutoa fedha.",
+    "body": "Maombi ya kutoa fedha yanategemea masharti yanayotumika kwa akaunti yako na maelekezo yanayopatikana wakati wa ombi. PIN ya usalama ya binafsi inaweza kuhitajika. Soma sheria kabla ya kuweka au kununua.",
+    "securityLabel": "Kuangalia katika nafasi yako",
+    "securityItems": [
+      "Masharti yanayotumika kwa ombi la kutoa fedha",
+      "Hatua na taarifa zinazohitajika ili kuliwasilisha",
+      "Usanidi na usiri wa PIN yako ya usalama"
+    ]
+  },
+  "risk": {
+    "eyebrow": "09 — Hatari, bila kuficha",
+    "title": "Elewa hatari ili kuamua kwa uhuru.",
+    "body": "Uamuzi wowote wa uwekezaji una hatari. Thamani ya rasilimali inaweza kushuka na unaweza kupoteza yote au sehemu ya mtaji uliowekwa. Hakuna faida iliyohakikishwa. Taarifa zilizowasilishwa hazichukui nafasi ya uchambuzi wako mwenyewe wala ushauri uliorekebishwa kulingana na hali yako.",
+    "link": "Pitia upya hatua kabla ya kuanza"
+  },
+  "closing": {
+    "eyebrow": "Hatua ya kwanza, kwa kufahamu",
+    "title": "Chukua muda wako kuelewa. Kisha chagua.",
+    "body": "Gundua taarifa zinazopatikana, soma masharti kwa makini, na uamue kwa uhuru ikiwa BIT CAPITAL inalingana na mchakato wako.",
+    "register": "Fungua akaunti yangu",
+    "login": "Tayari nina akaunti"
+  },
+  "footer": {
+    "summary": "Programu ya uwekezaji mtandaoni ya kuchunguza ofa, kufuatilia akaunti yako na kugundua mpango wa urejelezaji wa ziada.",
+    "discover": "Gundua",
+    "login": "Ingia",
+    "register": "Fungua akaunti",
+    "risk": "Mtaji uko hatarini. Hasara ya sehemu au jumla inawezekana. Hakuna faida iliyohakikishwa. Soma masharti ya kila ofa kabla ya kufanya uamuzi.",
+    "copyright": "BIT CAPITAL. Haki zote zimehifadhiwa.",
+    "support": "Wasiliana na msaada kupitia Telegram"
+  },
+  "accessibility": {
+    "mainNavigation": "Urambazaji mkuu",
+    "languageMenu": "Lugha zinazopatikana",
+    "sectionNavigation": "Muhtasari wa ukurasa",
+    "decorative": "Kipengele cha mapambo",
+    "backToTop": "Rudi juu ya ukurasa"
+  }
+}
