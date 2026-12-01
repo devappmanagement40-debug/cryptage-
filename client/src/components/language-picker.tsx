@@ -92,7 +92,7 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
               height: 36,
               padding: 4,
               borderRadius: 8,
-              color: "#16cfa1",
+              color: "#c7d7ea",
               background: "transparent",
               border: "none",
               boxShadow: "none",

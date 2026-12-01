@@ -1,4 +1,4 @@
-- [Axiom brand identity](diamant-branding.md) — use the latest Axiom Group blue/green identity, starting with auth pages; preserve data and stable API/payment identifiers.
+- [BIT CAPITAL brand identity](diamant-branding.md) — use the supplied emblem with the landing page’s navy, blue, silver, and white palette; preserve data and business rules.
 - [TGOOD purchase balance priority](tgood-purchase-balance-priority.md) — product purchases consume deposit balance first, then earnings balance; withdrawals use earnings only.
 - [Global USDT currency migration](rdc-only-market.md) — one USDT catalog; keep legacy XOF archived but hidden in the site, with manual credits only.
 - [NOWPayments payout integrity](nowpayments-payout-integrity.md) — ambiguous provider responses require reconciliation, never automatic refund; payout states must be monotonic.
