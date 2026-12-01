@@ -312,7 +312,6 @@ export default function BitCapitalDiscoverPage() {
             {supportLink && <a className="bc-discover__support" href={supportLink} target="_blank" rel="noopener noreferrer"><SiTelegram size={17} aria-hidden="true" />{t.footer.support}</a>}
           </nav>
         </div>
-        <p className="bc-discover__footer-risk">{t.footer.risk}</p>
         <div className="bc-discover__footer-bottom"><span>© {new Date().getFullYear()} {t.footer.copyright}</span><button type="button" onClick={goToTop}>{t.accessibility.backToTop}<ArrowRight size={14} aria-hidden="true" /></button></div>
       </footer>
     </main>

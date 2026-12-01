@@ -223,7 +223,6 @@
 .bc-discover__footer nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 18px; }
 .bc-discover__footer nav button, .bc-discover__footer nav a { color: #c8d5e2; font-size: 11px; }
 .bc-discover__support { display: inline-flex; align-items: center; gap: 8px; }
-.bc-discover__footer-risk { max-width: 900px; margin: 38px 0 18px; padding-top: 17px; border-top: 1px solid #ffffff20; color: #96aabc; font-size: 10px; line-height: 1.7; }
 .bc-discover__footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 14px; border-top: 1px solid #ffffff18; color: #8397aa; font-size: 9px; }
 .bc-discover__footer-bottom button { display: inline-flex; align-items: center; gap: 7px; padding: 5px 0; border: 0; color: #c7d3de; background: transparent; font-size: 10px; cursor: pointer; }
 .bc-discover__footer-bottom button svg { transform: rotate(-45deg); }
@@ -311,7 +310,6 @@
   .bc-discover__footer-top { grid-template-columns: 1fr; gap: 20px; }
   .bc-discover__footer-summary { max-width: 420px; }
   .bc-discover__footer nav { grid-column: auto; gap: 18px; }
-  .bc-discover__footer-risk { margin-top: 28px; }
   .bc-discover__footer-bottom { align-items: flex-start; flex-direction: column; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
