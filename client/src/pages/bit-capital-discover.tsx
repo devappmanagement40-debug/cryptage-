@@ -6,6 +6,10 @@ import { toIndexPath } from "@/lib/opaque-routes";
 import { useTelegramSupportLink } from "@/lib/telegram-support";
 import { SiTelegram } from "react-icons/si";
 import { discoveryCopy } from "./discover/content";
+import {
+  BitCapitalDiscoverMarketSection,
+  BitCapitalDiscoverTestimonialsSection,
+} from "./bit-capital-discover-market-stories";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import heroImage from "../assets/discover/hero.webp";
 import planningImage from "../assets/discover/planning.webp";
@@ -160,6 +164,12 @@ export default function BitCapitalDiscoverPage() {
           <button className="bc-discover__scroll-cue" type="button" onClick={() => goToSection("bc-approach")} aria-label={t.hero.scrollLabel}><span /><ArrowDown size={14} /></button>
         </section>
 
+        <BitCapitalDiscoverMarketSection
+          lang={lang}
+          eyebrow={t.markets.eyebrow}
+          intro={t.markets.intro}
+        />
+
         <section className="bc-discover__approach bc-section" id="bc-approach" aria-labelledby="bc-approach-title">
           <div className="bc-discover__approach-marker" data-reveal><span>{t.intro.number}</span><i /></div>
           <div className="bc-discover__approach-content" data-reveal>
@@ -280,6 +290,13 @@ export default function BitCapitalDiscoverPage() {
             <button type="button" onClick={() => goToSection("bc-journey")}>{t.risk.link}<ArrowRight size={16} aria-hidden="true" /></button>
           </div>
         </section>
+
+        <BitCapitalDiscoverTestimonialsSection
+          lang={lang}
+          eyebrow={t.testimonials.eyebrow}
+          title={t.testimonials.title}
+          intro={t.testimonials.intro}
+        />
 
         <section className="bc-discover__closing bc-section" aria-labelledby="bc-closing-title">
           <p className="bc-discover__eyebrow" data-reveal><span />{t.closing.eyebrow}</p>

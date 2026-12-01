@@ -201,5 +201,14 @@
     "sectionNavigation": "Inhaltsverzeichnis der Seite",
     "decorative": "Dekoratives Element",
     "backToTop": "Zurück zum Seitenanfang"
+  },
+  "markets": {
+    "eyebrow": "Märkte in Bewegung",
+    "intro": "Verfolgen Sie automatisch aktualisierte Kurse für Krypto-Assets und Aktien. Diese Marktdaten sind unabhängig von den Konditionen der auf BIT CAPITAL vorgestellten Angebote."
+  },
+  "testimonials": {
+    "eyebrow": "Stimmen der Nutzer",
+    "title": "Projekte, Ambitionen und Wege.",
+    "intro": "Entdecken Sie die Erfahrungsberichte von Nutzern, die ihre Erfahrungen und finanziellen Ziele teilen."
   }
 }

@@ -201,5 +201,14 @@
     "sectionNavigation": "Índice de la página",
     "decorative": "Elemento decorativo",
     "backToTop": "Volver al inicio de la página"
+  },
+  "markets": {
+    "eyebrow": "Mercados en movimiento",
+    "intro": "Siga las cotizaciones de criptoactivos y acciones, actualizadas automáticamente. Estos datos de mercado son independientes de las condiciones de las ofertas presentadas en BIT CAPITAL."
+  },
+  "testimonials": {
+    "eyebrow": "Voces de usuarios",
+    "title": "Proyectos, ambiciones y trayectorias.",
+    "intro": "Descubra los testimonios de usuarios que comparten su experiencia y sus objetivos financieros."
   }
 }

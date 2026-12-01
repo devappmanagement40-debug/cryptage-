@@ -201,5 +201,14 @@
     "sectionNavigation": "Page summary",
     "decorative": "Decorative element",
     "backToTop": "Back to top"
+  },
+  "markets": {
+    "eyebrow": "Markets in Motion",
+    "intro": "Follow automatically updated crypto-asset and stock quotes. These market data are separate from the terms of the offers presented on BIT CAPITAL."
+  },
+  "testimonials": {
+    "eyebrow": "Voices of Users",
+    "title": "Projects, ambitions, and paths.",
+    "intro": "Explore testimonials from users who share their experiences and financial goals."
   }
 }

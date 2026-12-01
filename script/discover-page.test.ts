@@ -7,6 +7,7 @@ import {
   internalPathFromLocation,
   toIndexPath,
 } from "../client/src/lib/opaque-routes";
+import { testimonialStories } from "../client/src/pages/bit-capital-testimonial-stories";
 
 const languages = ["fr", "en", "ar", "zh", "es", "pt", "de", "sw"];
 const read = (path: string) => readFileSync(path, "utf8");
@@ -36,6 +37,7 @@ test("Découvrir has complete, nonempty content in all eight supported languages
     for (const [key, text] of Object.entries(localized)) {
       assert.ok(text.trim(), `${language}: empty ${key}`);
       assert.doesNotMatch(text, /\b(?:TODO|TRANSLATE_ME)\b/, `${language}: placeholder ${key}`);
+      assert.doesNotMatch(text, /\[L\d+\]/, `${language}: translation artifact ${key}`);
     }
     assert.equal(catalogs[language].network.levels.length, 4, language);
     assert.equal(catalogs[language].journey.steps.length, 4, language);
@@ -44,6 +46,8 @@ test("Découvrir has complete, nonempty content in all eight supported languages
     assert.equal("imageCaption" in catalogs[language].hero, false, `${language}: removed hero image caption`);
     assert.equal("imageCaption" in catalogs[language].planning, false, `${language}: removed planning image caption`);
     assert.equal("imageCaption" in catalogs[language].network, false, `${language}: removed network image caption`);
+    assert.ok(catalogs[language].markets.eyebrow && catalogs[language].markets.intro, `${language}: market ticker copy`);
+    assert.ok(catalogs[language].testimonials.eyebrow && catalogs[language].testimonials.title && catalogs[language].testimonials.intro, `${language}: testimonials copy`);
     if (language !== "fr") {
       assert.notEqual(catalogs[language].hero.title, catalogs.fr.hero.title, language);
       assert.notEqual(catalogs[language].risk.body, catalogs.fr.risk.body, language);
@@ -64,6 +68,24 @@ test("Découvrir keeps the four-level referral explanation separate from investm
   for (const section of ["hero", "planning", "platform", "network"]) {
     assert.ok(catalogs.fr[section].imageAlt.trim(), `${section} needs an image description`);
   }
+});
+
+test("Découvrir reuses live market quotes and the approved landing testimonials", () => {
+  assert.equal(testimonialStories.length, 30);
+  const page = read("client/src/pages/bit-capital-discover.tsx");
+  const marketIndex = page.indexOf("<BitCapitalDiscoverMarketSection");
+  const testimonialsIndex = page.indexOf("<BitCapitalDiscoverTestimonialsSection");
+  const closingIndex = page.indexOf("bc-discover__closing");
+  assert.ok(marketIndex >= 0 && testimonialsIndex > marketIndex);
+  assert.ok(testimonialsIndex < closingIndex);
+  const sections = read("client/src/pages/bit-capital-discover-market-stories.tsx");
+  assert.match(sections, /BitCapitalMarketTicker lang=\{lang\}/);
+  assert.match(sections, /testimonialStories\.map/);
+  assert.match(sections, /storyRegions\[story\.region\]\[lang\]/);
+  assert.match(sections, /countryFlagAssets\[assetPath\]/);
+  assert.match(sections, /initialsFor\(story\.name\)/);
+  assert.doesNotMatch(sections, /BitCapitalTestimonialAvatar|<img[^>]*avatar/i);
+  assert.match(sections, /aria-hidden=\{isDuplicate\}/);
 });
 
 test("Découvrir supports direct links, refresh and invitation parameters", () => {

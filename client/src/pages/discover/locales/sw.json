@@ -201,5 +201,14 @@
     "sectionNavigation": "Muhtasari wa ukurasa",
     "decorative": "Kipengele cha mapambo",
     "backToTop": "Rudi juu ya ukurasa"
+  },
+  "markets": {
+    "eyebrow": "Masoko yanayotiririka",
+    "intro": "Fuatilia bei za sarafu za kidijitali na hisa zinazosasishwa kiotomatiki. Data hii ya soko haihusiani na masharti ya ofa zinazotolewa kwenye BIT CAPITAL."
+  },
+  "testimonials": {
+    "eyebrow": "Sauti za watumiaji",
+    "title": "Miradi, matamanio, na safari za kifedha.",
+    "intro": "Soma simulizi za watumiaji kuhusu uzoefu wao na malengo yao ya kifedha."
   }
 }

@@ -201,5 +201,14 @@
     "sectionNavigation": "页面大纲",
     "decorative": "装饰性元素",
     "backToTop": "回到页面顶部"
+  },
+  "markets": {
+    "eyebrow": "波动的市场",
+    "intro": "查看自动更新的加密资产和股票报价。这些市场数据与BIT CAPITAL平台的产品服务条款相互独立。"
+  },
+  "testimonials": {
+    "eyebrow": "用户心声",
+    "title": "不同的愿景，不同的抱负，不同的成长轨迹。",
+    "intro": "阅读用户分享的个人体验与财务目标。"
   }
 }
