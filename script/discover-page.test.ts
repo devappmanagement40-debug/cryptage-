@@ -39,6 +39,7 @@ test("Découvrir has complete, nonempty content in all eight supported languages
     }
     assert.equal(catalogs[language].network.levels.length, 4, language);
     assert.equal(catalogs[language].journey.steps.length, 4, language);
+    assert.equal("risk" in catalogs[language].footer, false, `${language}: removed footer warning`);
     if (language !== "fr") {
       assert.notEqual(catalogs[language].hero.title, catalogs.fr.hero.title, language);
       assert.notEqual(catalogs[language].risk.body, catalogs.fr.risk.body, language);
