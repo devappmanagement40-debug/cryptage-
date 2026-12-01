@@ -1,11 +1,13 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { ENGLISH_TRANSLATIONS } from "./i18n-en.generated";
 import { ARABIC_TRANSLATIONS, CHINESE_TRANSLATIONS } from "./i18n-generated-locales";
+import { isAdditionalLang, translateAdditionalText, withAdditionalLocales } from "./additional-locales";
+import { LOCALE_BY_LANG, type Lang, type BaseLang } from "./locale-types";
 
-export type Lang = "fr" | "en" | "ar" | "zh";
+export type { Lang } from "./locale-types";
 
 export function localeForLang(lang: Lang): string {
-  return lang === "fr" ? "fr-FR" : lang === "ar" ? "ar" : lang === "zh" ? "zh-CN" : "en-US";
+  return LOCALE_BY_LANG[lang];
 }
 
 export const LANGUAGES: { code: Lang; label: string; shortLabel: string; nativeName: string; flag: string }[] = [
@@ -13,6 +15,10 @@ export const LANGUAGES: { code: Lang; label: string; shortLabel: string; nativeN
   { code: "en", label: "English", shortLabel: "EN", nativeName: "English", flag: "🇬🇧" },
   { code: "ar", label: "Arabic", shortLabel: "ع", nativeName: "العربية", flag: "🇸🇦" },
   { code: "zh", label: "Chinese", shortLabel: "中", nativeName: "中文", flag: "🇨🇳" },
+  { code: "es", label: "Spanish", shortLabel: "ES", nativeName: "Español", flag: "🇪🇸" },
+  { code: "pt", label: "Portuguese", shortLabel: "PT", nativeName: "Português", flag: "🇵🇹" },
+  { code: "de", label: "German", shortLabel: "DE", nativeName: "Deutsch", flag: "🇩🇪" },
+  { code: "sw", label: "Swahili", shortLabel: "SW", nativeName: "Kiswahili", flag: "🇹🇿" },
 ];
 
 export type Translations = {
@@ -1221,7 +1227,7 @@ const fr: Translations = {
     adminWithdrawalPayoutId: "Payout NOWPayments :",
 };
 
-const TRANSLATION_OVERRIDES: Record<Exclude<Lang, "fr">, Partial<Translations>> = {
+const TRANSLATION_OVERRIDES: Record<Exclude<BaseLang, "fr">, Partial<Translations>> = {
   en: {
     languageLabel: "Language",
     shareInformation: "Share information",
@@ -1828,12 +1834,12 @@ const en: Translations = Object.fromEntries(
   ]),
 ) as Translations;
 
-export const I18N_CATALOG: Record<Lang, Translations> = {
+export const I18N_CATALOG: Record<Lang, Translations> = withAdditionalLocales<Translations>({
   fr,
   en,
   ar: { ...ARABIC_TRANSLATIONS, ...TRANSLATION_OVERRIDES.ar } as Translations,
   zh: { ...CHINESE_TRANSLATIONS, ...TRANSLATION_OVERRIDES.zh } as Translations,
-};
+});
 
 type StaticTranslationRow = readonly [string, string, string, string];
 
@@ -2213,6 +2219,7 @@ Object.keys(fr).forEach((key) => {
 
 function getStaticTranslation(source: string, lang: Lang) {
   const row = STATIC_UI_LOOKUP.get(source);
+  if (isAdditionalLang(lang)) return translateAdditionalText(row?.[0] ?? source, lang);
   if (!row) return lang === "en" ? translateLegacyFrenchToEnglish(source) : source;
   return row[lang === "fr" ? 0 : lang === "en" ? 1 : lang === "ar" ? 2 : 3];
 }
@@ -2312,24 +2319,32 @@ const I18nContext = createContext<I18nCtx>({
 // Keep the stored preference key so existing users retain their language setting.
 const STORAGE_KEY = "tgood_lang_v2";
 
+function applyDocumentLanguage(lang: Lang) {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY) as Lang | null;
-      return saved && LANGUAGES.some((language) => language.code === saved) ? saved : "en";
+      const initial = saved && LANGUAGES.some((language) => language.code === saved) ? saved : "en";
+      applyDocumentLanguage(initial);
+      return initial;
     } catch {
+      applyDocumentLanguage("en");
       return "en";
     }
   });
 
   const setLang = (l: Lang) => {
+    applyDocumentLanguage(l);
     setLangState(l);
     try { localStorage.setItem(STORAGE_KEY, l); } catch {}
   };
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    applyDocumentLanguage(lang);
   }, [lang]);
 
   return (

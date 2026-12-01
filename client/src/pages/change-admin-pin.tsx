@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 
 const ACCENT_VIOLET = "#653de9";
 
@@ -25,7 +26,7 @@ const COPY: Record<Lang, {
   sameAsPassword: string;
   locked: string;
   genericError: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     title: "Changer le PIN administrateur",
     description: "Confirme le mot de passe de ton compte et choisis un nouveau code de 4 chiffres. Ne partage pas ce code.",
@@ -94,7 +95,7 @@ const COPY: Record<Lang, {
     locked: "尝试次数过多，请稍后再试。",
     genericError: "无法更改 PIN，请稍后重试。",
   },
-};
+});
 
 type ApiError = Error & { code?: string };
 

@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -251,7 +252,7 @@ export default function AdminTasks() {
                           👥 {task.requiredInvites} {t.adminTaskRequiredInvites}
                         </span>
                         <span className="text-gray-600 font-medium">
-                          🎁 {Number(task.rewardUsdt || 0).toLocaleString()} USDT
+                          🎁 {Number(task.rewardUsdt || 0).toLocaleString(currentLocale())} USDT
                         </span>
                       </div>
                     </div>

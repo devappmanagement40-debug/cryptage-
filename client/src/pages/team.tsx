@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { CalendarDays, Copy, Send, UsersRound } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useToast } from "@/hooks/use-toast";
 import { buildInvitationUrl } from "@/lib/opaque-routes";
 import { LanguagePicker } from "@/components/language-picker";
@@ -51,7 +52,7 @@ const COPY: Record<Lang, {
   referralRates: string;
   level: string;
   statsUnavailable: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     invitationCode: "Code d'invitation :",
     sharePrompt: "Partagez votre lien et gagnez",
@@ -144,7 +145,7 @@ const COPY: Record<Lang, {
     level: "级别",
     statsUnavailable: "无法加载团队统计。",
   },
-};
+});
 
 const numberFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
@@ -170,7 +171,7 @@ function formatPercentage(value: unknown, lang: Lang) {
   if (value === undefined || value === null || value === "") return "—";
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "—";
-  return `${amount.toLocaleString(lang, { maximumFractionDigits: 2 })}%`;
+  return `${amount.toLocaleString(localeForLang(lang), { maximumFractionDigits: 2 })}%`;
 }
 
 function TeamLevelBadge() {
@@ -408,7 +409,7 @@ export default function TeamPage() {
                 onClick={() => navigate("/members")}
                 data-testid="button-total-users"
               >
-                <strong>{totalUsers.toLocaleString(lang)}</strong>
+                <strong>{totalUsers.toLocaleString(localeForLang(lang))}</strong>
                 <span>{copy.teamSize}</span>
               </button>
               <article className="ielp-team-metric ielp-team-metric--wide">
@@ -416,11 +417,11 @@ export default function TeamPage() {
                 <span>{copy.deposits}</span>
               </article>
               <article className="ielp-team-metric">
-                <strong>{newMembers.toLocaleString(lang)}</strong>
+                <strong>{newMembers.toLocaleString(localeForLang(lang))}</strong>
                 <span>{copy.newMembers}</span>
               </article>
               <article className="ielp-team-metric">
-                <strong>{rechargedMembers.toLocaleString(lang)}</strong>
+                <strong>{rechargedMembers.toLocaleString(localeForLang(lang))}</strong>
                 <span>{copy.rechargedMembers}</span>
               </article>
               <article className="ielp-team-metric">
@@ -451,7 +452,7 @@ export default function TeamPage() {
                   <div className="ielp-team-level-body">
                     <div className="ielp-team-level-metric">
                       <strong data-testid={`text-team-level-count-${level}`}>
-                        {valid.toLocaleString(lang)}/{count.toLocaleString(lang)}
+                        {valid.toLocaleString(localeForLang(lang))}/{count.toLocaleString(localeForLang(lang))}
                       </strong>
                       <span>{copy.count}</span>
                     </div>

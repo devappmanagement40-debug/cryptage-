@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
@@ -5,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { isAdditionalLang, translateAdditionalText } from "@/lib/additional-locales";
 import { rebrandText } from "@/lib/content";
 import type { Deposit, Withdrawal, Transaction } from "@shared/schema";
 import { ReceiptCard, ReceiptEmptyState, ReceiptLoadingState } from "@/components/history-receipt";
@@ -16,7 +18,7 @@ interface TransactionHistoryModalProps {
 }
 
 function formatDate(date: string | Date) {
-  return new Date(date).toLocaleDateString(undefined, {
+  return new Date(date).toLocaleDateString(currentLocale(), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -89,7 +91,10 @@ function formatTransactionDescription(description: string | null | undefined, la
 
   for (const { pattern, labels } of patterns) {
     const match = description?.match(pattern);
-    if (match) return rebrandText(labels[lang].replace("{name}", match[1]));
+    if (match) {
+      const label = isAdditionalLang(lang) ? translateAdditionalText(labels.fr, lang) : labels[lang];
+      return rebrandText(label.replace("{name}", match[1]));
+    }
   }
 
   return rebrandText(description || "Gain Axiom");

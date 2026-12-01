@@ -106,9 +106,20 @@
 }
 
 .language-picker-option-name {
+  flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.language-picker-option-flag {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+@media (max-width: 480px) {
+  .language-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .language-picker-check {

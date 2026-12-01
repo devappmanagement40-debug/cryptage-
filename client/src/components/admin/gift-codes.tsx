@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -258,8 +259,8 @@ export default function AdminGiftCodes() {
                   <span className="text-muted-foreground">Montant</span>
                   <span className="font-semibold" data-testid={`text-amount-${giftCode.id}`}>
                     {giftCode.amountMin !== null && giftCode.amountMin !== undefined && giftCode.amountMax !== null && giftCode.amountMax !== undefined
-                      ? `${parseFloat(giftCode.amountMin).toLocaleString()} – ${parseFloat(giftCode.amountMax).toLocaleString()} USDT (aléatoire)`
-                      : `${parseFloat(giftCode.amount).toLocaleString()} USDT`}
+                      ? `${parseFloat(giftCode.amountMin).toLocaleString(currentLocale())} – ${parseFloat(giftCode.amountMax).toLocaleString(currentLocale())} USDT (aléatoire)`
+                      : `${parseFloat(giftCode.amount).toLocaleString(currentLocale())} USDT`}
                   </span>
                 </div>
                 <div className="flex justify-between">

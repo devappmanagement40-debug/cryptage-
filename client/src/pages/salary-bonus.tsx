@@ -2,7 +2,7 @@ import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CheckCircle2, ChevronLeft, Gift } from "lucide-react";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -29,9 +29,7 @@ type LeaderSalaryOverview = {
 };
 
 function getSalaryLocale(lang: Lang): string {
-  if (lang === "ar") return "ar";
-  if (lang === "zh") return "zh-CN";
-  return lang === "en" ? "en-US" : "fr-FR";
+  return localeForLang(lang);
 }
 
 export default function SalaryBonusPage() {

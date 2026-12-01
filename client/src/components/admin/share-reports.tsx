@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check, ExternalLink, ImageIcon, Loader2, X } from "lucide-react";
@@ -88,7 +89,7 @@ export default function AdminShareReports() {
                     <p className="font-semibold">{report.user.fullName}</p>
                     <p className="text-sm text-muted-foreground">{report.user.phone} · {report.user.country}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {new Date(report.createdAt).toLocaleString()}
+                      {new Date(report.createdAt).toLocaleString(currentLocale())}
                     </p>
                   </div>
                   <Badge variant={report.status === "pending" ? "secondary" : report.status === "approved" ? "default" : "destructive"}>

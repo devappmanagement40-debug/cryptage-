@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -75,7 +76,7 @@ function TeamMemberCard({ member }: { member: TeamMember; level: number }) {
           <div>
             <p className="font-medium text-foreground">{member.fullName}</p>
             <p className="text-xs text-muted-foreground">{member.phone} - {member.country}</p>
-            <p className="text-xs text-muted-foreground">Inscrit: {new Date(member.createdAt).toLocaleDateString()}</p>
+            <p className="text-xs text-muted-foreground">Inscrit: {new Date(member.createdAt).toLocaleDateString(currentLocale())}</p>
           </div>
           <div className="text-right">
             {member.hasActiveProduct && (
@@ -88,14 +89,14 @@ function TeamMemberCard({ member }: { member: TeamMember; level: number }) {
         </div>
         <div className="mt-2 pt-2 border-t">
           <p className="text-sm font-medium text-primary">
-            Total investi: {member.totalInvested.toLocaleString()} USDT
+            Total investi: {member.totalInvested.toLocaleString(currentLocale())} USDT
           </p>
           {member.products.length > 0 && (
             <div className="mt-1">
               <p className="text-xs text-muted-foreground">Produits:</p>
               {member.products.map((p, i) => (
                 <p key={i} className="text-xs">
-                  - {p.productName} ({p.productPrice.toLocaleString()} USDT)
+                  - {p.productName} ({p.productPrice.toLocaleString(currentLocale())} USDT)
                   {p.isActive ? " (actif)" : " (termine)"}
                 </p>
               ))}
@@ -491,7 +492,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                 <Card className="mb-3">
                   <CardContent className="p-3 text-center">
                     <p className="text-lg font-bold text-primary">
-                      {teamData.totalLevel1Invested.toLocaleString()} USDT
+                      {teamData.totalLevel1Invested.toLocaleString(currentLocale())} USDT
                     </p>
                     <p className="text-xs text-muted-foreground">Total investi niveau 1</p>
                   </CardContent>
@@ -509,7 +510,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                 <Card className="mb-3">
                   <CardContent className="p-3 text-center">
                     <p className="text-lg font-bold text-primary">
-                      {teamData.totalLevel2Invested.toLocaleString()} USDT
+                      {teamData.totalLevel2Invested.toLocaleString(currentLocale())} USDT
                     </p>
                     <p className="text-xs text-muted-foreground">Total investi niveau 2</p>
                   </CardContent>
@@ -527,7 +528,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                 <Card className="mb-3">
                   <CardContent className="p-3 text-center">
                     <p className="text-lg font-bold text-primary">
-                      {teamData.totalLevel3Invested.toLocaleString()} USDT
+                      {teamData.totalLevel3Invested.toLocaleString(currentLocale())} USDT
                     </p>
                     <p className="text-xs text-muted-foreground">Total investi niveau 3</p>
                   </CardContent>
@@ -544,7 +545,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                 <Card className="mb-3">
                   <CardContent className="p-3 text-center">
                     <p className="text-lg font-bold text-primary">
-                      {teamData.totalLevel4Invested.toLocaleString()} USDT
+                      {teamData.totalLevel4Invested.toLocaleString(currentLocale())} USDT
                     </p>
                     <p className="text-xs text-muted-foreground">Total investi niveau 4</p>
                   </CardContent>
@@ -702,7 +703,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                     <p className="text-sm text-muted-foreground">Chargement des anciens soldes…</p>
                   ) : legacyCurrencySummary?.migratedAt ? (
                     <div className="space-y-1 text-xs">
-                      <p className="font-medium text-green-700">Crédit manuel déjà appliqué le {new Date(legacyCurrencySummary.migratedAt).toLocaleString()}.</p>
+                      <p className="font-medium text-green-700">Crédit manuel déjà appliqué le {new Date(legacyCurrencySummary.migratedAt).toLocaleString(currentLocale())}.</p>
                       <p>Crédit dépôt : {legacyCurrencySummary.depositCreditUsdt || "0"} USDT · Crédit gains : {legacyCurrencySummary.earningsCreditUsdt || "0"} USDT</p>
                     </div>
                   ) : legacyCurrencySummary ? (
@@ -790,7 +791,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                       <SelectContent>
                         {products?.filter(p => !p.isFree && p.currency === "USDT" && p.market === "international").map((product) => (
                           <SelectItem key={product.id} value={product.id.toString()}>
-                            {rebrandText(product.name)} - {Number(product.price).toLocaleString()} USDT
+                            {rebrandText(product.name)} - {Number(product.price).toLocaleString(currentLocale())} USDT
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -818,7 +819,7 @@ export default function AdminUsers({ isSuperAdmin }: AdminUsersProps) {
                           <div className="min-w-0">
                             <p className="text-sm font-medium break-words">{up.productName}</p>
                             <p className="text-xs text-muted-foreground">
-                              {up.productPrice.toLocaleString()} USDT - Jour {up.daysClaimed}/{up.totalCycle}
+                              {up.productPrice.toLocaleString(currentLocale())} USDT - Jour {up.daysClaimed}/{up.totalCycle}
                               {up.isActive ? " (Actif)" : " (Termine)"}
                             </p>
                           </div>

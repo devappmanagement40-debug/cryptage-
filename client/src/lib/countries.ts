@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 export const APP_CURRENCY = "USDT";
 
 export type ApiCountry = {
@@ -68,5 +69,5 @@ export function getPaymentMethodsForCountry(code: string, apiCountries: ApiCount
 }
 
 export function formatCurrency(amount: number, countryCode: string, apiCountries?: ApiCountry[]): string {
-  return `${amount.toLocaleString()} USDT`;
+  return `${amount.toLocaleString(currentLocale())} USDT`;
 }

@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -192,7 +193,7 @@ export default function AdminDeposits() {
                     <div>
                       <p className="text-muted-foreground text-xs">{t.amount}</p>
                       <p className="font-bold text-lg text-primary">
-                        {Number(deposit.amountUsdt ?? deposit.amount).toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT
+                        {Number(deposit.amountUsdt ?? deposit.amount).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT
                       </p>
                     </div>
                     <div>
@@ -210,7 +211,7 @@ export default function AdminDeposits() {
                     <div>
                       <p className="text-muted-foreground text-xs">{t.date}</p>
                       <p className="font-medium text-xs">
-                        {new Date(deposit.createdAt).toLocaleDateString(undefined, { day: "2-digit", month: "2-digit", year: "numeric" })}
+                        {new Date(deposit.createdAt).toLocaleDateString(currentLocale(), { day: "2-digit", month: "2-digit", year: "numeric" })}
                         {" "}
                         {new Date(deposit.createdAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
                       </p>
@@ -404,7 +405,7 @@ export default function AdminDeposits() {
             <div className="space-y-4">
               <div className="rounded-lg border bg-secondary/40 p-3 text-sm">
                 <p className="font-semibold">
-                  {Number(manualCryptoApproval.amountUsdt).toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT
+                  {Number(manualCryptoApproval.amountUsdt).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT
                 </p>
                 <p className="mt-1 text-muted-foreground">
                   {lang === "fr" ? "Réseau :" : "Network:"} {manualCryptoApproval.channelName || "—"}

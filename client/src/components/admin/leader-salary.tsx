@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { LeaderSalaryTier } from "@shared/schema";
 import { Edit, Loader2, Plus, Trash2, Trophy } from "lucide-react";
@@ -48,7 +49,7 @@ const COPY: Record<Lang, {
   created: string;
   updated: string;
   deleted: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     title: "Paliers Salaire de chef",
     description: "Les montants de départ sont modifiables. Les paliers restent inactifs jusqu’à leur validation par l’administration.",
@@ -153,7 +154,7 @@ const COPY: Record<Lang, {
     updated: "等级已更新。",
     deleted: "等级已删除。",
   },
-};
+});
 
 const EMPTY_FORM: TierForm = {
   name: "",
@@ -341,10 +342,10 @@ export default function AdminLeaderSalary() {
                     {tier.description && <p className="mt-1 text-xs text-muted-foreground">{tier.description}</p>}
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
                       <span className="font-medium text-lime-700 dark:text-lime-300">
-                        {copy.thresholdSummary}: {Number(tier.requiredInvestmentUsdt).toLocaleString()} USDT
+                        {copy.thresholdSummary}: {Number(tier.requiredInvestmentUsdt).toLocaleString(localeForLang(lang))} USDT
                       </span>
                       <span className="font-medium text-foreground">
-                        {copy.rewardSummary}: {Number(tier.rewardUsdt).toLocaleString()} USDT
+                        {copy.rewardSummary}: {Number(tier.rewardUsdt).toLocaleString(localeForLang(lang))} USDT
                       </span>
                     </div>
                   </div>

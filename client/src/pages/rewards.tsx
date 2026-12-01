@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useAuth } from "@/lib/auth";
 import { getCustomerMarket, getMarketCurrency } from "@shared/country-codes";
 import { useLocation } from "wouter";
@@ -79,9 +80,9 @@ export default function RewardsPage() {
             <div className="relative z-10 flex items-center justify-between px-5 py-5">
               <div>
                 <p className="text-white/80 text-sm">{currency}</p>
-                <p className="text-white text-3xl font-black" data-testid="text-claimed-reward">{claimedReward.toLocaleString()}</p>
+                <p className="text-white text-3xl font-black" data-testid="text-claimed-reward">{claimedReward.toLocaleString(currentLocale())}</p>
                 <p className="text-white/70 text-xs mt-1">
-                  {t.rewardsSubtitle.replace("{0}", totalReward.toLocaleString()).replace("{1}", currency)}
+                  {t.rewardsSubtitle.replace("{0}", totalReward.toLocaleString(currentLocale())).replace("{1}", currency)}
                 </p>
               </div>
               <div className="flex flex-col items-center gap-2">
@@ -128,7 +129,7 @@ export default function RewardsPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] font-semibold text-gray-800 leading-tight truncate">{displayCurrencyText(displayedDescription)}</p>
-                    <p className="text-[10px] text-gray-400 leading-tight">{t.rewardsRewardLabel}: <span className="text-blue-500 font-semibold">{displayedReward.toLocaleString()} {displayedCurrency}</span></p>
+                    <p className="text-[10px] text-gray-400 leading-tight">{t.rewardsRewardLabel}: <span className="text-blue-500 font-semibold">{displayedReward.toLocaleString(currentLocale())} {displayedCurrency}</span></p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className="text-[10px] text-gray-400">{task.currentInvites}/{requiredInvites}</span>

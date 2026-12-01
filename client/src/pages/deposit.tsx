@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, Camera, Check, ChevronRight, Copy, History, Info, Loader2, Phone, ShieldCheck, WalletCards } from "lucide-react";
@@ -9,6 +10,7 @@ import { formatDepositGuidanceContent } from "@/lib/deposit-guidance";
 import { apiRequest } from "@/lib/queryClient";
 import { getContent } from "@/lib/content";
 import { localeForLang, useI18n } from "@/lib/i18n";
+import { isAdditionalLang, translateAdditionalText } from "@/lib/additional-locales";
 import { DEFAULT_MIN_DEPOSIT_USDT } from "@shared/financial-settings";
 import { getTogoDevelopmentPreviewOperators } from "@/lib/togo-preview-operators";
 import CiMobileMoneyCheckout from "@/components/ci-deposit-flow/CiMobileMoneyCheckout";
@@ -756,7 +758,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                   <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#698173]">{t.depositExactAmount}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="text-[26px] font-bold tracking-tight text-[#087a38]">
-                      {Number(cryptoPayment.payAmount).toLocaleString(undefined, { maximumFractionDigits: 8 })} <span className="text-[16px]">{selectedCurrencyLabel}</span>
+                      {Number(cryptoPayment.payAmount).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} <span className="text-[16px]">{selectedCurrencyLabel}</span>
                     </p>
                     <button
                       type="button"
@@ -899,7 +901,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#698173]">{t.depositAmount}</p>
-                <p className="mt-0.5 truncate text-[19px] font-bold text-[#087a38]">{Number(amount).toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT</p>
+                <p className="mt-0.5 truncate text-[19px] font-bold text-[#087a38]">{Number(amount).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT</p>
               </div>
               <span className="shrink-0 rounded-full bg-[#e4f6e9] px-2 py-1 text-[10px] font-semibold text-[#087a38]">Étape 2 sur 2</span>
             </div>
@@ -1400,14 +1402,21 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
   );
 
   const availableMethodLabels = CRYPTO_CURRENCIES.map((currency) => currency.label);
-  const guidanceLabels = lang === "fr"
+  const guidanceLabels = isAdditionalLang(lang)
+    ? {
+        methods: translateAdditionalText("Moyens de recharge disponibles", lang),
+        minimum: translateAdditionalText("Minimum de recharge", lang),
+      }
+    : lang === "fr"
     ? { methods: "Moyens de recharge disponibles", minimum: "Minimum de recharge" }
     : lang === "en"
       ? { methods: "Available deposit methods", minimum: "Minimum deposit" }
       : lang === "ar"
         ? { methods: "وسائل الإيداع المتاحة", minimum: "الحد الأدنى للإيداع" }
         : { methods: "可用充值方式", minimum: "最低充值金额" };
-  const methodSeparator = lang === "fr" ? " ou " : lang === "en" ? " or " : lang === "ar" ? " أو " : " 或 ";
+  const methodSeparator = isAdditionalLang(lang)
+    ? ` ${({ es: "o", pt: "ou", de: "oder", sw: "au" })[lang]} `
+    : lang === "fr" ? " ou " : lang === "en" ? " or " : lang === "ar" ? " أو " : " 或 ";
 
   return (
     <main className="ielp-deposit-page ielp-deposit-main min-h-screen pb-16">

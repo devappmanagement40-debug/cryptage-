@@ -9,15 +9,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 
 const MEMBER_NAV_ACTIVE = "#b7a8ff";
 const INACTIVE = "rgba(243, 243, 255, .78)";
-const INVEST_LABELS: Record<Lang, string> = {
+const INVEST_LABELS: Record<Lang, string> = withAdditionalLocales({
   fr: "Investir",
   en: "Invest",
   ar: "استثمر",
   zh: "投资",
-};
+});
 
 const NAV_ITEMS: {
   path: string;
@@ -43,28 +44,28 @@ const AXIOM_HOME_NAV_ITEMS: {
     activePaths: ["/"],
     testId: "home",
     Icon: House,
-    label: { fr: "Maison", en: "Home", ar: "الرئيسية", zh: "首页" },
+    label: withAdditionalLocales({ fr: "Maison", en: "Home", ar: "الرئيسية", zh: "首页" }),
   },
   {
     path: "/orders",
     activePaths: ["/orders", "/my-products"],
     testId: "products",
     Icon: ShoppingBag,
-    label: { fr: "Bien", en: "My products", ar: "منتجاتي", zh: "我的产品" },
+    label: withAdditionalLocales({ fr: "Bien", en: "My products", ar: "منتجاتي", zh: "我的产品" }),
   },
   {
     path: "/invest",
     activePaths: ["/invest"],
     testId: "vip",
     Icon: Star,
-    label: { fr: "VIP", en: "VIP", ar: "VIP", zh: "VIP" },
+    label: withAdditionalLocales({ fr: "VIP", en: "VIP", ar: "VIP", zh: "VIP" }),
   },
   {
     path: "/team",
       activePaths: ["/team", "/team-details", "/members"],
     testId: "team",
     Icon: UsersRound,
-    label: { fr: "Équipe", en: "Team", ar: "الفريق", zh: "团队" },
+    label: withAdditionalLocales({ fr: "Équipe", en: "Team", ar: "الفريق", zh: "团队" }),
   },
   {
     path: "/account",
@@ -92,7 +93,7 @@ const AXIOM_HOME_NAV_ITEMS: {
     ],
     testId: "me",
     Icon: UserRound,
-    label: { fr: "Moi", en: "Me", ar: "حسابي", zh: "我的" },
+    label: withAdditionalLocales({ fr: "Moi", en: "Me", ar: "حسابي", zh: "我的" }),
   },
 ];
 

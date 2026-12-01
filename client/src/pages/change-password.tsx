@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, Eye, EyeOff, ChevronLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { FloatingSupport } from "@/components/floating-support";
 import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
 import { hasMinimumPasswordLength, MIN_PASSWORD_LENGTH } from "@shared/password-strength";
@@ -19,7 +20,7 @@ const COPY: Record<Lang, {
   back: string;
   show: (field: string) => string;
   hide: (field: string) => string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     title: "Changer le mot de passe",
     oldPassword: "ancien mot de passe",
@@ -60,7 +61,7 @@ const COPY: Record<Lang, {
     show: (field) => `显示${field}`,
     hide: (field) => `隐藏${field}`,
   },
-};
+});
 
 export default function ChangePasswordPage() {
   const { t, lang } = useI18n();

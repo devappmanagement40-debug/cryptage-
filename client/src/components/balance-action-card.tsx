@@ -1,3 +1,4 @@
+import { localeForLang } from "@/lib/i18n";
 import { useLocation } from "wouter";
 import type { Lang } from "@/lib/i18n";
 import "./balance-action-card.css";
@@ -27,7 +28,7 @@ export function BalanceActionCard({
 }: BalanceActionCardProps) {
   const [, navigate] = useLocation();
   const formatBalance = (value: number) =>
-    (Number.isFinite(value) ? value : 0).toLocaleString(lang, {
+    (Number.isFinite(value) ? value : 0).toLocaleString(localeForLang(lang), {
       maximumFractionDigits: 8,
     });
 

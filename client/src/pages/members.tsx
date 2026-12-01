@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -54,7 +55,7 @@ function isToday(dateStr: string): boolean {
 
 function formatUsdt(value: number): string {
   const amount = Number(value);
-  return `USDT ${(Number.isFinite(amount) ? amount : 0).toLocaleString(undefined, {
+  return `USDT ${(Number.isFinite(amount) ? amount : 0).toLocaleString(currentLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;

@@ -7,6 +7,7 @@ import {
   Play,
 } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useAuth } from "@/lib/auth";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
@@ -46,7 +47,7 @@ type HomeCopy = {
   accountActions: string;
 };
 
-const COPY: Record<Lang, HomeCopy> = {
+const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
   fr: {
     bannerLabel: "Bannière Axiom",
     announcement: "Annonces Axiom",
@@ -103,9 +104,9 @@ const COPY: Record<Lang, HomeCopy> = {
     withdrawAction: "提现",
     accountActions: "账户操作",
   },
-};
+});
 
-const ANNOUNCEMENT_MESSAGES: Record<Lang, string[]> = {
+const ANNOUNCEMENT_MESSAGES: Record<Lang, string[]> = withAdditionalLocales({
   fr: [
     "+856*****55 a reçu 200 USDT",
     "+225*****42 a reçu 80 USDT",
@@ -154,7 +155,7 @@ const ANNOUNCEMENT_MESSAGES: Record<Lang, string[]> = {
     "+49*****08 邀请了一位成员",
     "+216*****71 收到 300 USDT",
   ],
-};
+});
 
 const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
 const COMMUNITY_EMAIL_CONTACTS = [

@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -284,7 +285,7 @@ export default function AdminWithdrawals() {
                   <div className="col-span-2">
                     <p className="text-muted-foreground">{t.dateTime}</p>
                     <p className="font-medium text-foreground">
-                      {new Date(withdrawal.createdAt).toLocaleDateString(undefined, {
+                      {new Date(withdrawal.createdAt).toLocaleDateString(currentLocale(), {
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric"

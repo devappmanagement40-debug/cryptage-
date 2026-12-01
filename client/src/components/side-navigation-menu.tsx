@@ -31,6 +31,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import "./side-navigation-menu.css";
 
 type MenuCopy = {
@@ -61,7 +62,7 @@ type MenuCopy = {
   teamMembers: string;
 };
 
-const COPY: Record<Lang, MenuCopy> = {
+const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
   fr: {
     openMenu: "Ouvrir le menu",
     mainTitle: "Menu",
@@ -170,7 +171,7 @@ const COPY: Record<Lang, MenuCopy> = {
     companyDetails: "公司详情",
     teamMembers: "团队成员",
   },
-};
+});
 
 const MAIN_LINKS: { key: "dashboard" | "products" | "vip" | "tasks" | "team"; path: string; Icon: LucideIcon }[] = [
   { key: "dashboard", path: "/", Icon: House },

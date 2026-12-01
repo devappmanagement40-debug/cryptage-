@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -159,7 +160,7 @@ export default function TasksPage() {
                       <p className="mt-1 text-[14px] leading-tight text-[#9b9b9b]">
                         {t.taskRewardLabel}:{" "}
                         <span className="font-bold text-[#6db98a]">
-                          {displayedReward.toLocaleString()} {displayedCurrency}
+                          {displayedReward.toLocaleString(currentLocale())} {displayedCurrency}
                         </span>
                       </p>
                     </div>

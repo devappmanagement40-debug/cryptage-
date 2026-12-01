@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -99,19 +100,19 @@ export default function InvestPage() {
                     <div className="flex justify-between items-center">
                       <span className="text-gray-400 text-[11px]">{t.price}</span>
                       <span className="font-bold text-[11px]" style={{ color: "#E8192C" }}>
-                        {isConfiguredForUsdt ? `${currency} ${Number(product.price).toLocaleString()}` : usdtSetupLabel}
+                        {isConfiguredForUsdt ? `${currency} ${Number(product.price).toLocaleString(currentLocale())}` : usdtSetupLabel}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-gray-400 text-[11px]">{t.dailyRevenue}</span>
                       <span className="font-bold text-[11px]" style={{ color: "#E8192C" }}>
-                        {isConfiguredForUsdt ? `${currency} ${Number(product.dailyEarnings).toLocaleString()}` : "—"}
+                        {isConfiguredForUsdt ? `${currency} ${Number(product.dailyEarnings).toLocaleString(currentLocale())}` : "—"}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-gray-400 text-[11px]">{t.totalRevenue}</span>
                       <span className="font-bold text-[11px]" style={{ color: "#E8192C" }}>
-                        {isConfiguredForUsdt ? `${currency} ${Number(product.totalReturn).toLocaleString()}` : "—"}
+                        {isConfiguredForUsdt ? `${currency} ${Number(product.totalReturn).toLocaleString(currentLocale())}` : "—"}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
@@ -124,7 +125,7 @@ export default function InvestPage() {
 
                   <div className="mt-auto px-3 pb-3 pt-2">
                     <p className="text-gray-800 font-black text-base text-center mb-2">
-                      {isConfiguredForUsdt ? `${currency} ${Number(product.price).toLocaleString()}` : usdtSetupLabel}
+                      {isConfiguredForUsdt ? `${currency} ${Number(product.price).toLocaleString(currentLocale())}` : usdtSetupLabel}
                     </p>
                     <div className="flex justify-center">
                       <button
@@ -186,7 +187,7 @@ export default function InvestPage() {
                 className="font-black"
                 style={{ fontSize: 24, color: "#E8192C", lineHeight: 1.2 }}
               >
-                {currency} {Number(confirmProduct.price).toLocaleString()}
+                {currency} {Number(confirmProduct.price).toLocaleString(currentLocale())}
               </p>
               <p style={{ fontSize: 14, color: "#555", marginTop: 2 }}>
                 {confirmProduct.name}
@@ -216,7 +217,7 @@ export default function InvestPage() {
                 <p className="text-xs" style={{ color: "#E8192C" }}>
                   {t.investInsufficient.replace(
                     "{0}",
-                    `${currency} ${(parseFloat(String(confirmProduct.price)) - balance).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                    `${currency} ${(parseFloat(String(confirmProduct.price)) - balance).toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
                   )}
                 </p>
               </div>
@@ -234,8 +235,8 @@ export default function InvestPage() {
             >
               {[
                 { value: `${confirmProduct.cycleDays} ${t.ordersDaysLbl}`, label: t.period },
-                { value: `${currency} ${Number(confirmProduct.dailyEarnings).toLocaleString()}`, label: t.dailyRevenue },
-                { value: `${currency} ${Number(confirmProduct.totalReturn).toLocaleString()}`, label: t.totalRevenue },
+                { value: `${currency} ${Number(confirmProduct.dailyEarnings).toLocaleString(currentLocale())}`, label: t.dailyRevenue },
+                { value: `${currency} ${Number(confirmProduct.totalReturn).toLocaleString(currentLocale())}`, label: t.totalRevenue },
               ].map((stat, i) => (
                 <div
                   key={i}

@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 
 export type BitCapitalFaqItem = {
   id: string;
@@ -18,7 +19,7 @@ export const faqCopy: Record<Lang, {
   sharedLabel: string;
   copiedLabel: string;
   shareErrorLabel: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     eyebrow: "Vos questions sur l’investissement",
     title: "Des réponses claires pour décider en confiance.",
@@ -67,9 +68,9 @@ export const faqCopy: Record<Lang, {
     copiedLabel: "已复制答复",
     shareErrorLabel: "分享失败，请重试。",
   },
-};
+});
 
-export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
+export const faqItems: Record<Lang, BitCapitalFaqItem[]> = withAdditionalLocales({
   fr: [
     {
       id: "autre-mlm",
@@ -342,4 +343,4 @@ export const faqItems: Record<Lang, BitCapitalFaqItem[]> = {
       answer: "Bit Capital 提供股票、加密资产及其他投资项目、账户跟踪和四级推荐计划。投资价值可能变化，任何结果都不作保证。",
     },
   ],
-};
+});

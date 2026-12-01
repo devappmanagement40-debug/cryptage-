@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
@@ -75,7 +76,7 @@ export default function AdminTeamPage() {
               <p className="font-medium text-foreground text-lg">{member.fullName}</p>
               <p className="text-sm text-muted-foreground">{member.phone} - {member.country}</p>
               <p className="text-xs text-muted-foreground">
-                {t.teamRegisteredOn} {new Date(member.createdAt).toLocaleDateString()}
+                {t.teamRegisteredOn} {new Date(member.createdAt).toLocaleDateString(currentLocale())}
               </p>
             </div>
           </div>
@@ -95,7 +96,7 @@ export default function AdminTeamPage() {
             <div>
               <p className="text-xs text-muted-foreground">{t.teamTotalInvested}</p>
               <p className="text-xl font-bold text-primary">
-                {member.totalInvested.toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT
+                {member.totalInvested.toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT
               </p>
             </div>
           </div>
@@ -109,7 +110,7 @@ export default function AdminTeamPage() {
                 <div key={i} className="flex items-center justify-between text-sm bg-secondary rounded-lg px-3 py-2">
                   <span>{p.productName}</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium">{p.productPrice.toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT</span>
+                    <span className="font-medium">{p.productPrice.toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT</span>
                     <Badge variant={p.isActive ? "default" : "secondary"} className="text-xs">
                       {p.isActive ? t.teamActiveStatus : t.teamEndedStatus}
                     </Badge>
@@ -144,7 +145,7 @@ export default function AdminTeamPage() {
           </div>
           <div className="text-right">
             <p className="text-xs text-muted-foreground">{t.teamTotalInvested}</p>
-            <p className="text-xl font-bold text-primary">{total.toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT</p>
+            <p className="text-xl font-bold text-primary">{total.toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT</p>
           </div>
         </div>
       </CardContent>
@@ -198,7 +199,7 @@ export default function AdminTeamPage() {
                 <div className="mt-4 pt-4 border-t text-center">
                   <p className="text-xs text-muted-foreground">{t.teamTotalTeamInvested}</p>
                   <p className="text-2xl font-bold text-primary">
-                    {(teamData.totalLevel1Invested + teamData.totalLevel2Invested + teamData.totalLevel3Invested + teamData.totalLevel4Invested).toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT
+                    {(teamData.totalLevel1Invested + teamData.totalLevel2Invested + teamData.totalLevel3Invested + teamData.totalLevel4Invested).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT
                   </p>
                 </div>
               </CardContent>

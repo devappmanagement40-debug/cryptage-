@@ -6,7 +6,8 @@ import type { Transaction } from "@shared/schema";
 import { useAuth } from "@/lib/auth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { FloatingSupport } from "@/components/floating-support";
 import couponChest from "@assets/generated_images/axiom-coupon-chest.png";
 import "./gift-code.css";
@@ -23,7 +24,7 @@ type CouponCopy = {
   claimedCoupon: string;
 };
 
-const COPY: Record<Lang, CouponCopy> = {
+const COPY: Record<Lang, CouponCopy> = withAdditionalLocales({
   fr: {
     title: "Coupons",
     exchangeTitle: "Échange de coupons",
@@ -68,7 +69,7 @@ const COPY: Record<Lang, CouponCopy> = {
     retry: "重试",
     claimedCoupon: "已兑换优惠券",
   },
-};
+});
 
 function CouponEmptyState({ text }: { text: string }) {
   return (
@@ -102,7 +103,7 @@ function CouponEmptyState({ text }: { text: string }) {
 function formatClaimDate(value: Date | string, lang: Lang) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(lang, {
+  return date.toLocaleString(localeForLang(lang), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -226,7 +227,7 @@ export default function GiftCodePage() {
                         </time>
                       </div>
                       <strong>
-                        +{(Number.isFinite(amount) ? amount : 0).toLocaleString(lang, { maximumFractionDigits: 2 })} {currency}
+                        +{(Number.isFinite(amount) ? amount : 0).toLocaleString(localeForLang(lang), { maximumFractionDigits: 2 })} {currency}
                       </strong>
                     </article>
                   );

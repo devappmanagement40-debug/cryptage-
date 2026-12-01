@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "./additional-locales";
 
 export type ProductCardCopy = {
   grade: string;
@@ -9,7 +10,7 @@ export type ProductCardCopy = {
   priceLabel: string;
 };
 
-export const PRODUCT_CARD_COPY: Record<Lang, ProductCardCopy> = {
+export const PRODUCT_CARD_COPY: Record<Lang, ProductCardCopy> = withAdditionalLocales({
   fr: {
     grade: "Grade",
     daily: "Bénéfice quotidien",
@@ -42,4 +43,4 @@ export const PRODUCT_CARD_COPY: Record<Lang, ProductCardCopy> = {
     total: "总收益",
     priceLabel: "价格",
   },
-};
+});

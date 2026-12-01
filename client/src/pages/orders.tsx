@@ -1,9 +1,11 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, ChevronLeft, Image as ImageIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { rebrandText } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useLocation } from "wouter";
 import { ProductOrderCard } from "@/components/product-order-card";
 import { formatProductCardAmount } from "@/components/product-card-frame";
@@ -51,18 +53,18 @@ export default function OrdersPage() {
 
   if (!user) return null;
 
-  const headerTitle = {
+  const headerTitle = withAdditionalLocales({
     fr: "Acquisition",
     en: "Acquisitions",
     ar: "مشترياتي",
     zh: "已购商品",
-  }[lang];
-  const emptyLabel = {
+  })[lang];
+  const emptyLabel = withAdditionalLocales({
     fr: "Pas de données",
     en: "No data",
     ar: "لا توجد بيانات",
     zh: "暂无数据",
-  }[lang];
+  })[lang];
 
   return (
     <main className="flex min-h-screen flex-col bg-[#10121f]">
@@ -111,7 +113,7 @@ export default function OrdersPage() {
               const daysCompleted = (up.product?.cycleDays || 0) - (up.daysRemaining || 0);
               const totalEarned = Number(up.totalEarned ?? daysCompleted * Number(up.product?.dailyEarnings || 0));
               const purchaseDateTime = up.purchasedAt ? new Date(up.purchasedAt) : null;
-              const purchaseDate = purchaseDateTime ? purchaseDateTime.toLocaleDateString() : '-';
+              const purchaseDate = purchaseDateTime ? purchaseDateTime.toLocaleDateString(currentLocale()) : '-';
               const purchaseTime = purchaseDateTime ? purchaseDateTime.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '-';
               const cycleDays = Number(up.product?.cycleDays);
               const expirationDateTime = purchaseDateTime
@@ -120,7 +122,7 @@ export default function OrdersPage() {
                 && cycleDays > 0
                 ? new Date(purchaseDateTime.getTime() + cycleDays * 24 * 60 * 60 * 1000)
                 : null;
-              const expirationDate = expirationDateTime?.toLocaleDateString() ?? "-";
+              const expirationDate = expirationDateTime?.toLocaleDateString(currentLocale()) ?? "-";
               const expirationTime = expirationDateTime
                 ? expirationDateTime.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
                 : "";

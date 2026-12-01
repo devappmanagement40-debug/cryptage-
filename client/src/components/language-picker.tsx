@@ -1,7 +1,8 @@
-import { CheckCircle2, ChevronDown, Globe, Search } from "lucide-react";
+import { CheckCircle2, ChevronDown, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import "./language-picker.css";
 
 interface LanguagePickerProps {
@@ -16,14 +17,17 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const selectedLanguage = LANGUAGES.find((language) => language.code === lang) ?? LANGUAGES[0];
-  const selectedLabel = lang === "fr" ? "sélectionné" : lang === "ar" ? "محدد" : lang === "zh" ? "已选" : "selected";
-  const searchCopy: Record<Lang, { placeholder: string; empty: string }> = {
+  const selectedLabel: Record<Lang, string> = {
+    fr: "sélectionné", en: "selected", ar: "محدد", zh: "已选",
+    es: "seleccionado", pt: "selecionado", de: "ausgewählt", sw: "imechaguliwa",
+  };
+  const searchCopy: Record<Lang, { placeholder: string; empty: string }> = withAdditionalLocales({
     fr: { placeholder: "Rechercher une langue", empty: "Aucune langue trouvée" },
     en: { placeholder: "Search languages", empty: "No languages found" },
     ar: { placeholder: "ابحث عن لغة", empty: "لم يتم العثور على لغة" },
     zh: { placeholder: "搜索语言", empty: "未找到语言" },
-  };
-  const languageOrder: Lang[] = ["en", "ar", "zh", "fr"];
+  });
+  const languageOrder: Lang[] = ["en", "ar", "zh", "fr", "es", "pt", "de", "sw"];
   const displayedLanguages = [...LANGUAGES].sort(
     (a, b) => languageOrder.indexOf(a.code) - languageOrder.indexOf(b.code),
   );
@@ -126,12 +130,7 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
             }}
       >
         {variant !== "default" ? (
-            <Globe
-              size={28}
-              color="#16cfa1"
-              strokeWidth={2.1}
-              aria-hidden="true"
-            />
+          <span aria-hidden="true" className="text-[25px] leading-none">{selectedLanguage.flag}</span>
         ) : (
           <>
             <span aria-hidden="true" className="text-[19px] leading-none">{selectedLanguage.flag}</span>
@@ -204,13 +203,14 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
                     style={filteredLanguages.length === 4 && index === 3 ? { gridColumn: "2" } : undefined}
                     data-testid={`language-option-${language.code}`}
                   >
-                    <span className="language-picker-option-name" dir="auto">{language.nativeName}</span>
+                    <span className="language-picker-option-flag" aria-hidden="true">{language.flag}</span>
+                    <span className="language-picker-option-name" dir="auto" data-no-static-translation>{language.nativeName}</span>
                     {isSelected && (
                       <CheckCircle2
                         className="language-picker-check"
                         size={19}
                         strokeWidth={2.2}
-                        aria-label={`${language.nativeName} ${selectedLabel}`}
+                        aria-label={`${language.nativeName} ${selectedLabel[lang]}`}
                       />
                     )}
                   </button>

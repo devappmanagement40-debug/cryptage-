@@ -29,10 +29,14 @@ import {
 } from "@shared/axiom-presentation-content";
 
 const LANGUAGE_LABELS: Record<AxiomPresentationLanguage, string> = {
-  fr: "Français",
-  en: "English",
-  ar: "العربية",
-  zh: "中文",
+  fr: "🇫🇷 Français",
+  en: "🇬🇧 English",
+  ar: "🇸🇦 العربية",
+  zh: "🇨🇳 中文",
+  es: "🇪🇸 Español",
+  pt: "🇵🇹 Português",
+  de: "🇩🇪 Deutsch",
+  sw: "🇹🇿 Kiswahili",
 };
 
 const BLOCK_LABELS: Record<AxiomPresentationBlock["type"], string> = {
@@ -172,7 +176,7 @@ export default function AxiomPresentationEditor() {
               aria-selected={language === item}
               onClick={() => setLanguage(item)}
             >
-              {LANGUAGE_LABELS[item]}
+              <span data-no-static-translation>{LANGUAGE_LABELS[item]}</span>
             </Button>
           ))}
         </div>

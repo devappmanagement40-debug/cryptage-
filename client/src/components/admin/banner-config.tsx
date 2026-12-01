@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 /**
  * AdminBannerConfig — gestion des deux bannières défilantes de la page d'accueil.
  * Upload depuis la galerie via POST /api/admin/upload (pas de base64, pas d'URL manuelle).
@@ -288,7 +289,7 @@ function SpecialProductsConfig() {
                     <p className="font-semibold text-sm truncate">{p.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {p.currency === "USDT"
-                        ? `Prix : ${Number(p.price).toLocaleString()} USDT · Revenu/j : ${Number(p.dailyEarnings).toLocaleString()} USDT`
+                        ? `Prix : ${Number(p.price).toLocaleString(currentLocale())} USDT · Revenu/j : ${Number(p.dailyEarnings).toLocaleString(currentLocale())} USDT`
                         : "Valeurs historiques masquées"}
                     </p>
                   </div>

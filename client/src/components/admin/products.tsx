@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -109,7 +110,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
         <div className="bg-primary/10 rounded-lg p-3 text-sm">
           <p className="text-muted-foreground">Retour total estimé :</p>
           <p className="font-bold text-primary text-lg">
-             {(parseFloat(form.watch("dailyEarnings") || "0") * parseInt(form.watch("cycleDays") || "0")).toLocaleString()} {currency}
+             {(parseFloat(form.watch("dailyEarnings") || "0") * parseInt(form.watch("cycleDays") || "0")).toLocaleString(currentLocale())} {currency}
           </p>
         </div>
       )}
@@ -425,7 +426,7 @@ export default function AdminProducts() {
                     </div>
                      {product.currency === "USDT" ? (
                        <p className="text-sm text-muted-foreground">
-                         {Number(product.price).toLocaleString()} USDT — {Number(product.dailyEarnings).toLocaleString()} USDT/jour
+                         {Number(product.price).toLocaleString(currentLocale())} USDT — {Number(product.dailyEarnings).toLocaleString(currentLocale())} USDT/jour
                        </p>
                      ) : (
                        <p className="text-sm font-medium text-amber-700">Anciennes valeurs non converties — reconfigurer en USDT</p>
@@ -484,15 +485,15 @@ export default function AdminProducts() {
                 <div className="grid grid-cols-3 gap-2 text-sm">
                   <div>
                     <p className="text-muted-foreground">Prix (USDT)</p>
-                    <p className="font-medium text-foreground">{Number(product.price).toLocaleString()}</p>
+                    <p className="font-medium text-foreground">{Number(product.price).toLocaleString(currentLocale())}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Gains/jour (USDT)</p>
-                    <p className="font-medium text-foreground">{Number(product.dailyEarnings).toLocaleString()}</p>
+                    <p className="font-medium text-foreground">{Number(product.dailyEarnings).toLocaleString(currentLocale())}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Total (USDT, {product.cycleDays}j)</p>
-                    <p className="font-medium text-primary">{Number(product.totalReturn).toLocaleString()}</p>
+                    <p className="font-medium text-primary">{Number(product.totalReturn).toLocaleString(currentLocale())}</p>
                   </div>
                 </div>
               )}

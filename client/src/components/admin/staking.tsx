@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { rebrandText } from "@/lib/content";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -176,11 +177,11 @@ export default function AdminStaking() {
                           <div className="grid grid-cols-3 gap-2 text-sm">
                             <div className="bg-secondary/50 rounded-lg p-2 text-center">
                               <p className="text-muted-foreground text-xs">Prix</p>
-                              <p className="font-bold text-primary">{sp.price.toLocaleString()} XOF</p>
+                              <p className="font-bold text-primary">{sp.price.toLocaleString(currentLocale())} XOF</p>
                             </div>
                             <div className="bg-secondary/50 rounded-lg p-2 text-center">
                               <p className="text-muted-foreground text-xs">Retour</p>
-                              <p className="font-bold text-gray-600">{sp.returnAmount.toLocaleString()} XOF</p>
+                              <p className="font-bold text-gray-600">{sp.returnAmount.toLocaleString(currentLocale())} XOF</p>
                             </div>
                             <div className="bg-secondary/50 rounded-lg p-2 text-center">
                               <p className="text-muted-foreground text-xs">Durée</p>
@@ -230,11 +231,11 @@ export default function AdminStaking() {
             </div>
             <div className="bg-secondary rounded-xl p-3 text-center">
               <p className="text-xs text-muted-foreground">Total bloqué</p>
-              <p className="font-bold text-gray-600">{totalStaked.toLocaleString()} XOF</p>
+              <p className="font-bold text-gray-600">{totalStaked.toLocaleString(currentLocale())} XOF</p>
             </div>
             <div className="bg-secondary rounded-xl p-3 text-center">
               <p className="text-xs text-muted-foreground">Total libéré</p>
-              <p className="font-bold text-gray-600">{totalReleased.toLocaleString()} XOF</p>
+              <p className="font-bold text-gray-600">{totalReleased.toLocaleString(currentLocale())} XOF</p>
             </div>
           </div>
 
@@ -257,7 +258,7 @@ export default function AdminStaking() {
                         </div>
                         <p className="text-xs text-muted-foreground">{s.user.phone} · {rebrandText(s.product.name)}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {s.amountPaid.toLocaleString()} XOF → {s.returnAmount.toLocaleString()} XOF · Déblocage : {formatDate(s.releaseDate)}
+                          {s.amountPaid.toLocaleString(currentLocale())} XOF → {s.returnAmount.toLocaleString(currentLocale())} XOF · Déblocage : {formatDate(s.releaseDate)}
                         </p>
                       </div>
                       <div className="text-right">

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { marketQuotesResponseSchema, type MarketQuote, type MarketQuotesResponse } from "@shared/market-quotes";
 import type { Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
+import { LOCALE_BY_LANG } from "@/lib/locale-types";
 import bitcoinLogo from "@/assets/market-logos/bitcoin.svg";
 import ethereumLogo from "@/assets/market-logos/ethereum.svg";
 import bnbLogo from "@/assets/market-logos/bnb.svg";
@@ -22,7 +24,7 @@ const marketTickerCopy: Record<Lang, {
   updatedLabel: string;
   cryptoChangeLabel: string;
   stockChangeLabel: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     title: "Crypto-actifs & actions",
     loading: "Chargement des cotations du marché…",
@@ -67,14 +69,9 @@ const marketTickerCopy: Record<Lang, {
     cryptoChangeLabel: "24小时",
     stockChangeLabel: "当日",
   },
-};
+});
 
-const numberLocales: Record<Lang, string> = {
-  fr: "fr-FR",
-  en: "en-US",
-  ar: "ar",
-  zh: "zh-CN",
-};
+const numberLocales = LOCALE_BY_LANG;
 
 const marketLogoBySymbol: Record<string, string> = {
   BTC: bitcoinLogo,

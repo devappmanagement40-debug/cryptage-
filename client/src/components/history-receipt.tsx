@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useLocation } from "wouter";
 import { ChevronLeft } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { isUsdtRecord } from "@/lib/usdt-records";
 
 export type ReceiptKind = "deposit" | "withdrawal";
@@ -43,9 +43,9 @@ const STATUS_BADGE_CLASSES: Record<"success" | "pending" | "danger", string> = {
   danger: "bg-[#ff0000] text-black",
 };
 
-function formatDate(value: string | Date, lang: string, includeSeconds = false) {
+function formatDate(value: string | Date, lang: Lang, includeSeconds = false) {
   const date = new Date(value);
-  const locale = lang === "en" ? "en-US" : lang === "ar" ? "ar" : lang === "zh" ? "zh-CN" : "fr-FR";
+  const locale = localeForLang(lang);
   const options: Intl.DateTimeFormatOptions = {
     day: "2-digit",
     month: "short",
@@ -183,8 +183,8 @@ function DepositReceiptField({ label, value }: { label: string; value: string })
   );
 }
 
-function DepositReceipt({ transaction, lang }: { transaction: ReceiptTransaction; lang: string }) {
-  const locale = lang === "en" ? "en-US" : lang === "ar" ? "ar" : lang === "zh" ? "zh-CN" : "fr-FR";
+function DepositReceipt({ transaction, lang }: { transaction: ReceiptTransaction; lang: Lang }) {
+  const locale = localeForLang(lang);
   const normalizedStatus = transaction.status.trim().toLowerCase();
   const statusLabels = DEPOSIT_STATUS_LABELS[lang as keyof typeof DEPOSIT_STATUS_LABELS] ?? DEPOSIT_STATUS_LABELS.fr;
   const copy = DEPOSIT_RECEIPT_COPY[lang as keyof typeof DEPOSIT_RECEIPT_COPY] ?? DEPOSIT_RECEIPT_COPY.fr;
@@ -262,8 +262,8 @@ const WITHDRAWAL_COPY = {
   },
 };
 
-function WithdrawalReceipt({ transaction, lang }: { transaction: ReceiptTransaction; lang: string }) {
-  const locale = lang === "en" ? "en-US" : lang === "ar" ? "ar" : lang === "zh" ? "zh-CN" : "fr-FR";
+function WithdrawalReceipt({ transaction, lang }: { transaction: ReceiptTransaction; lang: Lang }) {
+  const locale = localeForLang(lang);
   const normalizedStatus = transaction.status.trim().toLowerCase();
   const status = STATUS_META[normalizedStatus] ?? { tone: "pending" as const };
   const copy = WITHDRAWAL_COPY[lang as keyof typeof WITHDRAWAL_COPY] ?? WITHDRAWAL_COPY.fr;

@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import { DiamantBrand } from "@/components/diamant-brand";
@@ -50,7 +51,7 @@ const INVEST_COPY: Record<Lang, {
   earningsBalance: string;
   loading: string;
   retry: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     ...PRODUCT_CARD_COPY.fr,
     genericProduct: "Produit",
@@ -147,7 +148,7 @@ const INVEST_COPY: Record<Lang, {
     loading: "正在加载产品",
     retry: "重试",
   },
-};
+});
 
 function formatMoney(value: number) {
   return Number.isFinite(value)

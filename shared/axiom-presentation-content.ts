@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const AXIOM_PRESENTATION_LANGUAGES = ["fr", "en", "ar", "zh"] as const;
+export const AXIOM_PRESENTATION_LANGUAGES = ["fr", "en", "ar", "zh", "es", "pt", "de", "sw"] as const;
 export type AxiomPresentationLanguage = (typeof AXIOM_PRESENTATION_LANGUAGES)[number];
 
 export const AXIOM_PRESENTATION_ACCENTS = ["cyan", "lime", "blue"] as const;
@@ -79,6 +79,10 @@ export const axiomPresentationContentSchema = z.object({
   en: languageContentSchema,
   ar: languageContentSchema,
   zh: languageContentSchema,
+  es: languageContentSchema.default(() => DEFAULT_AXIOM_PRESENTATION_CONTENT.es),
+  pt: languageContentSchema.default(() => DEFAULT_AXIOM_PRESENTATION_CONTENT.pt),
+  de: languageContentSchema.default(() => DEFAULT_AXIOM_PRESENTATION_CONTENT.de),
+  sw: languageContentSchema.default(() => DEFAULT_AXIOM_PRESENTATION_CONTENT.sw),
 }).strict();
 
 export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
@@ -137,6 +141,54 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     openLabel: "阅读介绍",
     backLabel: "返回",
   },
+  es: {
+    cardTitle: "Perfil de la empresa",
+    pageTitle: "Perfil de la empresa",
+    excerpt: "Axiom Group reúne la información y las funciones de su plataforma en un espacio fácil de explorar.",
+    paragraphs: [
+      "Bienvenido a la plataforma Axiom Group. Esta página presenta la información general y las funciones disponibles desde su cuenta.",
+      "Explore las distintas secciones para descubrir los servicios disponibles y encontrar información útil.",
+      "Cada sección le dirige a los detalles de sus funciones. Puede volver al inicio en cualquier momento para continuar navegando.",
+    ],
+    openLabel: "Leer la presentación",
+    backLabel: "Volver",
+  },
+  pt: {
+    cardTitle: "Perfil da empresa",
+    pageTitle: "Perfil da empresa",
+    excerpt: "A Axiom Group reúne as informações e funcionalidades da plataforma num espaço fácil de explorar.",
+    paragraphs: [
+      "Bem-vindo à plataforma Axiom Group. Esta página apresenta informações gerais e funcionalidades disponíveis na sua conta.",
+      "Explore as várias secções para descobrir os serviços disponíveis e encontrar informações úteis.",
+      "Cada secção apresenta os detalhes das suas funcionalidades. Pode regressar ao início a qualquer momento para continuar a navegar.",
+    ],
+    openLabel: "Ler a apresentação",
+    backLabel: "Voltar",
+  },
+  de: {
+    cardTitle: "Unternehmensprofil",
+    pageTitle: "Unternehmensprofil",
+    excerpt: "Axiom Group bündelt die Informationen und Funktionen der Plattform in einem übersichtlichen Bereich.",
+    paragraphs: [
+      "Willkommen auf der Plattform von Axiom Group. Diese Seite stellt allgemeine Informationen und die in Ihrem Konto verfügbaren Funktionen vor.",
+      "Entdecken Sie in den einzelnen Bereichen die verfügbaren Dienste und hilfreiche Informationen.",
+      "Jeder Bereich führt Sie zu den Einzelheiten seiner Funktionen. Sie können jederzeit zur Startseite zurückkehren und weiter navigieren.",
+    ],
+    openLabel: "Präsentation lesen",
+    backLabel: "Zurück",
+  },
+  sw: {
+    cardTitle: "Wasifu wa kampuni",
+    pageTitle: "Wasifu wa kampuni",
+    excerpt: "Axiom Group inakusanya taarifa na vipengele vya jukwaa katika sehemu iliyo rahisi kutumia.",
+    paragraphs: [
+      "Karibu kwenye jukwaa la Axiom Group. Ukurasa huu unaeleza taarifa za jumla na vipengele vinavyopatikana katika akaunti yako.",
+      "Vinjari sehemu mbalimbali ili kugundua huduma zinazopatikana na kupata taarifa muhimu.",
+      "Kila sehemu inakuelekeza kwenye maelezo ya vipengele vyake. Unaweza kurudi kwenye ukurasa wa mwanzo wakati wowote ili kuendelea kuvinjari.",
+    ],
+    openLabel: "Soma utangulizi",
+    backLabel: "Rudi",
+  },
 };
 
 function defaultBlocks(language: AxiomPresentationLanguage): AxiomPresentationBlock[] {
@@ -153,6 +205,10 @@ export const DEFAULT_AXIOM_PRESENTATION_CONTENT: AxiomPresentationContent = {
   en: { pageTitle: AXIOM_PRESENTATION.en.pageTitle, blocks: defaultBlocks("en") },
   ar: { pageTitle: AXIOM_PRESENTATION.ar.pageTitle, blocks: defaultBlocks("ar") },
   zh: { pageTitle: AXIOM_PRESENTATION.zh.pageTitle, blocks: defaultBlocks("zh") },
+  es: { pageTitle: AXIOM_PRESENTATION.es.pageTitle, blocks: defaultBlocks("es") },
+  pt: { pageTitle: AXIOM_PRESENTATION.pt.pageTitle, blocks: defaultBlocks("pt") },
+  de: { pageTitle: AXIOM_PRESENTATION.de.pageTitle, blocks: defaultBlocks("de") },
+  sw: { pageTitle: AXIOM_PRESENTATION.sw.pageTitle, blocks: defaultBlocks("sw") },
 };
 
 export function parseAxiomPresentationContent(value: unknown): AxiomPresentationContent {

@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -121,15 +122,15 @@ export default function AdminDashboard({ isSuperAdmin }: AdminDashboardProps) {
   const depositStats = [
     {
       title: "Total depots approuves",
-      value: `${stats.totalDeposits.toLocaleString()} USDT`,
-      subtitle: `+${stats.todayDeposits.toLocaleString()} USDT aujourd'hui`,
+      value: `${stats.totalDeposits.toLocaleString(currentLocale())} USDT`,
+      subtitle: `+${stats.todayDeposits.toLocaleString(currentLocale())} USDT aujourd'hui`,
       icon: ArrowDownToLine,
       color: "text-gray-800",
       bg: "bg-black/20",
     },
     {
       title: "Depots en attente",
-      value: `${stats.pendingDeposits.toLocaleString()} USDT`,
+      value: `${stats.pendingDeposits.toLocaleString(currentLocale())} USDT`,
       subtitle: `${stats.pendingDepositsCount} demande(s)`,
       icon: Clock,
       color: "text-[#2196F3]",
@@ -140,15 +141,15 @@ export default function AdminDashboard({ isSuperAdmin }: AdminDashboardProps) {
   const withdrawalStats = [
     {
       title: "Total retraits approuves",
-      value: `${stats.totalWithdrawals.toLocaleString()} USDT`,
-      subtitle: `+${stats.todayWithdrawals.toLocaleString()} USDT aujourd'hui`,
+      value: `${stats.totalWithdrawals.toLocaleString(currentLocale())} USDT`,
+      subtitle: `+${stats.todayWithdrawals.toLocaleString(currentLocale())} USDT aujourd'hui`,
       icon: ArrowUpFromLine,
       color: "text-red-500",
       bg: "bg-red-500/20",
     },
     {
       title: "Retraits en attente",
-      value: `${stats.pendingWithdrawals.toLocaleString()} USDT`,
+      value: `${stats.pendingWithdrawals.toLocaleString(currentLocale())} USDT`,
       subtitle: `${stats.pendingWithdrawalsCount} demande(s)`,
       icon: Clock,
       color: "text-[#2196F3]",
@@ -159,7 +160,7 @@ export default function AdminDashboard({ isSuperAdmin }: AdminDashboardProps) {
   const financialStats = [
     {
       title: "Solde total plateforme",
-      value: `${stats.totalBalance.toLocaleString()} USDT`,
+      value: `${stats.totalBalance.toLocaleString(currentLocale())} USDT`,
       subtitle: "Tous les utilisateurs",
       icon: Wallet,
       color: "text-primary",
@@ -167,7 +168,7 @@ export default function AdminDashboard({ isSuperAdmin }: AdminDashboardProps) {
     },
     {
       title: "Gains totaux distribues",
-      value: `${stats.totalEarnings.toLocaleString()} USDT`,
+      value: `${stats.totalEarnings.toLocaleString(currentLocale())} USDT`,
       subtitle: "Depuis le debut",
       icon: TrendingUp,
       color: "text-emerald-500",
@@ -175,7 +176,7 @@ export default function AdminDashboard({ isSuperAdmin }: AdminDashboardProps) {
     },
     {
       title: "Commissions versees",
-      value: `${stats.totalCommissions.toLocaleString()} USDT`,
+      value: `${stats.totalCommissions.toLocaleString(currentLocale())} USDT`,
       subtitle: "Parrainages",
       icon: Award,
       color: "text-indigo-500",
@@ -194,7 +195,7 @@ export default function AdminDashboard({ isSuperAdmin }: AdminDashboardProps) {
     },
     {
       title: "Depots (periode)",
-      value: `${stats.periodDeposits.toLocaleString()} USDT`,
+      value: `${stats.periodDeposits.toLocaleString(currentLocale())} USDT`,
       subtitle: "Approuves sur la periode",
       icon: ArrowDownToLine,
       color: "text-gray-600",
@@ -202,7 +203,7 @@ export default function AdminDashboard({ isSuperAdmin }: AdminDashboardProps) {
     },
     {
       title: "Retraits (periode)",
-      value: `${stats.periodWithdrawals.toLocaleString()} USDT`,
+      value: `${stats.periodWithdrawals.toLocaleString(currentLocale())} USDT`,
       subtitle: "Approuves sur la periode",
       icon: ArrowUpFromLine,
       color: "text-red-600",

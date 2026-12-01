@@ -1,17 +1,18 @@
 import { getPasswordStrength } from "@shared/password-strength";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 
 const STRENGTH_COPY: Record<Lang, {
   weak: string;
   medium: string;
   strong: string;
   minimum: string;
-}> = {
+}> = withAdditionalLocales({
   fr: { weak: "Faible", medium: "Moyen", strong: "Fort", minimum: "8 caractères minimum" },
   en: { weak: "Weak", medium: "Medium", strong: "Strong", minimum: "At least 8 characters" },
   ar: { weak: "ضعيف", medium: "متوسط", strong: "قوي", minimum: "8 أحرف على الأقل" },
   zh: { weak: "弱", medium: "中", strong: "强", minimum: "至少 8 个字符" },
-};
+});
 
 const COLOR_CLASSES = {
   weak: "bg-red-500",

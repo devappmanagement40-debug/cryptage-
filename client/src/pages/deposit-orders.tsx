@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
@@ -82,7 +83,7 @@ export default function DepositOrdersPage() {
                   <div className="flex items-start justify-between gap-3">
                     <span className="text-sm text-white/70">{t.amountLabel}</span>
                     <span className="text-right text-base font-bold text-white">
-                      {Number(d.amountUsdt ?? d.amount).toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT
+                      {Number(d.amountUsdt ?? d.amount).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT
                     </span>
                   </div>
 

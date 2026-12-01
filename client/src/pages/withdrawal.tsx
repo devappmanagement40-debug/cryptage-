@@ -7,6 +7,7 @@ import { Check, ChevronLeft, Eye, EyeOff, History, Loader2, Megaphone } from "lu
 import { formatSettingPlaceholders, getContent } from "@/lib/content";
 import { useLocation } from "wouter";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { isValidUsdtBep20Address } from "@shared/withdrawal-address";
 import {
   calculateUsdtWithdrawalPayoutAmounts,
@@ -52,7 +53,7 @@ const WITHDRAWAL_COPY: Record<Lang, {
   securityRule: string;
   weekdays: string;
   dayNames: string[];
-}> = {
+}> = withAdditionalLocales({
   fr: {
     accountTitle: "Compte de retrait",
     methodTitle: "Mode de retrait",
@@ -153,7 +154,7 @@ const WITHDRAWAL_COPY: Record<Lang, {
     weekdays: "周一至周五",
     dayNames: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
   },
-};
+});
 
 interface UserProduct {
   id: number;
@@ -385,7 +386,7 @@ export default function WithdrawalPage() {
       return;
     }
     if (amountValue > maxWithdrawal) {
-      toast({ title: "Montant supérieur au maximum autorisé", description: `Maximum : ${maxWithdrawal.toLocaleString()} ${currency}`, variant: "destructive" });
+      toast({ title: "Montant supérieur au maximum autorisé", description: `Maximum : ${maxWithdrawal.toLocaleString(localeForLang(lang))} ${currency}`, variant: "destructive" });
       return;
     }
     if (amountValue > earningsBalance) {

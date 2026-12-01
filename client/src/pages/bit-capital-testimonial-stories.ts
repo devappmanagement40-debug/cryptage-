@@ -1,3 +1,5 @@
+import { withAdditionalLocales } from "@/lib/additional-locales";
+
 type LocaleText = { fr: string; en: string; ar: string; zh: string };
 type Region = "africa" | "asia" | "europe" | "america" | "other";
 type Story = {
@@ -8,7 +10,7 @@ type Story = {
   quote: LocaleText;
 };
 
-export const storyRegions: Record<Region, LocaleText> = {
+const baseStoryRegions: Record<Region, LocaleText> = {
   africa: { fr: "AFRIQUE", en: "AFRICA", ar: "أفريقيا", zh: "非洲" },
   asia: { fr: "ASIE", en: "ASIA", ar: "آسيا", zh: "亚洲" },
   europe: { fr: "EUROPE", en: "EUROPE", ar: "أوروبا", zh: "欧洲" },
@@ -16,7 +18,7 @@ export const storyRegions: Record<Region, LocaleText> = {
   other: { fr: "AUTRES HORIZONS", en: "OTHER REGIONS", ar: "مناطق أخرى", zh: "其他地区" },
 };
 
-export const testimonialStories: Story[] = [
+const baseTestimonialStories: Story[] = [
   {
     name: "Koffi Jean-Marc", region: "africa", countryCode: "CI",
     country: { fr: "Côte d’Ivoire", en: "Côte d’Ivoire", ar: "ساحل العاج", zh: "科特迪瓦" },
@@ -318,3 +320,13 @@ export const testimonialStories: Story[] = [
     },
   },
 ];
+
+export const storyRegions = Object.fromEntries(
+  Object.entries(baseStoryRegions).map(([region, text]) => [region, withAdditionalLocales(text)]),
+) as Record<Region, ReturnType<typeof withAdditionalLocales<string>>>;
+
+export const testimonialStories = baseTestimonialStories.map((story) => ({
+  ...story,
+  country: withAdditionalLocales(story.country),
+  quote: withAdditionalLocales(story.quote),
+}));

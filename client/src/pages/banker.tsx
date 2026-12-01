@@ -1,3 +1,4 @@
+import { currentLocale } from "@/lib/locale-types";
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -280,7 +281,7 @@ export default function BankerPage() {
                         <div>
                           <p className="text-muted-foreground text-xs">{t.amount}</p>
                           <p className="font-bold text-lg text-primary">
-                            {Number(deposit.amountUsdt ?? deposit.amount).toLocaleString(undefined, { maximumFractionDigits: 8 })} USDT
+                            {Number(deposit.amountUsdt ?? deposit.amount).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT
                           </p>
                         </div>
                         <div>
@@ -297,7 +298,7 @@ export default function BankerPage() {
                         </div>
                         <div className="col-span-2">
                           <p className="text-muted-foreground text-xs">{t.date}</p>
-                          <p className="text-sm">{new Date(deposit.createdAt).toLocaleString()}</p>
+                          <p className="text-sm">{new Date(deposit.createdAt).toLocaleString(currentLocale())}</p>
                         </div>
                       </div>
 
@@ -405,7 +406,7 @@ export default function BankerPage() {
                         </div>
                         <div>
                           <p className="text-muted-foreground text-xs">{t.date}</p>
-                          <p className="text-sm">{new Date(w.createdAt).toLocaleString()}</p>
+                          <p className="text-sm">{new Date(w.createdAt).toLocaleString(currentLocale())}</p>
                         </div>
                       </div>
 
@@ -484,7 +485,7 @@ export default function BankerPage() {
                             <p className="text-xs text-muted-foreground mt-0.5">
                               {type === "deposit" ? `Ref: ${item.reference || item.accountNumber}` : `${item.accountName} · ${item.accountNumber}`}
                             </p>
-                            <p className="text-xs text-muted-foreground">{date.toLocaleString()}</p>
+                            <p className="text-xs text-muted-foreground">{date.toLocaleString(currentLocale())}</p>
                           </div>
                         </div>
                         <div className="text-right">

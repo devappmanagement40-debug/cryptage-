@@ -16,6 +16,7 @@ import { BalanceActionCard } from "@/components/balance-action-card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useAuth } from "@/lib/auth";
 import { DEFAULT_VIP_CONFIGS } from "@/lib/vip";
 import { calculateVipProgress } from "@shared/vip-progress";
@@ -61,7 +62,7 @@ type AccountCopy = {
   pinUnavailableHint: string;
 };
 
-const COPY: Record<Lang, AccountCopy> = {
+const COPY: Record<Lang, AccountCopy> = withAdditionalLocales({
   fr: {
     deposit: "Recharger",
     withdraw: "Retirer",
@@ -218,7 +219,7 @@ const COPY: Record<Lang, AccountCopy> = {
     pinUnavailable: "安全 PIN 不可用",
     pinUnavailableHint: "如需 PIN 帮助，请联系支持。",
   },
-};
+});
 
 export default function AccountPage() {
   const { user, logout } = useAuth();

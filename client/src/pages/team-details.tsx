@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { ChevronLeft } from "lucide-react";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { FloatingSupport } from "@/components/floating-support";
 import "./team.css";
 
@@ -43,7 +44,7 @@ const COPY: Record<Lang, {
   totalDeposited: string;
   commission: string;
   loading: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     title: "Détails de l'équipe",
     back: "Retour à l'équipe",
@@ -104,12 +105,12 @@ const COPY: Record<Lang, {
     commission: "佣金",
     loading: "正在加载团队详情",
   },
-};
+});
 
 function formatDate(dateStr: string, lang: Lang): string {
   if (!dateStr) return "—";
   const date = new Date(dateStr);
-  return new Intl.DateTimeFormat(lang, {
+  return new Intl.DateTimeFormat(localeForLang(lang), {
     day: "2-digit",
     month: "2-digit",
     year: "2-digit",
@@ -126,7 +127,7 @@ function isToday(dateStr: string): boolean {
 
 function formatUsdt(value: number, lang: Lang): string {
   const amount = Number(value);
-  return `USDT ${(Number.isFinite(amount) ? amount : 0).toLocaleString(lang, {
+  return `USDT ${(Number.isFinite(amount) ? amount : 0).toLocaleString(localeForLang(lang), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;

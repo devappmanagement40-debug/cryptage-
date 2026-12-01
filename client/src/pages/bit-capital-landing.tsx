@@ -1,5 +1,6 @@
 import { useLocation, useSearch } from "wouter";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useTelegramSupportLink } from "@/lib/telegram-support";
 import { SiTelegram } from "react-icons/si";
 import { ArrowRight, Check, ChevronDown, Globe2, Menu, Share2, X } from "lucide-react";
@@ -34,7 +35,7 @@ const copy: Record<Lang, {
   menu: string;
   closeMenu: string;
   language: string;
-}> = {
+}> = withAdditionalLocales({
   en: {
     signIn: "Sign in",
     join: "Join",
@@ -123,7 +124,7 @@ const copy: Record<Lang, {
     closeMenu: "关闭导航",
     language: "选择语言",
   },
-};
+});
 
 const countryFlagAssets = import.meta.glob<string>(
   "./bit-capital-country-flags/*.svg",
@@ -230,7 +231,7 @@ export default function BitCapitalLandingPage() {
       <header className="bit-capital-header">
         <a className="bit-capital-brand" href="/" aria-label="Bit Capital — accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
           <img src={bitCapitalIcon} alt="" />
-          <span>BIT <strong>CAPITAL</strong></span>
+          <span data-no-static-translation>BIT <strong>CAPITAL</strong></span>
         </a>
         <nav className={`bit-capital-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
           <div className="bit-capital-language-wrap" ref={languageMenuRef}>
@@ -242,7 +243,7 @@ export default function BitCapitalLandingPage() {
               aria-expanded={languageOpen}
               onClick={() => setLanguageOpen((open) => !open)}
             >
-              <Globe2 size={16} aria-hidden="true" />
+              <span aria-hidden="true">{LANGUAGES.find((language) => language.code === lang)?.flag}</span>
               <span>{LANGUAGES.find((language) => language.code === lang)?.shortLabel ?? "EN"}</span>
               <ChevronDown size={13} aria-hidden="true" />
             </button>
@@ -259,7 +260,7 @@ export default function BitCapitalLandingPage() {
                       setLanguageOpen(false);
                     }}
                   >
-                    <span>{language.nativeName}</span>
+                    <span data-no-static-translation><span aria-hidden="true">{language.flag}</span> {language.nativeName}</span>
                     {language.code === lang && <Check size={16} aria-hidden="true" />}
                   </button>
                 ))}
@@ -395,7 +396,7 @@ export default function BitCapitalLandingPage() {
 
       <footer className="bit-capital-footer">
         <div className="bit-capital-footer__top">
-          <div className="bit-capital-footer__brand">
+          <div className="bit-capital-footer__brand" data-no-static-translation>
             <img src={bitCapitalWordmark} alt="Bit Capital — Building Wealth. Creating Value." />
           </div>
           <p>{t.footerAbout}</p>
@@ -414,7 +415,7 @@ export default function BitCapitalLandingPage() {
         <div className="bit-capital-footer__bottom">
           <img className="bit-capital-footer__seal" src={bitCapitalIcon} alt="Bit Capital" />
           <span>© {new Date().getFullYear()} Bit Capital</span>
-          <span>Building Wealth. Creating Value.</span>
+          <span data-no-static-translation>Building Wealth. Creating Value.</span>
         </div>
       </footer>
 

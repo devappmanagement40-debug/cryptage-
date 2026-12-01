@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { ChevronLeft, CreditCard, Package, UsersRound, Wifi } from "lucide-react";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { DiamantBrand } from "@/components/diamant-brand";
 
 const MEMBER_ACCENT = "#00c83c";
@@ -25,7 +26,7 @@ const BALANCE_COPY: Record<Lang, {
   productShort: string;
   teamShort: string;
   summaryUnavailable: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     title: "Mes soldes",
     deposits: "Solde des dépôts",
@@ -66,7 +67,7 @@ const BALANCE_COPY: Record<Lang, {
     teamShort: "团队收益",
     summaryUnavailable: "暂时无法获取汇总。",
   },
-};
+});
 
 export default function EarningsPage() {
   const { user } = useAuth();

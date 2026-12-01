@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, Loader2, RefreshCw } from "lucide-react";
 import { useLocation } from "wouter";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { isUsdtRecord } from "@/lib/usdt-records";
 import "./financial-history.css";
 import "./gift-code.css";
@@ -20,7 +21,7 @@ const COPY: Record<Lang, {
   loadError: string;
   retry: string;
   withdrawal: string;
-}> = {
+}> = withAdditionalLocales({
   fr: {
     back: "Retour",
     empty: "Pas de données",
@@ -49,12 +50,12 @@ const COPY: Record<Lang, {
     retry: "重试",
     withdrawal: "提现",
   },
-};
+});
 
 function formatRecordDate(value: string, lang: Lang) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  const locale = lang === "en" ? "en-US" : lang === "ar" ? "ar" : lang === "zh" ? "zh-CN" : "fr-FR";
+  const locale = localeForLang(lang);
   return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "2-digit",
@@ -67,7 +68,7 @@ function formatRecordDate(value: string, lang: Lang) {
 
 function formatRecordAmount(withdrawal: Withdrawal, lang: Lang) {
   const amount = Math.abs(Number(withdrawal.amountUsdt ?? withdrawal.amount));
-  const locale = lang === "en" ? "en-US" : lang === "ar" ? "ar" : lang === "zh" ? "zh-CN" : "fr-FR";
+  const locale = localeForLang(lang);
   const formatted = (Number.isFinite(amount) ? amount : 0).toLocaleString(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 8,
