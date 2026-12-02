@@ -296,6 +296,34 @@
     overflow: visible;
   }
 
+  .auth-back {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 0 13px;
+    border: 1px solid rgba(209, 221, 235, .3);
+    border-radius: 999px;
+    color: #dce7f4;
+    background: rgba(9, 40, 71, .78);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  }
+
+  .auth-back:hover {
+    border-color: rgba(142, 191, 255, .55);
+    background: rgba(20, 83, 154, .36);
+  }
+
+  .auth-back:focus-visible {
+    outline: 3px solid var(--auth-brand-highlight);
+    outline-offset: 3px;
+  }
+
   .auth-form {
     display: flex;
     flex-direction: column;
