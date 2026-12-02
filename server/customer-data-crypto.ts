@@ -13,7 +13,11 @@ const AES_GCM_TAG_BYTES = 16;
 const AES_KEY_BYTES = 32;
 
 export function isCustomerDataEncryptionEnabled(): boolean {
-  return process.env.CUSTOMER_DATA_ENCRYPTION_ENABLED === "true";
+  // The customer-data backfill is intentionally scoped to Supabase. Keep a
+  // Replit development database in plaintext test mode until its own schema
+  // migration is supported, even when the shared rollout flag is enabled.
+  return process.env.CUSTOMER_DATA_ENCRYPTION_ENABLED === "true"
+    && Boolean(process.env.SUPABASE_DATABASE_URL?.trim());
 }
 
 export function parseCustomerDataKey(value: string | undefined): Buffer {

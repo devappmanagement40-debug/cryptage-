@@ -1,7 +1,7 @@
 # DIAMANT
 
 ## Project Overview
-Full-stack investment and payments platform. Express + TypeScript backend, React + Vite frontend, PostgreSQL (Supabase) via Drizzle ORM, Passport.js session auth, NowPayments crypto integration.
+Full-stack investment and payments platform. Express + TypeScript backend, React + Vite frontend, PostgreSQL via Drizzle ORM, Passport.js session auth, NowPayments crypto integration. Replit development uses its isolated managed database; Plesk production uses Supabase.
 
 ## Stack
 - **Backend**: Express 5, TypeScript, Passport.js (local strategy), Drizzle ORM
@@ -11,8 +11,10 @@ Full-stack investment and payments platform. Express + TypeScript backend, React
 
 ## Running the app
 Install the imported dependencies with `pnpm install --frozen-lockfile`.
-Set `SUPABASE_DATABASE_URL` and `SESSION_SECRET` in Replit Secrets, then use
-the **Run** button (`Start application`) to start the existing app on port 5000.
+Replit provides `DATABASE_URL` for development. Set `SESSION_SECRET` in Replit
+Secrets, then use the **Run** button (`Start application`) to start the app on
+port 5000. Set `SUPABASE_DATABASE_URL` only when intentionally connecting an
+environment to Supabase; never point a development test run at production data.
 
 ```bash
 npm run dev       # development (port 5000)
@@ -22,12 +24,13 @@ npm run db:push   # explicit schema change: review the target database first
 ```
 
 Development does not run `db:push`, startup seeding, or legacy-data migrations.
-The Supabase connection can target the same database as Plesk: normal actions
-such as registration, purchases, and admin edits still write to that database.
-Do not test financial operations against live accounts.
+The Replit development database is separate from Plesk's Supabase database and
+is for fictitious test accounts only. Do not use real customer data or test
+financial operations against live accounts. When `SUPABASE_DATABASE_URL` is
+configured, the app uses the Supabase data-protection path.
 
 ## Required Secrets
-- `SUPABASE_DATABASE_URL` — Supabase PostgreSQL pooler connection string
+- `SUPABASE_DATABASE_URL` — Supabase PostgreSQL pooler connection string (only for environments intentionally connected to Supabase)
 - `SESSION_SECRET` — express-session secret
 - `CUSTOMER_DATA_ENCRYPTION_KEY` — 32-byte encryption key encoded as 64 hexadecimal characters; use the exact same key in Replit and Plesk
 

@@ -17,15 +17,20 @@ import {
   revealWithdrawal,
   revealWithdrawalProof,
 } from "./customer-data-fields";
-import { isEncryptedCustomerValue } from "./customer-data-crypto";
+import {
+  isCustomerDataEncryptionEnabled,
+  isEncryptedCustomerValue,
+} from "./customer-data-crypto";
 
 const originalKey = process.env.CUSTOMER_DATA_ENCRYPTION_KEY;
 const originalEnabled = process.env.CUSTOMER_DATA_ENCRYPTION_ENABLED;
+const originalSupabaseUrl = process.env.SUPABASE_DATABASE_URL;
 const testKey = "07".repeat(32);
 
 before(() => {
   process.env.CUSTOMER_DATA_ENCRYPTION_KEY = testKey;
   process.env.CUSTOMER_DATA_ENCRYPTION_ENABLED = "true";
+  process.env.SUPABASE_DATABASE_URL = "postgres://test.invalid/database";
 });
 
 after(() => {
@@ -33,6 +38,8 @@ after(() => {
   else process.env.CUSTOMER_DATA_ENCRYPTION_KEY = originalKey;
   if (originalEnabled === undefined) delete process.env.CUSTOMER_DATA_ENCRYPTION_ENABLED;
   else process.env.CUSTOMER_DATA_ENCRYPTION_ENABLED = originalEnabled;
+  if (originalSupabaseUrl === undefined) delete process.env.SUPABASE_DATABASE_URL;
+  else process.env.SUPABASE_DATABASE_URL = originalSupabaseUrl;
 });
 
 test("user identifiers are encrypted and lookup hashes are stable", () => {
@@ -142,4 +149,20 @@ test("stored fields stay compatible until an explicit rollout switch is enabled"
   assert.equal(stored.phone, "+22501020304");
   assert.throws(() => prepareUserLookupForStorage(3, undefined, "+22501020304", "CI"));
   process.env.CUSTOMER_DATA_ENCRYPTION_ENABLED = "true";
+});
+
+test("Replit development data stays in test mode without a Supabase target", () => {
+  delete process.env.SUPABASE_DATABASE_URL;
+
+  assert.equal(isCustomerDataEncryptionEnabled(), false);
+  const stored = prepareUserForStorage({
+    fullName: "Compte de test",
+    email: "bitcapital.test@example.com",
+  });
+  assert.equal(stored.fullName, "Compte de test");
+  assert.equal(stored.email, "bitcapital.test@example.com");
+  assert.throws(() => prepareUserLookupForStorage(1, stored.email, undefined, "CI"));
+
+  process.env.SUPABASE_DATABASE_URL = "postgres://test.invalid/database";
+  assert.equal(isCustomerDataEncryptionEnabled(), true);
 });
