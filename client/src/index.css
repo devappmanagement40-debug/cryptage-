@@ -734,91 +734,34 @@
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* Mobile bottom navigation */
-.bottom-nav {
-  height: 76px;
+.member-app-shell {
+  min-height: 100dvh;
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-.member-app-shell {
-  min-height: 100dvh;
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
-}
-
 .member-app-shell .ielp-withdrawal-page {
-  height: calc(100dvh - 76px - env(safe-area-inset-bottom));
-  max-height: calc(100dvh - 76px - env(safe-area-inset-bottom));
+  height: calc(100dvh - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - env(safe-area-inset-bottom));
 }
 
 .member-app-shell .sc-chat-shell {
-  height: calc(100dvh - 76px - env(safe-area-inset-bottom));
-  min-height: calc(100dvh - 76px - env(safe-area-inset-bottom));
+  height: calc(100dvh - env(safe-area-inset-bottom));
+  min-height: calc(100dvh - env(safe-area-inset-bottom));
 }
 
 .member-app-shell .sc-page {
-  min-height: calc(100dvh - 76px - env(safe-area-inset-bottom));
+  min-height: calc(100dvh - env(safe-area-inset-bottom));
 }
 
 .member-app-shell .ielp-deposit-fixed-step {
-  height: calc(100dvh - 76px - env(safe-area-inset-bottom)) !important;
-  max-height: calc(100dvh - 76px - env(safe-area-inset-bottom)) !important;
+  height: calc(100dvh - env(safe-area-inset-bottom)) !important;
+  max-height: calc(100dvh - env(safe-area-inset-bottom)) !important;
 }
 
-.bottom-nav--axiom-home {
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  max-width: 480px;
-  height: calc(76px + env(safe-area-inset-bottom));
-  box-sizing: border-box;
-  margin-right: auto;
-  margin-left: auto;
-  padding: 0 0 env(safe-area-inset-bottom);
-  overflow: hidden;
-  border: 1px solid rgba(168, 207, 63, 0.2);
-  border-bottom: 0;
-  border-radius: 15px 15px 0 0;
-  background: rgba(29, 32, 48, 0.98);
-  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.2);
-}
-
-.bottom-nav--axiom-home .bottom-nav__inner {
-  max-width: 480px;
-  height: 76px;
-}
-
-.bottom-nav__item--axiom-home {
-  gap: 2px;
-  padding: 4px 1px;
-  text-align: center;
-}
-
-.bottom-nav__item--axiom-home svg {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-}
-
-.bottom-nav--axiom-home .bottom-nav__label--ielp {
-  font-size: 11px !important;
-}
-
-/* App-only layout: regular browser pages keep the classic website spacing. */
+/* Member navigation uses a drawer, including in installed-app mode. */
 .pwa-standalone .app-shell {
   min-height: 100dvh;
-  padding-bottom: calc(76px + env(safe-area-inset-bottom));
-}
-
-.pwa-standalone .bottom-nav {
-  box-sizing: border-box;
-  height: calc(76px + env(safe-area-inset-bottom));
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
-.pwa-standalone .bottom-nav__inner {
-  min-height: 76px;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .pwa-standalone button,
@@ -933,8 +876,7 @@ button:disabled:active {
 }
 
 /* Tab / navigation bar items — subtle scale only */
-nav button:active,
-.bottom-nav button:active {
+nav button:active {
   transform: scale(0.9);
 }
 
@@ -1620,50 +1562,6 @@ ol[data-radix-toast-viewport] li * {
   font-size: 14px;
 }
 
-.bottom-nav--ielp {
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  max-width: 480px;
-  height: calc(76px + env(safe-area-inset-bottom));
-  box-sizing: border-box;
-  margin-right: auto;
-  margin-left: auto;
-  padding: 0 0 env(safe-area-inset-bottom);
-  overflow: hidden;
-  border: 1px solid rgba(166, 147, 255, .34);
-  border-bottom: 0;
-  border-radius: 18px 18px 0 0;
-  background: linear-gradient(110deg, rgba(11, 18, 53, .98), rgba(35, 25, 82, .98));
-  box-shadow: 0 -7px 22px rgba(0, 0, 0, .27), 0 0 16px rgba(101, 61, 233, .12), inset 0 1px rgba(255, 255, 255, .06);
-}
-
-.bottom-nav--ielp .bottom-nav__inner {
-  max-width: 480px;
-  height: 76px;
-}
-
-.bottom-nav__item--ielp {
-  gap: 4px;
-  padding: 5px 1px;
-  text-align: center;
-}
-
-.bottom-nav__item--ielp svg {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-}
-
-.bottom-nav__label--ielp {
-  display: block;
-  max-width: 78px;
-  overflow: hidden;
-  text-align: center;
-  text-overflow: ellipsis;
-}
-
 @media (max-width: 380px) {
   .ielp-home-content {
     padding-right: 14px;
@@ -2164,7 +2062,7 @@ a[aria-label*="Back"] svg {
   color: #191c27;
 }
 
-/* The member navigation now opens from the right; remove the old bottom-bar reserve. */
+/* Keep only safe-area clearance beneath member pages; there is no bottom bar. */
 .app-shell--side-menu,
 .member-app-shell.app-shell--side-menu {
   padding-bottom: env(safe-area-inset-bottom) !important;

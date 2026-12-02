@@ -3,11 +3,11 @@ name: DIAMANT web presentation
 description: Approved browser presentation and boundaries for PWA changes.
 ---
 
-Treat the Axiom app as mobile-first. Preserve every existing page's content and behavior; the user's current navigation request is to remove the fixed bottom bar and expose the existing destinations through a right-opening menu. Keep the home page and all its sections intact as the dashboard. Use a viewport-locked scroll frame so page headers remain anchored while content scrolls inside the screen. Preserve the Products page's internal list scroll and other flow-specific scroll areas. Do not re-add the removed red floating chat shortcut or retired game shortcuts.
+Treat the app as mobile-first. Preserve every existing page's content and behavior; the user's current navigation request is to remove the fixed bottom bar and expose the existing destinations through a left-opening menu. Keep the home page and all its sections intact as the dashboard. Use a viewport-locked scroll frame so page headers remain anchored while content scrolls inside the screen. Preserve the Products page's internal list scroll and other flow-specific scroll areas. Do not re-add the removed red floating chat shortcut or retired game shortcuts.
 
 **Why:** The user corrected the prior redesign: only navigation should change; the existing home content and platform behavior must stay as they were.
 
-**How to apply:** Keep page scrolling inside the viewport frame, anchor each page's top header, and remove bottom-bar spacing while preserving safe-area behavior. Put existing destinations in the right-side menu; selecting Account opens its existing destinations in a nested panel. Keep the Products page header and category tabs stationary while only its product list scrolls. Avoid fixed-background effects, scroll-time card transforms, or heavy backdrop filters on scrolling pages. Preserve existing page palettes and payment-flow scroll behavior.
+**How to apply:** Keep page scrolling inside the viewport frame, anchor each page's top header, and remove bottom-bar spacing while preserving safe-area behavior. Put existing destinations in the left-side menu; selecting Account opens its existing destinations in a nested panel. Keep the Products page header and category tabs stationary while only its product list scrolls. Avoid fixed-background effects, scroll-time card transforms, or heavy backdrop filters on scrolling pages. Preserve existing page palettes and payment-flow scroll behavior.
 
 ## Stable deposit interactions
 

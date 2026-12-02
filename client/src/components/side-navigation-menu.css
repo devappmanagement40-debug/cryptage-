@@ -7,12 +7,19 @@
   height: 40px;
   place-items: center;
   padding: 0;
-  border: 1px solid rgba(168, 207, 63, .55);
+  border: 1px solid rgba(119, 164, 220, .48);
   border-radius: 11px;
-  color: #a8cf3f;
-  background: rgba(16, 19, 33, .96);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, .24);
+  color: #dce9fb;
+  background: rgba(12, 29, 53, .97);
+  box-shadow: 0 3px 12px rgba(8, 27, 50, .24);
   -webkit-tap-highlight-color: transparent;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.side-navigation-trigger:hover {
+  border-color: rgba(160, 194, 235, .72);
+  color: #fff;
+  background: #17375e;
 }
 
 .side-navigation-trigger--home {
@@ -30,12 +37,20 @@
 .side-navigation-trigger:focus-visible,
 .side-navigation-back:focus-visible,
 .side-navigation-item:focus-visible {
-  outline: 2px solid #a8cf3f;
+  outline: 2px solid #83b5f0;
   outline-offset: 3px;
 }
 
-.side-navigation-sheet {
-  z-index: 60;
+.side-navigation-trigger:focus-visible {
+  outline-offset: 4px;
+}
+
+.side-navigation-overlay[data-state] {
+  z-index: 120;
+}
+
+.side-navigation-sheet[role="dialog"] {
+  z-index: 130;
   display: flex;
   width: min(86vw, 380px);
   max-width: none;
@@ -44,21 +59,57 @@
   padding: max(18px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
   overflow: hidden;
   border: 0;
-  color: #f7f8ff;
-  background: #171b2b;
-  box-shadow: -12px 0 40px rgba(0, 0, 0, .4);
+  color: #f4f7fc;
+  background: #102541;
+  box-shadow: 12px 0 40px rgba(7, 22, 41, .34);
+}
+
+.side-navigation-brand {
+  display: flex;
+  min-height: 48px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 40px 13px 2px;
+  color: #f6f8fc;
+}
+
+.side-navigation-brand img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.side-navigation-brand span {
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: .055em;
+  line-height: 1;
+}
+
+.side-navigation-brand strong {
+  color: #a9c8ed;
+  font-weight: 750;
+}
+
+.side-navigation-sheet[dir="rtl"] .side-navigation-brand {
+  padding-right: 2px;
+  padding-left: 40px;
 }
 
 .side-navigation-header {
   position: relative;
   min-height: 58px;
+  flex: 0 0 auto;
   justify-content: center;
   padding: 0 40px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  border-bottom: 1px solid rgba(200, 217, 239, .16);
 }
 
-.side-navigation-title {
-  color: #f7f8ff;
+.side-navigation-header .side-navigation-title {
+  color: #f4f7fc;
   font-size: 19px;
   font-weight: 750;
   text-align: center;
@@ -72,20 +123,57 @@
   width: 38px;
   height: 38px;
   place-items: center;
-  border: 1px solid rgba(168, 207, 63, .35);
+  border: 1px solid rgba(137, 177, 224, .38);
   border-radius: 10px;
-  color: #a8cf3f;
-  background: rgba(255, 255, 255, .04);
+  color: #b9d5f7;
+  background: rgba(215, 231, 251, .06);
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
 }
 
-[dir="rtl"] .side-navigation-back {
-  right: 0;
-  left: auto;
+.side-navigation-back:hover {
+  border-color: rgba(163, 198, 239, .7);
+  color: #fff;
+  background: rgba(215, 231, 251, .12);
+}
+
+.side-navigation-back svg {
+  color: inherit !important;
+}
+
+.side-navigation-sheet[data-state] {
+  animation-duration: 220ms;
+}
+
+.side-navigation-sheet > button:last-child {
+  top: max(16px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(137, 177, 224, .28);
+  border-radius: 10px;
+  color: #dce9fb;
+  background: rgba(215, 231, 251, .06);
+  opacity: 1;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.side-navigation-sheet > button:last-child:hover {
+  border-color: rgba(163, 198, 239, .7);
+  color: #fff;
+  background: rgba(215, 231, 251, .13);
+}
+
+.side-navigation-sheet > button:last-child:focus-visible {
+  outline: 2px solid #83b5f0;
+  outline-offset: 3px;
 }
 
 .side-navigation-sheet[dir="rtl"] > button:last-child {
   right: auto;
-  left: 1rem;
+  left: 14px;
 }
 
 .side-navigation-back__icon--rtl {
@@ -95,7 +183,7 @@
 .side-navigation-list {
   display: flex;
   min-height: 0;
-  flex: 1;
+  flex: 1 1 0%;
   flex-direction: column;
   gap: 7px;
   padding: 16px 0 4px;
@@ -103,28 +191,41 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   animation: side-navigation-panel-in 160ms ease-out both;
+  scrollbar-color: rgba(153, 183, 219, .42) transparent;
+  scrollbar-width: thin;
+}
+
+.side-navigation-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.side-navigation-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(153, 183, 219, .42);
 }
 
 .side-navigation-item {
   display: flex;
   width: 100%;
   min-height: 50px;
+  flex: 0 0 auto;
   align-items: center;
   gap: 13px;
   padding: 0 13px;
   border: 1px solid transparent;
   border-radius: 11px;
-  color: rgba(247, 248, 255, .9);
+  color: rgba(239, 245, 253, .92);
   background: transparent;
   font: inherit;
   font-size: 14px;
   text-align: start;
   transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .side-navigation-item > svg:first-child {
   flex: 0 0 auto;
-  color: #a8cf3f;
+  color: #a9c8ed;
 }
 
 .side-navigation-item > span {
@@ -134,21 +235,28 @@
 
 .side-navigation-item__chevron {
   flex: 0 0 auto;
-  color: rgba(247, 248, 255, .52);
+  color: rgba(213, 228, 247, .55);
 }
 
 [dir="rtl"] .side-navigation-item__chevron {
   transform: rotate(180deg);
 }
 
-.side-navigation-item[aria-current="page"] {
-  border-color: rgba(168, 207, 63, .3);
-  color: #f7f8ff;
-  background: rgba(168, 207, 63, .12);
+.side-navigation-item[aria-current="page"],
+.side-navigation-item[data-active="true"] {
+  border-color: rgba(139, 180, 230, .34);
+  color: #fff;
+  background: rgba(119, 164, 220, .15);
+}
+
+.side-navigation-item:hover {
+  border-color: rgba(156, 191, 233, .2);
+  color: #fff;
+  background: rgba(174, 203, 239, .1);
 }
 
 .side-navigation-item:active {
-  background: rgba(168, 207, 63, .18);
+  background: rgba(119, 164, 220, .22);
 }
 
 .app-shell--side-menu .ielp-home-header {
@@ -158,7 +266,7 @@
 @keyframes side-navigation-panel-in {
   from {
     opacity: .55;
-    transform: translateX(8px);
+    transform: translateX(-8px);
   }
   to {
     opacity: 1;
@@ -167,7 +275,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .side-navigation-list {
+  .side-navigation-overlay[data-state],
+  .side-navigation-sheet[data-state],
+  .side-navigation-list,
+  .side-navigation-trigger,
+  .side-navigation-back,
+  .side-navigation-item,
+  .side-navigation-sheet > button:last-child {
     animation: none;
+    transition: none;
   }
 }

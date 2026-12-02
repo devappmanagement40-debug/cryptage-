@@ -207,22 +207,6 @@ body.ielp-route-theme textarea::placeholder {
   opacity: 1;
 }
 
-/* Non-home navigation has inline legacy-green state; use route state, not its
-   serialized inline color, to recolor it safely. */
-body.ielp-route-theme .bottom-nav:not(.bottom-nav--ielp) {
-  border-top: 1px solid rgba(178, 202, 255, .18) !important;
-  background: rgba(5, 9, 35, .96) !important;
-  box-shadow: 0 -4px 18px rgba(1, 6, 27, .24) !important;
-}
-
-body.ielp-route-theme .bottom-nav:not(.bottom-nav--ielp) button {
-  color: #c4d5f4 !important;
-}
-
-body.ielp-route-theme .bottom-nav:not(.bottom-nav--ielp) button[aria-current="page"] {
-  color: #ffffff !important;
-}
-
 /* Brand actions are addressed by stable component identifiers. Semantic status
    colors (ready/complete/error/warning) are intentionally not blanket-mapped. */
 body.ielp-route-theme [data-testid="button-submit-withdrawal"],

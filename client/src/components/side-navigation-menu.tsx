@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import {
   ArrowLeft,
@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/sheet";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
+import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./side-navigation-menu.css";
 
 type MenuCopy = {
@@ -60,6 +61,17 @@ type MenuCopy = {
   rules: string;
   companyDetails: string;
   teamMembers: string;
+};
+
+const CLOSE_LABELS: Record<Lang, string> = {
+  fr: "Fermer le menu",
+  en: "Close menu",
+  ar: "إغلاق القائمة",
+  zh: "关闭菜单",
+  es: "Cerrar menú",
+  pt: "Fechar menu",
+  de: "Menü schließen",
+  sw: "Funga menyu",
 };
 
 const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
@@ -209,6 +221,18 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   const copy = COPY[lang];
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"main" | "account">("main");
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Also close when browser Back/Forward changes the route.
+  useEffect(() => {
+    setOpen(false);
+    setPanel("main");
+  }, [location]);
+
+  useEffect(() => {
+    if (panel === "account") backButtonRef.current?.focus();
+  }, [panel]);
 
   const closeMenu = () => {
     setOpen(false);
@@ -239,17 +263,27 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
         </button>
       </SheetTrigger>
       <SheetContent
-        side="right"
+        side="left"
         className="side-navigation-sheet"
+        overlayClassName="side-navigation-overlay"
+        closeLabel={CLOSE_LABELS[lang]}
         dir={lang === "ar" ? "rtl" : "ltr"}
         data-testid="side-navigation-panel"
       >
+        <div className="side-navigation-brand" aria-label="BIT CAPITAL">
+          <img src={bitCapitalIcon} alt="" />
+          <span data-no-static-translation>BIT <strong>CAPITAL</strong></span>
+        </div>
         <SheetHeader className="side-navigation-header">
           {panel === "account" && (
             <button
               type="button"
+              ref={backButtonRef}
               className="side-navigation-back"
-              onClick={() => setPanel("main")}
+              onClick={() => {
+                setPanel("main");
+                requestAnimationFrame(() => accountButtonRef.current?.focus());
+              }}
               aria-label={copy.back}
               data-testid="button-side-menu-back"
             >
@@ -292,9 +326,10 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
               })}
               <button
                 type="button"
+                ref={accountButtonRef}
                 className="side-navigation-item"
                 onClick={() => setPanel("account")}
-                aria-expanded={false}
+                data-active={ACCOUNT_LINKS.some(({ path }) => isCurrentPath(location, path)) || undefined}
                 data-testid="side-menu-account"
               >
                 <UserRound size={20} aria-hidden="true" />
