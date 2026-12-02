@@ -11,6 +11,7 @@ import { CountrySelector } from "@/components/country-selector";
 import { useI18n } from "@/lib/i18n";
 import { AuthScene } from "@/components/auth-scene";
 import { AuthMethodTabs, type AuthMethod } from "@/components/auth-method-tabs";
+import { GoogleAuthButton } from "@/components/google-auth-button";
 import { fetchAuthCountries, type CountryOption } from "@/lib/countries";
 import { DEFAULT_AUTH_COUNTRY_CODE } from "@shared/auth-country-catalog";
 import { isCountryCode } from "@shared/country-codes";
@@ -353,6 +354,7 @@ export default function RegisterPage() {
           {t.loginBtn}
         </button>
       </div>
+      <GoogleAuthButton mode="register" />
       <CountrySelector
         countries={countries}
         open={countryModalOpen}

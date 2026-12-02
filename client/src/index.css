@@ -591,6 +591,50 @@
     line-height: inherit;
   }
 
+  .auth-google {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .auth-google__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    gap: 12px;
+    border: 1px solid #d7dce2;
+    border-radius: 9px;
+    color: #3c4043;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: .78;
+    cursor: not-allowed;
+  }
+
+  .auth-google__button:disabled {
+    opacity: .78;
+  }
+
+  .auth-google__mark {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+
+  .auth-google__hint {
+    margin: 0;
+    color: rgba(220, 231, 244, .78);
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+  }
+
   .auth-home-link {
     display: block;
     margin: 12px auto 0;
