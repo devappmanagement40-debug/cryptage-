@@ -1,4 +1,4 @@
-const CACHE_NAME = "bit-capital-assets-v1";
+const CACHE_NAME = "bit-capital-assets-v2";
 const STATIC_ASSETS = [
   "/",
   "/manifest.json?v=bit-capital-1",
@@ -7,10 +7,6 @@ const STATIC_ASSETS = [
   "/bit-capital-favicon-192.png?v=bit-capital-1",
   "/bit-capital-favicon-512.png?v=bit-capital-1",
   "/favicon.ico?v=bit-capital-1",
-  "/axiom-group-favicon-16.png?v=axiom-group-2",
-  "/axiom-group-favicon-32.png?v=axiom-group-2",
-  "/axiom-group-favicon-192.png?v=axiom-group-2",
-  "/axiom-group-favicon-512.png?v=axiom-group-2",
 ];
 
 self.addEventListener("install", (event) => {

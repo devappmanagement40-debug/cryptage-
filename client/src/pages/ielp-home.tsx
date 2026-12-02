@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
+import { rebrandVisibleText } from "@/lib/brand-copy";
 import { useAuth } from "@/lib/auth";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
@@ -274,6 +275,8 @@ function HomePage() {
     .map((block) => block.text.trim())
     .filter(Boolean)
     .join(" ");
+  const presentationTitle = rebrandVisibleText(presentationContent.pageTitle || presentation.cardTitle);
+  const presentationSummary = rebrandVisibleText(presentationExcerpt || presentation.excerpt);
   const depositBalance = Number(user?.balanceUsdt);
   const earningsBalance = Number(user?.totalEarningsUsdt);
   const totalBalance = Number.isFinite(earningsBalance) ? earningsBalance : 0;
@@ -371,11 +374,11 @@ function HomePage() {
 
           <section className="axiom-home-profile" aria-labelledby="axiom-home-profile-title">
             <div className="axiom-home-profile__heading">
-              <h2 id="axiom-home-profile-title">{presentationContent.pageTitle || presentation.cardTitle}</h2>
+              <h2 id="axiom-home-profile-title">{presentationTitle}</h2>
               <Link
                 className="axiom-home-profile__cta"
                 href="/about"
-                aria-label={presentation.openLabel}
+                aria-label={rebrandVisibleText(presentation.openLabel)}
               >
                 <ChevronRight
                   size={26}
@@ -384,7 +387,7 @@ function HomePage() {
                 />
               </Link>
             </div>
-            <p>{presentationExcerpt || presentation.excerpt}</p>
+            <p>{presentationSummary}</p>
           </section>
 
           <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">

@@ -324,7 +324,7 @@ export default function AccountPage() {
     <main className="ielp-home-page ielp-account-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="ielp-home-shell ielp-account-shell">
         <header className="ielp-home-header">
-          <a className="ielp-home-brand" href="#/" aria-label="Axiom accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
+          <a className="ielp-home-brand" href="#/" aria-label="BIT CAPITAL accueil" onClick={(event) => { event.preventDefault(); navigate("/"); }}>
             <DiamantBrand variant="on-dark" markSize={36} className="diamant-home-brand" />
           </a>
           <div className="ielp-home-header__actions">
