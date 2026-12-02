@@ -1,12 +1,11 @@
 import { useRef, useState, useEffect } from "react";
 import { useI18n } from "@/lib/i18n";
 import { openTelegramSupportLink, useTelegramSupportLink } from "@/lib/telegram-support";
-import { SiTelegram } from "react-icons/si";
 import authSupportAvatar from "@assets/generated_images/axiom-asian-customer-service-avatar.jpg";
 
 interface FloatingSupportProps {
   bottomOffset?: number;
-  placement?: "bottom" | "auth" | "home";
+  placement?: "bottom" | "home";
   rightOffset?: number;
   zIndex?: number;
 }
@@ -29,16 +28,13 @@ export function FloatingSupport({
 
   const [pos, setPos] = useState<{ right: number; bottom: number } | null>(null);
 
-  const buttonSize = placement === "auth" ? 56 : placement === "home" ? 52 : 64;
-  const isAuthPlacement = placement === "auth";
+  const buttonSize = placement === "home" ? 52 : 64;
 
   useEffect(() => {
     if (placement !== "home") {
       setPos({
-        right: placement === "auth" ? 10 : rightOffset,
-        bottom: placement === "auth"
-          ? 24
-          : bottomOffset + 40,
+        right: rightOffset,
+        bottom: bottomOffset + 40,
       });
       return;
     }
@@ -117,42 +113,38 @@ export function FloatingSupport({
       onClick={onClick}
       data-testid="floating-support-launcher"
       style={{
-        position: isAuthPlacement ? "absolute" : "fixed",
+        position: "fixed",
         right: pos.right,
         bottom: pos.bottom,
         zIndex,
         width: buttonSize,
         height: buttonSize,
         borderRadius: "50%",
-        border: placement === "auth" || placement === "home"
+        border: placement === "home"
           ? "2px solid rgba(255,255,255,.95)"
           : "none",
         padding: 0,
         cursor: "grab",
-        background: isAuthPlacement ? "var(--auth-brand-blue)" : "#fff",
+        background: "#fff",
         boxShadow: "0 4px 16px rgba(0,0,0,0.25), 0 0 10px rgba(0,0,0,0.25)",
         overflow: "hidden",
         touchAction: "none",
         userSelect: "none",
       }}
     >
-      {isAuthPlacement ? (
-        <SiTelegram size={32} color="#fff" aria-hidden="true" />
-      ) : (
-        <img
-          src={authSupportAvatar}
-          alt={t.customerService}
-          draggable={false}
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "center 42%",
-            display: "block",
-            pointerEvents: "none",
-          }}
-        />
-      )}
+      <img
+        src={authSupportAvatar}
+        alt={t.customerService}
+        draggable={false}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center 42%",
+          display: "block",
+          pointerEvents: "none",
+        }}
+      />
     </button>
   );
 }

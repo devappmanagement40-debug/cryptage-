@@ -1,5 +1,4 @@
 import { LanguagePicker } from "@/components/language-picker";
-import { FloatingSupport } from "@/components/floating-support";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 
 export function AuthSceneBackground() {
@@ -30,7 +29,6 @@ export function AuthScene({
       <LanguagePicker variant="auth" />
       <AuthBrand />
       <section className="auth-content">{children}</section>
-      <FloatingSupport placement="auth" />
     </main>
   );
 }
