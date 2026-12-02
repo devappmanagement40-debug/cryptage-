@@ -33,13 +33,13 @@ The homepage uses horizontal product cards followed by vertically stacked Inform
 
 **How to apply:** Reuse the existing admin product setting and keep its order; use catalog order only as the empty-selection default, never sales-based guesses. Product-card clicks must use the registered Products route `/invest`. Use violet for green metric text, and omit the “View all” control. Reuse localized DIAMANT article content and images for Information cards rather than inventing external company news or returning to homepage statistics. Keep the Invitation card out of the home layout. Leave only a small safe-area-aware scroll gap between the last Information card and the fixed bottom navigation; avoid a large blank reserve on the homepage.
 
-## Right-side member menu
+## Left-side member menu
 
-Replace the fixed bottom tabs with a menu that opens from the right. The Account entry opens a nested right-side panel containing existing account destinations; keep all page content and behavior unchanged.
+Replace the fixed bottom tabs with a menu that opens from the left. Use the user's supplied reference only to organize the existing destinations; keep the BIT CAPITAL identity and do not copy the reference app's branding or exact presentation. The account entry opens the existing account destinations in a nested panel; keep all page content and behavior unchanged.
 
-**Why:** The user wants the same platform with navigation moved to a right-side menu and account submenus opened there.
+**Why:** The user clarified that the menu should open from the left, the bottom navigation should disappear, and the supplied screenshots are organizational references rather than a design to copy.
 
-**How to apply:** Reuse existing routes and actions. Do not redesign the home dashboard, remove sections, or add business features while changing navigation.
+**How to apply:** Reuse existing routes and actions. Keep the current home page as the dashboard, preserve every page's content and business behavior, and remove only bottom-navigation UI and its obsolete spacing.
 
 ## Existing home-card colors
 
