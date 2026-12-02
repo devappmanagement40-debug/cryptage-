@@ -102,7 +102,7 @@ export function ProductCardFrame({
                 <ImageIcon size={34} aria-hidden="true" />
               </div>
             )}
-            <span>Axiom</span>
+            <span>BIT CAPITAL</span>
           </div>
         )}
       </div>

@@ -15,7 +15,7 @@ export default function AboutModal({ open, onClose }: AboutModalProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[#050923]">
-              <img src="/axiom-group-favicon-192.png" alt="" aria-hidden="true" className="h-9 w-9 object-contain" />
+              <img src="/bit-capital-favicon-192.png" alt="" aria-hidden="true" className="h-9 w-9 object-contain" />
             </div>
             {t.aboutTitle}
           </DialogTitle>

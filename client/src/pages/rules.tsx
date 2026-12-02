@@ -47,8 +47,8 @@ export default function RulesPage() {
   const lv3 = settings?.level3Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission;
   const lv4 = settings?.level4Commission ?? DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission;
 
-  const rPageTitle = getContent(settings, "content_rulespage_pageTitle", "Règles de la plateforme Axiom");
-  const rS1Title = getContent(settings, "content_rulespage_s1Title", "1. Utilisation des produits Axiom");
+  const rPageTitle = getContent(settings, "content_rulespage_pageTitle", "Règles de la plateforme BIT CAPITAL");
+  const rS1Title = getContent(settings, "content_rulespage_s1Title", "1. Utilisation des produits BIT CAPITAL");
   const rS1b1 = getContent(settings, "content_rulespage_s1b1", "Chaque produit affiche son prix, sa durée et ses conditions avant l'achat.");
   const rS1b2 = getContent(settings, "content_rulespage_s1b2", "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs conservent leur calendrier de gains. Aucune collecte manuelle n’est nécessaire.");
   const rS1b3 = getContent(settings, "content_rulespage_s1b3", "Consultez les informations du produit avant de confirmer.");
@@ -71,7 +71,7 @@ export default function RulesPage() {
   const rS5Title = getContent(settings, "content_rulespage_s5Title", "4. Sécurité");
   const rS5b1 = getContent(settings, "content_rulespage_s5b1", "Chaque membre est responsable de la sécurité de son mot de passe et de ses moyens de paiement.");
   const rS5b2 = getContent(settings, "content_rulespage_s5b2", "Ne partagez jamais vos identifiants, codes de validation ou adresse de portefeuille.");
-  const rS5b3 = getContent(settings, "content_rulespage_s5b3", "Le support officiel Axiom ne vous demandera jamais votre mot de passe ni vos codes confidentiels.");
+  const rS5b3 = getContent(settings, "content_rulespage_s5b3", "Le support officiel BIT CAPITAL ne vous demandera jamais votre mot de passe ni vos codes confidentiels.");
 
   return (
     <div className="flex min-h-screen flex-col text-[#26352d]" style={{ background: "#f8f9fa", color: "#26352d" }}>

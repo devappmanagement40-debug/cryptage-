@@ -1038,7 +1038,7 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
               Le libellé du bouton Telegram se règle dans « Bouton popup page d'accueil ».
             </p>
             {([
-              { name: "popupTitle" as const, label: "Titre du popup", placeholder: "Axiom Group" },
+              { name: "popupTitle" as const, label: "Titre du popup", placeholder: "BIT CAPITAL" },
               { name: "popupConfirmLabel" as const, label: "Texte du bouton de confirmation", placeholder: "OK" },
             ]).map(({ name, label, placeholder }) => (
               <FormField key={name} control={form.control} name={name} render={({ field }) => (

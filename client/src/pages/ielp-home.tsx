@@ -23,7 +23,7 @@ import {
   type AxiomPresentationBlock,
   type AxiomPresentationContent,
 } from "@/lib/axiom-presentation";
-import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
+import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
 import dekraIso45001 from "@assets/dekra-iso-45001_1795345996606.png";
 import aeoCertification from "@assets/aeo-certification_1795345996669.png";
@@ -304,13 +304,13 @@ function HomePage() {
           <a
             className="axiom-home-brand"
             href="/"
-            aria-label="Axiom Group"
+            aria-label="BIT CAPITAL"
             onClick={(event) => {
               event.preventDefault();
               navigate("/");
             }}
           >
-            <img src={axiomGroupLogo} alt="Axiom Group" />
+            <img src={bitCapitalIcon} alt="BIT CAPITAL" />
           </a>
           <div className="ielp-home-header__actions axiom-home-header__actions">
             <LanguagePicker variant="home" />
@@ -445,7 +445,7 @@ function HomePage() {
                         key={`${isDuplicate ? "duplicate" : "member"}-${index}`}
                       >
                         <span className="axiom-home-community__icon" aria-hidden="true">
-                          <img src={axiomGroupLogo} alt="" />
+                          <img src={bitCapitalIcon} alt="" />
                         </span>
                         <strong className="axiom-home-community__contact">{member.contact}</strong>
                         <span className="axiom-home-community__value">{member.amount}</span>

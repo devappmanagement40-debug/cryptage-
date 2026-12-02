@@ -2,6 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
+import { rebrandVisibleText } from "@/lib/brand-copy";
 import { FloatingSupport } from "@/components/floating-support";
 import {
   AXIOM_PRESENTATION,
@@ -30,10 +31,10 @@ function PresentationBlock({ block }: { block: AxiomPresentationBlock }) {
       <figure className="axiom-presentation-image">
         <img
           src={block.url}
-          alt={block.caption || "Image de présentation Axiom"}
+          alt={rebrandVisibleText(block.caption || "Image de présentation BIT CAPITAL")}
           loading="lazy"
         />
-        {block.caption && <figcaption>{block.caption}</figcaption>}
+        {block.caption && <figcaption>{rebrandVisibleText(block.caption)}</figcaption>}
       </figure>
     );
   }
@@ -41,7 +42,7 @@ function PresentationBlock({ block }: { block: AxiomPresentationBlock }) {
   if (block.type === "heading") {
     return (
       <h3 className={`axiom-presentation-section-title ${ACCENT_CLASS[block.accent]}`}>
-        {block.title}
+        {rebrandVisibleText(block.title)}
       </h3>
     );
   }
@@ -50,16 +51,16 @@ function PresentationBlock({ block }: { block: AxiomPresentationBlock }) {
     return (
       <section className="axiom-presentation-benefit">
         <h3 className={`axiom-presentation-section-title ${ACCENT_CLASS[block.accent]}`}>
-          {block.title}
+          {rebrandVisibleText(block.title)}
         </h3>
-        {block.text && <p>{block.text}</p>}
+        {block.text && <p>{rebrandVisibleText(block.text)}</p>}
       </section>
     );
   }
 
   return (
     <p className={block.type === "lead" ? "axiom-presentation-lead" : undefined}>
-      {block.text}
+      {rebrandVisibleText(block.text)}
     </p>
   );
 }
@@ -73,6 +74,7 @@ export default function AboutPage() {
   const content = parseAxiomPresentationContent(
     savedContent ?? DEFAULT_AXIOM_PRESENTATION_CONTENT,
   )[lang];
+  const pageTitle = rebrandVisibleText(content.pageTitle);
 
   return (
     <main
@@ -85,7 +87,7 @@ export default function AboutPage() {
           <Link
             href="/"
             className="axiom-presentation-back"
-            aria-label={copy.backLabel}
+            aria-label={rebrandVisibleText(copy.backLabel)}
           >
             <ChevronLeft
               size={22}
@@ -93,13 +95,13 @@ export default function AboutPage() {
               className={lang === "ar" ? "rotate-180" : undefined}
             />
           </Link>
-          <span className="axiom-presentation-header-title">{content.pageTitle}</span>
+          <span className="axiom-presentation-header-title">{pageTitle}</span>
           <span className="axiom-presentation-header-spacer" aria-hidden="true" />
         </header>
 
         <article className="axiom-presentation-content">
-          <section className="axiom-presentation-card" aria-label={content.pageTitle}>
-            <h1>{content.pageTitle}</h1>
+          <section className="axiom-presentation-card" aria-label={pageTitle}>
+            <h1>{pageTitle}</h1>
             <div className="axiom-presentation-copy">
               {content.blocks.map((block) => (
                 <PresentationBlock key={block.id} block={block} />

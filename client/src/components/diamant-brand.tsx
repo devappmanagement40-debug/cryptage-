@@ -17,10 +17,10 @@ export function DiamantBrand({
     <span
       className={`inline-flex items-center justify-center gap-2 ${className}`.trim()}
       role="img"
-      aria-label="Axiom Group"
+      aria-label="BIT CAPITAL"
     >
       <img
-        src="/axiom-group-favicon-192.png"
+        src="/bit-capital-favicon-192.png"
         alt=""
         aria-hidden="true"
         width={markSize}
@@ -32,7 +32,7 @@ export function DiamantBrand({
           className="font-bold uppercase tracking-[0.16em]"
           style={{ color: wordmarkColor }}
         >
-          Axiom
+          BIT CAPITAL
         </span>
       )}
     </span>

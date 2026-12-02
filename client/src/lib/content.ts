@@ -10,6 +10,7 @@ import {
   MAX_WITHDRAWALS_PER_DAY,
 } from "@shared/financial-settings";
 import { ALL_CONTENT_FIELDS } from "@shared/content-fields";
+import { rebrandVisibleText } from "./brand-copy";
 
 const HOME_POPUP_CONTENT_FIELDS = ALL_CONTENT_FIELDS.filter(
   ({ key }) => key === "content_home_popupTitle" || /^content_home_popupLine[1-8]$/.test(key),
@@ -47,9 +48,7 @@ export function displayCurrencyText(value: string): string {
 }
 
 export function rebrandText(value: string): string {
-  return displayCurrencyText(
-    value.replace(/\b(?:TGOOD|TGOOG|IELP|DIAMANT)\b/gi, "Axiom"),
-  );
+  return displayCurrencyText(rebrandVisibleText(value));
 }
 
 export function hasObsoletePaymentCopy(value: string): boolean {

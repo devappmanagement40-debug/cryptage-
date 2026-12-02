@@ -9,7 +9,7 @@ export const ACCOUNT_BANNER_DEFAULT_POSTERS: {
   slideWidth: number;
   fit: "cover" | "contain";
 }[] = [
-  { id: "axiom-group-logo", src: "/axiom-group-favicon-192.png", slideWidth: 192, fit: "contain" },
+  { id: "axiom-group-logo", src: "/bit-capital-favicon-192.png", slideWidth: 192, fit: "contain" },
 ];
 
 export const ACCOUNT_BANNER_DEFAULT_IMAGES = ACCOUNT_BANNER_DEFAULT_POSTERS.map(({ src }) => src);

@@ -97,7 +97,7 @@ function formatTransactionDescription(description: string | null | undefined, la
     }
   }
 
-  return rebrandText(description || "Gain Axiom");
+  return rebrandText(description || "Gain BIT CAPITAL");
 }
 
 export default function TransactionHistoryModal({ open, onClose }: TransactionHistoryModalProps) {

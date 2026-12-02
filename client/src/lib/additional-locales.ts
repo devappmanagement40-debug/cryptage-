@@ -4,6 +4,7 @@ import german from "./locales/de.json";
 import swahili from "./locales/sw.json";
 import sourceAliases from "./locales/source-aliases.json";
 import type { AdditionalLang, BaseLang, Lang } from "./locale-types";
+import { rebrandVisibleText } from "./brand-copy";
 
 export const ADDITIONAL_TRANSLATIONS: Record<AdditionalLang, Record<string, string>> = {
   es: spanish,
@@ -58,7 +59,8 @@ export function translateAdditionalText(source: string, lang: AdditionalLang): s
 
 function translateTree<T>(value: T, lang: AdditionalLang, key = ""): T {
   if (typeof value === "function") {
-    return ((...args: unknown[]) => translateAdditionalText(value(...args), lang)) as T;
+    return ((...args: unknown[]) =>
+      rebrandVisibleText(translateAdditionalText(value(...args), lang))) as T;
   }
   if (typeof value === "string") {
     if (["id", "countryCode", "region"].includes(key) || !value.trim()) return value;
@@ -67,7 +69,7 @@ function translateTree<T>(value: T, lang: AdditionalLang, key = ""): T {
     if (translated === undefined) {
       throw new Error(`Missing ${lang} interface translation: ${normalized}`);
     }
-    return translated as T;
+    return rebrandVisibleText(translated) as T;
   }
   if (Array.isArray(value)) return value.map((entry) => translateTree(entry, lang)) as T;
   if (value && typeof value === "object") {
@@ -78,13 +80,30 @@ function translateTree<T>(value: T, lang: AdditionalLang, key = ""): T {
   return value;
 }
 
+function rebrandTree<T>(value: T): T {
+  if (typeof value === "string") return rebrandVisibleText(value) as T;
+  if (typeof value === "function") {
+    return ((...args: unknown[]) => rebrandVisibleText(value(...args))) as T;
+  }
+  if (Array.isArray(value)) return value.map(rebrandTree) as T;
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, child]) => [key, rebrandTree(child)]),
+    ) as T;
+  }
+  return value;
+}
+
 /** Extends existing page catalogs without changing any of the original locales. */
 export function withAdditionalLocales<T>(base: Record<BaseLang, T>): Record<Lang, T> {
-  return {
+  const catalog = {
     ...base,
     es: translateTree(base.fr, "es"),
     pt: translateTree(base.fr, "pt"),
     de: translateTree(base.fr, "de"),
     sw: translateTree(base.fr, "sw"),
   };
+  return Object.fromEntries(
+    Object.entries(catalog).map(([lang, copy]) => [lang, rebrandTree(copy)]),
+  ) as Record<Lang, T>;
 }

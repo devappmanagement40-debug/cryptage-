@@ -137,7 +137,7 @@ export default function EarningsPage() {
                 <div className="absolute right-[11%] -top-12 h-80 w-10 rotate-[-18deg] bg-white/[0.09]" />
                 <div className="absolute left-5 top-5 flex items-center gap-2 text-[13px] font-semibold tracking-[.12em] text-white/90">
                   <CreditCard className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
-                  Axiom
+                  BIT CAPITAL
                 </div>
                 <p className="absolute left-[14px] top-[108px] max-w-[82%] break-all text-[23px] font-semibold leading-[28px] tracking-[.01em]">
                   USDT {card.amount.toLocaleString(localeForLang(lang), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -166,7 +166,7 @@ export default function EarningsPage() {
               <div className="absolute right-[11%] -top-12 h-80 w-10 rotate-[-18deg] bg-white/[0.09]" />
               <div className="absolute left-5 top-5 flex items-center gap-2 text-[13px] font-semibold tracking-[.12em] text-white/90">
                 <CreditCard className="h-5 w-5" strokeWidth={1.7} aria-hidden="true" />
-                Axiom
+                BIT CAPITAL
               </div>
               <div className="absolute left-[14px] top-[66px] flex items-center gap-1.5 text-[10px] leading-4 text-white/75">
                 <Wifi className="h-4 w-4 shrink-0 rotate-90" aria-hidden="true" />

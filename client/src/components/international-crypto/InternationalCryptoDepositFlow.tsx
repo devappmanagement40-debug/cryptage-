@@ -64,7 +64,7 @@ function buildPaymentNotes({
     `2. Envoyez au moins ${payment.payAmount} ${token}. Vous pouvez envoyer davantage; le montant réellement reçu sera pris en compte.`,
     `3. Le minimum de crédit est de ${minimumDepositUsdt} USDT. Le montant affiché tient aussi compte du minimum technique de ce réseau.`,
     "4. N’envoyez pas un autre actif ni depuis un autre réseau. Un réseau incorrect ou un montant différent peut retarder la confirmation et nécessiter une vérification.",
-    "5. Après confirmation, le montant effectivement reçu est converti en USDT et crédité sur votre solde de dépôts. Axiom prend en charge les frais de traitement; les frais réseau de votre portefeuille restent séparés.",
+    "5. Après confirmation, le montant effectivement reçu est converti en USDT et crédité sur votre solde de dépôts. BIT CAPITAL prend en charge les frais de traitement; les frais réseau de votre portefeuille restent séparés.",
     "6. Le délai dépend des confirmations de la blockchain. Ne renvoyez pas le paiement. Revenez vérifier le statut de cette même demande.",
   ].join("\n");
 }

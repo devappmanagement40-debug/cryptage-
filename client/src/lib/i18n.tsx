@@ -3,6 +3,7 @@ import { ENGLISH_TRANSLATIONS } from "./i18n-en.generated";
 import { ARABIC_TRANSLATIONS, CHINESE_TRANSLATIONS } from "./i18n-generated-locales";
 import { isAdditionalLang, translateAdditionalText, withAdditionalLocales } from "./additional-locales";
 import { LOCALE_BY_LANG, type Lang, type BaseLang } from "./locale-types";
+import { rebrandVisibleText } from "./brand-copy";
 
 export type { Lang } from "./locale-types";
 
@@ -2235,7 +2236,8 @@ function translateStaticTextNode(node: Text, lang: Lang) {
   const source = prior && current === prior.rendered ? prior.source : current;
   const leading = source.match(/^\s*/)?.[0] || "";
   const trailing = source.match(/\s*$/)?.[0] || "";
-  const translated = `${leading}${getStaticTranslation(source.trim(), lang)}${trailing}`;
+  const translatedValue = getStaticTranslation(source.trim(), lang);
+  const translated = `${leading}${STATIC_UI_LOOKUP.has(source.trim()) ? rebrandVisibleText(translatedValue) : translatedValue}${trailing}`;
   translatedTextNodes.set(node, { source, rendered: translated });
   if (current !== translated) node.nodeValue = translated;
 }
@@ -2248,7 +2250,10 @@ function translateStaticAttributes(element: Element, lang: Lang) {
     if (!current) return;
     const prior = records.get(attribute);
     const source = prior && current === prior.rendered ? prior.source : current;
-    const translated = getStaticTranslation(source, lang);
+    const translatedValue = getStaticTranslation(source, lang);
+    const translated = STATIC_UI_LOOKUP.has(source)
+      ? rebrandVisibleText(translatedValue)
+      : translatedValue;
     records.set(attribute, { source, rendered: translated });
     if (current !== translated) element.setAttribute(attribute, translated);
   });

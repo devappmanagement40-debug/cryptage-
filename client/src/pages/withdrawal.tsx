@@ -24,7 +24,7 @@ import {
 import { getSafeWithdrawalErrorMessage } from "@/lib/withdrawal-errors";
 import { PasswordStrengthIndicator } from "@/components/password-strength-indicator";
 import { hasMinimumPasswordLength, MIN_PASSWORD_LENGTH } from "@shared/password-strength";
-import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
+import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import tetherTokenIcon from "@/assets/crypto/tether.png";
 import bnbNetworkIcon from "@/assets/crypto/bnb.png";
 import "./withdrawal.css";
@@ -562,7 +562,7 @@ export default function WithdrawalPage() {
                   <h2 id="withdrawal-account-title">{copy.accountTitle}</h2>
                   <p>{copy.schedule} · {daysLabel} · {scheduleHours}</p>
                 </div>
-                <img src={axiomGroupLogo} alt="" className="axiom-withdrawal-form__logo" />
+                <img src={bitCapitalIcon} alt="" className="axiom-withdrawal-form__logo" />
               </div>
 
               <div className="axiom-withdrawal-balance">

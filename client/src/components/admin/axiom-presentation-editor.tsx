@@ -50,7 +50,7 @@ const BLOCK_LABELS: Record<AxiomPresentationBlock["type"], string> = {
 
 const ACCENT_LABELS: Record<AxiomPresentationAccent, string> = {
   cyan: "Cyan",
-  lime: "Vert Axiom",
+  lime: "Vert BIT CAPITAL",
   blue: "Bleu",
 };
 
@@ -161,7 +161,7 @@ export default function AxiomPresentationEditor() {
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           Modifiez les textes, ajoutez des sections et téléversez les photos qui apparaîtront sur la page publique.
-          Publiez uniquement des informations et des photos validées pour Axiom Group.
+          Publiez uniquement des informations et des photos validées pour BIT CAPITAL.
         </p>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -256,7 +256,7 @@ export default function AxiomPresentationEditor() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor={`${block.id}-accent`}>Couleur Axiom</Label>
+                      <Label htmlFor={`${block.id}-accent`}>Couleur BIT CAPITAL</Label>
                       <select
                         id={`${block.id}-accent`}
                         value={block.accent}

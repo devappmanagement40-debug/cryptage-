@@ -28,7 +28,7 @@ export default function HomeAnnouncementModal() {
       ? defaultTitle
       : legacyTitle;
   const configuredTitle = getContent(settings, "content_home_popupTitle", safeLegacyTitle);
-  const titleName = configuredTitle.replace(/^annonce\s+/i, "").trim() || "Axiom Group";
+  const titleName = configuredTitle.replace(/^annonce\s+/i, "").trim() || "BIT CAPITAL";
   const popupTitle = /^bienvenue sur\b/i.test(titleName) ? titleName : `Bienvenue sur ${titleName}`;
   const { intro: popupIntro, lines: popupLines } = getHomeAnnouncementBody(settings);
   const confirmLabel = settings.popupConfirmLabel?.trim();
@@ -62,7 +62,7 @@ export default function HomeAnnouncementModal() {
             {popupTitle}
           </DialogTitle>
           <img
-            src="/axiom-group-favicon-192.png"
+            src="/bit-capital-favicon-192.png"
             alt=""
             aria-hidden="true"
             className="absolute right-[3%] top-0 h-full w-[37%] object-contain object-center"

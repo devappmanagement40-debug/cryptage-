@@ -52,7 +52,7 @@
 .side-navigation-sheet[role="dialog"] {
   z-index: 130;
   display: flex;
-  width: min(86vw, 380px);
+  width: min(78vw, 340px);
   max-width: none;
   flex-direction: column;
   gap: 0;

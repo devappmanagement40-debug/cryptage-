@@ -21,7 +21,7 @@ import {
   calculatePurchaseDebitAllocation,
   getMaxAffordableProductQuantity,
 } from "@shared/product-purchase-policy";
-import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
+import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./products.css";
 
 const INVEST_COPY: Record<Lang, {
@@ -272,8 +272,8 @@ export default function ProductsPage() {
     <main className="ielp-home-page diamant-invest-page" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <div className="ielp-home-shell diamant-invest-shell">
         <header className="ielp-home-header diamant-invest-header">
-          <Link className="diamant-invest-brand" href="/" aria-label="Axiom">
-            <img src={axiomGroupLogo} alt="Axiom Group" />
+          <Link className="diamant-invest-brand" href="/" aria-label="BIT CAPITAL">
+            <img src={bitCapitalIcon} alt="BIT CAPITAL" />
           </Link>
           <div className="ielp-home-header__actions">
             <LanguagePicker variant="home" />
@@ -366,7 +366,7 @@ export default function ProductsPage() {
               </div>
               <div className="diamant-purchase-dialog__body">
                 <div className="diamant-purchase-dialog__heading">
-                  <div><span>Axiom / {copy.totalAmount}</span><h2>{getDisplayName(confirmProduct)}</h2></div>
+                  <div><span>BIT CAPITAL / {copy.totalAmount}</span><h2>{getDisplayName(confirmProduct)}</h2></div>
                   <strong data-testid="purchase-total">{formatMoney(totalPurchase)}<small> {accountCurrency}</small></strong>
                 </div>
                 <p className="diamant-purchase-dialog__hint">{copy.purchaseHint}</p>

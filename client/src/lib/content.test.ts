@@ -8,11 +8,14 @@ import {
   rebrandText,
 } from "./content";
 
-test("legacy brand names are updated at display time", () => {
-  assert.equal(rebrandText("Bienvenue sur DIAMANT"), "Bienvenue sur Axiom");
+test("legacy brand names are replaced by BIT CAPITAL at display time", () => {
+  assert.equal(rebrandText("Bienvenue sur DIAMANT"), "Bienvenue sur BIT CAPITAL");
+  assert.equal(rebrandText("Axiom Group finance la plateforme"), "BIT CAPITAL finance la plateforme");
+  assert.equal(rebrandText("d’Axiom"), "de BIT CAPITAL");
+  assert.equal(rebrandText("أكسيوم جروب"), "BIT CAPITAL");
 });
 
-test("legacy company copy falls back instead of being presented as Axiom", () => {
+test("legacy company copy falls back instead of being presented as BIT CAPITAL", () => {
   assert.equal(
     getContent(
       { content_home_popupLine1: "DIAMANT, entreprise minière fondée en 2000." },

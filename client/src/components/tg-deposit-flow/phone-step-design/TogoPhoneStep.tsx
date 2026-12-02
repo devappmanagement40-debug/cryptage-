@@ -113,8 +113,8 @@ export function TogoPhoneStep({
     <main className="tg-phone-step">
       <section className="tg-phone-step__hero" aria-label={copy.amount}>
         <div className="tg-phone-step__hero-top">
-          <div className="tg-phone-step__brand" aria-label="Axiom">
-            <img src="/axiom-group-favicon-192.png" alt="" />
+          <div className="tg-phone-step__brand" aria-label="BIT CAPITAL">
+            <img src="/bit-capital-favicon-192.png" alt="" />
           </div>
           <button
             className="tg-phone-step__language"

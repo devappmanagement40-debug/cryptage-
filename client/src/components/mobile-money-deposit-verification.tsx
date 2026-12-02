@@ -143,7 +143,7 @@ export function MobileMoneyDepositVerification({
         <header className="mmv-header">
           <div className="mmv-brand">
             <Gem size={21} strokeWidth={2.4} aria-hidden="true" />
-            <span>Axiom</span>
+            <span>BIT CAPITAL</span>
             <span className="mmv-brand-subtitle">{copy.brandSubtitle}</span>
           </div>
           {!isApproved && !isRejected && (

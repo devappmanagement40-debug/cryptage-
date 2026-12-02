@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { buildInvitationUrl } from "@/lib/opaque-routes";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
-import axiomGroupLogo from "@assets/generated_images/axiom-group-logo-transparent.png";
+import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./team.css";
 
 interface TeamStats {
@@ -284,7 +284,7 @@ export default function TeamPage() {
     }
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Axiom", text: copy.sharePrompt, url: referralLink });
+        await navigator.share({ title: "BIT CAPITAL", text: copy.sharePrompt, url: referralLink });
       } catch {
         // The user can dismiss the native share sheet without an error.
       }
@@ -300,13 +300,13 @@ export default function TeamPage() {
           <a
             className="ielp-home-brand ielp-team-brand"
             href="#/"
-            aria-label="Axiom accueil"
+            aria-label="BIT CAPITAL accueil"
             onClick={(event) => {
               event.preventDefault();
               navigate("/");
             }}
           >
-            <img src={axiomGroupLogo} alt="Axiom Group" />
+            <img src={bitCapitalIcon} alt="BIT CAPITAL" />
           </a>
           <div className="ielp-home-header__actions">
             <LanguagePicker variant="home" />
