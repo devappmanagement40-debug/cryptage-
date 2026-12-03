@@ -52,11 +52,11 @@
 .side-navigation-sheet[role="dialog"] {
   z-index: 130;
   display: flex;
-  width: min(78vw, 340px);
+  width: min(72vw, 300px);
   max-width: none;
   flex-direction: column;
   gap: 0;
-  padding: max(18px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
   overflow: hidden;
   border: 0;
   color: #f4f7fc;
@@ -76,14 +76,14 @@
 
 .side-navigation-brand img {
   display: block;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   flex: 0 0 auto;
   object-fit: contain;
 }
 
 .side-navigation-brand span {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 750;
   letter-spacing: .055em;
   line-height: 1;
@@ -101,7 +101,7 @@
 
 .side-navigation-header {
   position: relative;
-  min-height: 58px;
+  min-height: 56px;
   flex: 0 0 auto;
   justify-content: center;
   padding: 0 40px 14px;
@@ -110,7 +110,7 @@
 
 .side-navigation-header .side-navigation-title {
   color: #f4f7fc;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 750;
   text-align: center;
 }
@@ -120,8 +120,8 @@
   top: 0;
   left: 0;
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border: 1px solid rgba(137, 177, 224, .38);
   border-radius: 10px;
@@ -149,8 +149,8 @@
   right: 14px;
   z-index: 2;
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border: 1px solid rgba(137, 177, 224, .28);
   border-radius: 10px;
@@ -185,8 +185,8 @@
   min-height: 0;
   flex: 1 1 0%;
   flex-direction: column;
-  gap: 7px;
-  padding: 16px 0 4px;
+  gap: 6px;
+  padding: 14px 0 4px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -207,11 +207,11 @@
 .side-navigation-item {
   display: flex;
   width: 100%;
-  min-height: 50px;
+  min-height: 48px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 13px;
-  padding: 0 13px;
+  gap: 11px;
+  padding: 0 11px;
   border: 1px solid transparent;
   border-radius: 11px;
   color: rgba(239, 245, 253, .92);
