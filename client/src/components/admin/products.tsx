@@ -160,7 +160,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
                     ? "#f97316"
                     : (field.value ?? 0) >= 25
                     ? "#eab308"
-                    : "#22c55e",
+                    : "#2271c5",
                 }}
               >
                 {field.value ?? 0}%

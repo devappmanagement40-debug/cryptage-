@@ -120,7 +120,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
             onChange={(event) => setPromptValue(event.target.value)}
             placeholder={pending?.kind === "prompt" ? pending.placeholder ?? pending.expectedText : ""}
             aria-label={pending?.kind === "prompt" ? pending.placeholder ?? pending.expectedText : t.confirm}
-            className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus-visible:ring-[#a8ce3a]"
+            className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus-visible:ring-[#004a99]"
           />
           <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-center">
             <Button
@@ -133,7 +133,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
             </Button>
             <Button
               type="button"
-              className="min-h-11 rounded-full bg-[#a8ce3a] text-[#1d2812] hover:bg-[#96bf31]"
+              className="min-h-11 rounded-full bg-[#004a99] text-white hover:bg-[#003d7a]"
               disabled={pending?.kind !== "prompt" || promptValue !== pending.expectedText}
               onClick={() => finish(promptValue)}
             >

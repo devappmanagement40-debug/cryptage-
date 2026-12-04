@@ -130,7 +130,7 @@ export default function TransactionHistoryModal({ open, onClose }: TransactionHi
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-1 flex-col overflow-hidden">
-          <TabsList className="grid grid-cols-3 bg-[#edf7f0]">
+      <TabsList className="grid grid-cols-3 bg-[#edf1f7]">
             <TabsTrigger value="deposits">{t.deposit}</TabsTrigger>
             <TabsTrigger value="withdrawals">{t.withdraw}</TabsTrigger>
             <TabsTrigger value="earnings">{t.earnings}</TabsTrigger>
@@ -205,7 +205,7 @@ export default function TransactionHistoryModal({ open, onClose }: TransactionHi
                         </p>
                         <p className="mt-2 text-[12px] text-[#8a8a8a]">{formatDate(transaction.createdAt as unknown as string)}</p>
                       </div>
-                      <p className={`shrink-0 text-[13px] ${Number(transaction.amountUsdt ?? transaction.amount) < 0 ? "text-[#d13e3e]" : "text-[#16803b]"}`}>
+                      <p className={`shrink-0 text-[13px] ${Number(transaction.amountUsdt ?? transaction.amount) < 0 ? "text-[#d13e3e]" : "text-[#164980]"}`}>
                         {Number(transaction.amountUsdt ?? transaction.amount) < 0 ? "−" : "+"}
                         {formatTransactionAmount(
                           Number(transaction.amountUsdt ?? transaction.amount),

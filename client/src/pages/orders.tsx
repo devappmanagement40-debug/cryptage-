@@ -68,7 +68,7 @@ export default function OrdersPage() {
 
   return (
     <main className="flex min-h-screen flex-col bg-[#10121f]">
-      <header className="sticky top-0 z-[80] flex h-[49px] shrink-0 items-center justify-center bg-[#16cfa1] text-white">
+      <header className="sticky top-0 z-[80] flex h-[49px] shrink-0 items-center justify-center bg-[#004a99] text-white">
         <button
           type="button"
           onClick={() => navigate("/")}
@@ -182,7 +182,7 @@ export default function OrdersPage() {
         ) : (
           <div
             className="flex min-h-[364px] flex-col items-center justify-center rounded-xl border px-5 py-8 text-center"
-            style={{ backgroundColor: "#25283a", borderColor: "#278b79" }}
+            style={{ backgroundColor: "#25283a", borderColor: "#2c548b" }}
             data-testid="orders-empty-state"
           >
             <EmptyProductsIllustration />

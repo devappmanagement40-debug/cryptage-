@@ -1,8 +1,8 @@
 .ielp-account-page {
   --account-night: #0f111d;
   --account-card: #25293a;
-  --account-line: rgba(168, 207, 63, .54);
-  --account-accent: #a8cf3f;
+  --account-line: rgba(0, 74, 153, .54);
+  --account-accent: #004a99;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;

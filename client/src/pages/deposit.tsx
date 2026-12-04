@@ -22,7 +22,7 @@ import tetherIcon from "@/assets/crypto/tether.png";
 import bnbIcon from "@/assets/crypto/bnb.png";
 
 const CURRENCY = "USDT";
-const ACCENT_GREEN = "#32c95b";
+const ACCENT_GREEN = "#004a99";
 const DEPOSIT_BACK_BUTTON_CLASS =
   "flex items-center justify-center rounded-full bg-[#8000ff] text-white shadow-sm transition hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8000ff] focus-visible:ring-offset-2";
 const DEFAULT_DEPOSIT_AMOUNTS = [13, 20, 50, 100, 250];
@@ -733,8 +733,8 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
   if (view === "crypto-payment" && cryptoPayment) {
     const selectedCurrencyLabel = selectedCryptoCurrency?.label || cryptoPayment.payCurrency.toUpperCase();
     return (
-      <main className="ielp-deposit-page min-h-screen bg-[#f3f8f4] pb-10" style={{ color: "#173f26" }}>
-        <header className="flex h-[78px] items-center gap-3 bg-[#087a38] px-4 text-white shadow-[0_2px_8px_rgba(0,75,35,.2)]">
+      <main className="ielp-deposit-page min-h-screen bg-[#f3f7fc] pb-10" style={{ color: "#172a3f" }}>
+        <header className="flex h-[78px] items-center gap-3 bg-[#004a99] px-4 text-white shadow-[0_2px_8px_rgba(0,35,75,.2)]">
           <button
             type="button"
             onClick={() => setView("main")}
@@ -751,19 +751,19 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
         </header>
 
         <div className="mx-auto w-full max-w-xl px-4">
-          <section className="mt-4 overflow-hidden rounded-[22px] border border-[#dcebe0] bg-white shadow-[0_10px_28px_rgba(0,70,30,.08)]">
-            <div className="border-b border-[#e5efe7] bg-[#f8fcf9] px-5 py-4">
+          <section className="mt-4 overflow-hidden rounded-[22px] border border-[#dbe1e8] bg-white shadow-[0_10px_28px_rgba(0,34,70,.08)]">
+            <div className="border-b border-[#e5e9ef] bg-[#f8fafc] px-5 py-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#698173]">{t.depositExactAmount}</p>
+                  <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#697481]">{t.depositExactAmount}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <p className="text-[26px] font-bold tracking-tight text-[#087a38]">
+                    <p className="text-[26px] font-bold tracking-tight text-[#004a99]">
                       {Number(cryptoPayment.payAmount).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} <span className="text-[16px]">{selectedCurrencyLabel}</span>
                     </p>
                     <button
                       type="button"
                       onClick={copyPaymentAmount}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf7ee] text-[#087a38] transition hover:bg-[#d9f0df] active:scale-95"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#eaf1f7] text-[#004a99] transition hover:bg-[#d9e4f0] active:scale-95"
                       aria-label="Copier le montant à payer"
                       title="Copier le montant à payer"
                       data-testid="button-copy-crypto-amount"
@@ -772,43 +772,43 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                     </button>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#e4f6e9] px-3 py-1.5 text-[12px] font-semibold text-[#087a38]">
+                <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#e4ebf6] px-3 py-1.5 text-[12px] font-semibold text-[#004a99]">
                   <ShieldCheck size={15} />
                   Paiement sécurisé
                 </div>
               </div>
-              <div className="mt-3 flex items-center gap-2 text-[13px] text-[#53705d]">
-                <span className="h-2 w-2 rounded-full bg-[#20b957]" />
+              <div className="mt-3 flex items-center gap-2 text-[13px] text-[#536170]">
+                <span className="h-2 w-2 rounded-full bg-[#206ab9]" />
                 <span>Envoyez uniquement sur le réseau </span>
-                <span className="font-semibold text-[#173f26]">{selectedCurrencyLabel}</span>
+                <span className="font-semibold text-[#172a3f]">{selectedCurrencyLabel}</span>
               </div>
             </div>
 
             <div className="px-5 py-5">
-              <div className="rounded-[16px] border border-[#e1eee4] bg-white p-4">
+              <div className="rounded-[16px] border border-[#e1e9ee] bg-white p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#698173]">Scannez pour payer</p>
-                    <p className="mt-1 text-[13px] text-[#66746b]">Scannez ce code QR avec votre portefeuille.</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#697481]">Scannez pour payer</p>
+                    <p className="mt-1 text-[13px] text-[#666d74]">Scannez ce code QR avec votre portefeuille.</p>
                   </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eaf7ee] text-[#087a38]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#eaf1f7] text-[#004a99]">
                     <WalletCards size={18} />
                   </div>
                 </div>
-                <div className="ielp-qr-code-surface mx-auto mt-4 flex h-[190px] w-[190px] items-center justify-center rounded-[18px] border border-[#e0ebe2] bg-white p-3 shadow-[0_4px_14px_rgba(0,70,30,.06)]">
+                <div className="ielp-qr-code-surface mx-auto mt-4 flex h-[190px] w-[190px] items-center justify-center rounded-[18px] border border-[#e0e5eb] bg-white p-3 shadow-[0_4px_14px_rgba(0,34,70,.06)]">
                   <img src={cryptoPayment.qrCode} alt="Code QR de paiement" className="h-full w-full rounded-[8px]" />
                 </div>
               </div>
 
-              <div className="mt-4 rounded-[16px] border border-[#cfe5d5] bg-[#f7fcf8] p-4">
+              <div className="mt-4 rounded-[16px] border border-[#cfdae5] bg-[#f7f9fc] p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#53705d]">{t.depositAddressTitle}</p>
-                    <p className="mt-1 text-[12px] text-[#789082]">{selectedCurrencyLabel}</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#536170]">{t.depositAddressTitle}</p>
+                    <p className="mt-1 text-[12px] text-[#788490]">{selectedCurrencyLabel}</p>
                   </div>
-                  <span className="rounded-full bg-[#e2f4e7] px-2.5 py-1 text-[11px] font-semibold text-[#087a38]">Obligatoire</span>
+                  <span className="rounded-full bg-[#e2eaf4] px-2.5 py-1 text-[11px] font-semibold text-[#004a99]">Obligatoire</span>
                 </div>
-                <p className="mt-3 break-all rounded-[10px] border border-[#dcebe0] bg-white px-3 py-3 font-mono text-[13px] leading-5 text-[#173f26]">
+                <p className="mt-3 break-all rounded-[10px] border border-[#dbe1e8] bg-white px-3 py-3 font-mono text-[13px] leading-5 text-[#172a3f]">
                   {cryptoPayment.payAddress}
                 </p>
                 <button
@@ -823,21 +823,21 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
               </div>
 
               {(cryptoPayment.payinExtraId || cryptoPayment.network) && (
-                <div className="mt-3 grid gap-3 rounded-[16px] border border-[#e1eee4] bg-[#fbfdfb] p-4 text-[13px]">
+                <div className="mt-3 grid gap-3 rounded-[16px] border border-[#e1e7ee] bg-[#fbfcfd] p-4 text-[13px]">
                   {cryptoPayment.network && (
                     <div className="flex items-center justify-between gap-3">
-                          <span className="text-[#698173]">Réseau</span>
-                      <span className="font-semibold uppercase text-[#173f26]">{cryptoPayment.network}</span>
+                      <span className="text-[#697481]">Réseau</span>
+                      <span className="font-semibold uppercase text-[#172a3f]">{cryptoPayment.network}</span>
                     </div>
                   )}
                   {cryptoPayment.payinExtraId && (
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-[#698173]">Mémo / tag</span>
+                        <span className="text-[#697481]">Mémo / tag</span>
                         <button
                           type="button"
                           onClick={copyPaymentMemo}
-                          className="flex items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-[#087a38] transition hover:bg-[#eaf7ee] active:scale-95"
+                          className="flex items-center gap-1.5 rounded-lg px-2 py-1 font-semibold text-[#004a99] transition hover:bg-[#eaf1f7] active:scale-95"
                           aria-label="Copier le mémo ou le tag"
                           data-testid="button-copy-crypto-memo"
                         >
@@ -845,7 +845,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                           {copiedField === "memo" ? t.depositCopied : t.depositCopy}
                         </button>
                       </div>
-                      <p className="mt-1 break-all rounded-lg bg-[#f1f7f2] px-3 py-2 font-mono font-semibold text-[#173f26]">{cryptoPayment.payinExtraId}</p>
+                      <p className="mt-1 break-all rounded-lg bg-[#f1f5fa] px-3 py-2 font-mono font-semibold text-[#172a3f]">{cryptoPayment.payinExtraId}</p>
                     </div>
                   )}
                 </div>
@@ -865,8 +865,8 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
             </div>
           </div>
 
-          <div className="mt-3 flex items-start gap-2 px-1 text-[12px] leading-5 text-[#718177]">
-            <Info size={16} className="mt-0.5 shrink-0 text-[#087a38]" />
+          <div className="mt-3 flex items-start gap-2 px-1 text-[12px] leading-5 text-[#717981]">
+            <Info size={16} className="mt-0.5 shrink-0 text-[#004a99]" />
             <p>Votre dépôt sera crédité automatiquement après confirmation de la transaction par le réseau. Gardez cette page ouverte jusqu’à la fin du paiement.</p>
           </div>
         </div>
@@ -876,8 +876,8 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
 
   if (view === "currency") {
     return (
-      <main className="ielp-deposit-page ielp-deposit-fixed-step flex h-[calc(100dvh-0.5rem)] max-h-[calc(100dvh-0.5rem)] flex-col overflow-hidden bg-[#f3f8f4]" style={{ color: "#173f26" }}>
-        <header className="flex h-[76px] shrink-0 items-center gap-3 bg-[#087a38] px-4 text-white shadow-[0_2px_8px_rgba(0,75,35,.2)]">
+      <main className="ielp-deposit-page ielp-deposit-fixed-step flex h-[calc(100dvh-0.5rem)] max-h-[calc(100dvh-0.5rem)] flex-col overflow-hidden bg-[#f3f7fc]" style={{ color: "#172a3f" }}>
+        <header className="flex h-[76px] shrink-0 items-center gap-3 bg-[#004a99] px-4 text-white shadow-[0_2px_8px_rgba(0,35,75,.2)]">
           <button
             type="button"
             onClick={() => setView("main")}
@@ -894,28 +894,28 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
         </header>
 
         <div className="mx-auto flex min-h-0 w-full max-w-xl flex-1 px-3 pb-2">
-          <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-[22px] border border-t-0 border-[#dcebe0] bg-white shadow-[0_10px_28px_rgba(0,70,30,.08)]">
-            <div className="flex shrink-0 items-center gap-3 border-b border-[#e5efe7] bg-[#f8fcf9] px-4 py-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e4f6e9] text-[#087a38]">
+          <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-[22px] border border-t-0 border-[#dbe1e8] bg-white shadow-[0_10px_28px_rgba(0,34,70,.08)]">
+            <div className="flex shrink-0 items-center gap-3 border-b border-[#e5e9ef] bg-[#f8fafc] px-4 py-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e4ebf6] text-[#004a99]">
                 <WalletCards size={19} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#698173]">{t.depositAmount}</p>
-                <p className="mt-0.5 truncate text-[19px] font-bold text-[#087a38]">{Number(amount).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#697481]">{t.depositAmount}</p>
+                <p className="mt-0.5 truncate text-[19px] font-bold text-[#004a99]">{Number(amount).toLocaleString(currentLocale(), { maximumFractionDigits: 8 })} USDT</p>
               </div>
-              <span className="shrink-0 rounded-full bg-[#e4f6e9] px-2 py-1 text-[10px] font-semibold text-[#087a38]">Étape 2 sur 2</span>
+              <span className="shrink-0 rounded-full bg-[#e4ebf6] px-2 py-1 text-[10px] font-semibold text-[#004a99]">Étape 2 sur 2</span>
             </div>
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e5eee7] px-4 py-3">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e5e8ee] px-4 py-3">
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-[17px] font-semibold text-[#173f26]">Choisissez comment effectuer votre recharge</h2>
-                  <p className="mt-0.5 text-[12px] text-[#6b7d70]">Choisissez Mobile Money ou USDT sur le réseau BEP20.</p>
+                  <h2 className="text-[17px] font-semibold text-[#172a3f]">Choisissez comment effectuer votre recharge</h2>
+                  <p className="mt-0.5 text-[12px] text-[#6b747d]">Choisissez Mobile Money ou USDT sur le réseau BEP20.</p>
                 </div>
               </div>
-              <ShieldCheck size={21} className="shrink-0 text-[#20a554]" />
+              <ShieldCheck size={21} className="shrink-0 text-[#2060a5]" />
             </div>
             {createCryptoDeposit.isPending && selectedCryptoCurrency && (
-              <div role="status" className="flex shrink-0 items-center gap-3 border-b border-[#cfe5d5] bg-[#eef9f1] px-4 py-2.5 text-[12px] font-medium text-[#087a38]">
+              <div role="status" className="flex shrink-0 items-center gap-3 border-b border-[#cfdae5] bg-[#eef3f9] px-4 py-2.5 text-[12px] font-medium text-[#004a99]">
                 <Loader2 size={17} className="animate-spin" />
                 <span>{t.depositGenerating}</span>
               </div>
@@ -931,25 +931,25 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                 }}
                 disabled={isOpeningMobileMoney}
                 aria-busy={isOpeningMobileMoney}
-                className="group flex min-h-[92px] w-full items-center gap-4 rounded-2xl border border-[#dcebe0] bg-white px-4 py-4 text-left transition hover:bg-[#f7fcf8] active:bg-[#eaf8ee] disabled:cursor-wait disabled:opacity-70"
+                className="group flex min-h-[92px] w-full items-center gap-4 rounded-2xl border border-[#dbe1e8] bg-white px-4 py-4 text-left transition hover:bg-[#f7f9fc] active:bg-[#eaf0f8] disabled:cursor-wait disabled:opacity-70"
                 data-testid="button-deposit-mobile-money"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e4f6e9] text-[#087a38]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e4ebf6] text-[#004a99]">
                   {isOpeningMobileMoney
                     ? <Loader2 size={22} className="animate-spin" />
                     : <Phone size={24} />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold text-[#183c25]">Mobile Money</span>
-                  <span className="mt-1 block text-[12px] leading-5 text-[#789082]">
+                  <span className="block text-[15px] font-semibold text-[#18293c]">Mobile Money</span>
+                  <span className="mt-1 block text-[12px] leading-5 text-[#788490]">
                     {isOpeningMobileMoney
                       ? "Ouverture directe du paiement Wave…"
                       : "Payez avec un opérateur Mobile Money disponible dans votre pays."}
                   </span>
                 </span>
                 {isOpeningMobileMoney
-                  ? <Loader2 size={17} className="shrink-0 animate-spin text-[#087a38]" />
-                  : <ChevronRight size={19} className="shrink-0 text-[#789b83]" />}
+                  ? <Loader2 size={17} className="shrink-0 animate-spin text-[#004a99]" />
+                  : <ChevronRight size={19} className="shrink-0 text-[#78899b]" />}
               </button>
 
               {CRYPTO_CURRENCIES.map((currency) => (
@@ -964,10 +964,10 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                   disabled={createCryptoDeposit.isPending}
                   aria-busy={pendingCurrencyCode === currency.code}
                   aria-label={`Payer avec ${currency.label}`}
-                  className="group flex min-h-[92px] w-full items-center gap-4 rounded-2xl border border-[#dcebe0] bg-white px-4 py-4 text-left transition hover:bg-[#f7fcf8] active:bg-[#eaf8ee] disabled:cursor-wait disabled:opacity-60"
+                  className="group flex min-h-[92px] w-full items-center gap-4 rounded-2xl border border-[#dbe1e8] bg-white px-4 py-4 text-left transition hover:bg-[#f7f9fc] active:bg-[#eaf0f8] disabled:cursor-wait disabled:opacity-60"
                   data-testid={`button-currency-${currency.code}`}
                 >
-                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#e2ece4] bg-white shadow-[0_2px_7px_rgba(0,0,0,.06)]">
+                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#e2e8ec] bg-white shadow-[0_2px_7px_rgba(0,0,0,.06)]">
                     <img src={currency.icon} alt="" className="h-9 w-9 object-contain" aria-hidden="true" />
                     {currency.networkIcon && (
                       <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-white shadow-sm">
@@ -976,13 +976,13 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold text-[#183c25]">{currency.label}</span>
-                    <span className="mt-1 block text-[12px] text-[#789082]">Générez une adresse de dépôt sur le réseau BEP20.</span>
+                    <span className="block truncate text-[15px] font-semibold text-[#18293c]">{currency.label}</span>
+                    <span className="mt-1 block text-[12px] text-[#788490]">Générez une adresse de dépôt sur le réseau BEP20.</span>
                   </span>
                   {pendingCurrencyCode === currency.code ? (
-                    <Loader2 size={17} className="shrink-0 animate-spin text-[#087a38]" aria-hidden="true" />
+                    <Loader2 size={17} className="shrink-0 animate-spin text-[#004a99]" aria-hidden="true" />
                   ) : (
-                    <ChevronRight size={18} strokeWidth={1.8} className="shrink-0 text-[#789b83] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    <ChevronRight size={18} strokeWidth={1.8} className="shrink-0 text-[#78899b] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   )}
                 </button>
               ))}
@@ -1077,8 +1077,8 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
 
   if (view === "mobile-money") {
     return (
-      <main className="ielp-deposit-page min-h-screen bg-[#f3f8f4] pb-8" style={{ color: "#173f26" }}>
-        <header className="flex h-[76px] items-center gap-3 bg-[#087a38] px-4 text-white shadow-[0_2px_8px_rgba(0,75,35,.2)]">
+      <main className="ielp-deposit-page min-h-screen bg-[#f3f7fc] pb-8" style={{ color: "#172a3f" }}>
+        <header className="flex h-[76px] items-center gap-3 bg-[#004a99] px-4 text-white shadow-[0_2px_8px_rgba(0,35,75,.2)]">
           <button
             type="button"
             onClick={() => {
@@ -1100,19 +1100,19 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
         </header>
 
         <div className="mx-auto w-full max-w-xl px-4">
-          <section className="mt-4 rounded-2xl border border-[#dcebe0] bg-white p-4 shadow-[0_10px_28px_rgba(0,70,30,.06)]">
-            <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-[#698173]">{t.depositAmount}</p>
-            <p className="mt-1 text-[24px] font-bold text-[#087a38]">
+          <section className="mt-4 rounded-2xl border border-[#dbe1e8] bg-white p-4 shadow-[0_10px_28px_rgba(0,34,70,.06)]">
+            <p className="text-[12px] font-medium uppercase tracking-[0.1em] text-[#697481]">{t.depositAmount}</p>
+            <p className="mt-1 text-[24px] font-bold text-[#004a99]">
               {Number(amount).toLocaleString(localeForLang(lang))} {CURRENCY}
             </p>
           </section>
 
           {!selectedOperator ? (
-            <section className="mt-4 rounded-2xl border border-[#dcebe0] bg-white p-4 shadow-[0_10px_28px_rgba(0,70,30,.06)]">
+            <section className="mt-4 rounded-2xl border border-[#dbe1e8] bg-white p-4 shadow-[0_10px_28px_rgba(0,34,70,.06)]">
               {mobileMoneyCountryCode?.trim().toUpperCase() === "CI" &&
               !operatorsError &&
               (operatorsLoading || operatorsFetching || mobileMoneyOperators.length === 1) ? (
-                <div role="status" className="flex items-center gap-2 text-sm text-[#6b7d70]">
+                <div role="status" className="flex items-center gap-2 text-sm text-[#6b747d]">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   {mobileMoneyOperators.length === 1
                     ? "Ouverture du moyen de paiement…"
@@ -1120,13 +1120,13 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                 </div>
               ) : (
                 <>
-                  <h2 className="text-[16px] font-semibold text-[#173f26]">Choisissez un opérateur Mobile Money</h2>
-                  <p className="mt-1 text-[13px] text-[#6b7d70]">
+                  <h2 className="text-[16px] font-semibold text-[#172a3f]">Choisissez un opérateur Mobile Money</h2>
+                  <p className="mt-1 text-[13px] text-[#6b747d]">
                     <span>Les opérateurs disponibles sont configurés pour </span>
                     {mobileMoneyCountry?.name || "le pays sélectionné"}.
                   </p>
                   {operatorsLoading ? (
-                    <div role="status" className="mt-4 flex items-center gap-2 text-sm text-[#6b7d70]">
+                    <div role="status" className="mt-4 flex items-center gap-2 text-sm text-[#6b747d]">
                       <Loader2 className="h-4 w-4 animate-spin" /> Chargement des opérateurs…
                     </div>
                   ) : operatorsError ? (
@@ -1143,19 +1143,19 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                           key={operator.id}
                           type="button"
                           onClick={() => setSelectedOperator(operator)}
-                          className="flex w-full items-center gap-3 rounded-xl border border-[#e1eee4] p-3 text-left transition hover:bg-[#f7fcf8] active:scale-[.99]"
+                          className="flex w-full items-center gap-3 rounded-xl border border-[#e1e9ee] p-3 text-left transition hover:bg-[#f7f9fc] active:scale-[.99]"
                           data-testid={`button-mobile-operator-${operator.id}`}
                         >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e4f6e9] text-[#087a38]">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e4ebf6] text-[#004a99]">
                             {operator.logoUrl
                               ? <img src={operator.logoUrl} alt="" className="h-full w-full object-contain" />
                               : <Phone size={19} />}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate font-semibold text-[#183c25]">{operator.operatorName}</span>
-                            <span className="mt-0.5 block truncate text-[12px] text-[#789082]">{operator.phone}</span>
+                            <span className="block truncate font-semibold text-[#18293c]">{operator.operatorName}</span>
+                            <span className="mt-0.5 block truncate text-[12px] text-[#788490]">{operator.phone}</span>
                           </span>
-                          <ChevronRight size={18} className="shrink-0 text-[#789b83]" />
+                          <ChevronRight size={18} className="shrink-0 text-[#78899b]" />
                         </button>
                       ))}
                     </div>
@@ -1165,26 +1165,26 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
             </section>
           ) : (
             <>
-              <section className="mt-4 rounded-2xl border border-[#cfe5d5] bg-white p-4 shadow-[0_10px_28px_rgba(0,70,30,.06)]">
+              <section className="mt-4 rounded-2xl border border-[#cfdae5] bg-white p-4 shadow-[0_10px_28px_rgba(0,34,70,.06)]">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#698173]">Envoyer le paiement à</p>
-                    <h2 className="mt-1 text-[17px] font-bold text-[#173f26]">{selectedOperator.operatorName}</h2>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#697481]">Envoyer le paiement à</p>
+                    <h2 className="mt-1 text-[17px] font-bold text-[#172a3f]">{selectedOperator.operatorName}</h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedOperator(null)}
-                    className="text-[12px] font-semibold text-[#087a38] underline"
+                    className="text-[12px] font-semibold text-[#004a99] underline"
                     data-testid="button-change-mobile-operator"
                   >
                     {t.depositModify}
                   </button>
                 </div>
-                <p className="mt-4 break-all rounded-xl bg-[#f7fcf8] px-3 py-3 font-mono text-[16px] font-semibold text-[#173f26]">
+                <p className="mt-4 break-all rounded-xl bg-[#f7f9fc] px-3 py-3 font-mono text-[16px] font-semibold text-[#172a3f]">
                   {selectedOperator.phone}
                 </p>
-                <p className="mt-2 text-[13px] text-[#6b7d70]">
-                  Titulaire du compte : <span className="font-semibold text-[#173f26]">{selectedOperator.ownerName}</span>
+                <p className="mt-2 text-[13px] text-[#6b747d]">
+                  Titulaire du compte : <span className="font-semibold text-[#172a3f]">{selectedOperator.ownerName}</span>
                 </p>
                 <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12px] leading-5 text-amber-800">
                   <span>Envoyez exactement </span>
@@ -1193,34 +1193,34 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                 </p>
               </section>
 
-              <section className="mt-4 space-y-3 rounded-2xl border border-[#dcebe0] bg-white p-4 shadow-[0_10px_28px_rgba(0,70,30,.06)]">
+              <section className="mt-4 space-y-3 rounded-2xl border border-[#dbe1e8] bg-white p-4 shadow-[0_10px_28px_rgba(0,34,70,.06)]">
                 <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-medium text-[#294434]">Nom utilisé pour le paiement</span>
+                  <span className="mb-1.5 block text-[13px] font-medium text-[#293644]">Nom utilisé pour le paiement</span>
                   <input
                     value={payerName}
                     onChange={(event) => setPayerName(event.target.value)}
                     autoComplete="name"
-                    className="h-11 w-full rounded-lg border border-[#dcebe0] px-3 text-sm outline-none focus:border-[#32c95b]"
+                    className="h-11 w-full rounded-lg border border-[#dbe1e8] px-3 text-sm outline-none focus:border-[#004a99]"
                     data-testid="input-mobile-payer-name"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-medium text-[#294434]">Votre numéro de téléphone de paiement</span>
+                  <span className="mb-1.5 block text-[13px] font-medium text-[#293644]">Votre numéro de téléphone de paiement</span>
                   <input
                     type="tel"
                     value={payerPhone}
                     onChange={(event) => setPayerPhone(event.target.value)}
                     autoComplete="tel"
-                    className="h-11 w-full rounded-lg border border-[#dcebe0] px-3 text-sm outline-none focus:border-[#32c95b]"
+                    className="h-11 w-full rounded-lg border border-[#dbe1e8] px-3 text-sm outline-none focus:border-[#004a99]"
                     data-testid="input-mobile-payer-phone"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-[13px] font-medium text-[#294434]">Référence de transaction</span>
+                  <span className="mb-1.5 block text-[13px] font-medium text-[#293644]">Référence de transaction</span>
                   <input
                     value={mobileTransactionId}
                     onChange={(event) => setMobileTransactionId(event.target.value)}
-                    className="h-11 w-full rounded-lg border border-[#dcebe0] px-3 text-base font-semibold text-[#1f2937] outline-none placeholder:text-[#98a2b3] focus:border-[#32c95b]"
+                    className="h-11 w-full rounded-lg border border-[#dbe1e8] px-3 text-base font-semibold text-[#1f2937] outline-none placeholder:text-[#98a2b3] focus:border-[#004a99]"
                     style={{
                       colorScheme: "light",
                       WebkitTextFillColor: "#1f2937",
@@ -1242,7 +1242,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                   <button
                     type="button"
                     onClick={() => proofInput.current?.click()}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#9acba7] px-3 py-2 text-sm font-medium text-[#087a38]"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#9ab2cb] px-3 py-2 text-sm font-medium text-[#004a99]"
                     data-testid="button-upload-mobile-proof"
                   >
                     <Camera size={17} />
@@ -1253,7 +1253,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
                   type="button"
                   onClick={submitMobileMoneyDeposit}
                   disabled={createMobileMoneyDeposit.isPending}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#087a38] px-4 text-[15px] font-semibold text-white shadow-sm transition active:scale-[.99] disabled:opacity-60"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#004a99] px-4 text-[15px] font-semibold text-white shadow-sm transition active:scale-[.99] disabled:opacity-60"
                   data-testid="button-submit-mobile-deposit"
                 >
                   {createMobileMoneyDeposit.isPending ? <Loader2 size={18} className="animate-spin" /> : "J’ai payé — envoyer pour vérification"}
@@ -1278,7 +1278,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
           >
             <ArrowLeft size={31} strokeWidth={1.7} />
           </button>
-          <h1 className="ielp-deposit-issue-title font-normal" style={{ color: "#0bad32", fontSize: 20 }}>Signaler un dépôt non reçu</h1>
+          <h1 className="ielp-deposit-issue-title font-normal" style={{ color: "#004a99", fontSize: 20 }}>Signaler un dépôt non reçu</h1>
         </header>
 
         <section className="mx-5 mt-6 rounded-[10px] bg-white px-5 pb-10 pt-6 shadow-[0_1px_4px_rgba(0,0,0,.03)]">
@@ -1333,7 +1333,7 @@ export default function DepositPage({ startInIssue = false }: { startInIssue?: b
           onClick={submitIssue}
           disabled={createDepositIssue.isPending}
           className="mx-auto mt-5 flex h-[44px] w-[66%] items-center justify-center rounded-[8px] font-semibold text-white shadow-sm transition active:scale-[.98] disabled:opacity-70"
-          style={{ background: "#00b80f", fontSize: 16 }}
+          style={{ background: "#004a99", fontSize: 16 }}
           data-testid="button-submit-deposit-issue"
         >
           {createDepositIssue.isPending ? "Envoi…" : "Envoyer le signalement"}

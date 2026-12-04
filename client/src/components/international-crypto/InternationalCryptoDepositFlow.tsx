@@ -277,7 +277,7 @@ export default function InternationalCryptoDepositFlow() {
 
         {stage === "payment" && !payment && (
           <section
-            className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-[20px] border border-white/15 bg-white/10 p-6 text-center text-white shadow-[0_10px_28px_rgba(0,35,18,.12)] backdrop-blur-sm"
+      className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-[20px] border border-white/15 bg-white/10 p-6 text-center text-white shadow-[0_10px_28px_rgba(0,17,35,.12)] backdrop-blur-sm"
             role="status"
             aria-live="polite"
           >

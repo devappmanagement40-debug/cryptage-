@@ -76,7 +76,7 @@ export default function RewardsPage() {
           </button>
           <h1 className="text-xl font-bold text-gray-900 mb-4">{t.rewardsTitle}</h1>
 
-          <div className="relative rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, #087bb5, #1798c9 58%, #83bb47)" }}>
+    <div className="relative rounded-2xl overflow-hidden" style={{ background: "linear-gradient(135deg, #087bb5, #1798c9 58%, #477fbb)" }}>
             <div className="relative z-10 flex items-center justify-between px-5 py-5">
               <div>
                 <p className="text-white/80 text-sm">{currency}</p>

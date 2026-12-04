@@ -473,7 +473,7 @@ export default function AccountPage() {
               disabled={verifyPinMutation.isPending || adminPin.length !== 4}
               className="w-full"
               data-testid="button-verify-pin"
-              style={{ backgroundColor: "#a8cf3f", color: "#171925" }}
+              style={{ backgroundColor: "#004a99", color: "#ffffff" }}
             >
               {verifyPinMutation.isPending ? "Verifying…" : t.confirm}
             </Button>

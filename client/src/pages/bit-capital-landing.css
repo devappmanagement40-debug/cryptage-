@@ -121,7 +121,7 @@
 .bit-capital-market-ticker__values > strong { color: #183b5e; font-size: 15px; font-weight: 800; letter-spacing: -.025em; white-space: nowrap; }
 .bit-capital-market-ticker__change { font-size: 11px; font-weight: 800; white-space: nowrap; }
 .bit-capital-market-ticker__change small { margin-inline-end: 4px; color: #71869a; font-size: 8px; font-weight: 700; }
-.bit-capital-market-ticker__change.is-positive { color: #07875b; }
+.bit-capital-market-ticker__change.is-positive { color: #004a99; }
 .bit-capital-market-ticker__change.is-negative { color: #d34b53; }
 .bit-capital-market-ticker__change.is-neutral { color: #657c91; }
 .bit-capital-market-ticker__status { display: grid; min-height: 110px; place-items: center; margin: 0; padding: 12px; color: #526b84; font-size: 12px; line-height: 1.4; text-align: center; }

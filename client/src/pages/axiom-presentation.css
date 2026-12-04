@@ -21,7 +21,7 @@
   height: 50px;
   padding: 0 12px;
   color: #08283d;
-  background: var(--axiom-brand-green);
+  background: #004a99;
 }
 
 .axiom-presentation-back {
@@ -56,7 +56,7 @@
 
 .axiom-presentation-card {
   padding: 19px 17px 20px;
-  border: 1px solid rgba(168, 207, 63, 0.55);
+  border: 1px solid rgba(0, 74, 153, 0.55);
   border-radius: 12px;
   color: #f3f6f7;
   background: var(--presentation-surface);
@@ -100,7 +100,7 @@
 }
 
 .axiom-presentation-accent--lime {
-  color: var(--axiom-brand-green);
+  color: #004a99;
 }
 
 .axiom-presentation-accent--blue {

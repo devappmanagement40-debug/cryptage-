@@ -1,7 +1,7 @@
 .coupon-page {
   --coupon-night: #0f111d;
   --coupon-card: #25293a;
-  --coupon-accent: #a8cf3f;
+  --coupon-accent: #004a99;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
@@ -104,7 +104,7 @@
   flex-direction: column;
   gap: 17px;
   padding: 17px 17px 11px;
-  border: 1px solid rgba(168, 207, 63, .62);
+  border: 1px solid rgba(0, 74, 153, .62);
   border-radius: 11px;
   background: var(--coupon-card);
 }
@@ -133,7 +133,7 @@
 
 .coupon-exchange__form input:focus {
   border-color: var(--coupon-accent);
-  box-shadow: 0 0 0 2px rgba(168, 207, 63, .17);
+  box-shadow: 0 0 0 2px rgba(0, 74, 153, .17);
 }
 
 .coupon-exchange__form button {
@@ -247,7 +247,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(168, 207, 63, .45);
+  border: 1px solid rgba(0, 74, 153, .45);
   border-radius: 8px;
   background: var(--coupon-card);
 }

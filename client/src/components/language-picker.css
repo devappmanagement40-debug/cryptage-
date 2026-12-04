@@ -37,8 +37,8 @@
 }
 
 .language-picker-search:focus-within {
-  border-color: #a9cf3a;
-  box-shadow: 0 0 0 3px rgba(169, 207, 58, 0.2);
+  border-color: #004a99;
+  box-shadow: 0 0 0 3px rgba(0, 74, 153, 0.2);
 }
 
 .language-picker-search input {

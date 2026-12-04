@@ -60,7 +60,7 @@ export default function InvestPage() {
     <div className="flex flex-col min-h-full" style={{ background: "#000000" }}>
 
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 shadow-sm" style={{ background: "linear-gradient(135deg, #078438 0%, #034c25 100%)" }}>
+      <div className="flex items-center justify-between px-4 py-3 shadow-sm" style={{ background: "linear-gradient(135deg, #004a99 0%, #03264c 100%)" }}>
         <DiamantBrand variant="on-dark" markSize={28} className="text-xs" />
       </div>
 

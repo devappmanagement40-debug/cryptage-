@@ -8,7 +8,7 @@ import { localeForLang, useI18n } from "@/lib/i18n";
 import { rebrandText } from "@/lib/content";
 import { DiamantBrand } from "@/components/diamant-brand";
 
-const MEMBER_ACCENT = "#00c83c";
+const MEMBER_ACCENT = "#0061c8";
 function EmptyProductsIllustration() {
   return (
     <svg width="210" height="170" viewBox="0 0 210 170" fill="none" aria-hidden="true">

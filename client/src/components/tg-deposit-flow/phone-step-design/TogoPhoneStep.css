@@ -6,7 +6,7 @@
   --tg-ink: #5f6266;
   --tg-line: #123d74;
   --tg-notice: #fff4ca;
-  --tg-mint: #e8fbf5;
+  --tg-mint: #e8f1fb;
   width: 100%;
   min-height: 100dvh;
   overflow: hidden;
@@ -347,10 +347,10 @@
   justify-content: center;
   gap: 8px;
   margin-top: 22px;
-  border: 1px solid #cde9dd;
+  border: 1px solid #cddbe9;
   border-radius: 12px;
-  background: linear-gradient(105deg, #effcf5 0%, #e4fbf8 100%);
-  color: #398166;
+  background: linear-gradient(105deg, #eff3fc 0%, #e4f0fb 100%);
+  color: #395c81;
   font-size: 14px;
 }
 

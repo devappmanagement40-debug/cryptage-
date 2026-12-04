@@ -1,5 +1,5 @@
 .axiom-balance-card {
-  --balance-card-accent: #a8cf3f;
+  --balance-card-accent: #004a99;
   display: grid;
   min-height: 105px;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 96px;

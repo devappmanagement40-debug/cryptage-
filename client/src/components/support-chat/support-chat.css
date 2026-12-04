@@ -135,9 +135,9 @@
   height: 8px;
   display: inline-block;
   margin-right: 6px;
-  background: #8ce4c3;
+  background: #8cb7e4;
   border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(140, 228, 195, .14);
+  box-shadow: 0 0 0 3px rgba(140, 183, 228, .14);
 }
 
 .sc-message-area {

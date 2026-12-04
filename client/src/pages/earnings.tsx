@@ -6,9 +6,9 @@ import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { DiamantBrand } from "@/components/diamant-brand";
 
-const MEMBER_ACCENT = "#00c83c";
+const MEMBER_ACCENT = "#0061c8";
 const BALANCE_CARD_CLASS_NAME =
-  "relative block h-[256px] w-full overflow-hidden rounded-[20px] text-left text-white shadow-[0_12px_20px_rgba(0,76,43,0.26)]";
+  "relative block h-[256px] w-full overflow-hidden rounded-[20px] text-left text-white shadow-[0_12px_20px_rgba(0,37,76,0.26)]";
 const BALANCE_CARD_STYLE = {
   background: "linear-gradient(135deg, #07113a 0%, #08285f 55%, #075486 100%)",
 } as const;

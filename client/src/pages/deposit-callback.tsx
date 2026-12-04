@@ -70,7 +70,7 @@ export default function DepositCallbackPage() {
   if (depositStatus === "approved") {
     return (
       <Screen>
-        <CheckCircle className="mx-auto h-16 w-16 text-[#36d399]" />
+        <CheckCircle className="mx-auto h-16 w-16 text-[#3682d3]" />
         <h1 className="text-xl font-bold text-white">{t.depositSuccessTitle}</h1>
         <p className="text-sm text-white/75">{t.depositSuccessDesc}</p>
         {ref && (

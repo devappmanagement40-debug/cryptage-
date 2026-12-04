@@ -18,7 +18,7 @@ export function LockBoldIcon({ size = 22, color = "currentColor", className, bad
       className={className}
       xmlns="http://www.w3.org/2000/svg"
     >
-      {badge && <rect x="1" y="1" width="46" height="46" rx="14" fill="#E7F8EC" />}
+    {badge && <rect x="1" y="1" width="46" height="46" rx="14" fill="#E7EFF8" />}
       {/* Shackle (arc du dessus) */}
       <path
         d="M15 22V16.5C15 10.8 18.9 7 24 7C29.1 7 33 10.8 33 16.5V22"
@@ -58,7 +58,7 @@ export function PhoneBoldIcon({ size = 22, color = "currentColor", className, ba
       className={className}
       xmlns="http://www.w3.org/2000/svg"
     >
-      {badge && <rect x="1" y="1" width="46" height="46" rx="14" fill="#E7F8EC" />}
+    {badge && <rect x="1" y="1" width="46" height="46" rx="14" fill="#E7EFF8" />}
       {/* Corps du téléphone */}
       <rect
         x="14"

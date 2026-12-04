@@ -787,7 +787,7 @@
   .pwa-standalone input:focus-visible,
   .pwa-standalone textarea:focus-visible,
   .pwa-standalone select:focus-visible {
-    outline: 3px solid rgba(8, 184, 58, 0.35);
+  outline: 3px solid rgba(8, 93, 184, 0.35);
     outline-offset: 2px;
   }
 }
@@ -925,7 +925,7 @@ ol[data-radix-toast-viewport] li * {
   overflow-x: clip;
   color: #f7f8ff;
   background-color: var(--diamant-auth-night);
-  background-image: linear-gradient(160deg, #142438 0%, #103d55 58%, #183b2d 100%);
+  background-image: linear-gradient(160deg, #142438 0%, #103d55 58%, #18293b 100%);
   background-position: center top;
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -1408,7 +1408,7 @@ ol[data-radix-toast-viewport] li * {
 }
 
 .ielp-home-market-change {
-  color: #00daa4;
+  color: #004a99;
   font-size: 14px;
   text-align: center;
 }
@@ -1420,7 +1420,7 @@ ol[data-radix-toast-viewport] li * {
   justify-content: center;
   border-radius: 8px;
   color: #fff;
-  background: #10c993;
+  background: #1069c9;
   font-size: 15px;
   font-weight: 700;
 }

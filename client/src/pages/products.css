@@ -7,7 +7,7 @@
 }
 
 .ielp-home-page.diamant-invest-page {
-  --axiom-brand-green: #a8cf3f;
+  --axiom-brand-green: #004a99;
   height: 100vh;
   height: 100dvh;
   min-height: 0;
@@ -101,7 +101,7 @@
 
 .diamant-invest-page .diamant-invest-product-card.is-catalog {
   padding: 13px 12px;
-  border: 1px solid rgba(168, 207, 63, 0.63);
+  border: 1px solid rgba(0, 74, 153, 0.63);
   border-radius: 16px;
   color: #f3f6f7;
   background: #25283a;
@@ -238,7 +238,7 @@
 
 .diamant-invest-page .diamant-invest-product-catalog-action .diamant-invest-buy:hover:not(:disabled) {
   background: #b8dc4b;
-  box-shadow: 0 4px 10px rgba(168, 207, 63, 0.22);
+  box-shadow: 0 4px 10px rgba(0, 74, 153, 0.22);
 }
 
 .diamant-invest-page .diamant-invest-product-catalog-action .diamant-invest-buy:active:not(:disabled) {
@@ -1081,7 +1081,7 @@
 }
 
 .diamant-invest-page .diamant-invest-skeleton {
-  border-color: rgba(168, 207, 63, 0.28);
+  border-color: rgba(0, 74, 153, 0.28);
   background: #25283a;
   box-shadow: none;
 }
@@ -1089,15 +1089,15 @@
 .diamant-invest-page .diamant-invest-skeleton > div {
   background: linear-gradient(
     105deg,
-    rgba(168, 207, 63, 0.07) 25%,
-    rgba(220, 239, 173, 0.16) 42%,
-    rgba(168, 207, 63, 0.07) 60%
+    rgba(0, 74, 153, 0.07) 25%,
+    rgba(173, 205, 239, 0.16) 42%,
+    rgba(0, 74, 153, 0.07) 60%
   );
   background-size: 220% 100%;
 }
 
 .diamant-invest-page .diamant-invest-state {
-  border: 1px solid rgba(168, 207, 63, 0.56);
+  border: 1px solid rgba(0, 74, 153, 0.56);
   color: #f3f6f7;
   background: #25283a;
   box-shadow: none;

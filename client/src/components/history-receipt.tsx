@@ -38,7 +38,7 @@ const STATUS_META: Record<string, { tone: "success" | "pending" | "danger" }> = 
 };
 
 const STATUS_BADGE_CLASSES: Record<"success" | "pending" | "danger", string> = {
-  success: "bg-[#00ff00] text-black",
+  success: "bg-[#004a99] text-white",
   pending: "bg-[#5e3de9] text-white",
   danger: "bg-[#ff0000] text-black",
 };
@@ -129,7 +129,7 @@ export function HistoryTabs({
   if (activityLabel) tabs.push({ id: "activity", label: activityLabel });
 
   return (
-    <div className={`grid gap-1 border-t border-[#edf4ef] px-4 pt-2 ${activityLabel ? "grid-cols-3" : "grid-cols-2"}`}>
+        <div className={`grid gap-1 border-t border-[#edf0f4] px-4 pt-2 ${activityLabel ? "grid-cols-3" : "grid-cols-2"}`}>
       {tabs.map((tab) => {
         const active = tab.id === activeTab;
         return (
@@ -138,13 +138,13 @@ export function HistoryTabs({
             type="button"
             onClick={() => onChange(tab.id)}
             className={`relative h-10 text-sm font-semibold transition-colors ${
-              active ? "text-[#087a38]" : "text-[#7b9187]"
+              active ? "text-[#004a99]" : "text-[#7b8691]"
             }`}
             aria-pressed={active}
             data-testid={`history-tab-${tab.id}`}
           >
             {tab.label}
-            {active && <span className="absolute inset-x-7 bottom-0 h-[3px] rounded-full bg-[#00a651]" />}
+            {active && <span className="absolute inset-x-7 bottom-0 h-[3px] rounded-full bg-[#004a99]" />}
           </button>
         );
       })}

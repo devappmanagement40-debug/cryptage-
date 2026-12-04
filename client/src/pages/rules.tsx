@@ -16,8 +16,8 @@ import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-s
 function FaqItem({ question, children }: { question: string; children: ReactNode }) {
   return (
     <article className="space-y-1.5">
-      <h3 className="font-semibold text-[#26352d]">{question}</h3>
-      <div className="whitespace-pre-line text-sm leading-6 text-[#3f4d45]">{children}</div>
+      <h3 className="font-semibold text-[#262d35]">{question}</h3>
+      <div className="whitespace-pre-line text-sm leading-6 text-[#3f474d]">{children}</div>
     </article>
   );
 }
@@ -74,8 +74,8 @@ export default function RulesPage() {
   const rS5b3 = getContent(settings, "content_rulespage_s5b3", "Le support officiel BIT CAPITAL ne vous demandera jamais votre mot de passe ni vos codes confidentiels.");
 
   return (
-    <div className="flex min-h-screen flex-col text-[#26352d]" style={{ background: "#f8f9fa", color: "#26352d" }}>
-      <header className="ielp-rules-header flex items-center border-b border-[#dbe8df] bg-[#087a38] px-4 py-3 text-white">
+    <div className="flex min-h-screen flex-col text-[#262d35]" style={{ background: "#f8f9fa", color: "#262d35" }}>
+      <header className="ielp-rules-header flex items-center border-b border-[#dbe1e8] bg-[#004a99] px-4 py-3 text-white">
         <Link href="/account">
           <button className="p-1" data-testid="button-back" aria-label="Retour">
             <ChevronLeft className="w-6 h-6 text-white" />
@@ -86,8 +86,8 @@ export default function RulesPage() {
 
       <div className="flex-1 space-y-4 overflow-y-auto p-6">
         <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#00a651] pl-3 text-lg font-bold text-[#087a38]">{rS1Title}</h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm text-[#3f4d45]">
+          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">{rS1Title}</h2>
+          <ul className="list-disc space-y-2 pl-5 text-sm text-[#3f474d]">
             <li>{rS1b1}</li>
             <li>{rS1b2}</li>
             <li>{rS1b3}</li>
@@ -95,7 +95,7 @@ export default function RulesPage() {
         </section>
 
         <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#00a651] pl-3 text-lg font-bold text-[#087a38]">
+          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">
             {productsTitle}
           </h2>
           <div className="space-y-4">
@@ -106,7 +106,7 @@ export default function RulesPage() {
         </section>
 
         <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#00a651] pl-3 text-lg font-bold text-[#087a38]">{rS2Title}</h2>
+          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">{rS2Title}</h2>
           <FaqItem question={depositQuestion}>
             <p>{depositAnswer}</p>
             <p className="mt-2">Minimum actuel : {formatUsdtAmount(settingAmount(minDeposit, DEFAULT_MIN_DEPOSIT_USDT))}.</p>
@@ -124,7 +124,7 @@ export default function RulesPage() {
         </section>
 
         <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#00a651] pl-3 text-lg font-bold text-[#087a38]">{rS3Title}</h2>
+          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">{rS3Title}</h2>
           <FaqItem question={referralQuestion}>
             <p>{referralAnswer}</p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -138,8 +138,8 @@ export default function RulesPage() {
         </section>
 
         <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#00a651] pl-3 text-lg font-bold text-[#087a38]">{rS5Title}</h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm text-[#3f4d45]">
+          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">{rS5Title}</h2>
+          <ul className="list-disc space-y-2 pl-5 text-sm text-[#3f474d]">
             <li>{rS5b1}</li>
             <li>{rS5b2}</li>
             <li>{rS5b3}</li>

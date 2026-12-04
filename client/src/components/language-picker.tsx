@@ -104,7 +104,7 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
               height: 36,
               padding: 4,
               borderRadius: 8,
-              color: "#16cfa1",
+              color: "#1689cf",
               background: "transparent",
               border: "none",
               boxShadow: "none",
@@ -134,7 +134,7 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
         ) : (
           <>
             <span aria-hidden="true" className="text-[19px] leading-none">{selectedLanguage.flag}</span>
-            <ChevronDown size={14} color="#087a38" strokeWidth={2.4} />
+            <ChevronDown size={14} color="#004a99" strokeWidth={2.4} />
           </>
         )}
       </button>

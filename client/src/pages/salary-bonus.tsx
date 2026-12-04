@@ -86,7 +86,7 @@ export default function SalaryBonusPage() {
       <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/10 px-4 pb-4 pt-6 shadow-sm" style={{ background: "#10131f" }}>
         <button
           onClick={() => navigate("/account")}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#a8cf3f]"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#004a99]"
           data-testid="button-back"
         >
           <ChevronLeft className="h-5 w-5" />
@@ -104,11 +104,11 @@ export default function SalaryBonusPage() {
         {!isLoading && !isError && data && (
           <section
             className="rounded-xl border px-4 py-4"
-            style={{ borderColor: "rgba(168, 207, 63, .55)", backgroundColor: "#25293a" }}
+            style={{ borderColor: "rgba(0, 74, 153, .55)", backgroundColor: "#25293a" }}
             data-testid="leader-salary-total-investment"
           >
             <p className="text-sm font-semibold text-white">{t.salaryTotalInvestment}</p>
-            <p className="mt-1 text-2xl font-extrabold text-[#a8cf3f]">
+            <p className="mt-1 text-2xl font-extrabold text-[#004a99]">
               {formatUsdt(data.totalInvestmentUsdt)} USDT
             </p>
             <p className="mt-1 text-xs text-white/65">{t.salaryLevelsDefinition}</p>
@@ -134,13 +134,13 @@ export default function SalaryBonusPage() {
             role="alert"
             data-testid="rewards-load-error"
           >
-            <AlertCircle className="mx-auto mb-3 h-7 w-7 text-[#a8cf3f]" aria-hidden="true" />
+            <AlertCircle className="mx-auto mb-3 h-7 w-7 text-[#004a99]" aria-hidden="true" />
             <p className="text-sm font-semibold text-white">{t.salaryRewardsLoadError}</p>
             <button
               type="button"
               onClick={() => void refetch()}
               className="mt-4 min-h-10 rounded-lg px-5 text-sm font-semibold text-white"
-              style={{ color: "#141622", background: "#a8cf3f" }}
+              style={{ color: "#ffffff", background: "#004a99" }}
               data-testid="button-retry-rewards"
             >
               {t.retry}
@@ -149,10 +149,10 @@ export default function SalaryBonusPage() {
         ) : tiers.length === 0 ? (
           <div
             className="rounded-xl border px-5 py-7 text-center"
-            style={{ borderColor: "rgba(168, 207, 63, .35)", backgroundColor: "#25293a" }}
+            style={{ borderColor: "rgba(0, 74, 153, .35)", backgroundColor: "#25293a" }}
             data-testid="rewards-empty-state"
           >
-            <Gift className="mx-auto mb-3 h-8 w-8 text-[#a8cf3f]" aria-hidden="true" />
+            <Gift className="mx-auto mb-3 h-8 w-8 text-[#004a99]" aria-hidden="true" />
             <p className="text-sm font-bold text-white">{t.salaryRewardsUnconfiguredTitle}</p>
             <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-white/70">
               {t.salaryRewardsUnconfiguredDescription}
@@ -166,11 +166,11 @@ export default function SalaryBonusPage() {
             const pct = required > 0 ? Math.min((progress / required) * 100, 100) : 0;
             const isThisClaiming = claimingId === tier.id;
             const status = tier.isClaimed
-              ? { label: t.salaryClaimed, className: "bg-[#a8cf3f] text-[#141622]" }
+              ? { label: t.salaryClaimed, className: "bg-[#004a99] text-white" }
               : !tier.isActive
                 ? { label: t.salaryInactive, className: "bg-white/15 text-white/75" }
                 : tier.canClaim
-                ? { label: t.salaryUnlocked, className: "bg-[#a8cf3f] text-[#141622]" }
+                ? { label: t.salaryUnlocked, className: "bg-[#004a99] text-white" }
                 : { label: t.salaryIncomplete, className: "bg-white/15 text-white" };
             return (
               <div
@@ -186,13 +186,13 @@ export default function SalaryBonusPage() {
                 </span>
                 <div
                   className="rounded-xl border px-3 pb-3 pt-5 shadow-sm"
-                  style={{ borderColor: "rgba(168, 207, 63, .45)", backgroundColor: "#25293a" }}
+                  style={{ borderColor: "rgba(0, 74, 153, .45)", backgroundColor: "#25293a" }}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-xl bg-[#a8cf3f]/10">
+                    <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-xl bg-[#004a99]/10">
                       {tier.imageUrl
                         ? <img src={tier.imageUrl} alt={tier.name} className="h-full w-full object-contain p-1" />
-                        : <Gift className="h-8 w-8 text-[#a8cf3f]" aria-hidden="true" />}
+                        : <Gift className="h-8 w-8 text-[#004a99]" aria-hidden="true" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-bold leading-snug text-white">
@@ -204,7 +204,7 @@ export default function SalaryBonusPage() {
                       </p>
                       <p className="mt-1 text-[12px] leading-snug text-white/80 sm:text-[13px]">
                         {t.salaryRewardLabel} :{" "}
-                        <span className="font-bold text-[#a8cf3f]">
+                        <span className="font-bold text-[#004a99]">
                           {formatUsdt(tier.rewardUsdt)} USDT
                         </span>
                       </p>
@@ -219,7 +219,7 @@ export default function SalaryBonusPage() {
                         >
                           <div
                             className="h-full rounded-full transition-all duration-700 ease-out"
-                            style={{ width: `${pct}%`, backgroundColor: "#a8cf3f" }}
+                            style={{ width: `${pct}%`, backgroundColor: "#004a99" }}
                           />
                         </div>
                         <span className="shrink-0 text-right text-xs font-bold text-white/80">
@@ -229,7 +229,7 @@ export default function SalaryBonusPage() {
                       {!tier.isClaimed && tier.isActive && tier.canClaim && (
                         <button
                           className="mt-2.5 min-h-[40px] w-full rounded-lg text-xs font-bold text-[#141622] transition-opacity disabled:opacity-60"
-                          style={{ background: "#a8cf3f" }}
+                          style={{ background: "#004a99" }}
                           disabled={isThisClaiming}
                           onClick={() => {
                             setClaimingId(tier.id);

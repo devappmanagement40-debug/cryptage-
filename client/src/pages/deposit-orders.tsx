@@ -30,8 +30,8 @@ export default function DepositOrdersPage() {
   const { t } = useI18n();
 
   const STATUS_CONFIG = {
-    approved: { label: t.statusApproved, bg: "bg-[#00ff00]", text: "text-black" },
-    completed: { label: t.statusApproved, bg: "bg-[#00ff00]", text: "text-black" },
+    approved: { label: t.statusApproved, bg: "bg-[#004a99]", text: "text-white" },
+    completed: { label: t.statusApproved, bg: "bg-[#004a99]", text: "text-white" },
     pending: { label: t.statusPending, bg: "bg-[#5e3de9]", text: "text-white" },
     pending_2fa: { label: t.statusPending, bg: "bg-[#5e3de9]", text: "text-white" },
     processing: { label: t.statusPending, bg: "bg-[#5e3de9]", text: "text-white" },

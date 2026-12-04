@@ -50,7 +50,7 @@ const BLOCK_LABELS: Record<AxiomPresentationBlock["type"], string> = {
 
 const ACCENT_LABELS: Record<AxiomPresentationAccent, string> = {
   cyan: "Cyan",
-  lime: "Vert BIT CAPITAL",
+  lime: "Bleu BIT CAPITAL",
   blue: "Bleu",
 };
 

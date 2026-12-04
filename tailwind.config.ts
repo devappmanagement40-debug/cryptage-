@@ -1,5 +1,19 @@
 import type { Config } from "tailwindcss";
 
+const bitCapitalBlueScale = {
+  50: "#f0f5fc",
+  100: "#dce9fc",
+  200: "#bbdef7",
+  300: "#86c0ef",
+  400: "#4a9ade",
+  500: "#2271c5",
+  600: "#004a99",
+  700: "#003d7a",
+  800: "#163365",
+  900: "#142a53",
+  950: "#05192e",
+};
+
 export default {
   darkMode: ["class"],
   content: ["./client/index.html", "./client/src/**/*.{js,jsx,ts,tsx}"],
@@ -11,6 +25,9 @@ export default {
         sm: ".1875rem", /* 3px */
       },
       colors: {
+        green: bitCapitalBlueScale,
+        emerald: bitCapitalBlueScale,
+        lime: bitCapitalBlueScale,
         // Flat / base colors (regular buttons)
         background: "hsl(var(--background) / <alpha-value>)",
         foreground: "hsl(var(--foreground) / <alpha-value>)",
@@ -76,7 +93,7 @@ export default {
           border: "var(--sidebar-accent-border)"
         },
         status: {
-          online: "rgb(34 197 94)",
+          online: "#004a99",
           away: "rgb(245 158 11)",
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",

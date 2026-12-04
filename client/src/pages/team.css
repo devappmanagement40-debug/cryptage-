@@ -1,5 +1,5 @@
 .ielp-team-page {
-  --axiom-lime: #a8cf3f;
+  --axiom-lime: #004a99;
   --axiom-night: #0d1020;
   --axiom-card: #25293a;
   min-height: 100dvh;
@@ -50,7 +50,7 @@
 
 .ielp-team-invitation {
   padding: 17px 9px 15px;
-  border: 1px solid rgba(168, 207, 63, 0.56);
+  border: 1px solid rgba(0, 74, 153, 0.56);
   border-radius: 10px;
   color: #f5f6f8;
   background: #101321;
@@ -101,7 +101,7 @@
 }
 
 .ielp-team-copy-button:hover {
-  background: rgba(168, 207, 63, 0.16);
+  background: rgba(0, 74, 153, 0.16);
 }
 
 .ielp-team-copy-button:active {
@@ -165,7 +165,7 @@
 }
 
 .ielp-home-socials.ielp-team-socials button:hover {
-  background: rgba(168, 207, 63, 0.2);
+  background: rgba(0, 74, 153, 0.2);
 }
 
 .ielp-home-socials.ielp-team-socials button:active {
@@ -205,7 +205,7 @@
 .ielp-team-stats-card {
   overflow: hidden;
   padding: 15px 10px 17px;
-  border: 1px solid rgba(168, 207, 63, 0.45);
+  border: 1px solid rgba(0, 74, 153, 0.45);
   border-radius: 10px;
   background: var(--axiom-card);
 }
@@ -351,7 +351,7 @@ button.ielp-team-metric:active {
 
 .ielp-team-level-card {
   overflow: hidden;
-  border: 1px solid rgba(168, 207, 63, 0.48);
+  border: 1px solid rgba(0, 74, 153, 0.48);
   border-radius: 10px;
   background: var(--axiom-card);
   color: #f6f7f9;
@@ -478,7 +478,7 @@ button.ielp-team-metric:active {
 }
 
 .ielp-team-details-page {
-  --axiom-lime: #a8cf3f;
+  --axiom-lime: #004a99;
   --axiom-night: #0d1020;
   --axiom-card: #25293a;
   display: flex;
@@ -527,7 +527,7 @@ button.ielp-team-metric:active {
 .ielp-team-details-level-tabs {
   display: flex;
   flex: 0 0 auto;
-  border-bottom: 1px solid rgba(168, 207, 63, 0.22);
+  border-bottom: 1px solid rgba(0, 74, 153, 0.22);
   background: #101321;
 }
 
@@ -592,7 +592,7 @@ button.ielp-team-metric:active {
 .ielp-team-details-loading span {
   width: 30px;
   height: 30px;
-  border: 3px solid rgba(168, 207, 63, 0.25);
+  border: 3px solid rgba(0, 74, 153, 0.25);
   border-top-color: var(--axiom-lime);
   border-radius: 50%;
   animation: team-details-spin 0.8s linear infinite;
@@ -612,7 +612,7 @@ button.ielp-team-metric:active {
 
 .ielp-team-details-stats {
   overflow: hidden;
-  border: 1px solid rgba(168, 207, 63, 0.42);
+  border: 1px solid rgba(0, 74, 153, 0.42);
   border-radius: 12px;
   background: var(--axiom-card);
 }
@@ -668,7 +668,7 @@ button.ielp-team-metric:active {
 }
 
 .ielp-team-details-list__heading {
-  border-bottom: 1px solid rgba(168, 207, 63, 0.35);
+  border-bottom: 1px solid rgba(0, 74, 153, 0.35);
   color: #c4cad4;
   font-size: 10px;
   text-align: center;

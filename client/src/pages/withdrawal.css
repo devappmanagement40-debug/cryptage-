@@ -1,5 +1,5 @@
 .axiom-withdrawal-page {
-  --axiom-withdrawal-green: #a8cf3f;
+  --axiom-withdrawal-green: #004a99;
   --axiom-withdrawal-bg: #0d1020;
   --axiom-withdrawal-card: #24283a;
   --axiom-withdrawal-inset: #1b1f2e;
@@ -80,12 +80,12 @@
   padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(168, 207, 63, 0.35) transparent;
+  scrollbar-color: rgba(0, 74, 153, 0.35) transparent;
 }
 
 .axiom-withdrawal-card,
 .axiom-withdrawal-rules {
-  border: 1px solid rgba(168, 207, 63, 0.58);
+  border: 1px solid rgba(0, 74, 153, 0.58);
   border-radius: 11px;
   background: var(--axiom-withdrawal-card);
 }
@@ -230,7 +230,7 @@
 
 .axiom-withdrawal-input-wrap:focus-within {
   border-color: var(--axiom-withdrawal-green);
-  box-shadow: 0 0 0 2px rgba(168, 207, 63, 0.15);
+  box-shadow: 0 0 0 2px rgba(0, 74, 153, 0.15);
 }
 
 .axiom-withdrawal-input {
@@ -257,7 +257,7 @@
 
 .axiom-withdrawal-input:focus {
   border-color: var(--axiom-withdrawal-green);
-  box-shadow: 0 0 0 2px rgba(168, 207, 63, 0.15);
+  box-shadow: 0 0 0 2px rgba(0, 74, 153, 0.15);
 }
 
 .axiom-withdrawal-input-wrap .axiom-withdrawal-input {
@@ -439,7 +439,7 @@
 
 .axiom-withdrawal-status {
   padding: 12px 14px;
-  border: 1px solid rgba(168, 207, 63, 0.35);
+  border: 1px solid rgba(0, 74, 153, 0.35);
   border-radius: 8px;
   color: #e8ebf1;
   background: #1b1f2e;
@@ -494,7 +494,7 @@ body.ielp-route-theme .ielp-withdrawal-page [data-testid="button-submit-withdraw
 body.ielp-route-theme .ielp-withdrawal-page [data-testid="button-save-withdrawal-pin"] {
   border-color: transparent !important;
   color: #101426 !important;
-  background: #a8cf3f !important;
+  background: #004a99 !important;
 }
 
 body.ielp-route-theme .ielp-withdrawal-page .axiom-withdrawal-input {
@@ -514,7 +514,7 @@ body.ielp-route-theme .ielp-withdrawal-page .axiom-withdrawal-input::placeholder
 
 body.ielp-route-theme .ielp-withdrawal-page .axiom-withdrawal-header {
   color: #111526 !important;
-  background: #a8cf3f !important;
+  background: #004a99 !important;
 }
 
 body.ielp-route-theme .ielp-withdrawal-page .axiom-withdrawal-header__action,

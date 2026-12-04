@@ -20,7 +20,7 @@ interface TaskWithStatus extends Task {
   claimedRewardCurrency?: string;
 }
 
-const REWARD_GREEN = "#08b83a";
+const REWARD_GREEN = "#085db8";
 const REWARD_SKY = "#87ceeb";
 
 function formatInvitations(count: number, label: string) {
@@ -82,7 +82,7 @@ export default function TasksPage() {
         <section
           className="ielp-task-hero relative h-[84px] overflow-hidden"
           style={{
-            background: `linear-gradient(105deg, #075d34 0%, ${REWARD_GREEN} 53%, ${REWARD_SKY} 125%)`,
+            background: `linear-gradient(105deg, #07315d 0%, ${REWARD_GREEN} 53%, ${REWARD_SKY} 125%)`,
           }}
           aria-hidden="true"
         >
@@ -145,7 +145,7 @@ export default function TasksPage() {
                     className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-r-[12px] rounded-l-[4px] text-[17px] font-bold text-white"
                     style={{
                       background: `linear-gradient(135deg, ${REWARD_SKY} 0%, ${REWARD_GREEN} 100%)`,
-                      boxShadow: "0 2px 5px rgba(8,184,58,0.25)",
+                      boxShadow: "0 2px 5px rgba(8,93,184,0.25)",
                     }}
                     aria-label={`${index + 1}`}
                   >
@@ -159,7 +159,7 @@ export default function TasksPage() {
                       </p>
                       <p className="mt-1 text-[14px] leading-tight text-[#9b9b9b]">
                         {t.taskRewardLabel}:{" "}
-                        <span className="font-bold text-[#6db98a]">
+                        <span className="font-bold text-[#6d92b9]">
                           {displayedReward.toLocaleString(currentLocale())} {displayedCurrency}
                         </span>
                       </p>
@@ -190,7 +190,7 @@ export default function TasksPage() {
                         )}
                       </button>
                     </div>
-                    <div className="h-1 w-full max-w-[155px] overflow-hidden rounded-full bg-[#edf1ee]">
+        <div className="h-1 w-full max-w-[155px] overflow-hidden rounded-full bg-[#edeff1]">
                       <div
                         className="h-full rounded-full transition-all duration-500"
                         style={{ width: `${progress * 100}%`, background: REWARD_GREEN }}
