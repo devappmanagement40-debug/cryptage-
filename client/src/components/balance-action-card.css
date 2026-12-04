@@ -170,7 +170,7 @@
   border: 1px solid rgba(176, 207, 243, .16);
   border-radius: 14px;
   background: rgba(255, 255, 255, .065);
-  text-align: left;
+  text-align: start;
 }
 
 .axiom-home-balance-card .axiom-balance-card__stat--total {
