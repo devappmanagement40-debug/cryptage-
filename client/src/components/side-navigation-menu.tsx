@@ -13,9 +13,11 @@ import {
   ChevronRight,
   ContactRound,
   Gift,
+  Headset,
   House,
   KeyRound,
   ListChecks,
+  LogOut,
   Network,
   Package,
   ReceiptText,
@@ -36,6 +38,8 @@ import {
 } from "@/components/ui/sheet";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
+import { useAuth } from "@/lib/auth";
+import { useTelegramSupportLink } from "@/lib/telegram-support";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./side-navigation-menu.css";
 
@@ -221,7 +225,9 @@ function isCurrentPath(location: string, path: string) {
 
 export default function SideNavigationMenu({ home = false }: { home?: boolean }) {
   const [location, navigate] = useLocation();
-  const { lang } = useI18n();
+  const { lang, t } = useI18n();
+  const { logout } = useAuth();
+  const supportLink = useTelegramSupportLink();
   const copy = COPY[lang];
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"main" | "account">("main");
@@ -367,6 +373,33 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
             })
           )}
         </nav>
+        <div className="side-navigation-footer">
+          {supportLink && (
+            <a
+              href={supportLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="side-navigation-footer__action side-navigation-footer__support"
+              data-testid="side-menu-support"
+            >
+              <span className="side-navigation-footer__icon" aria-hidden="true">
+                <Headset size={18} />
+              </span>
+              <span>{t.customerService}</span>
+            </a>
+          )}
+          <button
+            type="button"
+            className="side-navigation-footer__action side-navigation-footer__logout"
+            onClick={() => void logout()}
+            data-testid="side-menu-logout"
+          >
+            <span className="side-navigation-footer__icon" aria-hidden="true">
+              <LogOut size={18} />
+            </span>
+            <span>{t.logout}</span>
+          </button>
+        </div>
       </SheetContent>
     </Sheet>
   );

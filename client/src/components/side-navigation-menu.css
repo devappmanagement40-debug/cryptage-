@@ -293,6 +293,87 @@
   background: rgba(119, 164, 220, .22);
 }
 
+.side-navigation-footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(200, 217, 239, .16);
+}
+
+.side-navigation-footer__action {
+  display: flex;
+  width: 100%;
+  min-height: 46px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  padding: 0 9px;
+  border: 1px solid rgba(169, 200, 237, .16);
+  border-radius: 11px;
+  color: #edf5ff;
+  background: rgba(169, 200, 237, .06);
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  text-decoration: none;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.side-navigation-footer__action:focus-visible {
+  outline: 2px solid #83b5f0;
+  outline-offset: 3px;
+}
+
+.side-navigation-footer__icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.side-navigation-footer__support {
+  border-color: rgba(56, 189, 248, .24);
+  color: #e3f6ff;
+  background: rgba(14, 116, 144, .14);
+}
+
+.side-navigation-footer__support .side-navigation-footer__icon {
+  border-color: rgba(56, 189, 248, .22);
+  color: #7dd3fc;
+  background: rgba(14, 116, 144, .2);
+}
+
+.side-navigation-footer__support:hover {
+  border-color: rgba(56, 189, 248, .48);
+  color: #fff;
+  background: rgba(14, 116, 144, .28);
+}
+
+.side-navigation-footer__logout {
+  border-color: rgba(248, 113, 113, .3);
+  color: #fecaca;
+  background: rgba(127, 29, 29, .17);
+  cursor: pointer;
+}
+
+.side-navigation-footer__logout .side-navigation-footer__icon {
+  border-color: rgba(248, 113, 113, .24);
+  color: #fca5a5;
+  background: rgba(127, 29, 29, .24);
+}
+
+.side-navigation-footer__logout:hover {
+  border-color: rgba(248, 113, 113, .55);
+  color: #fff;
+  background: rgba(153, 27, 27, .3);
+}
+
 .app-shell--side-menu .ielp-home-header {
   padding-left: 58px !important;
 }
@@ -316,6 +397,7 @@
   .side-navigation-back,
   .side-navigation-item,
   .side-navigation-item__icon,
+  .side-navigation-footer__action,
   .side-navigation-sheet > button:last-child {
     animation: none;
     transition: none;
