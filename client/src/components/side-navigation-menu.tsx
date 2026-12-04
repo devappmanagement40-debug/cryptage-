@@ -15,7 +15,6 @@ import {
   Headset,
   House,
   KeyRound,
-  ListChecks,
   LoaderCircle,
   LogOut,
   Network,
@@ -53,7 +52,6 @@ type MenuCopy = {
   dashboard: string;
   products: string;
   vip: string;
-  tasks: string;
   team: string;
   account: string;
   overview: string;
@@ -91,9 +89,8 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     description: "Accédez aux pages existantes de la plateforme.",
     back: "Retour au menu principal",
     dashboard: "Accueil",
-    products: "Mes produits",
+    products: "Mes investissements",
     vip: "VIP",
-    tasks: "Mes investissements",
     team: "Équipe",
     account: "Mon compte",
     overview: "Profil et soldes",
@@ -118,9 +115,8 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     description: "Open existing pages in the platform.",
     back: "Back to main menu",
     dashboard: "Home",
-    products: "My products",
+    products: "My investments",
     vip: "VIP",
-    tasks: "My investments",
     team: "Team",
     account: "My account",
     overview: "Profile and balances",
@@ -145,9 +141,8 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     description: "افتح الصفحات الموجودة في المنصة.",
     back: "العودة إلى القائمة الرئيسية",
     dashboard: "الرئيسية",
-    products: "منتجاتي",
+    products: "استثماراتي",
     vip: "VIP",
-    tasks: "استثماراتي",
     team: "الفريق",
     account: "حسابي",
     overview: "الملف الشخصي والأرصدة",
@@ -172,9 +167,8 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     description: "打开平台中已有的页面。",
     back: "返回主菜单",
     dashboard: "首页",
-    products: "我的产品",
+    products: "我的投资",
     vip: "VIP",
-    tasks: "我的投资",
     team: "团队",
     account: "我的账户",
     overview: "个人资料和余额",
@@ -194,11 +188,11 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
   },
 });
 
-const MAIN_LINKS: { key: "dashboard" | "products" | "vip" | "tasks" | "team"; path: string; Icon: LucideIcon }[] = [
+const MAIN_LINKS: { key: "dashboard" | "products" | "vip" | "leaderSalary" | "team"; path: string; Icon: LucideIcon }[] = [
   { key: "dashboard", path: "/", Icon: House },
   { key: "products", path: "/orders", Icon: Package },
   { key: "vip", path: "/invest", Icon: Award },
-  { key: "tasks", path: "/tasks", Icon: ListChecks },
+  { key: "leaderSalary", path: "/salary-bonus", Icon: BadgeDollarSign },
   { key: "team", path: "/team", Icon: Network },
 ];
 
