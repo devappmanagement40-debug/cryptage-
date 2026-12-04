@@ -286,6 +286,24 @@ function HomePage() {
         </header>
 
         <div className="axiom-home-content">
+          {user && (
+            <BalanceActionCard
+              totalBalance={totalBalance}
+              depositBalance={Number.isFinite(depositBalance) ? depositBalance : 0}
+              lang={lang}
+              labels={{
+                totalBalance: copy.totalBalance,
+                depositBalance: copy.depositBalance,
+                title: copy.balanceCardTitle,
+                deposit: copy.depositAction,
+                withdraw: copy.withdrawAction,
+                actionsLabel: copy.accountActions,
+              }}
+              testIdPrefix="home"
+              className="axiom-home-balance-card"
+            />
+          )}
+
           <div
             className="axiom-home-announcement"
             role="region"
@@ -315,24 +333,6 @@ function HomePage() {
               <span className="sr-only">{ANNOUNCEMENT_MESSAGES[lang].join(". ")}</span>
             </div>
           </div>
-
-          {user && (
-            <BalanceActionCard
-              totalBalance={totalBalance}
-              depositBalance={Number.isFinite(depositBalance) ? depositBalance : 0}
-              lang={lang}
-              labels={{
-                totalBalance: copy.totalBalance,
-                depositBalance: copy.depositBalance,
-                title: copy.balanceCardTitle,
-                deposit: copy.depositAction,
-                withdraw: copy.withdrawAction,
-                actionsLabel: copy.accountActions,
-              }}
-              testIdPrefix="home"
-              className="axiom-home-balance-card"
-            />
-          )}
 
           <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">
             <h2 id="axiom-home-video-title">{copy.videoTitle}</h2>
