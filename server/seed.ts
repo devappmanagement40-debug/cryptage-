@@ -12,7 +12,7 @@ import {
   depositChannels,
 } from "@shared/schema";
 import bcrypt from "bcryptjs";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { REFERRAL_CODE_PATTERN, generateReferralCode } from "./referral-codes";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 import { DEFAULT_WITHDRAWAL_FEE_PERCENT } from "@shared/withdrawal-fees";
@@ -43,10 +43,16 @@ const PRODUCT_CATALOG_INITIALIZED_KEY = "__migration_product_catalog_initialized
 const SINGLE_PRODUCT_CATEGORY_MIGRATION_KEY = "__migration_single_product_category_v1";
 const LEADER_SALARY_CATALOG_INITIALIZED_KEY = "leaderSalaryCatalogInitialized";
 const STAKING_CATALOG_INITIALIZED_KEY = "__migration_staking_catalog_initialized_v1";
+const RETIRED_HOME_POPUP_SETTING_KEYS = [
+  "popupButtonLabel",
+  "popupConfirmLabel",
+  "popupTitle",
+  ...Array.from({ length: 8 }, (_, index) => `popupLine${index + 1}`),
+  "content_home_popupTitle",
+  ...Array.from({ length: 8 }, (_, index) => `content_home_popupLine${index + 1}`),
+];
 const NEW_PURCHASE_EARNINGS_COPY =
   "Pour tout nouvel achat, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs conservent leur calendrier de gains. Aucune collecte manuelle n’est nécessaire.";
-const NEW_PURCHASE_EARNINGS_POPUP_COPY =
-  "🔥 Nouvel achat : gains crédités automatiquement après chaque période complète de 24 h à compter de l’achat.";
 
 async function migrateReferralCodes(): Promise<number> {
   return db.transaction(async (tx) => {
@@ -261,6 +267,13 @@ export async function seed() {
   });
   if (productCategoryConverted) {
     console.log("Product catalog and purchase history converted to one category; financial records preserved");
+  }
+
+  const deletedHomePopupSettings = await db.delete(platformSettings)
+    .where(inArray(platformSettings.key, RETIRED_HOME_POPUP_SETTING_KEYS))
+    .returning({ key: platformSettings.key });
+  if (deletedHomePopupSettings.length > 0) {
+    console.log(`Retired ${deletedHomePopupSettings.length} home-popup setting(s)`);
   }
 
   // Create session table for connect-pg-simple (if not exists)
@@ -582,7 +595,6 @@ export async function seed() {
   }
 
   // Check if settings exist - apply new values for new keys or update existing
-  const existingSettings = await db.select().from(platformSettings);
   for (const obsoleteKey of [
     "taskLevel1Commission",
     "taskLevel2Commission",
@@ -590,6 +602,7 @@ export async function seed() {
   ]) {
     await db.delete(platformSettings).where(eq(platformSettings.key, obsoleteKey));
   }
+  const existingSettings = await db.select().from(platformSettings);
   const requiredSettings = [
     { key: "supportLink", value: DEFAULT_SUPPORT_TELEGRAM_URL },
     { key: "supportType", value: "telegram" },
@@ -603,16 +616,6 @@ export async function seed() {
     { key: "groupLink", value: "" },
     { key: "groupType", value: "telegram" },
     { key: "groupLabel", value: "Groupe de discussion" },
-    { key: "popupButtonLabel", value: "Rejoindre le groupe Telegram" },
-    { key: "popupTitle", value: "Axiom Group" },
-    { key: "popupLine1", value: "Bienvenue sur la plateforme." },
-    { key: "popupLine2", value: "🤝 Dépôts sécurisés en USDT BEP20 — consultez le minimum sur l’écran de dépôt" },
-    { key: "popupLine3", value: "💚 Les frais de retrait sont affichés avant confirmation." },
-    { key: "popupLine4", value: "" },
-    { key: "popupLine5", value: "👥 Invitez vos amis et gagnez des commissions" },
-    { key: "popupLine6", value: NEW_PURCHASE_EARNINGS_POPUP_COPY },
-    { key: "popupLine7", value: NEW_PURCHASE_EARNINGS_POPUP_COPY },
-    { key: "popupLine8", value: "📖 Consultez les règles de la plateforme avant toute opération" },
     { key: "floatingSupportTarget", value: "support1" },
     { key: "supportEnabled", value: "true" },
     { key: "support2Enabled", value: "false" },
@@ -721,16 +724,6 @@ export async function seed() {
 
   // Upgrade only untouched default settings and copy; preserve admin overrides.
   const knownDefaultSettingUpdates = [
-    {
-      key: "popupLine2",
-      oldValue: "🤝 Dépôt minimum : 2 USDT — Dépôt sécurisé en USDT BEP20",
-      newValue: "🤝 Dépôts sécurisés en USDT BEP20 — consultez le minimum sur l’écran de dépôt",
-    },
-    {
-      key: "popupLine2",
-      oldValue: "🤝 Dépôt minimum : 13 USDT — Dépôt sécurisé en USDT BEP20",
-      newValue: "🤝 Dépôts sécurisés en USDT BEP20 — consultez le minimum sur l’écran de dépôt",
-    },
     {
       key: "vip0Description",
       oldValue: "Membre inscrit n'ayant pas encore investi.",
@@ -850,26 +843,6 @@ export async function seed() {
       key: "vip7Advantages",
       oldValue: "Statut VIP 7. Rang suprême. Reconnaissance maximale.",
       newValue: "Accès aux produits Parcours selon les conditions de chaque fiche.",
-    },
-    {
-      key: "popupLine7",
-      oldValue: "🔥 Les gains sont crédités chaque jour",
-      newValue: "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle",
-    },
-    {
-      key: "popupLine7",
-      oldValue: "🔥 Le premier gain est disponible après l'achat. Collectez vos gains dans Revenu toutes les 24 heures",
-      newValue: "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle",
-    },
-    {
-      key: "popupLine7",
-      oldValue: "🔥 Les gains sont crédités automatiquement à la fin du cycle du produit",
-      newValue: "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle",
-    },
-    {
-      key: "content_home_popupLine6",
-      oldValue: "Les gains des produits sont crédités automatiquement à la fin de leur cycle.",
-      newValue: "Explore : gains crédités après chaque période complète de 24 h; Parcours et Offres : gains crédités à la fin du cycle.",
     },
     {
       key: "content_orders_infoLine1",
@@ -1063,16 +1036,6 @@ export async function seed() {
   knownDefaultSettingUpdates.push(...vipAndFaqDefaultMigrations);
   knownDefaultSettingUpdates.push(
     {
-      key: "content_home_popupLine5",
-      oldValue: "Les retraits et le support sont disponibles de 09:00 à 17:00.",
-      newValue: "Les retraits sont disponibles de {{withdrawalStartHour}}h à {{withdrawalEndHour}}h.",
-    },
-    {
-      key: "popupLine6",
-      oldValue: "🕘 Retraits et support disponibles de 09:00 à 17:00",
-      newValue: NEW_PURCHASE_EARNINGS_POPUP_COPY,
-    },
-    {
       key: "content_rules_section2Body",
       oldValue: "- Minimum : {{minWithdrawal}} USDT\n- Frais de retrait : {{withdrawalFees}} % retenus sur le montant demandé\n- Retraits disponibles uniquement sur une adresse USDT BEP20\n- Horaires : 09:00 - 17:00\n- Maximum 1 retrait par jour\n- Un produit actif et un portefeuille enregistré sont requis",
       newValue: "- Minimum : {{minWithdrawal}} USDT\n- Frais de retrait : {{withdrawalFees}} % retenus sur le montant demandé\n- Retraits disponibles uniquement sur une adresse USDT BEP20\n- Horaires : {{withdrawalStartHour}}:00 - {{withdrawalEndHour}}:00\n- Maximum {{maxWithdrawalsPerDay}} retrait(s) par jour\n- Un produit actif et un portefeuille enregistré sont requis",
@@ -1105,23 +1068,6 @@ export async function seed() {
   }
 
   const scheduleCopyMigrations: Array<{ key: string; oldValues: string[]; newValue: string }> = [
-    {
-      key: "popupLine7",
-      oldValues: [
-        "🔥 Explore : gains crédités toutes les 24 h; Parcours et Offres : en fin de cycle",
-        "🔥 Explore : gains après chaque période complète de 24 h; Parcours et Offres : gains en fin de cycle",
-        "🔥 Les gains sont crédités automatiquement à la fin du cycle du produit",
-      ],
-      newValue: NEW_PURCHASE_EARNINGS_POPUP_COPY,
-    },
-    {
-      key: "content_home_popupLine6",
-      oldValues: [
-        "Explore : gains crédités après chaque période complète de 24 h; Parcours et Offres : gains crédités à la fin du cycle.",
-        "Les gains des produits sont crédités automatiquement à la fin de leur cycle.",
-      ],
-      newValue: "Pour les nouveaux achats, les gains sont crédités automatiquement après chaque période complète de 24 h à compter de l’achat. Les achats antérieurs gardent leurs conditions.",
-    },
     {
       key: "content_orders_infoLine1",
       oldValues: [
@@ -1181,14 +1127,12 @@ export async function seed() {
   const retiredRewardCopyPattern =
     /(?:\b(?:bonus|prime)\b[\s\S]{0,60}\b(?:inscription|registration|sign[\s-]?up|welcome|bienvenue)\b|\b(?:inscription|registration|sign[\s-]?up|welcome|bienvenue)\b[\s\S]{0,60}\b(?:bonus|prime)\b)/i;
   const retiredRewardCopyReplacements: Record<string, string> = {
-    popupLine4: "",
-    content_home_popupLine6: NEW_PURCHASE_EARNINGS_COPY,
     content_rules_section5Title: "5. Sécurité",
     content_rules_section5Body: "Protégez votre compte et ne partagez jamais vos identifiants ou codes de validation.",
   };
   for (const setting of existingSettings) {
     if (
-      !(setting.key.startsWith("content_") || setting.key.startsWith("popupLine")) ||
+      !setting.key.startsWith("content_") ||
       !retiredRewardCopyPattern.test(setting.value)
     ) {
       continue;
@@ -1196,45 +1140,7 @@ export async function seed() {
     await db.update(platformSettings)
       .set({ value: retiredRewardCopyReplacements[setting.key] ?? "" })
       .where(eq(platformSettings.key, setting.key));
-    console.log(`Obsolete announcement copy cleared: ${setting.key}`);
-  }
-
-  const obsoletePaymentCopyPattern =
-    /\b(?:XOF|FCFA)\b|mobile[\s-]?money|\b(?:wave|westpay)\b|orange\s+money|moov\s+money|tmoney/i;
-  const currentAnnouncementCopy: Record<string, string> = {
-    popupTitle: "Axiom Group",
-    popupButtonLabel: "Rejoindre le groupe Telegram",
-    popupConfirmLabel: "OK",
-    popupLine1: "🚀 Bienvenue sur la plateforme.",
-    popupLine2: "🤝 Dépôts crypto en USDT uniquement — utilisez le réseau indiqué sur la page de dépôt.",
-    popupLine3: "💚 Les frais et le montant net sont affichés avant confirmation.",
-    popupLine4: "",
-    popupLine5: "👥 Invitez vos amis et gagnez des commissions",
-    popupLine6: NEW_PURCHASE_EARNINGS_POPUP_COPY,
-    popupLine7: NEW_PURCHASE_EARNINGS_POPUP_COPY,
-    popupLine8: "📖 Consultez les règles de la plateforme avant toute opération",
-    content_home_popupTitle: "Axiom Group",
-    content_home_popupLine1: "Bienvenue sur la plateforme.",
-    content_home_popupLine2: "Dépôts en USDT crypto uniquement. Utilisez le réseau indiqué sur la page de dépôt.",
-    content_home_popupLine3: "Dépôt minimum : {{minDeposit}} USDT.",
-    content_home_popupLine4: "Retrait minimum : {{minWithdrawal}} USDT. Frais de {{withdrawalFees}} %; retraits uniquement en USDT BEP20.",
-    content_home_popupLine5: "Les retraits sont disponibles de {{withdrawalStartHour}}h à {{withdrawalEndHour}}h.",
-    content_home_popupLine6: NEW_PURCHASE_EARNINGS_COPY,
-    content_home_popupLine7: "Invitez vos amis et gagnez des commissions de parrainage.",
-    content_home_popupLine8: "Consultez les règles de la plateforme avant toute opération.",
-  };
-  for (const setting of existingSettings) {
-    const isAnnouncementSetting =
-      setting.key === "popupTitle"
-      || setting.key === "popupButtonLabel"
-      || setting.key === "popupConfirmLabel"
-      || /^popupLine[1-8]$/.test(setting.key)
-      || setting.key.startsWith("content_home_popup");
-    if (!isAnnouncementSetting || !obsoletePaymentCopyPattern.test(setting.value)) continue;
-    await db.update(platformSettings)
-      .set({ value: currentAnnouncementCopy[setting.key] ?? "" })
-      .where(eq(platformSettings.key, setting.key));
-    console.log(`Obsolete payment copy replaced in announcement: ${setting.key}`);
+    console.log(`Obsolete platform copy updated: ${setting.key}`);
   }
 
   console.log("Settings check complete");
