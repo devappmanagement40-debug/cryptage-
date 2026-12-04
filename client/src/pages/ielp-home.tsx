@@ -301,6 +301,7 @@ function HomePage() {
               }}
               testIdPrefix="home"
               className="axiom-home-balance-card"
+              variant="physical"
             />
           )}
 
