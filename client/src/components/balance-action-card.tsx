@@ -94,9 +94,6 @@ export function BalanceActionCard({
             {physicalStat(totalBalance, labels.totalBalance, "axiom-balance-card__physical-stat--total")}
             {physicalStat(depositBalance, labels.depositBalance, "axiom-balance-card__physical-stat--deposit")}
           </div>
-          <span className="axiom-balance-card__microprint" aria-hidden="true">
-            BUILDING WEALTH · CREATING VALUE
-          </span>
         </section>
         {actions}
       </div>
