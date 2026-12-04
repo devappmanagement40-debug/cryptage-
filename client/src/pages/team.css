@@ -346,135 +346,142 @@ button.ielp-team-metric:active {
 .ielp-team-levels {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
 }
 
 .ielp-team-level-card {
-  overflow: hidden;
-  border: 1px solid rgba(0, 74, 153, 0.48);
-  border-radius: 10px;
-  background: var(--axiom-card);
-  color: #f6f7f9;
-}
-
-.ielp-team-level-header {
-  display: flex;
-  min-height: 44px;
+  display: grid;
+  width: 100%;
+  min-height: 76px;
+  grid-template-columns: minmax(0, 1fr) auto 19px;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 10px;
-  color: #18202c;
-  background: var(--axiom-lime);
+  gap: 11px;
+  padding: 10px 13px;
+  border: 1px solid rgba(15, 53, 95, 0.12);
+  border-radius: 14px;
+  color: #0d1c32;
+  background: linear-gradient(112deg, #ffffff 0%, #f7faff 100%);
+  box-shadow: 0 5px 14px rgba(1, 14, 34, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .ielp-team-level-heading {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 
-.ielp-team-level-heading svg {
-  width: 27px;
-  height: 27px;
+.ielp-team-level-index {
+  display: grid;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(0, 74, 153, 0.12);
+  border-radius: 9px;
+  color: #004a99;
+  background: #edf4fc;
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
-.ielp-team-level-heading h2 {
-  margin: 0;
-  font-size: 16px;
+.ielp-team-level-title {
+  overflow: hidden;
+  color: #0b2341;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.ielp-team-level-header > button {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 0 4px 8px;
-  border: 0;
-  color: #17202a;
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  transition: transform 120ms ease;
-}
-
-.ielp-team-level-header > button:active {
-  transform: scale(0.96);
-}
-
-.ielp-team-level-header > button span {
-  font-size: 21px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.ielp-team-level-body {
-  display: grid;
-  min-height: 178px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: 1fr auto;
-  padding: 8px 10px 13px;
-}
-
-.ielp-team-level-metric {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 13px;
-  padding: 7px 5px 9px;
-  text-align: center;
-}
-
-.ielp-team-level-metric--revenue {
-  border-inline-start: 1px solid rgba(221, 225, 235, 0.55);
-}
-
-.ielp-team-level-metric strong {
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--axiom-lime);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ielp-team-level-metric span {
-  color: #f2f3f5;
-  font-size: 13px;
-  line-height: 1.25;
-}
-
-.ielp-team-level-rate {
+.ielp-team-level-card__identity {
   display: flex;
-  grid-column: 1 / -1;
+  min-width: 0;
   flex-direction: column;
+  gap: 5px;
+}
+
+.ielp-team-level-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 11px;
-  padding-top: 7px;
-  text-align: center;
+  gap: 3px 10px;
+  padding-inline-start: 38px;
 }
 
-.ielp-team-level-rate strong {
-  color: var(--axiom-lime);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.ielp-team-level-rate span {
-  color: #f2f3f5;
-  font-size: 13px;
+.ielp-team-level-meta-item {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 3px;
+  color: #64758a;
+  font-size: 9px;
   line-height: 1.25;
+}
+
+.ielp-team-level-meta-item strong {
+  overflow: hidden;
+  color: #294664;
+  font-size: 9px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ielp-team-level-count {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ielp-team-level-count > span {
+  overflow: hidden;
+  color: #5c6f85;
+  font-size: 9px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+
+.ielp-team-level-count strong {
+  color: #004a99;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ielp-team-level-arrow {
+  color: #004a99;
+  transition: transform 140ms ease;
+}
+
+.ielp-team-level-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(0, 74, 153, 0.35);
+  box-shadow: 0 8px 18px rgba(1, 14, 34, 0.25), 0 0 0 2px rgba(0, 74, 153, 0.08);
+}
+
+.ielp-team-level-card:active {
+  transform: scale(0.99);
+}
+
+.ielp-team-level-card:focus-visible {
+  outline: 3px solid #8ebfff;
+  outline-offset: 3px;
+}
+
+.ielp-team-page[dir="rtl"] .ielp-team-level-arrow {
+  transform: rotate(180deg);
 }
 
 .ielp-team-details-page {
@@ -731,21 +738,14 @@ button.ielp-team-metric:active {
     height: 30px;
   }
 
-  .ielp-team-level-header {
-    padding-inline: 8px;
-  }
-
-  .ielp-team-level-heading h2 {
-    font-size: 14px;
-  }
-
-  .ielp-team-level-header > button {
-    font-size: 12px;
+  .ielp-team-level-card {
+    gap: 7px;
+    padding-inline: 9px;
   }
 
   .ielp-team-metric span,
-  .ielp-team-level-metric span,
-  .ielp-team-level-rate span {
+  .ielp-team-level-meta-item,
+  .ielp-team-level-meta-item strong {
     font-size: 11px;
   }
 }

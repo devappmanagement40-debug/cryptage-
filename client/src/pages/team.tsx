@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { CalendarDays, Copy, Send, UsersRound } from "lucide-react";
+import { CalendarDays, ChevronRight, Copy, Send, UsersRound } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
@@ -69,7 +69,7 @@ const COPY: Record<Lang, {
     withdrawals: "Retraits d'équipe",
     newMembers: "Nouveaux membres",
     rechargedMembers: "Membres rechargés",
-    count: "Inscrits / validés",
+    count: "Validés / total",
     levelRevenue: "Revenu total",
     details: "Détails",
     referralRates: "Pourcentage de commission",
@@ -92,7 +92,7 @@ const COPY: Record<Lang, {
     withdrawals: "Team withdrawals",
     newMembers: "New members",
     rechargedMembers: "Members who deposited",
-    count: "Registered / valid",
+    count: "Valid / total",
     levelRevenue: "Total revenue",
     details: "Details",
     referralRates: "Commission percentage",
@@ -115,7 +115,7 @@ const COPY: Record<Lang, {
     withdrawals: "سحوبات الفريق",
     newMembers: "أعضاء جدد",
     rechargedMembers: "الأعضاء الذين أودعوا",
-    count: "مسجل / صالح",
+    count: "الصالح / الإجمالي",
     levelRevenue: "إجمالي الإيرادات",
     details: "التفاصيل",
     referralRates: "نسبة العمولة",
@@ -138,7 +138,7 @@ const COPY: Record<Lang, {
     withdrawals: "团队提现",
     newMembers: "新成员",
     rechargedMembers: "已充值成员",
-    count: "已注册 / 有效",
+    count: "有效 / 总计",
     levelRevenue: "总收入",
     details: "详情",
     referralRates: "佣金比例",
@@ -172,20 +172,6 @@ function formatPercentage(value: unknown, lang: Lang) {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "—";
   return `${amount.toLocaleString(localeForLang(lang), { maximumFractionDigits: 2 })}%`;
-}
-
-function TeamLevelBadge() {
-  return (
-    <svg width="27" height="27" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <path
-        d="M16 1 20.2 6l6.4-1.4.7 6.7L32 16l-4.7 4.7-.7 6.7-6.4-1.4L16 31l-4.2-5-6.4 1.4-.7-6.7L0 16l4.7-4.7.7-6.7L11.8 6 16 1Z"
-        fill="#17202D"
-      />
-      <circle cx="16" cy="16" r="9" fill="#F7F8FC" />
-      <path d="m18.2 8.8-7.1 8.6h4.5l-1.6 6.1 8.1-9.1h-4.7l.8-5.6Z" fill="#004A99" />
-      <path d="M8.1 25.5 6 30l6.8-1.2M23.9 25.5 26 30l-6.8-1.2" fill="#17202D" />
-    </svg>
-  );
 }
 
 export default function TeamPage() {
@@ -435,37 +421,40 @@ export default function TeamPage() {
             {levelCards.map(({ level, count, valid, bonus }) => {
               const rate = referralRates.find((item) => item.level === level)?.value;
               return (
-                <article className="ielp-team-level-card" key={level}>
-                  <header className="ielp-team-level-header">
-                    <div className="ielp-team-level-heading">
-                      <TeamLevelBadge />
-                      <h2>{copy.level} {level}</h2>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/team-details/${level}`)}
-                      data-testid={`button-team-level-${level}`}
-                    >
-                      {copy.details}<span aria-hidden="true">›</span>
-                    </button>
-                  </header>
-                  <div className="ielp-team-level-body">
-                    <div className="ielp-team-level-metric">
-                      <strong data-testid={`text-team-level-count-${level}`}>
-                        {valid.toLocaleString(localeForLang(lang))}/{count.toLocaleString(localeForLang(lang))}
-                      </strong>
-                      <span>{copy.count}</span>
-                    </div>
-                    <div className="ielp-team-level-metric ielp-team-level-metric--revenue">
-                      <strong data-testid={`text-team-level-bonus-${level}`}>{formatMoney(bonus)}</strong>
-                      <span>{copy.levelRevenue}</span>
-                    </div>
-                    <div className="ielp-team-level-rate" data-testid={`team-referral-rate-${level}`}>
-                      <strong>{formatPercentage(rate, lang)}</strong>
-                      <span>{copy.referralRates}</span>
-                    </div>
-                  </div>
-                </article>
+                <button
+                  type="button"
+                  className="ielp-team-level-card"
+                  key={level}
+                  onClick={() => navigate(`/team-details/${level}`)}
+                  aria-label={`${copy.details}: ${copy.level} ${level}`}
+                  data-testid={`button-team-level-${level}`}
+                >
+                  <span className="ielp-team-level-card__identity">
+                    <span className="ielp-team-level-heading">
+                      <span className="ielp-team-level-index" aria-hidden="true">
+                        {String(level).padStart(2, "0")}
+                      </span>
+                      <span className="ielp-team-level-title">{copy.level} {level}</span>
+                    </span>
+                    <span className="ielp-team-level-meta">
+                      <span className="ielp-team-level-meta-item">
+                        <span>{copy.levelRevenue}</span>
+                        <strong data-testid={`text-team-level-bonus-${level}`}>{formatMoney(bonus)}</strong>
+                      </span>
+                      <span className="ielp-team-level-meta-item" data-testid={`team-referral-rate-${level}`}>
+                        <span>{copy.referralRates}</span>
+                        <strong>{formatPercentage(rate, lang)}</strong>
+                      </span>
+                    </span>
+                  </span>
+                  <span className="ielp-team-level-count">
+                    <span>{copy.count}</span>
+                    <strong data-testid={`text-team-level-count-${level}`}>
+                      {valid.toLocaleString(localeForLang(lang))}/{count.toLocaleString(localeForLang(lang))}
+                    </strong>
+                  </span>
+                  <ChevronRight className="ielp-team-level-arrow" size={19} strokeWidth={2.3} aria-hidden="true" />
+                </button>
               );
             })}
           </section>
