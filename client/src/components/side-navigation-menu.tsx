@@ -1,24 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import {
+  ArrowDownToLine,
   ArrowLeft,
-  BookOpenText,
+  ArrowUpFromLine,
+  Award,
+  BadgeDollarSign,
+  Building2,
+  ChartNoAxesCombined,
+  CircleArrowDown,
+  CircleArrowUp,
   ChevronRight,
-  CircleDollarSign,
-  Coins,
-  CreditCard,
-  FileText,
+  ContactRound,
   Gift,
   House,
   KeyRound,
   ListChecks,
+  Network,
   Package,
   ReceiptText,
-  Shield,
-  Star,
+  ScrollText,
+  ShieldCheck,
   UserRound,
   UsersRound,
-  Wallet,
   Menu,
   type LucideIcon,
 } from "lucide-react";
@@ -188,25 +192,25 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
 const MAIN_LINKS: { key: "dashboard" | "products" | "vip" | "tasks" | "team"; path: string; Icon: LucideIcon }[] = [
   { key: "dashboard", path: "/", Icon: House },
   { key: "products", path: "/orders", Icon: Package },
-  { key: "vip", path: "/invest", Icon: Star },
+  { key: "vip", path: "/invest", Icon: Award },
   { key: "tasks", path: "/tasks", Icon: ListChecks },
-  { key: "team", path: "/team", Icon: UsersRound },
+  { key: "team", path: "/team", Icon: Network },
 ];
 
 const ACCOUNT_LINKS: { key: keyof MenuCopy; path: string; Icon: LucideIcon }[] = [
   { key: "overview", path: "/account", Icon: UserRound },
-  { key: "deposit", path: "/deposit", Icon: Wallet },
-  { key: "withdrawal", path: "/withdrawal", Icon: CircleDollarSign },
+  { key: "deposit", path: "/deposit", Icon: ArrowDownToLine },
+  { key: "withdrawal", path: "/withdrawal", Icon: ArrowUpFromLine },
   { key: "financialRecords", path: "/history", Icon: ReceiptText },
-  { key: "deposits", path: "/deposits-history", Icon: CreditCard },
-  { key: "withdrawals", path: "/withdrawal-history", Icon: FileText },
-  { key: "earnings", path: "/earnings", Icon: Coins },
-  { key: "leaderSalary", path: "/salary-bonus", Icon: CircleDollarSign },
+  { key: "deposits", path: "/deposits-history", Icon: CircleArrowDown },
+  { key: "withdrawals", path: "/withdrawal-history", Icon: CircleArrowUp },
+  { key: "earnings", path: "/earnings", Icon: ChartNoAxesCombined },
+  { key: "leaderSalary", path: "/salary-bonus", Icon: BadgeDollarSign },
   { key: "coupons", path: "/gift-code", Icon: Gift },
   { key: "password", path: "/change-password", Icon: KeyRound },
-  { key: "withdrawalPin", path: "/change-withdrawal-pin", Icon: Shield },
-  { key: "rules", path: "/rules", Icon: BookOpenText },
-  { key: "companyDetails", path: "/about", Icon: BookOpenText },
+  { key: "withdrawalPin", path: "/change-withdrawal-pin", Icon: ShieldCheck },
+  { key: "rules", path: "/rules", Icon: ScrollText },
+  { key: "companyDetails", path: "/about", Icon: Building2 },
   { key: "teamMembers", path: "/members", Icon: UsersRound },
 ];
 
@@ -318,7 +322,9 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
                     key={key}
                     data-testid={`side-menu-${key}`}
                   >
-                    <Icon size={20} aria-hidden="true" />
+                    <span className="side-navigation-item__icon" aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
                     <span>{copy[key]}</span>
                     <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
                   </button>
@@ -332,7 +338,9 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
                 data-active={ACCOUNT_LINKS.some(({ path }) => isCurrentPath(location, path)) || undefined}
                 data-testid="side-menu-account"
               >
-                <UserRound size={20} aria-hidden="true" />
+                <span className="side-navigation-item__icon" aria-hidden="true">
+                  <ContactRound size={18} />
+                </span>
                 <span>{copy.account}</span>
                 <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
               </button>
@@ -349,7 +357,9 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
                   key={key}
                   data-testid={`side-menu-${String(key)}`}
                 >
-                  <Icon size={20} aria-hidden="true" />
+                  <span className="side-navigation-item__icon" aria-hidden="true">
+                    <Icon size={18} />
+                  </span>
                   <span>{copy[key]}</span>
                   <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
                 </button>
