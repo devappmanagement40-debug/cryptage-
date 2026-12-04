@@ -52,11 +52,11 @@
 .side-navigation-sheet[role="dialog"] {
   z-index: 130;
   display: flex;
-  width: min(72vw, 300px);
+  width: min(66vw, 280px);
   max-width: none;
   flex-direction: column;
   gap: 0;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
   overflow: hidden;
   border: 0;
   color: #f4f7fc;
@@ -66,7 +66,7 @@
 
 .side-navigation-brand {
   display: flex;
-  min-height: 48px;
+  min-height: 44px;
   flex: 0 0 auto;
   align-items: center;
   gap: 10px;
@@ -76,14 +76,14 @@
 
 .side-navigation-brand img {
   display: block;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   object-fit: contain;
 }
 
 .side-navigation-brand span {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: .055em;
   line-height: 1;
@@ -101,16 +101,16 @@
 
 .side-navigation-header {
   position: relative;
-  min-height: 56px;
+  min-height: 52px;
   flex: 0 0 auto;
   justify-content: center;
-  padding: 0 40px 14px;
+  padding: 0 36px 12px;
   border-bottom: 1px solid rgba(200, 217, 239, .16);
 }
 
 .side-navigation-header .side-navigation-title {
   color: #f4f7fc;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 750;
   text-align: center;
 }
@@ -120,8 +120,8 @@
   top: 0;
   left: 0;
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 1px solid rgba(137, 177, 224, .38);
   border-radius: 10px;
@@ -149,8 +149,8 @@
   right: 14px;
   z-index: 2;
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border: 1px solid rgba(137, 177, 224, .28);
   border-radius: 10px;
@@ -185,8 +185,8 @@
   min-height: 0;
   flex: 1 1 0%;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px 0 4px;
+  gap: 5px;
+  padding: 12px 0 4px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -207,11 +207,11 @@
 .side-navigation-item {
   display: flex;
   width: 100%;
-  min-height: 48px;
+  min-height: 46px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 11px;
-  padding: 0 11px;
+  gap: 9px;
+  padding: 0 9px;
   border: 1px solid transparent;
   border-radius: 11px;
   color: rgba(239, 245, 253, .92);
