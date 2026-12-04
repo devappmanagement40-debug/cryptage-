@@ -58,10 +58,11 @@ export function useTelegramSupportLink(): string | null {
   return validateTelegramLink(link);
 }
 
-export function useTelegramChannelLink(): string | null {
+export function useTelegramChannelAction(): { visible: boolean; url: string | null } {
   const { data } = usePublicSupportLinks();
-  if (!data || data.channelEnabled === "false" || data.channelType !== "telegram") return null;
-  return validateTelegramLink(data.channelLink);
+  const visible = data?.channelEnabled !== "false" && (!data || data.channelType === "telegram");
+  const url = data?.channelType === "telegram" ? validateTelegramLink(data.channelLink) : null;
+  return { visible, url };
 }
 
 export function openTelegramSupportLink(link: string | null): boolean {

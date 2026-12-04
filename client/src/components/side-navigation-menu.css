@@ -373,6 +373,11 @@
   background: rgba(37, 99, 235, .26);
 }
 
+.side-navigation-footer__channel:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
 .side-navigation-footer__logout {
   border-color: #ff6268;
   color: #fff;

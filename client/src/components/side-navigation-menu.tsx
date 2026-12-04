@@ -40,7 +40,7 @@ import {
 import { useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useAuth } from "@/lib/auth";
-import { useTelegramChannelLink, useTelegramSupportLink } from "@/lib/telegram-support";
+import { useTelegramChannelAction, useTelegramSupportLink } from "@/lib/telegram-support";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./side-navigation-menu.css";
 
@@ -229,7 +229,15 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   const { lang, t } = useI18n();
   const { logout } = useAuth();
   const supportLink = useTelegramSupportLink();
-  const channelLink = useTelegramChannelLink();
+  const channelAction = useTelegramChannelAction();
+  const channelActionContent = (
+    <>
+      <span className="side-navigation-footer__icon" aria-hidden="true">
+        <Send size={18} />
+      </span>
+      <span>{t.serviceOfficialChannelFallback}</span>
+    </>
+  );
   const copy = COPY[lang];
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"main" | "account">("main");
@@ -390,19 +398,27 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
               <span>{t.customerService}</span>
             </a>
           )}
-          {channelLink && (
-            <a
-              href={channelLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="side-navigation-footer__action side-navigation-footer__channel"
-              data-testid="side-menu-channel"
-            >
-              <span className="side-navigation-footer__icon" aria-hidden="true">
-                <Send size={18} />
-              </span>
-              <span>{t.serviceOfficialChannelFallback}</span>
-            </a>
+          {channelAction.visible && (
+            channelAction.url ? (
+              <a
+                href={channelAction.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="side-navigation-footer__action side-navigation-footer__channel"
+                data-testid="side-menu-channel"
+              >
+                {channelActionContent}
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="side-navigation-footer__action side-navigation-footer__channel"
+                data-testid="side-menu-channel"
+              >
+                {channelActionContent}
+              </button>
+            )
           )}
           <button
             type="button"
