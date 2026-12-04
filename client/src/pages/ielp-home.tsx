@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ChevronRight,
   Megaphone,
   Play,
 } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
-import { rebrandVisibleText } from "@/lib/brand-copy";
 import { useAuth } from "@/lib/auth";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
@@ -16,13 +14,6 @@ import { BalanceActionCard } from "@/components/balance-action-card";
 import BannerCarousel from "@/components/banner-carousel";
 import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
 import { parseBannerImages } from "@/lib/banner-images";
-import {
-  AXIOM_PRESENTATION,
-  DEFAULT_AXIOM_PRESENTATION_CONTENT,
-  parseAxiomPresentationContent,
-  type AxiomPresentationBlock,
-  type AxiomPresentationContent,
-} from "@/lib/axiom-presentation";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
 import dekraIso45001 from "@assets/dekra-iso-45001_1795345996606.png";
@@ -258,24 +249,6 @@ function HomePage() {
   const { lang } = useI18n();
   const { user } = useAuth();
   const copy = COPY[lang];
-  const presentation = AXIOM_PRESENTATION[lang];
-  const { data: savedPresentation } = useQuery<AxiomPresentationContent>({
-    queryKey: ["/api/axiom-presentation"],
-  });
-  const presentationContent = parseAxiomPresentationContent(
-    savedPresentation ?? DEFAULT_AXIOM_PRESENTATION_CONTENT,
-  )[lang];
-  const presentationExcerpt = presentationContent.blocks
-    .filter(
-      (block): block is Extract<AxiomPresentationBlock, { type: "lead" | "paragraph" }> =>
-        block.type === "lead" || block.type === "paragraph",
-    )
-    .slice(0, 3)
-    .map((block) => block.text.trim())
-    .filter(Boolean)
-    .join(" ");
-  const presentationTitle = rebrandVisibleText(presentationContent.pageTitle || presentation.cardTitle);
-  const presentationSummary = rebrandVisibleText(presentationExcerpt || presentation.excerpt);
   const depositBalance = Number(user?.balanceUsdt);
   const earningsBalance = Number(user?.totalEarningsUsdt);
   const totalBalance = Number.isFinite(earningsBalance) ? earningsBalance : 0;
@@ -370,24 +343,6 @@ function HomePage() {
               className="axiom-home-balance-card"
             />
           )}
-
-          <section className="axiom-home-profile" aria-labelledby="axiom-home-profile-title">
-            <div className="axiom-home-profile__heading">
-              <h2 id="axiom-home-profile-title">{presentationTitle}</h2>
-              <Link
-                className="axiom-home-profile__cta"
-                href="/about"
-                aria-label={rebrandVisibleText(presentation.openLabel)}
-              >
-                <ChevronRight
-                  size={26}
-                  aria-hidden="true"
-                  className={lang === "ar" ? "rotate-180" : undefined}
-                />
-              </Link>
-            </div>
-            <p>{presentationSummary}</p>
-          </section>
 
           <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">
             <h2 id="axiom-home-video-title">{copy.videoTitle}</h2>
