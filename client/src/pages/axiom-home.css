@@ -53,26 +53,6 @@
   padding: 12px 17px 24px;
 }
 
-.axiom-home-banner {
-  width: 100%;
-  height: clamp(176px, 52vw, 207px);
-  overflow: hidden;
-  border: 1px solid rgba(27, 181, 205, 0.18);
-  border-radius: 12px;
-  background: #08182a;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
-}
-
-.axiom-home-banner > div {
-  height: 100% !important;
-  border-radius: inherit;
-}
-
-.axiom-home-banner img {
-  object-fit: cover;
-  object-position: center 54%;
-}
-
 .axiom-home-announcement {
   display: flex;
   min-height: 39px;

@@ -1,6 +1,7 @@
 import { localeForLang } from "@/lib/i18n";
 import { useLocation } from "wouter";
 import type { Lang } from "@/lib/i18n";
+import { WalletCards } from "lucide-react";
 import "./balance-action-card.css";
 
 export interface BalanceActionCardProps {
@@ -10,6 +11,7 @@ export interface BalanceActionCardProps {
   labels: {
     totalBalance: string;
     depositBalance: string;
+    title?: string;
     deposit: string;
     withdraw: string;
     actionsLabel: string;
@@ -35,8 +37,17 @@ export function BalanceActionCard({
   return (
     <section
       className={`axiom-balance-card ${className}`.trim()}
-      aria-label={labels.totalBalance}
+      aria-label={labels.title || labels.totalBalance}
     >
+      {labels.title && (
+        <header className="axiom-balance-card__heading">
+          <span className="axiom-balance-card__heading-icon" aria-hidden="true">
+            <WalletCards size={18} />
+          </span>
+          <h2>{labels.title}</h2>
+          <span className="axiom-balance-card__currency">USDT</span>
+        </header>
+      )}
       <div className="axiom-balance-card__stat axiom-balance-card__stat--total">
         <strong>{formatBalance(totalBalance)}</strong>
         <span>{labels.totalBalance}</span>

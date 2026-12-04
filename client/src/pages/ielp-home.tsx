@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -11,9 +11,6 @@ import { useAuth } from "@/lib/auth";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import { BalanceActionCard } from "@/components/balance-action-card";
-import BannerCarousel from "@/components/banner-carousel";
-import { HOME_BANNER_DEFAULT_IMAGES } from "@/lib/banner-defaults";
-import { parseBannerImages } from "@/lib/banner-images";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
 import dekraIso45001 from "@assets/dekra-iso-45001_1795345996606.png";
@@ -24,7 +21,6 @@ import duluxPartner from "@assets/e00687d6d28aebc2774acdfa6f877473_1795345996816
 import "./axiom-home.css";
 
 type HomeCopy = {
-  bannerLabel: string;
   announcement: string;
   videoTitle: string;
   videoPending: string;
@@ -33,6 +29,7 @@ type HomeCopy = {
   partnersTitle: string;
   totalBalance: string;
   depositBalance: string;
+  balanceCardTitle: string;
   depositAction: string;
   withdrawAction: string;
   accountActions: string;
@@ -40,7 +37,6 @@ type HomeCopy = {
 
 const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
   fr: {
-    bannerLabel: "Bannière Axiom",
     announcement: "Annonces Axiom",
     videoTitle: "Présentation de la plateforme",
     videoPending: "La vidéo de présentation sera affichée ici après son téléversement.",
@@ -49,12 +45,12 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
     partnersTitle: "Nos partenaires",
     totalBalance: "Solde total (USDT)",
     depositBalance: "Solde de recharge (USDT)",
+    balanceCardTitle: "Mes soldes",
     depositAction: "Recharger",
     withdrawAction: "Retirer",
     accountActions: "Actions du compte",
   },
   en: {
-    bannerLabel: "Axiom banner",
     announcement: "Axiom announcements",
     videoTitle: "Platform presentation",
     videoPending: "The presentation video will appear here after upload.",
@@ -63,12 +59,12 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
     partnersTitle: "Our partners",
     totalBalance: "Total balance (USDT)",
     depositBalance: "Recharge balance (USDT)",
+    balanceCardTitle: "My balances",
     depositAction: "Deposit",
     withdrawAction: "Withdraw",
     accountActions: "Account actions",
   },
   ar: {
-    bannerLabel: "لافتة أكسيوم",
     announcement: "إعلانات أكسيوم",
     videoTitle: "عرض المنصة",
     videoPending: "سيظهر فيديو العرض هنا بعد رفعه.",
@@ -77,12 +73,12 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
     partnersTitle: "شركاؤنا",
     totalBalance: "الرصيد الإجمالي (USDT)",
     depositBalance: "رصيد الإيداع (USDT)",
+    balanceCardTitle: "أرصدتي",
     depositAction: "إيداع",
     withdrawAction: "سحب",
     accountActions: "إجراءات الحساب",
   },
   zh: {
-    bannerLabel: "Axiom 横幅",
     announcement: "Axiom 公告",
     videoTitle: "平台介绍",
     videoPending: "介绍视频上传后将在此处播放。",
@@ -91,6 +87,7 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
     partnersTitle: "合作伙伴",
     totalBalance: "总余额 (USDT)",
     depositBalance: "充值余额 (USDT)",
+    balanceCardTitle: "我的余额",
     depositAction: "充值",
     withdrawAction: "提现",
     accountActions: "账户操作",
@@ -256,10 +253,6 @@ function HomePage() {
   const { data: settings = {} } = useQuery<Record<string, string>>({
     queryKey: ["/api/settings"],
   });
-  const bannerImages = useMemo(
-    () => parseBannerImages(settings.axiomHomeBannerImages, HOME_BANNER_DEFAULT_IMAGES),
-    [settings.axiomHomeBannerImages],
-  );
   const configuredVideoUrl = settings.homePresentationVideoUrl || "";
   const videoUrl = SAFE_HOME_VIDEO_URL.test(configuredVideoUrl) ? configuredVideoUrl : "";
 
@@ -293,10 +286,6 @@ function HomePage() {
         </header>
 
         <div className="axiom-home-content">
-          <section className="axiom-home-banner" aria-label={copy.bannerLabel}>
-            <BannerCarousel images={bannerImages} height={202} autoPlayMs={4200} rounded />
-          </section>
-
           <div
             className="axiom-home-announcement"
             role="region"
@@ -335,6 +324,7 @@ function HomePage() {
               labels={{
                 totalBalance: copy.totalBalance,
                 depositBalance: copy.depositBalance,
+                title: copy.balanceCardTitle,
                 deposit: copy.depositAction,
                 withdraw: copy.withdrawAction,
                 actionsLabel: copy.accountActions,
