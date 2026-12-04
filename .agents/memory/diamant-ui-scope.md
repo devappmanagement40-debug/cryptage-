@@ -5,7 +5,7 @@ description: Keep existing page design and structure unchanged unless a visual c
 
 For DIAMANT work, do not redesign or otherwise change pages when the request is about behavior or logic. Add only the controls required for the feature and preserve the existing layout and styling.
 
-The member drawer should use distinct, semantic Lucide outline icons in consistent navy tiles, with a warm amber treatment for the active page. Keep the drawer compact and pin Telegram customer service and red logout actions at the bottom; show customer service only when its configured Telegram URL is valid. Avoid emoji or raster icons.
+The member drawer should use distinct, semantic Lucide outline icons in consistent navy tiles, with a warm amber treatment for the active page. Keep the drawer compact and pin Telegram customer service and a solid red logout action with white content at the bottom; show customer service only when its configured Telegram URL is valid. Avoid emoji or raster icons.
 
 The product catalog cards follow the user's compact horizontal mobile reference: product image on the left, grade/name with a small rank mark, purchase action at the top right, and three aligned product facts below. Keep business labels accurate and retain Axiom's colors and supported translations.
 

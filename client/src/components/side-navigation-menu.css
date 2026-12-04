@@ -356,22 +356,26 @@
 }
 
 .side-navigation-footer__logout {
-  border-color: rgba(248, 113, 113, .3);
-  color: #fecaca;
-  background: rgba(127, 29, 29, .17);
+  border-color: #ff6268;
+  color: #fff;
+  background: #e11d1d;
   cursor: pointer;
 }
 
 .side-navigation-footer__logout .side-navigation-footer__icon {
-  border-color: rgba(248, 113, 113, .24);
-  color: #fca5a5;
-  background: rgba(127, 29, 29, .24);
+  border-color: rgba(255, 255, 255, .3);
+  color: #fff;
+  background: rgba(255, 255, 255, .16);
 }
 
 .side-navigation-footer__logout:hover {
-  border-color: rgba(248, 113, 113, .55);
+  border-color: #fca5a5;
   color: #fff;
-  background: rgba(153, 27, 27, .3);
+  background: #c8171d;
+}
+
+.side-navigation-footer__logout:active {
+  background: #a91218;
 }
 
 .app-shell--side-menu .ielp-home-header {
