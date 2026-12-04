@@ -20,8 +20,8 @@ import {
   LogOut,
   Network,
   Package,
-  RadioTower,
   ReceiptText,
+  Send,
   ScrollText,
   ShieldCheck,
   UserRound,
@@ -399,7 +399,7 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
               data-testid="side-menu-channel"
             >
               <span className="side-navigation-footer__icon" aria-hidden="true">
-                <RadioTower size={18} />
+                <Send size={18} />
               </span>
               <span>{t.serviceOfficialChannelFallback}</span>
             </a>
