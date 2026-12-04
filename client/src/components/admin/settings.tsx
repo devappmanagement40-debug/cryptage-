@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { getContent, getHomePopupContentDefault, rebrandText } from "@/lib/content";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,24 +31,6 @@ import {
   MAX_WITHDRAWALS_PER_DAY,
   parseWithdrawalSchedule,
 } from "@shared/financial-settings";
-
-const LEGACY_COMPANY_COPY = /\b(?:DIAMANT|TGOOD|TGOOG|IELP)\b|entreprise\s+minière|secteur\s+minier|mining\s+company/i;
-const HOME_POPUP_SETTING_ALIASES = [
-  ["popupTitle", "content_home_popupTitle"],
-  ["popupLine1", "content_home_popupLine1"],
-  ["popupLine2", "content_home_popupLine2"],
-  ["popupLine3", "content_home_popupLine3"],
-  ["popupLine4", "content_home_popupLine4"],
-  ["popupLine5", "content_home_popupLine5"],
-  ["popupLine6", "content_home_popupLine6"],
-  ["popupLine7", "content_home_popupLine7"],
-  ["popupLine8", "content_home_popupLine8"],
-] as const;
-
-function getCurrentPopupText(value: string | undefined, fallback: string): string {
-  const text = value?.trim();
-  return !text || LEGACY_COMPANY_COPY.test(text) ? fallback : rebrandText(text);
-}
 
 const commissionRateSchema = z.string()
   .trim()
@@ -93,7 +74,6 @@ const settingsSchema = z.object({
   groupLink: z.string().trim(),
   groupType: z.string().trim(),
   groupLabel: z.string().trim(),
-  popupButtonLabel: z.string().min(1, "Label requis"),
   floatingSupportTarget: z.string().min(1, "Requis"),
   supportEnabled: z.boolean(),
   support2Enabled: z.boolean(),
@@ -123,17 +103,6 @@ const settingsSchema = z.object({
   westpayApiKey_TG: z.string().optional(),
   westpayApiKey_CM: z.string().optional(),
   westpayApiKey_ML: z.string().optional(),
-  // Popup d'accueil
-  popupTitle: z.string().optional(),
-  popupConfirmLabel: z.string().optional(),
-  popupLine1: z.string().optional(),
-  popupLine2: z.string().optional(),
-  popupLine3: z.string().optional(),
-  popupLine4: z.string().optional(),
-  popupLine5: z.string().optional(),
-  popupLine6: z.string().optional(),
-  popupLine7: z.string().optional(),
-  popupLine8: z.string().optional(),
 }).superRefine((data, ctx) => {
   const links = [
     { enabled: data.supportEnabled, link: data.supportLink, type: data.supportType, label: data.supportLabel, prefix: "support" },
@@ -287,17 +256,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       groupLink: "",
       groupType: "telegram",
       groupLabel: "Groupe de discussion",
-      popupButtonLabel: "Cliquez ici pour rejoindre le groupe Telegram",
-      popupTitle: getHomePopupContentDefault("content_home_popupTitle"),
-      popupConfirmLabel: "OK",
-      popupLine1: getHomePopupContentDefault("content_home_popupLine1"),
-      popupLine2: getHomePopupContentDefault("content_home_popupLine2"),
-      popupLine3: getHomePopupContentDefault("content_home_popupLine3"),
-      popupLine4: getHomePopupContentDefault("content_home_popupLine4"),
-      popupLine5: getHomePopupContentDefault("content_home_popupLine5"),
-      popupLine6: getHomePopupContentDefault("content_home_popupLine6"),
-      popupLine7: getHomePopupContentDefault("content_home_popupLine7"),
-      popupLine8: getHomePopupContentDefault("content_home_popupLine8"),
       floatingSupportTarget: "support1",
       supportEnabled: true,
       support2Enabled: false,
@@ -346,7 +304,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       groupLink:              settings.groupLink              ?? "",
       groupType:              settings.groupType              ?? "telegram",
       groupLabel:             settings.groupLabel             ?? "",
-      popupButtonLabel:       settings.popupButtonLabel       ?? "",
       floatingSupportTarget:  settings.floatingSupportTarget  ?? "support1",
       supportEnabled:         settings.supportEnabled         !== "false",
       support2Enabled:        settings.support2Enabled        !== "false",
@@ -367,52 +324,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
       level2Commission:       settings.level2Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level2Commission,
       level3Commission:       settings.level3Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level3Commission,
       level4Commission:       settings.level4Commission       ?? DEFAULT_REFERRAL_COMMISSION_RATES.level4Commission,
-      popupTitle: getContent(
-        settings,
-        "content_home_popupTitle",
-        getCurrentPopupText(settings.popupTitle, getHomePopupContentDefault("content_home_popupTitle")),
-      ),
-      popupConfirmLabel: settings.popupConfirmLabel ?? "",
-      popupLine1: getContent(
-        settings,
-        "content_home_popupLine1",
-        getCurrentPopupText(settings.popupLine1, getHomePopupContentDefault("content_home_popupLine1")),
-      ),
-      popupLine2: getContent(
-        settings,
-        "content_home_popupLine2",
-        getCurrentPopupText(settings.popupLine2, getHomePopupContentDefault("content_home_popupLine2")),
-      ),
-      popupLine3: getContent(
-        settings,
-        "content_home_popupLine3",
-        getCurrentPopupText(settings.popupLine3, getHomePopupContentDefault("content_home_popupLine3")),
-      ),
-      popupLine4: getContent(
-        settings,
-        "content_home_popupLine4",
-        getCurrentPopupText(settings.popupLine4, getHomePopupContentDefault("content_home_popupLine4")),
-      ),
-      popupLine5: getContent(
-        settings,
-        "content_home_popupLine5",
-        getCurrentPopupText(settings.popupLine5, getHomePopupContentDefault("content_home_popupLine5")),
-      ),
-      popupLine6: getContent(
-        settings,
-        "content_home_popupLine6",
-        getCurrentPopupText(settings.popupLine6, getHomePopupContentDefault("content_home_popupLine6")),
-      ),
-      popupLine7: getContent(
-        settings,
-        "content_home_popupLine7",
-        getCurrentPopupText(settings.popupLine7, getHomePopupContentDefault("content_home_popupLine7")),
-      ),
-      popupLine8: getContent(
-        settings,
-        "content_home_popupLine8",
-        getCurrentPopupText(settings.popupLine8, getHomePopupContentDefault("content_home_popupLine8")),
-      ),
       westpayMerchantSlug:    settings.westpayMerchantSlug    ?? "",
       westpayWebhookSecret:   settings.westpayWebhookSecret   ?? "",
       westpayApiKey_CI:       settings.westpayApiKey_CI       ?? "",
@@ -429,15 +340,8 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
 
   const updateMutation = useMutation({
     mutationFn: async (data: SettingsForm) => {
-      const popupContent = Object.fromEntries(
-        HOME_POPUP_SETTING_ALIASES.map(([settingKey, contentKey]) => [
-          contentKey,
-          data[settingKey] ?? "",
-        ]),
-      );
       const serialized = {
         ...data,
-        ...popupContent,
         supportEnabled: String(data.supportEnabled),
         support2Enabled: String(data.support2Enabled),
         channelEnabled: String(data.channelEnabled),
@@ -789,27 +693,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
               )} />
             </div>
 
-            {/* Popup dashboard button */}
-            <div className="border border-red-500 rounded-lg p-4 space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-500 shrink-0" />
-                <p className="text-sm font-semibold text-red-600">Bouton popup page d'accueil</p>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Ce bouton apparaît dans le popup d'accueil. Son libellé se règle ici; sa destination utilise la chaîne officielle configurée plus haut.
-              </p>
-              <FormField control={form.control} name="popupButtonLabel" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Texte du bouton <span className="text-red-500">(popup accueil)</span></FormLabel>
-                  <FormControl><Input {...field} placeholder="Ex : Rejoindre le groupe Telegram" /></FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <p className="text-xs text-muted-foreground">
-                Modifiez le lien et activez la chaîne officielle dans la rubrique des liens ci-dessus.
-              </p>
-            </div>
-
           </CardContent>
         </Card>
 
@@ -1017,65 +900,6 @@ export default function AdminSettings({ isSuperAdmin }: AdminSettingsProps) {
                 </FormItem>
               )} />
             </div>
-          </CardContent>
-        </Card>
-
-        {/* ── Popup d'accueil ── */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
-              🔔 Popup d'accueil
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-xs text-gray-400">
-              Personnalisez tous les textes du popup qui s'affiche à l'ouverture de l'application. Laissez un champ vide pour utiliser la valeur par défaut.
-            </p>
-            <p className="text-xs text-gray-400">
-              Les mêmes textes sont aussi disponibles dans Admin &gt; Contenu, et les deux écrans restent synchronisés.
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Le libellé du bouton Telegram se règle dans « Bouton popup page d'accueil ».
-            </p>
-            {([
-              { name: "popupTitle" as const, label: "Titre du popup", placeholder: "BIT CAPITAL" },
-              { name: "popupConfirmLabel" as const, label: "Texte du bouton de confirmation", placeholder: "OK" },
-            ]).map(({ name, label, placeholder }) => (
-              <FormField key={name} control={form.control} name={name} render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{label}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={placeholder} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-            ))}
-            {([
-              { name: "popupLine1" as const, label: "Ligne 1 — Introduction", placeholder: "Bienvenue sur la plateforme." },
-              { name: "popupLine2" as const, label: "Ligne 2 — Dépôts", placeholder: "Dépôts en USDT crypto uniquement." },
-              { name: "popupLine3" as const, label: "Ligne 3 — Minimum de dépôt", placeholder: "Dépôt minimum : {{minDeposit}} USDT." },
-              { name: "popupLine4" as const, label: "Ligne 4 — Retraits", placeholder: "Minimum et frais de retrait." },
-              { name: "popupLine5" as const, label: "Ligne 5 — Horaires", placeholder: "Les retraits et le support sont disponibles de 09:00 à 17:00." },
-              { name: "popupLine6" as const, label: "Ligne 6 — Gains des produits", placeholder: "Les gains sont crédités selon le cycle du produit." },
-              { name: "popupLine7" as const, label: "Ligne 7 — Parrainage", placeholder: "Invitez vos amis et gagnez des commissions." },
-              { name: "popupLine8" as const, label: "Ligne 8 — Règles", placeholder: "Consultez les règles de la plateforme." },
-            ]).map(({ name, label, placeholder }) => (
-              <FormField key={name} control={form.control} name={name} render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{label}</FormLabel>
-                  <FormControl>
-                    <textarea
-                      {...field}
-                      rows={2}
-                      placeholder={placeholder}
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm resize-y focus:outline-none focus:ring-2 focus:ring-ring"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-            ))}
           </CardContent>
         </Card>
 

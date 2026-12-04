@@ -9,19 +9,7 @@ import {
   DEFAULT_WITHDRAWAL_START_HOUR,
   MAX_WITHDRAWALS_PER_DAY,
 } from "@shared/financial-settings";
-import { ALL_CONTENT_FIELDS } from "@shared/content-fields";
 import { rebrandVisibleText } from "./brand-copy";
-
-const HOME_POPUP_CONTENT_FIELDS = ALL_CONTENT_FIELDS.filter(
-  ({ key }) => key === "content_home_popupTitle" || /^content_home_popupLine[1-8]$/.test(key),
-);
-const HOME_POPUP_CONTENT_DEFAULTS = new Map(
-  HOME_POPUP_CONTENT_FIELDS.map(({ key, defaultValue }) => [key, defaultValue]),
-);
-const HOME_POPUP_NUMBERED_LINE_KEYS = Array.from(
-  { length: 7 },
-  (_, index) => `content_home_popupLine${index + 2}`,
-);
 
 const NON_MINING_ABOUT_TERMS = /(électri|electr|énerg|energy|mobilit|mobility|vélo|velo|scooter|cyclomoteur|recharg|charging)/i;
 const LEGACY_COMPANY_COPY = /\b(?:DIAMANT|TGOOD|TGOOG|IELP)\b|entreprise\s+minière|secteur\s+minier|mining\s+company/i;
@@ -31,15 +19,6 @@ const FINANCIAL_INSTRUCTION_KEYS = new Set([
   "content_rules_section2Body",
   "content_withdrawal_instruction1",
   "content_withdrawal_instruction5",
-  "content_home_popupTitle",
-  "content_home_popupLine1",
-  "content_home_popupLine2",
-  "content_home_popupLine3",
-  "content_home_popupLine4",
-  "content_home_popupLine5",
-  "content_home_popupLine6",
-  "content_home_popupLine7",
-  "content_home_popupLine8",
   "content_rulespage_depositAnswer",
   "content_rulespage_withdrawalAnswer",
 ]);
@@ -136,24 +115,4 @@ export function formatSettingPlaceholders(
       });
     },
   );
-}
-
-export function getHomePopupContentDefault(key: string): string {
-  return HOME_POPUP_CONTENT_DEFAULTS.get(key) ?? "";
-}
-
-export function getHomeAnnouncementBody(settings: Record<string, string> | undefined) {
-  const introKey = "content_home_popupLine1";
-  const intro = formatSettingPlaceholders(
-    getContent(settings, introKey, getHomePopupContentDefault(introKey)),
-    settings,
-  );
-  const lines = HOME_POPUP_NUMBERED_LINE_KEYS.map((key) =>
-    formatSettingPlaceholders(
-      getContent(settings, key, getHomePopupContentDefault(key)),
-      settings,
-    ),
-  );
-
-  return { intro, lines };
 }
