@@ -7,8 +7,10 @@ For DIAMANT work, do not redesign or otherwise change pages when the request is 
 
 The member drawer should use distinct, semantic Lucide outline icons in consistent navy tiles, with a warm amber treatment for the active page. Keep the drawer compact and pin Telegram customer service and a solid red logout action with white content at the bottom; show customer service only when its configured Telegram URL is valid. Avoid emoji or raster icons.
 
+Keep the member-menu trigger on the physical left on every page, including right-to-left locales. Do not show a back-arrow control inside the account submenu; closing and reopening the drawer returns to the main menu.
+
 The product catalog cards follow the user's compact horizontal mobile reference: product image on the left, grade/name with a small rank mark, purchase action at the top right, and three aligned product facts below. Keep business labels accurate and retain Axiom's colors and supported translations.
 
-**Why:** The user repeatedly emphasizes that unrelated page and interface changes are not wanted, and asked for clean, visible, professional native icons plus bottom-pinned service and logout actions in the member menu.
+**Why:** The user repeatedly emphasizes that unrelated page and interface changes are not wanted, and requested a compact member menu with a persistent left-side trigger and no submenu back button.
 
 **How to apply:** When a feature needs a new control, place it within the existing component and keep the surrounding pages unchanged. Keep member-menu icons distinct and legible while preserving the compact drawer; use the configured Telegram URL and red for logout. For catalog-card work, match the referenced hierarchy without renaming duration as tasks or changing purchase rules.

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import {
   ArrowDownToLine,
-  ArrowLeft,
   ArrowUpFromLine,
   Award,
   BadgeDollarSign,
@@ -242,7 +241,7 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"main" | "account">("main");
   const accountButtonRef = useRef<HTMLButtonElement>(null);
-  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const accountFirstLinkRef = useRef<HTMLButtonElement>(null);
 
   // Also close when browser Back/Forward changes the route.
   useEffect(() => {
@@ -251,7 +250,7 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   }, [location]);
 
   useEffect(() => {
-    if (panel === "account") backButtonRef.current?.focus();
+    if (panel === "account") accountFirstLinkRef.current?.focus();
   }, [panel]);
 
   const closeMenu = () => {
@@ -295,25 +294,6 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
           <span data-no-static-translation>BIT <strong>CAPITAL</strong></span>
         </div>
         <SheetHeader className="side-navigation-header">
-          {panel === "account" && (
-            <button
-              type="button"
-              ref={backButtonRef}
-              className="side-navigation-back"
-              onClick={() => {
-                setPanel("main");
-                requestAnimationFrame(() => accountButtonRef.current?.focus());
-              }}
-              aria-label={copy.back}
-              data-testid="button-side-menu-back"
-            >
-              <ArrowLeft
-                size={20}
-                className={lang === "ar" ? "side-navigation-back__icon--rtl" : undefined}
-                aria-hidden="true"
-              />
-            </button>
-          )}
           <SheetTitle className="side-navigation-title">
             {panel === "account" ? copy.accountTitle : copy.mainTitle}
           </SheetTitle>
@@ -362,11 +342,12 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
               </button>
             </>
           ) : (
-            ACCOUNT_LINKS.map(({ key, path, Icon }) => {
+            ACCOUNT_LINKS.map(({ key, path, Icon }, index) => {
               const active = isCurrentPath(location, path);
               return (
                 <button
                   type="button"
+                  ref={index === 0 ? accountFirstLinkRef : undefined}
                   className="side-navigation-item"
                   onClick={() => goTo(path)}
                   aria-current={active ? "page" : undefined}
