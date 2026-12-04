@@ -16,6 +16,7 @@ import {
   House,
   KeyRound,
   ListChecks,
+  LoaderCircle,
   LogOut,
   Network,
   Package,
@@ -240,6 +241,8 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   const copy = COPY[lang];
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<"main" | "account">("main");
+  const [logoutPending, setLogoutPending] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const accountFirstLinkRef = useRef<HTMLButtonElement>(null);
 
@@ -263,6 +266,20 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
     closeMenu();
   };
 
+  const handleLogout = async () => {
+    if (logoutPending) return;
+    setLogoutPending(true);
+    setLogoutFailed(false);
+    try {
+      await logout();
+      closeMenu();
+    } catch {
+      setLogoutFailed(true);
+    } finally {
+      setLogoutPending(false);
+    }
+  };
+
   return (
     <Sheet
       open={open}
@@ -276,6 +293,7 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
           type="button"
           className={`side-navigation-trigger ${home ? "side-navigation-trigger--home" : "side-navigation-trigger--page"}`}
           aria-label={copy.openMenu}
+          aria-expanded={open}
           data-testid="button-open-side-menu"
         >
           <Menu size={22} strokeWidth={2.3} aria-hidden="true" />
@@ -401,14 +419,27 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
               </button>
             )
           )}
+          {logoutFailed && (
+            <p
+              className="side-navigation-footer__error"
+              role="alert"
+              data-testid="side-menu-logout-error"
+            >
+              {t.errorOccurred}
+            </p>
+          )}
           <button
             type="button"
             className="side-navigation-footer__action side-navigation-footer__logout"
-            onClick={() => void logout()}
+            onClick={() => void handleLogout()}
+            disabled={logoutPending}
+            aria-busy={logoutPending}
             data-testid="side-menu-logout"
           >
             <span className="side-navigation-footer__icon" aria-hidden="true">
-              <LogOut size={18} />
+              {logoutPending
+                ? <LoaderCircle size={18} className="animate-spin" />
+                : <LogOut size={18} />}
             </span>
             <span>{t.logout}</span>
           </button>
