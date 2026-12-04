@@ -355,6 +355,24 @@
   background: rgba(14, 116, 144, .28);
 }
 
+.side-navigation-footer__channel {
+  border-color: rgba(96, 165, 250, .28);
+  color: #eaf2ff;
+  background: rgba(37, 99, 235, .13);
+}
+
+.side-navigation-footer__channel .side-navigation-footer__icon {
+  border-color: rgba(96, 165, 250, .24);
+  color: #bfdbfe;
+  background: rgba(37, 99, 235, .22);
+}
+
+.side-navigation-footer__channel:hover {
+  border-color: rgba(96, 165, 250, .5);
+  color: #fff;
+  background: rgba(37, 99, 235, .26);
+}
+
 .side-navigation-footer__logout {
   border-color: #ff6268;
   color: #fff;

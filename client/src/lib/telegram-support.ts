@@ -3,10 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 interface PublicSupportLinks {
   supportLink?: string;
   support2Link?: string;
+  channelLink?: string;
   supportType?: string;
   support2Type?: string;
+  channelType?: string;
   supportEnabled?: string;
   support2Enabled?: string;
+  channelEnabled?: string;
   floatingSupportTarget?: string;
 }
 
@@ -33,13 +36,17 @@ function validateTelegramLink(value: string | undefined): string | null {
   }
 }
 
-export function useTelegramSupportLink(): string | null {
-  const { data } = useQuery({
+function usePublicSupportLinks() {
+  return useQuery({
     queryKey: ["/api/settings/links"],
     queryFn: fetchPublicSupportLinks,
     staleTime: 60_000,
     retry: 1,
   });
+}
+
+export function useTelegramSupportLink(): string | null {
+  const { data } = usePublicSupportLinks();
 
   if (!data) return null;
   const useSecondLink = data.floatingSupportTarget === "support2";
@@ -49,6 +56,12 @@ export function useTelegramSupportLink(): string | null {
 
   if (enabled === "false" || type !== "telegram") return null;
   return validateTelegramLink(link);
+}
+
+export function useTelegramChannelLink(): string | null {
+  const { data } = usePublicSupportLinks();
+  if (!data || data.channelEnabled === "false" || data.channelType !== "telegram") return null;
+  return validateTelegramLink(data.channelLink);
 }
 
 export function openTelegramSupportLink(link: string | null): boolean {
