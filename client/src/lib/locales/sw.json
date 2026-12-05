@@ -2686,5 +2686,9 @@
   "Vous avez déjà utilisé ce code": "Tayari umetumia msimbo huu",
   "Vous ne pouvez pas supprimer votre propre compte": "Huwezi kufuta akaunti yako mwenyewe",
   "Vérifiez les limites, minimums et montants prédéfinis USDT avant d’enregistrer.": "Angalia vikomo, kiwango cha chini na kiasi kilichowekwa awali cha USDT kabla ya kuhifadhi.",
-  "name et country sont requis": "name na country vinahitajika"
+  "name et country sont requis": "name na country vinahitajika",
+  "Commissions de référence": "Kamisheni za rufaa",
+  "Détails de la commission": "Maelezo ya kamisheni",
+  "Dépôts d'équipe": "Amana za timu",
+  "Valide/Compter": "Halali/Jumla"
 }

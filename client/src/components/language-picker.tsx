@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronDown, Search } from "lucide-react";
+import { CheckCircle2, ChevronDown, Globe2, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
@@ -7,7 +7,7 @@ import "./language-picker.css";
 
 interface LanguagePickerProps {
   global?: boolean;
-  variant?: "default" | "auth" | "home";
+  variant?: "default" | "auth" | "home" | "team";
 }
 
 export function LanguagePicker({ global = false, variant = "default" }: LanguagePickerProps) {
@@ -81,7 +81,7 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="language-picker-dialog"
-        className={`flex items-center justify-center ${variant === "auth" ? "gap-1" : variant === "home" ? "gap-2" : "gap-0.5"} ${global ? "fixed z-[60]" : ""}`}
+        className={`flex items-center justify-center ${variant === "auth" ? "gap-1" : variant === "home" ? "gap-2" : variant === "team" ? "gap-1.5 ielp-team-language-picker" : "gap-0.5"} ${global ? "fixed z-[60]" : ""}`}
         style={variant === "auth"
           ? {
               position: "absolute",
@@ -109,6 +109,20 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
               border: "none",
               boxShadow: "none",
             }
+          : variant === "team"
+          ? {
+              minWidth: 0,
+              height: 34,
+              padding: "0 9px",
+              borderRadius: 17,
+              color: "#ffffff",
+              background: "transparent",
+              border: "1px solid rgba(255,255,255,.75)",
+              boxShadow: "none",
+              fontSize: 13,
+              fontWeight: 700,
+              whiteSpace: "nowrap",
+            }
           : global
           ? {
               top: 12,
@@ -129,7 +143,13 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
               border: "1px solid rgba(0,0,0,.09)",
             }}
       >
-        {variant !== "default" ? (
+        {variant === "team" ? (
+          <>
+            <Globe2 size={16} aria-hidden="true" />
+            <span className="language-picker-team-label">{selectedLanguage.nativeName}</span>
+            <ChevronDown size={13} aria-hidden="true" />
+          </>
+        ) : variant !== "default" ? (
           <span aria-hidden="true" className="text-[25px] leading-none">{selectedLanguage.flag}</span>
         ) : (
           <>

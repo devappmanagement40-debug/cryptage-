@@ -2686,5 +2686,9 @@
   "Vous avez déjà utilisé ce code": "Sie haben diesen Code bereits verwendet",
   "Vous ne pouvez pas supprimer votre propre compte": "Sie können Ihr eigenes Konto nicht löschen",
   "Vérifiez les limites, minimums et montants prédéfinis USDT avant d’enregistrer.": "Überprüfen Sie die Grenzwerte, Mindestbeträge und vordefinierten USDT-Beträge, bevor Sie speichern.",
-  "name et country sont requis": "name und country sind erforderlich"
+  "name et country sont requis": "name und country sind erforderlich",
+  "Commissions de référence": "Empfehlungsprovisionen",
+  "Détails de la commission": "Provisionsdetails",
+  "Dépôts d'équipe": "Team-Einzahlungen",
+  "Valide/Compter": "Gültig/Gesamt"
 }

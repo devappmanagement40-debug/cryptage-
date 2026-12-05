@@ -2686,5 +2686,9 @@
   "Vous avez déjà utilisé ce code": "Ya ha utilizado este código",
   "Vous ne pouvez pas supprimer votre propre compte": "No puede eliminar su propia cuenta",
   "Vérifiez les limites, minimums et montants prédéfinis USDT avant d’enregistrer.": "Verifique los límites, mínimos y montantes predefinidos USDT antes de guardar.",
-  "name et country sont requis": "name y country son obligatorios"
+  "name et country sont requis": "name y country son obligatorios",
+  "Commissions de référence": "Comisiones de referencia",
+  "Détails de la commission": "Detalles de la comisión",
+  "Dépôts d'équipe": "Depósitos del equipo",
+  "Valide/Compter": "Validados/Total"
 }

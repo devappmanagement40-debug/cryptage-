@@ -758,3 +758,605 @@ button.ielp-team-metric:active {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* BIT CAPITAL team page, aligned with the supplied mobile reference. */
+.ielp-team-page {
+  --axiom-lime: #1718ff;
+  --axiom-night: #202124;
+  --axiom-card: #1718ff;
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: #fff;
+  background: var(--axiom-night);
+  font-family: "Roboto Mono", "Courier New", monospace;
+}
+
+.ielp-team-page .ielp-home-shell,
+.ielp-team-shell {
+  background: var(--axiom-night);
+}
+
+.ielp-team-page .ielp-home-header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: flex;
+  width: 100%;
+  height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px 0 60px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #11121d;
+  box-shadow: 0 3px 16px rgba(0, 0, 0, 0.16);
+}
+
+.ielp-team-brand {
+  display: inline-flex;
+  width: auto;
+  height: 38px;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  overflow: visible;
+  color: #fff;
+  text-decoration: none;
+}
+
+.ielp-team-brand img {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.ielp-team-brand strong {
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.25px;
+  white-space: nowrap;
+}
+
+.ielp-team-page .ielp-home-header__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.ielp-team-chat-top {
+  display: inline-flex;
+  width: 35px;
+  height: 35px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 10px;
+  color: #fff;
+  background: transparent;
+}
+
+.ielp-team-chat-top:disabled,
+.ielp-team-support-fab:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ielp-team-shell,
+.ielp-team-page > .ielp-team-shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+.ielp-team-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 17px calc(105px + env(safe-area-inset-bottom));
+  color: #fff;
+}
+
+.ielp-team-invitation {
+  padding: 12px 12px 13px;
+  border: 1px solid #1010ff;
+  border-radius: 10px;
+  color: #fff;
+  background: #1718ff;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.2);
+}
+
+.ielp-team-link-row {
+  display: flex;
+  min-width: 0;
+  min-height: 55px;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 10px;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 10px;
+}
+
+.ielp-team-link-value {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: #fff;
+  background: transparent;
+  font-family: "Roboto Mono", "Courier New", monospace;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+}
+
+.ielp-team-copy-button {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: transparent;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.ielp-team-copy-button:hover,
+.ielp-team-copy-button:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ielp-team-link-heading {
+  margin-top: 10px;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.ielp-home-socials.ielp-team-socials {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 10px 1px 0;
+}
+
+.ielp-home-socials.ielp-team-socials button {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  min-width: 0;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.ielp-home-socials.ielp-team-socials button:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.ielp-home-socials.ielp-team-socials button:active,
+.ielp-team-copy-button:active {
+  transform: scale(0.93);
+}
+
+.ielp-team-date-row {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 1px;
+  color: #f4f4f5;
+}
+
+.ielp-team-date-selector {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  color: #f4f4f5;
+  cursor: pointer;
+}
+
+.ielp-team-date-selector svg {
+  flex: 0 0 auto;
+  color: #f4f4f5;
+}
+
+.ielp-team-date-selector > span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ielp-team-date-selector input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ielp-team-date-selector:focus-within {
+  outline: 2px solid #a7a8ff;
+  outline-offset: 3px;
+}
+
+.ielp-team-date-clear {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  color: #fff;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.ielp-team-stats-card {
+  overflow: hidden;
+  padding: 13px 12px 15px;
+  border: 1px solid #1111e9;
+  border-radius: 10px;
+  background: #1718ff;
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.2);
+}
+
+.ielp-team-stats-heading {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin: 0 2px 8px;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ielp-team-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.ielp-team-metrics-grid > .ielp-team-metric {
+  grid-column: auto;
+}
+
+.ielp-team-metric {
+  display: flex;
+  min-width: 0;
+  min-height: 88px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 11px;
+  color: #1515d7;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+}
+
+.ielp-team-metric span {
+  max-width: 100%;
+  color: #1515d7;
+  font-size: 12px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ielp-team-metric strong {
+  max-width: 100%;
+  align-self: flex-end;
+  overflow: hidden;
+  color: #1718d8;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.ielp-team-metric {
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+button.ielp-team-metric:hover {
+  background: #f2f2ff;
+}
+
+button.ielp-team-metric:active {
+  transform: scale(0.98);
+}
+
+.ielp-team-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ielp-team-level-card {
+  display: grid;
+  width: 100%;
+  min-height: 52px;
+  grid-template-columns: minmax(68px, 1fr) auto 16px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  border-radius: 10px;
+  color: #1723bd;
+  background: #fff;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.16);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.ielp-team-level-title {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: #1426c8;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ielp-team-level-count {
+  display: flex;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.ielp-team-level-count > span {
+  overflow: hidden;
+  color: #20255a;
+  font-size: 11px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+
+.ielp-team-level-count strong {
+  color: #101fd3;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ielp-team-level-arrow {
+  color: #1723bd;
+  transition: transform 120ms ease;
+}
+
+.ielp-team-level-card:hover {
+  transform: translateY(-1px);
+  background: #f5f5ff;
+  box-shadow: 0 6px 11px rgba(0, 0, 0, 0.2);
+}
+
+.ielp-team-level-card:active {
+  transform: scale(0.99);
+}
+
+.ielp-team-level-card:focus-visible,
+.ielp-team-page button:focus-visible {
+  outline: 2px solid #b4b5ff;
+  outline-offset: 3px;
+}
+
+.ielp-team-page[dir="rtl"] .ielp-team-level-arrow {
+  transform: rotate(180deg);
+}
+
+.ielp-team-support-fab {
+  position: fixed;
+  z-index: 45;
+  top: 57dvh;
+  right: max(0px, calc((100vw - 480px) / 2));
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 3px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.ielp-team-support-fab img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.ielp-team-bottom-nav {
+  position: fixed;
+  z-index: 50;
+  right: 0;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  width: min(100%, 480px);
+  min-height: calc(66px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  padding: 5px 7px calc(5px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(39, 40, 49, 0.97);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(14px);
+}
+
+.ielp-team-bottom-nav button {
+  display: flex;
+  min-width: 0;
+  min-height: 50px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 3px 1px;
+  border: 0;
+  border-radius: 8px;
+  color: rgba(245, 245, 248, 0.65);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ielp-team-bottom-nav button span {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  line-height: 1.15;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ielp-team-bottom-nav button.is-active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ielp-team-bottom-nav button.is-active span {
+  font-weight: 700;
+}
+
+.ielp-team-error {
+  color: #ffd5df;
+}
+
+@media (max-width: 360px) {
+  .ielp-team-page .ielp-home-header {
+    padding-inline-end: 9px;
+    padding-inline-start: 56px;
+  }
+
+  .ielp-team-brand strong {
+    display: none;
+  }
+
+  .ielp-team-page .ielp-team-language-picker {
+    height: 30px !important;
+    padding-inline: 6px !important;
+    font-size: 11px !important;
+  }
+
+  .ielp-team-page .ielp-team-language-picker svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .ielp-team-page .language-picker-team-label {
+    font-size: 11px;
+  }
+
+  .ielp-team-content {
+    padding-inline: 13px;
+  }
+
+  .ielp-home-socials.ielp-team-socials {
+    gap: 4px;
+    margin-inline: 0;
+  }
+
+  .ielp-home-socials.ielp-team-socials button {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+
+  .ielp-team-metric {
+    padding-inline: 9px;
+  }
+
+  .ielp-team-metric strong {
+    font-size: 16px;
+  }
+
+  .ielp-team-level-card {
+    grid-template-columns: minmax(52px, 1fr) auto 14px;
+    gap: 5px;
+    padding-inline: 9px;
+  }
+
+  .ielp-team-level-title {
+    font-size: 17px;
+  }
+
+  .ielp-team-level-count {
+    gap: 5px;
+  }
+
+  .ielp-team-level-count > span {
+    font-size: 9px;
+  }
+
+  .ielp-team-bottom-nav button span {
+    font-size: 8px;
+  }
+}
