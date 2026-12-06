@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import {
   ArrowDownToLine,
@@ -9,7 +9,6 @@ import {
   CircleArrowDown,
   CircleArrowUp,
   ChevronRight,
-  ContactRound,
   Gift,
   Headset,
   House,
@@ -47,12 +46,10 @@ type MenuCopy = {
   mainTitle: string;
   accountTitle: string;
   description: string;
-  back: string;
   dashboard: string;
   products: string;
   vip: string;
   team: string;
-  account: string;
   overview: string;
   deposit: string;
   withdrawal: string;
@@ -85,12 +82,10 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     mainTitle: "Menu",
     accountTitle: "Mon compte",
     description: "Accédez aux pages existantes de la plateforme.",
-    back: "Retour au menu principal",
     dashboard: "Accueil",
     products: "Mes investissements",
     vip: "VIP",
     team: "Équipe",
-    account: "Mon compte",
     overview: "Profil et soldes",
     deposit: "Recharger",
     withdrawal: "Retirer",
@@ -110,12 +105,10 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     mainTitle: "Menu",
     accountTitle: "My account",
     description: "Open existing pages in the platform.",
-    back: "Back to main menu",
     dashboard: "Home",
     products: "My investments",
     vip: "VIP",
     team: "Team",
-    account: "My account",
     overview: "Profile and balances",
     deposit: "Deposit",
     withdrawal: "Withdraw",
@@ -135,12 +128,10 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     mainTitle: "القائمة",
     accountTitle: "حسابي",
     description: "افتح الصفحات الموجودة في المنصة.",
-    back: "العودة إلى القائمة الرئيسية",
     dashboard: "الرئيسية",
     products: "استثماراتي",
     vip: "VIP",
     team: "الفريق",
-    account: "حسابي",
     overview: "الملف الشخصي والأرصدة",
     deposit: "إيداع",
     withdrawal: "سحب",
@@ -160,12 +151,10 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     mainTitle: "菜单",
     accountTitle: "我的账户",
     description: "打开平台中已有的页面。",
-    back: "返回主菜单",
     dashboard: "首页",
     products: "我的投资",
     vip: "VIP",
     team: "团队",
-    account: "我的账户",
     overview: "个人资料和余额",
     deposit: "充值",
     withdrawal: "提现",
@@ -182,7 +171,9 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
   },
 });
 
-const MAIN_LINKS: { key: "dashboard" | "products" | "vip" | "leaderSalary" | "team"; path: string; Icon: LucideIcon }[] = [
+type MenuLink = { key: keyof MenuCopy; path: string; Icon: LucideIcon };
+
+const MAIN_LINKS: MenuLink[] = [
   { key: "dashboard", path: "/", Icon: House },
   { key: "products", path: "/orders", Icon: Package },
   { key: "vip", path: "/invest", Icon: Award },
@@ -190,14 +181,13 @@ const MAIN_LINKS: { key: "dashboard" | "products" | "vip" | "leaderSalary" | "te
   { key: "team", path: "/team", Icon: Network },
 ];
 
-const ACCOUNT_LINKS: { key: keyof MenuCopy; path: string; Icon: LucideIcon }[] = [
+const ACCOUNT_LINKS: MenuLink[] = [
   { key: "overview", path: "/account", Icon: UserRound },
   { key: "deposit", path: "/deposit", Icon: ArrowDownToLine },
   { key: "withdrawal", path: "/withdrawal", Icon: ArrowUpFromLine },
   { key: "financialRecords", path: "/history", Icon: ReceiptText },
   { key: "deposits", path: "/deposits-history", Icon: CircleArrowDown },
   { key: "withdrawals", path: "/withdrawal-history", Icon: CircleArrowUp },
-  { key: "leaderSalary", path: "/salary-bonus", Icon: BadgeDollarSign },
   { key: "coupons", path: "/gift-code", Icon: Gift },
   { key: "password", path: "/change-password", Icon: KeyRound },
   { key: "withdrawalPin", path: "/change-withdrawal-pin", Icon: ShieldCheck },
@@ -227,25 +217,16 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   );
   const copy = COPY[lang];
   const [open, setOpen] = useState(false);
-  const [panel, setPanel] = useState<"main" | "account">("main");
   const [logoutPending, setLogoutPending] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
-  const accountButtonRef = useRef<HTMLButtonElement>(null);
-  const accountFirstLinkRef = useRef<HTMLButtonElement>(null);
 
   // Also close when browser Back/Forward changes the route.
   useEffect(() => {
     setOpen(false);
-    setPanel("main");
   }, [location]);
-
-  useEffect(() => {
-    if (panel === "account") accountFirstLinkRef.current?.focus();
-  }, [panel]);
 
   const closeMenu = () => {
     setOpen(false);
-    setPanel("main");
   };
 
   const goTo = (path: string) => {
@@ -270,10 +251,7 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   return (
     <Sheet
       open={open}
-      onOpenChange={(nextOpen) => {
-        setOpen(nextOpen);
-        if (!nextOpen) setPanel("main");
-      }}
+      onOpenChange={setOpen}
     >
       <SheetTrigger asChild>
         <button
@@ -299,75 +277,53 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
           <span data-no-static-translation>BIT <strong>CAPITAL</strong></span>
         </div>
         <SheetHeader className="side-navigation-header">
-          <SheetTitle className="side-navigation-title">
-            {panel === "account" ? copy.accountTitle : copy.mainTitle}
-          </SheetTitle>
+          <SheetTitle className="side-navigation-title">{copy.mainTitle}</SheetTitle>
           <SheetDescription className="sr-only">{copy.description}</SheetDescription>
         </SheetHeader>
 
         <nav
           className="side-navigation-list"
-          aria-label={panel === "account" ? copy.accountTitle : copy.mainTitle}
-          key={panel}
+          aria-label={copy.mainTitle}
         >
-          {panel === "main" ? (
-            <>
-              {MAIN_LINKS.map(({ key, path, Icon }) => {
-                const active = isCurrentPath(location, path);
-                return (
-                  <button
-                    type="button"
-                    className="side-navigation-item"
-                    onClick={() => goTo(path)}
-                    aria-current={active ? "page" : undefined}
-                    key={key}
-                    data-testid={`side-menu-${key}`}
-                  >
-                    <span className="side-navigation-item__icon" aria-hidden="true">
-                      <Icon size={18} />
-                    </span>
-                    <span>{copy[key]}</span>
-                    <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
-                  </button>
-                );
-              })}
+          {MAIN_LINKS.map(({ key, path, Icon }) => {
+            const active = isCurrentPath(location, path);
+            return (
               <button
                 type="button"
-                ref={accountButtonRef}
                 className="side-navigation-item"
-                onClick={() => setPanel("account")}
-                data-active={ACCOUNT_LINKS.some(({ path }) => isCurrentPath(location, path)) || undefined}
-                data-testid="side-menu-account"
+                onClick={() => goTo(path)}
+                aria-current={active ? "page" : undefined}
+                key={`${path}-${key}`}
+                data-testid={`side-menu-${key}`}
               >
                 <span className="side-navigation-item__icon" aria-hidden="true">
-                  <ContactRound size={18} />
+                  <Icon size={18} />
                 </span>
-                <span>{copy.account}</span>
+                <span className="side-navigation-item__label">{copy[key]}</span>
                 <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
               </button>
-            </>
-          ) : (
-            ACCOUNT_LINKS.map(({ key, path, Icon }, index) => {
-              const active = isCurrentPath(location, path);
-              return (
-                <button
-                  type="button"
-                  ref={index === 0 ? accountFirstLinkRef : undefined}
-                  className="side-navigation-item"
-                  onClick={() => goTo(path)}
-                  aria-current={active ? "page" : undefined}
-                  key={key}
-                  data-testid={`side-menu-${String(key)}`}
-                >
-                  <span className="side-navigation-item__icon" aria-hidden="true">
-                    <Icon size={18} />
-                  </span>
-                  <span>{copy[key]}</span>
-                  <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
-                </button>
-              );
-            })
-          )}
+            );
+          })}
+          <h2 className="side-navigation-section-title">{copy.accountTitle}</h2>
+          {ACCOUNT_LINKS.map(({ key, path, Icon }) => {
+            const active = isCurrentPath(location, path);
+            return (
+              <button
+                type="button"
+                className="side-navigation-item"
+                onClick={() => goTo(path)}
+                aria-current={active ? "page" : undefined}
+                key={`${path}-${key}`}
+                data-testid={`side-menu-${key}`}
+              >
+                <span className="side-navigation-item__icon" aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                <span className="side-navigation-item__label">{copy[key]}</span>
+                <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
+              </button>
+            );
+          })}
         </nav>
         <div className="side-navigation-footer">
           {supportLink && (

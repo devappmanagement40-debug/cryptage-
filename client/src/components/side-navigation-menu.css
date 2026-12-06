@@ -177,6 +177,24 @@
   background: rgba(153, 183, 219, .42);
 }
 
+.side-navigation-section-title {
+  flex: 0 0 auto;
+  margin: 5px 0 1px;
+  padding: 12px 9px 4px 51px;
+  border-top: 1px solid rgba(200, 217, 239, .16);
+  color: #a9c8ed;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+[dir="rtl"] .side-navigation-section-title {
+  padding-right: 51px;
+  padding-left: 9px;
+}
+
 .side-navigation-item {
   display: flex;
   width: 100%;
@@ -217,9 +235,9 @@
   stroke-width: 2.1;
 }
 
-.side-navigation-item > span {
+.side-navigation-item__label {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .side-navigation-item__chevron {
