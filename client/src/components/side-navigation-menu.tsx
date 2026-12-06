@@ -44,7 +44,6 @@ import "./side-navigation-menu.css";
 type MenuCopy = {
   openMenu: string;
   mainTitle: string;
-  accountTitle: string;
   description: string;
   dashboard: string;
   products: string;
@@ -80,7 +79,6 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
   fr: {
     openMenu: "Ouvrir le menu",
     mainTitle: "Menu",
-    accountTitle: "Mon compte",
     description: "Accédez aux pages existantes de la plateforme.",
     dashboard: "Accueil",
     products: "Mes investissements",
@@ -103,7 +101,6 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
   en: {
     openMenu: "Open menu",
     mainTitle: "Menu",
-    accountTitle: "My account",
     description: "Open existing pages in the platform.",
     dashboard: "Home",
     products: "My investments",
@@ -126,7 +123,6 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
   ar: {
     openMenu: "فتح القائمة",
     mainTitle: "القائمة",
-    accountTitle: "حسابي",
     description: "افتح الصفحات الموجودة في المنصة.",
     dashboard: "الرئيسية",
     products: "استثماراتي",
@@ -149,7 +145,6 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
   zh: {
     openMenu: "打开菜单",
     mainTitle: "菜单",
-    accountTitle: "我的账户",
     description: "打开平台中已有的页面。",
     dashboard: "首页",
     products: "我的投资",
@@ -304,7 +299,7 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
               </button>
             );
           })}
-          <h2 className="side-navigation-section-title">{copy.accountTitle}</h2>
+          <div className="side-navigation-section-divider" role="separator" aria-hidden="true" />
           {ACCOUNT_LINKS.map(({ key, path, Icon }) => {
             const active = isCurrentPath(location, path);
             return (
