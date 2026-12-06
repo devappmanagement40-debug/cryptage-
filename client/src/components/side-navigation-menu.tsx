@@ -330,7 +330,6 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
     ...(user.email ? [{ key: "email", label: copy.email, value: user.email }] : []),
     { key: "memberId", label: copy.memberId, value: memberCode },
     ...(user.phone ? [{ key: "phone", label: copy.phone, value: user.phone }] : []),
-    ...(user.country ? [{ key: "country", label: copy.country, value: user.country }] : []),
   ] : [];
 
   useEffect(() => () => {
