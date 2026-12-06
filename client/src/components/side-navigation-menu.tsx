@@ -30,7 +30,6 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
@@ -281,6 +280,10 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
         dir={lang === "ar" ? "rtl" : "ltr"}
         data-testid="side-navigation-panel"
       >
+        <SheetTitle className="sr-only" data-testid="side-navigation-accessible-title">
+          {copy.mainTitle}
+        </SheetTitle>
+        <SheetDescription className="sr-only">{copy.description}</SheetDescription>
         <div className="side-navigation-brand" aria-label="BIT CAPITAL">
           <img src={bitCapitalIcon} alt="" />
           <span data-no-static-translation>BIT <strong>CAPITAL</strong></span>
@@ -313,11 +316,6 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
             </div>
           </div>
         )}
-        <SheetHeader className="side-navigation-header">
-          <SheetTitle className="side-navigation-title">{copy.mainTitle}</SheetTitle>
-          <SheetDescription className="sr-only">{copy.description}</SheetDescription>
-        </SheetHeader>
-
         <nav
           className="side-navigation-list"
           aria-label={copy.mainTitle}
