@@ -45,11 +45,14 @@ type MenuCopy = {
   openMenu: string;
   mainTitle: string;
   description: string;
+  email: string;
+  memberId: string;
+  phone: string;
+  country: string;
   dashboard: string;
   products: string;
   vip: string;
   team: string;
-  overview: string;
   deposit: string;
   withdrawal: string;
   financialRecords: string;
@@ -80,11 +83,14 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     openMenu: "Ouvrir le menu",
     mainTitle: "Menu",
     description: "Accédez aux pages existantes de la plateforme.",
+    email: "Adresse e-mail",
+    memberId: "ID",
+    phone: "Téléphone",
+    country: "Pays",
     dashboard: "Accueil",
     products: "Mes investissements",
     vip: "VIP",
     team: "Équipe",
-    overview: "Profil et soldes",
     deposit: "Recharger",
     withdrawal: "Retirer",
     financialRecords: "Dossiers financiers",
@@ -102,11 +108,14 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     openMenu: "Open menu",
     mainTitle: "Menu",
     description: "Open existing pages in the platform.",
+    email: "Email",
+    memberId: "ID",
+    phone: "Phone",
+    country: "Country",
     dashboard: "Home",
     products: "My investments",
     vip: "VIP",
     team: "Team",
-    overview: "Profile and balances",
     deposit: "Deposit",
     withdrawal: "Withdraw",
     financialRecords: "Financial records",
@@ -124,11 +133,14 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     openMenu: "فتح القائمة",
     mainTitle: "القائمة",
     description: "افتح الصفحات الموجودة في المنصة.",
+    email: "البريد الإلكتروني",
+    memberId: "المعرّف",
+    phone: "الهاتف",
+    country: "البلد",
     dashboard: "الرئيسية",
     products: "استثماراتي",
     vip: "VIP",
     team: "الفريق",
-    overview: "الملف الشخصي والأرصدة",
     deposit: "إيداع",
     withdrawal: "سحب",
     financialRecords: "السجلات المالية",
@@ -146,11 +158,14 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     openMenu: "打开菜单",
     mainTitle: "菜单",
     description: "打开平台中已有的页面。",
+    email: "电子邮箱",
+    memberId: "用户编号",
+    phone: "电话",
+    country: "国家/地区",
     dashboard: "首页",
     products: "我的投资",
     vip: "VIP",
     team: "团队",
-    overview: "个人资料和余额",
     deposit: "充值",
     withdrawal: "提现",
     financialRecords: "财务记录",
@@ -177,7 +192,6 @@ const MAIN_LINKS: MenuLink[] = [
 ];
 
 const ACCOUNT_LINKS: MenuLink[] = [
-  { key: "overview", path: "/account", Icon: UserRound },
   { key: "deposit", path: "/deposit", Icon: ArrowDownToLine },
   { key: "withdrawal", path: "/withdrawal", Icon: ArrowUpFromLine },
   { key: "financialRecords", path: "/history", Icon: ReceiptText },
@@ -199,7 +213,7 @@ function isCurrentPath(location: string, path: string) {
 export default function SideNavigationMenu({ home = false }: { home?: boolean }) {
   const [location, navigate] = useLocation();
   const { lang, t } = useI18n();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const supportLink = useTelegramSupportLink();
   const channelAction = useTelegramChannelAction();
   const channelActionContent = (
@@ -271,6 +285,34 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
           <img src={bitCapitalIcon} alt="" />
           <span data-no-static-translation>BIT <strong>CAPITAL</strong></span>
         </div>
+        {user && (
+          <div className="side-navigation-profile" data-testid="side-menu-profile">
+            <span className="side-navigation-profile__avatar" aria-hidden="true">
+              <UserRound size={18} />
+            </span>
+            <div className="side-navigation-profile__details">
+              <strong className="side-navigation-profile__name">{user.fullName}</strong>
+              {user.email && (
+                <span className="side-navigation-profile__field">
+                  <span>{copy.email}:</span> {user.email}
+                </span>
+              )}
+              <span className="side-navigation-profile__field">
+                <span>{copy.memberId}:</span> {user.id}
+              </span>
+              {user.phone && (
+                <span className="side-navigation-profile__field">
+                  <span>{copy.phone}:</span> {user.phone}
+                </span>
+              )}
+              {user.country && (
+                <span className="side-navigation-profile__field">
+                  <span>{copy.country}:</span> {user.country}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
         <SheetHeader className="side-navigation-header">
           <SheetTitle className="side-navigation-title">{copy.mainTitle}</SheetTitle>
           <SheetDescription className="sr-only">{copy.description}</SheetDescription>
