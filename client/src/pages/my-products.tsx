@@ -1,6 +1,6 @@
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { ChevronLeft, Image as ImageIcon, Loader2 } from "lucide-react";
 import { getProductImageUrl } from "@/lib/product-visuals";
 import { isUsdtProductPurchase } from "@/lib/usdt-records";
@@ -61,9 +61,7 @@ function PageHeader() {
         <div className="flex flex-1 items-center justify-center">
           <DiamantBrand variant="on-dark" markSize={24} className="text-[12px]" />
         </div>
-        <Link href="/earnings" className="ielp-member-products-link w-[142px] text-center font-medium active:opacity-60" style={{ color: MEMBER_ACCENT, fontSize: 19 }}>
-          {t.earnings}
-        </Link>
+        <span className="w-[142px]" aria-hidden="true" />
       </header>
       <div className="flex h-[52px] items-center gap-3 bg-[#f1f2f4] px-7 text-[#5b616a]">
         <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#626975] text-[10px] font-bold text-white">i</span>

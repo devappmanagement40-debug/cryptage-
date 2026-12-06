@@ -74,7 +74,6 @@ const RulesPage = lazy(() => import("@/pages/rules"));
 const GiftCodePage = lazy(() => import("@/pages/gift-code"));
 const TeamDetailsPage = lazy(() => import("@/pages/team-details"));
 const MembersPage = lazy(() => import("@/pages/members"));
-const EarningsPage = lazy(() => import("@/pages/earnings"));
 const WithdrawalHistoryPage = lazy(() => import("@/pages/withdrawal-history"));
 const DepositOrdersPage = lazy(() => import("@/pages/deposit-orders"));
 const DepositCallbackPage = lazy(() => import("@/pages/deposit-callback"));
@@ -317,13 +316,6 @@ function RouterComponent() {
       </Route>
       <Route path="/my-products">
         <Redirect to="/orders" />
-      </Route>
-      <Route path="/earnings">
-        <ProtectedRoute>
-          <AppLayout>
-            <EarningsPage />
-          </AppLayout>
-        </ProtectedRoute>
       </Route>
       <Route path="/account">
         <ProtectedRoute>

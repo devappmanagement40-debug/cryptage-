@@ -6,7 +6,6 @@ import {
   Award,
   BadgeDollarSign,
   Building2,
-  ChartNoAxesCombined,
   CircleArrowDown,
   CircleArrowUp,
   ChevronRight,
@@ -60,7 +59,6 @@ type MenuCopy = {
   financialRecords: string;
   deposits: string;
   withdrawals: string;
-  earnings: string;
   leaderSalary: string;
   coupons: string;
   password: string;
@@ -99,7 +97,6 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     financialRecords: "Dossiers financiers",
     deposits: "Historique des recharges",
     withdrawals: "Historique des retraits",
-    earnings: "Gains",
     leaderSalary: "Salaire de chef",
     coupons: "Coupons",
     password: "Mot de passe",
@@ -125,7 +122,6 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     financialRecords: "Financial records",
     deposits: "Deposit history",
     withdrawals: "Withdrawal history",
-    earnings: "Earnings",
     leaderSalary: "Team leader salary",
     coupons: "Coupons",
     password: "Password",
@@ -151,7 +147,6 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     financialRecords: "السجلات المالية",
     deposits: "سجل الإيداعات",
     withdrawals: "سجل السحوبات",
-    earnings: "الأرباح",
     leaderSalary: "راتب قائد الفريق",
     coupons: "القسائم",
     password: "كلمة المرور",
@@ -177,7 +172,6 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     financialRecords: "财务记录",
     deposits: "充值记录",
     withdrawals: "提现记录",
-    earnings: "收益",
     leaderSalary: "团队负责人薪酬",
     coupons: "优惠券",
     password: "密码",
@@ -203,7 +197,6 @@ const ACCOUNT_LINKS: { key: keyof MenuCopy; path: string; Icon: LucideIcon }[] =
   { key: "financialRecords", path: "/history", Icon: ReceiptText },
   { key: "deposits", path: "/deposits-history", Icon: CircleArrowDown },
   { key: "withdrawals", path: "/withdrawal-history", Icon: CircleArrowUp },
-  { key: "earnings", path: "/earnings", Icon: ChartNoAxesCombined },
   { key: "leaderSalary", path: "/salary-bonus", Icon: BadgeDollarSign },
   { key: "coupons", path: "/gift-code", Icon: Gift },
   { key: "password", path: "/change-password", Icon: KeyRound },
