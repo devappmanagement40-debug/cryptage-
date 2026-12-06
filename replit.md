@@ -1,20 +1,20 @@
 # DIAMANT
 
 ## Project Overview
-Full-stack investment and payments platform. Express + TypeScript backend, React + Vite frontend, PostgreSQL via Drizzle ORM, Passport.js session auth, NowPayments crypto integration. Replit development uses its isolated managed database; Plesk production uses Supabase.
+Full-stack investment and payments platform. Express + TypeScript backend, React + Vite frontend, PostgreSQL via Drizzle ORM, Passport.js session auth, NowPayments crypto integration. Replit and Plesk use the same user-confirmed external PostgreSQL database, `neondb`; it is the only application database.
 
 ## Stack
 - **Backend**: Express 5, TypeScript, Passport.js (local strategy), Drizzle ORM
 - **Frontend**: React 18, Vite, Tailwind CSS, Radix UI, TanStack Query, Wouter
-- **Database**: PostgreSQL via Supabase (pooler connection)
+- **Database**: PostgreSQL via the shared `neondb` connection
 - **Payments**: NowPayments (crypto)
 
 ## Running the app
 Install the imported dependencies with `pnpm install --frozen-lockfile`.
-Replit provides `DATABASE_URL` for development. Set `SESSION_SECRET` in Replit
-Secrets, then use the **Run** button (`Start application`) to start the app on
-port 5000. Set `SUPABASE_DATABASE_URL` only when intentionally connecting an
-environment to Supabase; never point a development test run at production data.
+Set `SUPABASE_DATABASE_URL` in every runtime to the same `neondb` connection.
+The app deliberately refuses to fall back to Replit's managed `DATABASE_URL`.
+Set `SESSION_SECRET` in Replit Secrets, then use the **Run** button
+(`Start application`) to start the app on port 5000.
 
 ```bash
 npm run dev       # development (port 5000)
@@ -23,14 +23,13 @@ npm start         # serve production build
 npm run db:push   # explicit schema change: review the target database first
 ```
 
-Development does not run `db:push`, startup seeding, or legacy-data migrations.
-The Replit development database is separate from Plesk's Supabase database and
-is for fictitious test accounts only. Do not use real customer data or test
-financial operations against live accounts. When `SUPABASE_DATABASE_URL` is
-configured, the app uses the Supabase data-protection path.
+Development does not run `db:push`, startup seeding, legacy-data migrations, or
+automatic financial jobs. Replit and Plesk share the same accounts and financial
+data, so manual actions in the Replit preview affect the live database. Do not
+use the preview for test registrations or financial operations.
 
 ## Required Secrets
-- `SUPABASE_DATABASE_URL` — Supabase PostgreSQL pooler connection string (only for environments intentionally connected to Supabase)
+- `SUPABASE_DATABASE_URL` — required shared PostgreSQL connection string for `neondb`, in every runtime
 - `SESSION_SECRET` — express-session secret
 - `CUSTOMER_DATA_ENCRYPTION_KEY` — 32-byte encryption key encoded as 64 hexadecimal characters; use the exact same key in Replit and Plesk
 

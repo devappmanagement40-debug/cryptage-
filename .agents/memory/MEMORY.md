@@ -34,7 +34,7 @@
 - [DIAMANT production reliability](diamant-production-reliability.md) — treat features as part of a large production app; prioritize resilient flows and data integrity.
 - [DIAMANT account application entry](diamant-account-application-entry.md) — replace the duplicate About item with an Application entry for installing the user-facing app.
 - [DIAMANT Telegram links](diamant-telegram-support.md) — drive footer actions from admin links; keep the enabled channel row visible but disabled until its URL is valid.
-- [Supabase account migration](supabase-account-migration.md) — Supabase is the current account database for Replit and Plesk; Replit PostgreSQL remains legacy; settings and sessions stay separate.
+- [Production connection startup safety](supabase-account-migration.md) — credential changes can restart the app; check startup writes and database identity before reconnecting.
 - [DIAMANT transaction receipts](diamant-transaction-receipts.md) — keep receipts readable; use compact signed rows across deposit/withdrawal history lists, with earnings separate.
 - [DIAMANT withdrawal error messages](diamant-error-messaging.md) — explain the safe, specific cause in withdrawal notices; never show generic titles or raw technical details.
 - [DIAMANT Mobile Money verification](diamant-mobile-money-verification.md) — shared six-minute screen follows the checkout's navy, white, orange, and blue style; retry checks the same deposit.
