@@ -93,7 +93,7 @@ const COPY: Record<Lang, {
     commissionDetails: "Détails de la commission",
     totalCommission: "Commissions de référence",
     navigation: "Navigation principale",
-    navHome: "Accueil",
+    navHome: "Dashboard",
     navLevels: "Niveau",
     navInvest: "Investir",
     navTeam: "Mon équipe",

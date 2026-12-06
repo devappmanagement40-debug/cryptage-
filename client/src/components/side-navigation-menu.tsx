@@ -179,7 +179,7 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     memberId: "ID",
     phone: "Téléphone",
     country: "Pays",
-    dashboard: "Accueil",
+    dashboard: "Dashboard",
     products: "Mes investissements",
     vip: "VIP",
     team: "Équipe",
