@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import {
   ArrowDownToLine,
@@ -9,6 +9,8 @@ import {
   CircleArrowDown,
   CircleArrowUp,
   ChevronRight,
+  Check,
+  Copy,
   Gift,
   Headset,
   House,
@@ -21,7 +23,6 @@ import {
   Send,
   ScrollText,
   ShieldCheck,
-  UserRound,
   UsersRound,
   Menu,
   type LucideIcon,
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/sheet";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
+import { getUserAvatar } from "@/lib/avatar";
 import { useAuth } from "@/lib/auth";
 import { useTelegramChannelAction, useTelegramSupportLink } from "@/lib/telegram-support";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
@@ -65,6 +67,97 @@ type MenuCopy = {
   companyDetails: string;
   teamMembers: string;
 };
+
+type ProfileCopy = {
+  fullName: string;
+  copyAll: string;
+  copyField: string;
+  copied: string;
+  copyFailed: string;
+};
+
+type ProfileField = { key: string; label: string; value: string };
+
+const PROFILE_COPY: Record<Lang, ProfileCopy> = {
+  fr: {
+    fullName: "Nom complet",
+    copyAll: "Copier toutes les informations du profil",
+    copyField: "Copier {field}",
+    copied: "Copié",
+    copyFailed: "Copie impossible",
+  },
+  en: {
+    fullName: "Full name",
+    copyAll: "Copy all profile details",
+    copyField: "Copy {field}",
+    copied: "Copied",
+    copyFailed: "Could not copy",
+  },
+  ar: {
+    fullName: "الاسم الكامل",
+    copyAll: "نسخ جميع بيانات الملف الشخصي",
+    copyField: "نسخ {field}",
+    copied: "تم النسخ",
+    copyFailed: "تعذر النسخ",
+  },
+  zh: {
+    fullName: "姓名",
+    copyAll: "复制全部个人资料",
+    copyField: "复制{field}",
+    copied: "已复制",
+    copyFailed: "无法复制",
+  },
+  es: {
+    fullName: "Nombre completo",
+    copyAll: "Copiar todos los datos del perfil",
+    copyField: "Copiar {field}",
+    copied: "Copiado",
+    copyFailed: "No se pudo copiar",
+  },
+  pt: {
+    fullName: "Nome completo",
+    copyAll: "Copiar todos os dados do perfil",
+    copyField: "Copiar {field}",
+    copied: "Copiado",
+    copyFailed: "Não foi possível copiar",
+  },
+  de: {
+    fullName: "Vollständiger Name",
+    copyAll: "Alle Profildaten kopieren",
+    copyField: "{field} kopieren",
+    copied: "Kopiert",
+    copyFailed: "Kopieren nicht möglich",
+  },
+  sw: {
+    fullName: "Jina kamili",
+    copyAll: "Nakili maelezo yote ya wasifu",
+    copyField: "Nakili {field}",
+    copied: "Imenakiliwa",
+    copyFailed: "Imeshindwa kunakili",
+  },
+};
+
+async function copyText(value: string) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return;
+    } catch {
+      // Fall back to the legacy clipboard path if permission is unavailable.
+    }
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = value;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  const copied = document.execCommand("copy");
+  textarea.remove();
+  if (!copied) throw new Error("Clipboard copy failed");
+}
 
 const CLOSE_LABELS: Record<Lang, string> = {
   fr: "Fermer le menu",
@@ -224,9 +317,25 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
     </>
   );
   const copy = COPY[lang];
+  const profileCopy = PROFILE_COPY[lang];
   const [open, setOpen] = useState(false);
   const [logoutPending, setLogoutPending] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<{ key: string; success: boolean } | null>(null);
+  const copyFeedbackTimer = useRef<number | undefined>(undefined);
+
+  const memberCode = user ? String(user.referralCode || user.id) : "";
+  const profileFields: ProfileField[] = user ? [
+    { key: "fullName", label: profileCopy.fullName, value: user.fullName },
+    ...(user.email ? [{ key: "email", label: copy.email, value: user.email }] : []),
+    { key: "memberId", label: copy.memberId, value: memberCode },
+    ...(user.phone ? [{ key: "phone", label: copy.phone, value: user.phone }] : []),
+    ...(user.country ? [{ key: "country", label: copy.country, value: user.country }] : []),
+  ] : [];
+
+  useEffect(() => () => {
+    if (copyFeedbackTimer.current !== undefined) window.clearTimeout(copyFeedbackTimer.current);
+  }, []);
 
   // Also close when browser Back/Forward changes the route.
   useEffect(() => {
@@ -254,6 +363,17 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
     } finally {
       setLogoutPending(false);
     }
+  };
+
+  const handleProfileCopy = async (key: string, fields: ProfileField[] = profileFields) => {
+    try {
+      await copyText(fields.map(({ label, value }) => `${label}: ${value}`).join("\n"));
+      setCopyFeedback({ key, success: true });
+    } catch {
+      setCopyFeedback({ key, success: false });
+    }
+    if (copyFeedbackTimer.current !== undefined) window.clearTimeout(copyFeedbackTimer.current);
+    copyFeedbackTimer.current = window.setTimeout(() => setCopyFeedback(null), 2200);
   };
 
   return (
@@ -290,30 +410,64 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
         </div>
         {user && (
           <div className="side-navigation-profile" data-testid="side-menu-profile">
-            <span className="side-navigation-profile__avatar" aria-hidden="true">
-              <UserRound size={18} />
-            </span>
-            <div className="side-navigation-profile__details">
-              <strong className="side-navigation-profile__name">{user.fullName}</strong>
-              {user.email && (
-                <span className="side-navigation-profile__field">
-                  <span>{copy.email}:</span> {user.email}
-                </span>
-              )}
-              <span className="side-navigation-profile__field">
-                <span>{copy.memberId}:</span> {user.id}
+            <div className="side-navigation-profile__heading">
+              <span className="side-navigation-profile__photo" aria-hidden="true">
+                <img
+                  className="side-navigation-profile__portrait"
+                  src={getUserAvatar(user.id)}
+                  alt=""
+                />
+                <img className="side-navigation-profile__brand" src={bitCapitalIcon} alt="" />
               </span>
-              {user.phone && (
-                <span className="side-navigation-profile__field">
-                  <span>{copy.phone}:</span> {user.phone}
-                </span>
-              )}
-              {user.country && (
-                <span className="side-navigation-profile__field">
-                  <span>{copy.country}:</span> {user.country}
-                </span>
-              )}
+              <div className="side-navigation-profile__identity">
+                <span className="side-navigation-profile__eyebrow">BIT CAPITAL</span>
+                <strong className="side-navigation-profile__name">{user.fullName}</strong>
+              </div>
+              <button
+                type="button"
+                className="side-navigation-profile__copy-all"
+                aria-label={profileCopy.copyAll}
+                title={profileCopy.copyAll}
+                onClick={() => void handleProfileCopy("all")}
+                data-testid="side-menu-profile-copy-all"
+              >
+                {copyFeedback?.key === "all" && copyFeedback.success
+                  ? <Check size={15} aria-hidden="true" />
+                  : <Copy size={15} aria-hidden="true" />}
+              </button>
             </div>
+            <div className="side-navigation-profile__fields">
+              {profileFields.filter(({ key }) => key !== "fullName").map((field) => (
+                <div
+                  className="side-navigation-profile__row"
+                  key={field.key}
+                >
+                  <span className="side-navigation-profile__field">
+                    <span className="side-navigation-profile__label">{field.label}</span>
+                    <span className="side-navigation-profile__value" dir="auto">{field.value}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="side-navigation-profile__copy"
+                    aria-label={profileCopy.copyField.replace("{field}", field.label)}
+                    title={profileCopy.copyField.replace("{field}", field.label)}
+                    onClick={() => void handleProfileCopy(field.key, [field])}
+                    data-testid={`side-menu-profile-copy-${field.key}`}
+                  >
+                    {copyFeedback?.key === field.key && copyFeedback.success
+                      ? <Check size={14} aria-hidden="true" />
+                      : <Copy size={14} aria-hidden="true" />}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <span className="side-navigation-profile__feedback" aria-live="polite" role="status">
+              {copyFeedback
+                ? copyFeedback.success
+                  ? profileCopy.copied
+                  : profileCopy.copyFailed
+                : ""}
+            </span>
           </div>
         )}
         <nav

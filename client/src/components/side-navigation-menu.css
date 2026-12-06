@@ -98,31 +98,64 @@
 
 .side-navigation-profile {
   display: flex;
+  width: 100%;
   min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   flex: 0 0 auto;
-  align-items: flex-start;
-  gap: 9px;
-  margin: 0 0 8px;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 9px;
   padding: 9px;
   overflow: hidden;
-  border: 1px solid rgba(169, 200, 237, .2);
-  border-radius: 12px;
-  background: rgba(169, 200, 237, .07);
+  border: 1px solid rgba(103, 176, 255, .68);
+  border-radius: 11px;
+  background: linear-gradient(145deg, #0b5cad 0%, #0b4689 55%, #0a3264 100%);
+  box-shadow: 0 6px 16px rgba(0, 17, 43, .28);
 }
 
-.side-navigation-profile__avatar {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  place-items: center;
-  border: 1px solid rgba(169, 200, 237, .22);
-  border-radius: 10px;
-  color: #d4e5fb;
-  background: rgba(169, 200, 237, .1);
+.side-navigation-profile__heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
 }
 
-.side-navigation-profile__details {
+.side-navigation-profile__photo {
+  position: relative;
+  display: block;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  padding: 2px;
+  border: 1px solid rgba(255, 255, 255, .68);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .14);
+}
+
+.side-navigation-profile__portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.side-navigation-profile__brand {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: block;
+  width: 19px;
+  height: 19px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 2px 5px rgba(0, 17, 43, .3);
+}
+
+.side-navigation-profile__identity {
   display: flex;
   min-width: 0;
   flex: 1 1 auto;
@@ -130,26 +163,116 @@
   gap: 3px;
 }
 
+.side-navigation-profile__eyebrow {
+  color: rgba(221, 237, 255, .78);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  line-height: 1.2;
+}
+
+.side-navigation-profile__copy-all {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(220, 239, 255, .42);
+  border-radius: 8px;
+  color: #f2f8ff;
+  background: rgba(255, 255, 255, .1);
+  cursor: pointer;
+}
+
 .side-navigation-profile__name {
+  display: -webkit-box;
+  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
-  color: #f5f8fd;
+  color: #fff;
   font-size: 12px;
   font-weight: 750;
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.side-navigation-profile__fields {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(220, 239, 255, .23);
+}
+
+.side-navigation-profile__row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
 }
 
 .side-navigation-profile__field {
-  overflow-wrap: anywhere;
-  color: rgba(220, 233, 251, .78);
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  color: rgba(245, 249, 255, .94);
   font-size: 10px;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
-.side-navigation-profile__field > span {
-  color: #a9c8ed;
+.side-navigation-profile__label {
+  color: rgba(220, 239, 255, .76);
+  font-size: 8px;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.side-navigation-profile__value {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.side-navigation-profile__copy {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(220, 239, 255, .3);
+  border-radius: 7px;
+  color: #f2f8ff;
+  background: rgba(255, 255, 255, .08);
+  cursor: pointer;
+}
+
+.side-navigation-profile__copy:hover,
+.side-navigation-profile__copy-all:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .18);
+}
+
+.side-navigation-profile__copy:focus-visible,
+.side-navigation-profile__copy-all:focus-visible {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+}
+
+.side-navigation-profile__feedback {
+  min-height: 12px;
+  margin-top: -4px;
+  color: #e8f3ff;
+  font-size: 9px;
+  line-height: 1.3;
 }
 
 .side-navigation-sheet[dir="rtl"] .side-navigation-brand {
