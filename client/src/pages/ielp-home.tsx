@@ -1,10 +1,5 @@
-import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import {
-  Megaphone,
-  Play,
-} from "lucide-react";
+import { Megaphone } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useAuth } from "@/lib/auth";
@@ -22,9 +17,6 @@ import "./axiom-home.css";
 
 type HomeCopy = {
   announcement: string;
-  videoTitle: string;
-  videoPending: string;
-  videoError: string;
   communityTitle: string;
   partnersTitle: string;
   totalBalance: string;
@@ -38,9 +30,6 @@ type HomeCopy = {
 const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
   fr: {
     announcement: "Annonces Axiom",
-    videoTitle: "Présentation de la plateforme",
-    videoPending: "La vidéo de présentation sera affichée ici après son téléversement.",
-    videoError: "Cette vidéo ne peut pas être lue sur cet appareil.",
     communityTitle: "Liste des membres",
     partnersTitle: "Nos partenaires",
     totalBalance: "Solde total (USDT)",
@@ -52,9 +41,6 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
   },
   en: {
     announcement: "Axiom announcements",
-    videoTitle: "Platform presentation",
-    videoPending: "The presentation video will appear here after upload.",
-    videoError: "This video cannot be played on this device.",
     communityTitle: "Member list",
     partnersTitle: "Our partners",
     totalBalance: "Total balance (USDT)",
@@ -66,9 +52,6 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
   },
   ar: {
     announcement: "إعلانات أكسيوم",
-    videoTitle: "عرض المنصة",
-    videoPending: "سيظهر فيديو العرض هنا بعد رفعه.",
-    videoError: "تعذّر تشغيل هذا الفيديو على هذا الجهاز.",
     communityTitle: "قائمة الأعضاء",
     partnersTitle: "شركاؤنا",
     totalBalance: "الرصيد الإجمالي (USDT)",
@@ -80,9 +63,6 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
   },
   zh: {
     announcement: "Axiom 公告",
-    videoTitle: "平台介绍",
-    videoPending: "介绍视频上传后将在此处播放。",
-    videoError: "此设备无法播放该视频。",
     communityTitle: "成员列表",
     partnersTitle: "合作伙伴",
     totalBalance: "总余额 (USDT)",
@@ -145,7 +125,6 @@ const ANNOUNCEMENT_MESSAGES: Record<Lang, string[]> = withAdditionalLocales({
   ],
 });
 
-const SAFE_HOME_VIDEO_URL = /^\/uploads\/home-videos\/home-video-[a-f0-9]{32}\.(?:mp4|webm)$/i;
 const COMMUNITY_EMAIL_CONTACTS = [
   "jea*****ssi@gmail.com",
   "mar*****ore@gmail.com",
@@ -249,17 +228,6 @@ function HomePage() {
   const depositBalance = Number(user?.balanceUsdt);
   const earningsBalance = Number(user?.totalEarningsUsdt);
   const totalBalance = Number.isFinite(earningsBalance) ? earningsBalance : 0;
-  const [videoError, setVideoError] = useState(false);
-  const { data: settings = {} } = useQuery<Record<string, string>>({
-    queryKey: ["/api/settings"],
-  });
-  const configuredVideoUrl = settings.homePresentationVideoUrl || "";
-  const videoUrl = SAFE_HOME_VIDEO_URL.test(configuredVideoUrl) ? configuredVideoUrl : "";
-
-  useEffect(() => {
-    setVideoError(false);
-  }, [videoUrl]);
-
   return (
     <main
       className="ielp-home-page axiom-home-page"
@@ -334,40 +302,6 @@ function HomePage() {
               <span className="sr-only">{ANNOUNCEMENT_MESSAGES[lang].join(". ")}</span>
             </div>
           </div>
-
-          <section className="axiom-home-video" aria-labelledby="axiom-home-video-title">
-            <h2 id="axiom-home-video-title">{copy.videoTitle}</h2>
-            {videoUrl && !videoError ? (
-              <video
-                key={videoUrl}
-                className="axiom-home-video__player"
-                autoPlay
-                controls
-                muted
-                playsInline
-                preload="metadata"
-                poster={homeFeatureImage}
-                aria-label={copy.videoTitle}
-                onError={() => setVideoError(true)}
-              >
-                <source
-                  src={videoUrl}
-                  type={videoUrl.endsWith(".webm") ? "video/webm" : "video/mp4"}
-                />
-              </video>
-            ) : (
-              <div
-                className="axiom-home-video__empty"
-                role={videoError ? "alert" : "status"}
-                style={{ backgroundImage: `linear-gradient(rgba(5, 12, 23, .68), rgba(5, 12, 23, .78)), url("${homeFeatureImage}")` }}
-              >
-                <span className="axiom-home-video__play" aria-hidden="true">
-                  <Play size={19} fill="currentColor" />
-                </span>
-                <span>{videoError ? copy.videoError : copy.videoPending}</span>
-              </div>
-            )}
-          </section>
 
           <section className="axiom-home-community" aria-labelledby="axiom-home-community-title">
             <h2 id="axiom-home-community-title">{copy.communityTitle}</h2>

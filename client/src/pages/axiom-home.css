@@ -176,12 +176,10 @@
   line-height: 1.8;
 }
 
-.axiom-home-video,
 .axiom-home-community {
   min-width: 0;
 }
 
-.axiom-home-video h2,
 .axiom-home-community h2 {
   margin: 1px 0 11px;
   color: #f2f4f6;
@@ -189,48 +187,6 @@
   font-weight: 750;
   line-height: 1.25;
   text-align: center;
-}
-
-.axiom-home-video__player,
-.axiom-home-video__empty {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: 1px solid rgba(0, 74, 153, 0.54);
-  border-radius: 10px;
-  background-color: #06090f;
-}
-
-.axiom-home-video__player {
-  object-fit: contain;
-}
-
-.axiom-home-video__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 18px;
-  background-position: center;
-  background-size: cover;
-  color: rgba(235, 243, 244, 0.9);
-  font-size: 12px;
-  line-height: 1.45;
-  text-align: center;
-}
-
-.axiom-home-video__play {
-  display: grid;
-  width: 47px;
-  height: 47px;
-  place-items: center;
-  padding-left: 2px;
-  border: 1px solid rgba(0, 74, 153, 0.4);
-  border-radius: 50%;
-  color: var(--axiom-brand-green);
-  background: rgba(17, 37, 43, 0.82);
 }
 
 .axiom-home-community {

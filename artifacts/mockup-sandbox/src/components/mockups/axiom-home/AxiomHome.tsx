@@ -1,13 +1,11 @@
 import { useState } from "react";
 import {
-  BatteryCharging,
   Bell,
   ClipboardCheck,
   CircleUserRound,
   Globe2,
   House,
   MessageSquareText,
-  Play,
   UsersRound,
 } from "lucide-react";
 import "./_group.css";
@@ -15,7 +13,6 @@ import "./_group.css";
 const NAV_ITEMS = [
   { id: "axiom-home-top", label: "Maison", Icon: House },
   { id: "axiom-home-company", label: "Tâche", Icon: ClipboardCheck },
-  { id: "axiom-home-video", label: "VIP", Icon: BatteryCharging },
   { id: "axiom-home-community", label: "Équipe", Icon: UsersRound },
   { id: "axiom-home-information", label: "Moi", Icon: CircleUserRound },
 ];
@@ -78,19 +75,6 @@ export function AxiomHome() {
             <h2 id="axiom-company-title">Axiom Group</h2>
             <p className="axiom-home__company-copy">La présentation officielle d’Axiom sera ajoutée ici après validation.</p>
             <span className="axiom-home__placeholder-note">CONTENU À COMPLÉTER</span>
-          </section>
-
-          <section className="axiom-home__video" id="axiom-home-video" aria-labelledby="axiom-video-title">
-            <div className="axiom-home__section-heading">
-              <span className="axiom-home__section-index">PRÉSENTATION VIDÉO</span>
-            </div>
-            <h2 id="axiom-video-title">Présentation de la plateforme</h2>
-            <div className="axiom-home__video-empty">
-              <div className="axiom-home__video-placeholder">
-                <span className="axiom-home__video-orbit"><Play size={19} fill="currentColor" aria-hidden="true" /></span>
-                <span className="axiom-home__video-status">VIDÉO NON TÉLÉVERSÉE</span>
-              </div>
-            </div>
           </section>
 
           <section className="axiom-home__community" id="axiom-home-community" aria-labelledby="axiom-community-title">
