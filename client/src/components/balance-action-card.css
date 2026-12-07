@@ -256,7 +256,7 @@
   max-width: 100%;
   overflow: hidden;
   color: #fff;
-  font-size: clamp(15px, 4.8vw, 20px);
+  font-size: clamp(18px, 5.7vw, 24px);
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   line-height: 1.15;
@@ -323,7 +323,7 @@
   }
 
   .axiom-balance-card__physical-stat strong {
-    font-size: clamp(14px, 4.6vw, 17px);
+    font-size: clamp(17px, 5.2vw, 21px);
   }
 }
 
