@@ -103,23 +103,54 @@
   font-size: 12px;
 }
 
-.home-stats__accent {
+.home-stats__graph {
   position: relative;
   z-index: 1;
-  width: 38px;
-  height: 2px;
-  flex: 0 0 38px;
-  border-radius: 9px;
-  background: #49a9da;
-  opacity: 0.78;
+  display: block;
+  width: 70px;
+  height: 34px;
+  flex: 0 0 70px;
+  overflow: visible;
+  opacity: 0.88;
 }
 
-.home-stats__accent--new {
-  background: #45c9a3;
+.home-stats__graph--team {
+  --home-stats-graph-muted: #547b99;
+  --home-stats-graph-active: #42afe4;
 }
 
-.home-stats__accent--direct {
-  background: #78baff;
+.home-stats__graph--new {
+  --home-stats-graph-muted: #4b8f7e;
+  --home-stats-graph-active: #43d0a5;
+}
+
+.home-stats__graph--direct {
+  --home-stats-graph-muted: #587fae;
+  --home-stats-graph-active: #7abaff;
+}
+
+.home-stats__graph-line,
+.home-stats__graph-detail {
+  fill: none;
+  stroke: var(--home-stats-graph-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.6;
+  transition: stroke 360ms ease;
+}
+
+.home-stats__graph-detail {
+  opacity: 0.45;
+  stroke-width: 1.7;
+}
+
+.home-stats__graph.is-active {
+  opacity: 0.88;
+}
+
+.home-stats__graph.is-active .home-stats__graph-line,
+.home-stats__graph.is-active .home-stats__graph-detail {
+  stroke: var(--home-stats-graph-active);
 }
 
 .home-stats__retry {
@@ -161,14 +192,21 @@
     font-size: 12px;
   }
 
-  .home-stats__accent {
-    width: 27px;
-    flex-basis: 27px;
+  .home-stats__graph {
+    width: 52px;
+    flex-basis: 52px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-stats__value {
     animation: none;
+  }
+
+  .home-stats__graph,
+  .home-stats__graph-line,
+  .home-stats__graph-detail {
+    animation: none;
+    transition: none;
   }
 }

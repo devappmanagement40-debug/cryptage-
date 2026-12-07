@@ -132,7 +132,32 @@ export function HomeStats({ lang, labels }: HomeStatsProps) {
                 leadingPlus={key === "newToday"}
               />
             </div>
-            <span className={`home-stats__accent home-stats__accent--${tone}`} aria-hidden="true" />
+            <svg
+              className={`home-stats__graph home-stats__graph--${tone}${safeValue !== undefined ? " is-active" : ""}`}
+              viewBox="0 0 72 34"
+              role="presentation"
+              aria-hidden="true"
+              focusable="false"
+            >
+              {tone === "team" && (
+                <>
+                  <path className="home-stats__graph-line" d="M2 25 11 20 19 22 28 12 37 15 47 8 56 13 70 4" />
+                  <path className="home-stats__graph-detail" d="M2 31 14 28 26 29 38 24 51 25 70 18" />
+                </>
+              )}
+              {tone === "new" && (
+                <>
+                  <path className="home-stats__graph-line" d="M2 23 10 19 18 22 27 15 36 20 45 9 54 12 62 6 70 10" />
+                  <path className="home-stats__graph-detail" d="M2 30 14 27 25 29 39 23 50 25 70 17" />
+                </>
+              )}
+              {tone === "direct" && (
+                <>
+                  <path className="home-stats__graph-line" d="M2 25 10 17 19 20 28 12 37 16 46 10 56 13 70 3" />
+                  <path className="home-stats__graph-detail" d="M2 31 13 28 25 29 38 24 50 26 70 18" />
+                </>
+              )}
+            </svg>
           </article>
         );
       })}
