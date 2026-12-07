@@ -70,28 +70,29 @@ function AnimatedNumber({
   tone,
   isLoading,
   fractionDigits = 0,
+  leadingPlus = false,
 }: {
   value?: number;
   lang: Lang;
   tone: string;
   isLoading: boolean;
   fractionDigits?: number;
+  leadingPlus?: boolean;
 }) {
   const displayed = useCountEntrance(value, fractionDigits);
-  if (value === undefined) {
-    return isLoading
-      ? <span className="home-stats__skeleton" aria-hidden="true" />
-      : <strong className="home-stats__value">—</strong>;
+  if (value === undefined && !isLoading) {
+    return <strong className="home-stats__value">—</strong>;
   }
 
   return (
     <strong className={`home-stats__value home-stats__value--${tone}${fractionDigits ? " home-stats__value--amount" : ""}`}>
       <bdi dir="ltr">
+        {leadingPlus ? "+" : ""}
         {fractionDigits ? "USDT " : ""}
         {new Intl.NumberFormat(localeForLang(lang), {
           minimumFractionDigits: fractionDigits,
           maximumFractionDigits: fractionDigits,
-        }).format(displayed ?? 0)}
+        }).format(displayed ?? value ?? 0)}
       </bdi>
     </strong>
   );
@@ -122,13 +123,14 @@ export function HomeStats({ lang, labels }: HomeStatsProps) {
             </span>
             <div className="home-stats__details">
               <span className="home-stats__label">{labelFor(key)}</span>
-            <AnimatedNumber
-              value={safeValue}
-              lang={lang}
-              tone={tone}
-              isLoading={isLoading}
-              fractionDigits={fractionDigits}
-            />
+              <AnimatedNumber
+                value={safeValue}
+                lang={lang}
+                tone={tone}
+                isLoading={isLoading}
+                fractionDigits={fractionDigits}
+                leadingPlus={key === "newToday"}
+              />
             </div>
             <span className={`home-stats__accent home-stats__accent--${tone}`} aria-hidden="true" />
           </article>

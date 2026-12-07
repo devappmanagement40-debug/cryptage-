@@ -91,16 +91,6 @@
   white-space: nowrap;
 }
 
-.home-stats__skeleton {
-  display: block;
-  width: 42px;
-  height: 21px;
-  border-radius: 5px;
-  background: linear-gradient(90deg, rgba(225, 235, 248, 0.08), rgba(225, 235, 248, 0.18), rgba(225, 235, 248, 0.08));
-  background-size: 200% 100%;
-  animation: home-stats-shimmer 1.5s ease-in-out infinite;
-}
-
 .home-stats__error {
   grid-column: 1 / -1;
   display: flex;
@@ -160,12 +150,6 @@
   }
 }
 
-@keyframes home-stats-shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
 @media (max-width: 370px) {
   .home-stats__card {
     gap: 9px;
@@ -184,8 +168,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-stats__value,
-  .home-stats__skeleton {
+  .home-stats__value {
     animation: none;
   }
 }
