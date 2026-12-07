@@ -6,8 +6,21 @@ import {
   parseAxiomPresentationContent,
 } from "./axiom-presentation-content";
 
-test("accepts the existing localized Axiom presentation defaults", () => {
+test("accepts the localized BIT CAPITAL company profile defaults", () => {
   assert.equal(axiomPresentationContentSchema.safeParse(DEFAULT_AXIOM_PRESENTATION_CONTENT).success, true);
+});
+
+test("includes a complete long profile in all eight supported languages", () => {
+  for (const [language, content] of Object.entries(DEFAULT_AXIOM_PRESENTATION_CONTENT)) {
+    assert.equal(content.blocks.filter((block) => block.type === "lead").length, 1, language);
+    assert.equal(content.blocks.filter((block) => block.type === "heading").length, 5, language);
+    assert.equal(content.blocks.filter((block) => block.type === "paragraph").length, 5, language);
+    assert.equal(
+      JSON.stringify(content).toLowerCase().includes("axiom group"),
+      false,
+      language,
+    );
+  }
 });
 
 test("accepts a locally uploaded image and rejects external image URLs", () => {
