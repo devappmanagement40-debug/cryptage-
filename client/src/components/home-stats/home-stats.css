@@ -85,6 +85,12 @@
   color: #78baff;
 }
 
+.home-stats__value--amount {
+  font-size: clamp(14px, 4.1vw, 18px);
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
 .home-stats__skeleton {
   display: block;
   width: 42px;

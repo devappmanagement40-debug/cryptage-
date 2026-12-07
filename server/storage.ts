@@ -312,7 +312,7 @@ export interface IStorage {
   createReferralCommission(data: Partial<ReferralCommission>): Promise<ReferralCommission>;
   getUserCommissions(userId: number): Promise<number>;
   getHomeStats(userId: number): Promise<{
-    teamCount: number;
+    teamRechargeTotal: number;
     newToday: number;
     directPartners: number;
   }>;
@@ -2827,7 +2827,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getHomeStats(userId: number): Promise<{
-    teamCount: number;
+    teamRechargeTotal: number;
     newToday: number;
     directPartners: number;
   }> {
@@ -2835,10 +2835,25 @@ export class DatabaseStorage implements IStorage {
     const team = [...level1, ...level2, ...level3, ...level4];
     const todayStart = new Date();
     todayStart.setUTCHours(0, 0, 0, 0);
+    let teamRechargeTotal = 0;
+
+    if (team.length > 0) {
+      const [rechargeTotalRow] = await db.select({
+        total: sql<string>`COALESCE(SUM(CAST(${deposits.amountUsdt} AS DECIMAL)), 0)`,
+      })
+        .from(deposits)
+        .where(and(
+          inArray(deposits.userId, team.map((member) => member.id)),
+          eq(deposits.status, "approved"),
+          eq(deposits.currency, "USDT"),
+        ));
+      const parsedTotal = Number(rechargeTotalRow?.total ?? 0);
+      teamRechargeTotal = Number.isFinite(parsedTotal) ? parsedTotal : 0;
+    }
 
     return {
-      teamCount: team.length,
-      newToday: team.filter((member) => member.createdAt >= todayStart).length,
+      teamRechargeTotal,
+      newToday: level1.filter((member) => member.createdAt >= todayStart).length,
       directPartners: level1.length,
     };
   }

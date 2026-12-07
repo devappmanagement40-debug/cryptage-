@@ -6,7 +6,7 @@ import { localeForLang } from "@/lib/i18n";
 import "./home-stats.css";
 
 export interface HomeDashboardStats {
-  teamCount: number;
+  teamRechargeTotal: number;
   newToday: number;
   directPartners: number;
 }
@@ -25,12 +25,12 @@ interface HomeStatsProps {
 }
 
 const STAT_ITEMS = [
-  { key: "teamCount", icon: UsersRound, tone: "team" },
+  { key: "teamRechargeTotal", icon: UsersRound, tone: "team" },
   { key: "newToday", icon: UserRoundPlus, tone: "new" },
   { key: "directPartners", icon: UserPlus, tone: "direct" },
 ] as const;
 
-function useCountEntrance(value: number | undefined) {
+function useCountEntrance(value: number | undefined, fractionDigits: number) {
   const [displayed, setDisplayed] = useState<number | undefined>(undefined);
 
   useEffect(() => {
@@ -49,16 +49,17 @@ function useCountEntrance(value: number | undefined) {
     let start: number | undefined;
     const duration = 520;
     const from = 0;
+    const precision = 10 ** fractionDigits;
     const tick = (timestamp: number) => {
       if (start === undefined) start = timestamp;
       const progress = Math.min((timestamp - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplayed(Math.round(from + (value - from) * eased));
+      setDisplayed(Math.round((from + (value - from) * eased) * precision) / precision);
       if (progress < 1) frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [value]);
+  }, [fractionDigits, value]);
 
   return displayed;
 }
@@ -68,13 +69,15 @@ function AnimatedNumber({
   lang,
   tone,
   isLoading,
+  fractionDigits = 0,
 }: {
   value?: number;
   lang: Lang;
   tone: string;
   isLoading: boolean;
+  fractionDigits?: number;
 }) {
-  const displayed = useCountEntrance(value);
+  const displayed = useCountEntrance(value, fractionDigits);
   if (value === undefined) {
     return isLoading
       ? <span className="home-stats__skeleton" aria-hidden="true" />
@@ -82,8 +85,14 @@ function AnimatedNumber({
   }
 
   return (
-    <strong className={`home-stats__value home-stats__value--${tone}`}>
-      {new Intl.NumberFormat(localeForLang(lang), { maximumFractionDigits: 0 }).format(displayed ?? 0)}
+    <strong className={`home-stats__value home-stats__value--${tone}${fractionDigits ? " home-stats__value--amount" : ""}`}>
+      <bdi dir="ltr">
+        {fractionDigits ? "USDT " : ""}
+        {new Intl.NumberFormat(localeForLang(lang), {
+          minimumFractionDigits: fractionDigits,
+          maximumFractionDigits: fractionDigits,
+        }).format(displayed ?? 0)}
+      </bdi>
     </strong>
   );
 }
@@ -95,7 +104,7 @@ export function HomeStats({ lang, labels }: HomeStatsProps) {
   });
 
   const labelFor = (key: (typeof STAT_ITEMS)[number]["key"]) => {
-    if (key === "teamCount") return labels.team;
+    if (key === "teamRechargeTotal") return labels.team;
     if (key === "newToday") return labels.newToday;
     return labels.direct;
   };
@@ -105,6 +114,7 @@ export function HomeStats({ lang, labels }: HomeStatsProps) {
       {STAT_ITEMS.map(({ key, icon: Icon, tone }) => {
         const value = data?.[key];
         const safeValue = typeof value === "number" && Number.isFinite(value) ? value : undefined;
+        const fractionDigits = key === "teamRechargeTotal" ? 2 : 0;
         return (
           <article className="home-stats__card" key={key} aria-busy={isLoading}>
             <span className="home-stats__icon" aria-hidden="true">
@@ -112,7 +122,13 @@ export function HomeStats({ lang, labels }: HomeStatsProps) {
             </span>
             <div className="home-stats__details">
               <span className="home-stats__label">{labelFor(key)}</span>
-            <AnimatedNumber value={safeValue} lang={lang} tone={tone} isLoading={isLoading} />
+            <AnimatedNumber
+              value={safeValue}
+              lang={lang}
+              tone={tone}
+              isLoading={isLoading}
+              fractionDigits={fractionDigits}
+            />
             </div>
             <span className={`home-stats__accent home-stats__accent--${tone}`} aria-hidden="true" />
           </article>
