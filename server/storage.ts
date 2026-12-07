@@ -311,6 +311,11 @@ export interface IStorage {
   getReferrals(userId: number, level: number): Promise<User[]>;
   createReferralCommission(data: Partial<ReferralCommission>): Promise<ReferralCommission>;
   getUserCommissions(userId: number): Promise<number>;
+  getHomeStats(userId: number): Promise<{
+    teamCount: number;
+    newToday: number;
+    directPartners: number;
+  }>;
   getTeamStats(userId: number, date?: string): Promise<{
     level1Count: number; level2Count: number; level3Count: number; level4Count: number;
     level1ValidCount: number; level2ValidCount: number; level3ValidCount: number; level4ValidCount: number;
@@ -2819,6 +2824,23 @@ export class DatabaseStorage implements IStorage {
         eq(referralCommissions.currency, "USDT"),
       ));
     return parseFloat(result[0]?.total || "0");
+  }
+
+  async getHomeStats(userId: number): Promise<{
+    teamCount: number;
+    newToday: number;
+    directPartners: number;
+  }> {
+    const [level1, level2, level3, level4] = await this.getReferralLevels(userId, 4);
+    const team = [...level1, ...level2, ...level3, ...level4];
+    const todayStart = new Date();
+    todayStart.setUTCHours(0, 0, 0, 0);
+
+    return {
+      teamCount: team.length,
+      newToday: team.filter((member) => member.createdAt >= todayStart).length,
+      directPartners: level1.length,
+    };
   }
 
   async getUserIncomeSummary(userId: number): Promise<{

@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import { BalanceActionCard } from "@/components/balance-action-card";
+import { HomeStats } from "@/components/home-stats/home-stats";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import homeFeatureImage from "@assets/generated_images/axiom-home-feature.jpg";
 import dekraIso45001 from "@assets/dekra-iso-45001_1795345996606.png";
@@ -25,6 +26,11 @@ type HomeCopy = {
   depositAction: string;
   withdrawAction: string;
   accountActions: string;
+  statTeam: string;
+  statNewToday: string;
+  statDirect: string;
+  statsUnavailable: string;
+  retryStats: string;
 };
 
 const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
@@ -38,6 +44,11 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
     depositAction: "Recharger",
     withdrawAction: "Retirer",
     accountActions: "Actions du compte",
+    statTeam: "Mon équipe",
+    statNewToday: "Nouveaux aujourd'hui",
+    statDirect: "Mes partenaires directs",
+    statsUnavailable: "Statistiques indisponibles.",
+    retryStats: "Réessayer",
   },
   en: {
     announcement: "Axiom announcements",
@@ -49,6 +60,11 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
     depositAction: "Deposit",
     withdrawAction: "Withdraw",
     accountActions: "Account actions",
+    statTeam: "My team",
+    statNewToday: "New today",
+    statDirect: "My direct partners",
+    statsUnavailable: "Statistics are unavailable.",
+    retryStats: "Retry",
   },
   ar: {
     announcement: "إعلانات أكسيوم",
@@ -60,6 +76,11 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
     depositAction: "إيداع",
     withdrawAction: "سحب",
     accountActions: "إجراءات الحساب",
+    statTeam: "فريقي",
+    statNewToday: "جدد اليوم",
+    statDirect: "شركائي المباشرون",
+    statsUnavailable: "الإحصاءات غير متاحة.",
+    retryStats: "إعادة المحاولة",
   },
   zh: {
     announcement: "Axiom 公告",
@@ -71,6 +92,11 @@ const COPY: Record<Lang, HomeCopy> = withAdditionalLocales({
     depositAction: "充值",
     withdrawAction: "提现",
     accountActions: "账户操作",
+    statTeam: "我的团队",
+    statNewToday: "今日新增",
+    statDirect: "我的直接合作伙伴",
+    statsUnavailable: "统计数据暂不可用。",
+    retryStats: "重试",
   },
 });
 
@@ -302,6 +328,17 @@ function HomePage() {
               <span className="sr-only">{ANNOUNCEMENT_MESSAGES[lang].join(". ")}</span>
             </div>
           </div>
+
+          <HomeStats
+            lang={lang}
+            labels={{
+              team: copy.statTeam,
+              newToday: copy.statNewToday,
+              direct: copy.statDirect,
+              unavailable: copy.statsUnavailable,
+              retry: copy.retryStats,
+            }}
+          />
 
           <section className="axiom-home-community" aria-labelledby="axiom-home-community-title">
             <h2 id="axiom-home-community-title">{copy.communityTitle}</h2>

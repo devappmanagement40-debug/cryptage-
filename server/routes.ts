@@ -2837,6 +2837,15 @@ export async function registerRoutes(
   });
 
   // Team
+  app.get("/api/home/member-stats", requireAuth, async (req, res) => {
+    try {
+      const stats = await storage.getHomeStats(req.session.userId!);
+      res.json(stats);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/team/stats", requireAuth, async (req, res) => {
     try {
       const rawDate = req.query.date;
