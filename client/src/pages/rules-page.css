@@ -1,0 +1,366 @@
+.ielp-rules-page {
+  --rules-ink: #162b49;
+  --rules-muted: #52647a;
+  --rules-blue: #174d8b;
+  --rules-blue-soft: #eaf1f8;
+  --rules-surface: #ffffff;
+  --rules-line: #d7e0e9;
+  width: 100%;
+  color: var(--rules-ink);
+  background: #f2f5f8;
+}
+
+.ielp-rules-page .ielp-rules-header {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) minmax(0, 2fr) minmax(76px, 1fr);
+  align-items: center;
+  min-height: 64px;
+  padding: 10px clamp(16px, 4vw, 36px);
+  color: #f7faff;
+  border-bottom: 1px solid rgba(202, 218, 239, .15);
+  background: #14243a;
+}
+
+.ielp-rules-page .ielp-rules-header h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(15px, 1.6vw, 18px);
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ielp-rules-back {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 42px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px 0 6px;
+  color: #d8e4f3;
+  border: 1px solid rgba(198, 216, 239, .2);
+  border-radius: 9px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+.ielp-rules-back svg {
+  width: 19px;
+  height: 19px;
+}
+
+.ielp-rules-back:hover {
+  border-color: rgba(198, 216, 239, .45);
+  background: rgba(255, 255, 255, .07);
+}
+
+.ielp-rules-back:focus-visible {
+  outline: 2px solid #b8d5f3;
+  outline-offset: 3px;
+}
+
+.ielp-rules-header-spacer {
+  min-width: 0;
+}
+
+.ielp-rules-page .ielp-rules-content {
+  width: min(100% - 32px, 900px);
+  margin: 0 auto;
+  padding: 30px 0 max(34px, env(safe-area-inset-bottom));
+}
+
+.ielp-rules-intro {
+  margin: 0 0 20px;
+  padding: 0 2px 18px;
+  color: var(--rules-muted);
+  border-bottom: 1px solid var(--rules-line);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ielp-rules-intro p {
+  margin: 0;
+}
+
+.ielp-rules-intro .ielp-rules-kicker {
+  margin-bottom: 5px;
+  color: var(--rules-blue);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+
+.ielp-rules-kicker span,
+.ielp-rules-footer span {
+  color: #8ea3bd;
+}
+
+.ielp-rules-section {
+  margin: 0 0 14px;
+  padding: clamp(18px, 3vw, 26px);
+  color: var(--rules-ink);
+  border: 1px solid var(--rules-line);
+  border-radius: 14px;
+  background: var(--rules-surface);
+  box-shadow: 0 5px 18px rgba(18, 40, 68, .045);
+}
+
+.ielp-rules-page .ielp-rules-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0;
+  color: var(--rules-ink);
+  border: 0;
+  font-size: clamp(19px, 2vw, 22px);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ielp-rules-index {
+  flex: 0 0 auto;
+  color: var(--rules-blue);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.ielp-rules-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--rules-muted);
+  font-size: 16px;
+  line-height: 1.7;
+  list-style: none;
+}
+
+.ielp-rules-list li {
+  position: relative;
+  padding-left: 21px;
+  overflow-wrap: anywhere;
+}
+
+.ielp-rules-list li::before {
+  position: absolute;
+  top: .72em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #527ba8;
+  content: "";
+}
+
+.ielp-rules-faq-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.ielp-rules-faq {
+  min-width: 0;
+}
+
+.ielp-rules-faq + .ielp-rules-faq {
+  padding-top: 17px;
+  border-top: 1px solid var(--rules-line);
+}
+
+.ielp-rules-page .ielp-rules-faq h3 {
+  margin: 0 0 7px;
+  color: var(--rules-ink);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ielp-rules-copy {
+  color: var(--rules-muted);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.ielp-rules-copy p {
+  margin: 0;
+}
+
+.ielp-rules-copy p + p {
+  margin-top: 10px;
+}
+
+.ielp-rules-financial {
+  padding: 10px 12px;
+  color: var(--rules-blue);
+  border: 1px solid var(--rules-line);
+  border-radius: 8px;
+  background: var(--rules-blue-soft);
+}
+
+.ielp-rules-values {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ielp-rules-values li {
+  position: relative;
+  padding: 9px 11px 9px 27px;
+  color: var(--rules-ink);
+  border: 1px solid var(--rules-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--rules-surface) 88%, var(--rules-blue-soft));
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.ielp-rules-values li::before {
+  position: absolute;
+  top: 1.05em;
+  left: 12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #527ba8;
+  content: "";
+}
+
+.ielp-rules-referral {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ielp-rules-footer {
+  padding: 8px 4px 0;
+  color: var(--rules-muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-align: center;
+}
+
+body.ielp-route-theme .ielp-rules-page {
+  --rules-ink: #eef4ff;
+  --rules-muted: #c1cde0;
+  --rules-blue: #a9c8ed;
+  --rules-blue-soft: #26364d;
+  --rules-surface: #202a39;
+  --rules-line: rgba(185, 205, 234, .18);
+  color: var(--rules-ink) !important;
+  background: #171f2c !important;
+}
+
+body.ielp-route-theme .ielp-rules-page .ielp-rules-header {
+  color: #f5f8ff !important;
+  background: #151e2b !important;
+}
+
+body.ielp-route-theme .ielp-rules-page .ielp-rules-header h1,
+body.ielp-route-theme .ielp-rules-page .ielp-rules-heading,
+body.ielp-route-theme .ielp-rules-page .ielp-rules-faq h3 {
+  color: var(--rules-ink) !important;
+}
+
+body.ielp-route-theme .ielp-rules-page .ielp-rules-section {
+  color: var(--rules-ink);
+  border-color: var(--rules-line);
+  background: #202a39;
+  box-shadow: 0 8px 24px rgba(4, 10, 22, .16);
+}
+
+body.ielp-route-theme .ielp-rules-page .ielp-rules-list,
+body.ielp-route-theme .ielp-rules-page .ielp-rules-copy,
+body.ielp-route-theme .ielp-rules-page .ielp-rules-intro,
+body.ielp-route-theme .ielp-rules-page .ielp-rules-footer {
+  color: var(--rules-muted);
+}
+
+body.ielp-route-theme .ielp-rules-page .ielp-rules-values li {
+  color: var(--rules-ink);
+  border-color: var(--rules-line);
+  background: #263448;
+}
+
+body.ielp-route-theme .ielp-rules-page .ielp-rules-financial {
+  color: var(--rules-ink);
+  border-color: var(--rules-line);
+  background: #26364d;
+}
+
+@media (max-width: 600px) {
+  .ielp-rules-page .ielp-rules-header {
+    grid-template-columns: 70px minmax(0, 1fr) 70px;
+    min-height: 58px;
+    padding: 8px 12px;
+  }
+
+  .ielp-rules-back {
+    width: 42px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .ielp-rules-back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ielp-rules-page .ielp-rules-content {
+    width: min(100% - 24px, 900px);
+    padding-top: 22px;
+  }
+
+  .ielp-rules-section {
+    margin-bottom: 11px;
+    padding: 18px 16px;
+    border-radius: 12px;
+  }
+
+  .ielp-rules-page .ielp-rules-heading {
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  .ielp-rules-index {
+    padding-top: 4px;
+  }
+
+  .ielp-rules-list {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+}
+
+@media (max-width: 380px) {
+  .ielp-rules-referral {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ielp-rules-back {
+    transition: none;
+  }
+}

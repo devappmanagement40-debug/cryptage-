@@ -12,12 +12,13 @@ import {
 } from "@shared/financial-settings";
 import { getContent } from "@/lib/content";
 import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
+import "./rules-page.css";
 
 function FaqItem({ question, children }: { question: string; children: ReactNode }) {
   return (
-    <article className="space-y-1.5">
-      <h3 className="font-semibold text-[#262d35]">{question}</h3>
-      <div className="whitespace-pre-line text-sm leading-6 text-[#3f474d]">{children}</div>
+    <article className="ielp-rules-faq">
+      <h3>{question}</h3>
+      <div className="ielp-rules-copy">{children}</div>
     </article>
   );
 }
@@ -29,6 +30,10 @@ function formatUsdtAmount(value: number): string {
 function settingAmount(value: string | undefined, fallback: string): number {
   const parsed = Number(value ?? fallback);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : Number(fallback);
+}
+
+function cleanSectionNumber(title: string): string {
+  return title.replace(/^\s*\d+\s*[.):–—-]\s*/, "");
 }
 
 export default function RulesPage() {
@@ -74,78 +79,84 @@ export default function RulesPage() {
   const rS5b3 = getContent(settings, "content_rulespage_s5b3", "Le support officiel BIT CAPITAL ne vous demandera jamais votre mot de passe ni vos codes confidentiels.");
 
   return (
-    <div className="flex min-h-screen flex-col text-[#262d35]" style={{ background: "#f8f9fa", color: "#262d35" }}>
-      <header className="ielp-rules-header flex items-center border-b border-[#dbe1e8] bg-[#004a99] px-4 py-3 text-white">
-        <Link href="/account">
-          <button className="p-1" data-testid="button-back" aria-label="Retour">
-            <ChevronLeft className="w-6 h-6 text-white" />
-          </button>
+    <div className="ielp-rules-page flex min-h-screen flex-col">
+      <header className="ielp-rules-header">
+        <Link href="/account" className="ielp-rules-back" data-testid="button-back" aria-label="Retour à mon compte">
+          <ChevronLeft aria-hidden="true" />
+          <span>Retour</span>
         </Link>
-        <h1 className="flex-1 pr-6 text-center text-lg font-semibold text-white">{rPageTitle}</h1>
+        <h1>{rPageTitle}</h1>
+        <span className="ielp-rules-header-spacer" aria-hidden="true" />
       </header>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-6">
-        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">{rS1Title}</h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm text-[#3f474d]">
+      <main className="ielp-rules-content">
+        <div className="ielp-rules-intro">
+          <p className="ielp-rules-kicker">BIT CAPITAL <span>·</span> INFORMATIONS MEMBRES</p>
+        </div>
+        <section className="ielp-rules-section">
+          <h2 className="ielp-rules-heading"><span className="ielp-rules-index">01</span>{cleanSectionNumber(rS1Title)}</h2>
+          <ul className="ielp-rules-list">
             <li>{rS1b1}</li>
             <li>{rS1b2}</li>
             <li>{rS1b3}</li>
           </ul>
         </section>
 
-        <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">
-            {productsTitle}
-          </h2>
-          <div className="space-y-4">
+        <section className="ielp-rules-section">
+          <h2 className="ielp-rules-heading"><span className="ielp-rules-index">02</span>{productsTitle}</h2>
+          <div className="ielp-rules-faq-stack">
             <FaqItem question={productsQuestion}><p>{productsAnswer}</p></FaqItem>
             <FaqItem question={earningsQuestion}><p>{earningsAnswer}</p></FaqItem>
             <FaqItem question={balancesQuestion}><p>{balancesAnswer}</p></FaqItem>
           </div>
         </section>
 
-        <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">{rS2Title}</h2>
-          <FaqItem question={depositQuestion}>
-            <p>{depositAnswer}</p>
-            <p className="mt-2">Minimum actuel : {formatUsdtAmount(settingAmount(minDeposit, DEFAULT_MIN_DEPOSIT_USDT))}.</p>
-          </FaqItem>
-          <FaqItem question={withdrawalQuestion}>
-            <p>{withdrawalAnswer}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>Minimum actuel : {formatUsdtAmount(settingAmount(minWithdrawal, DEFAULT_MIN_WITHDRAWAL_USDT))}.</li>
-              <li>Frais actuels : {Number(withdrawalFees).toLocaleString("fr-FR", { maximumFractionDigits: 2 })}% du montant demandé.</li>
-              <li>Réseau : USDT BEP20.</li>
-              <li>Horaires : {withdrawalStartHour}h00 – {withdrawalEndHour}h00.</li>
-              <li>Maximum : {maxWithdrawalsPerDay} retrait(s) par jour et par utilisateur.</li>
-            </ul>
-          </FaqItem>
+        <section className="ielp-rules-section">
+          <h2 className="ielp-rules-heading"><span className="ielp-rules-index">03</span>{cleanSectionNumber(rS2Title)}</h2>
+          <div className="ielp-rules-faq-stack">
+            <FaqItem question={depositQuestion}>
+              <p>{depositAnswer}</p>
+              <p className="ielp-rules-financial">Minimum actuel : <strong>{formatUsdtAmount(settingAmount(minDeposit, DEFAULT_MIN_DEPOSIT_USDT))}</strong>.</p>
+            </FaqItem>
+            <FaqItem question={withdrawalQuestion}>
+              <p>{withdrawalAnswer}</p>
+              <ul className="ielp-rules-values">
+                <li>Minimum actuel : {formatUsdtAmount(settingAmount(minWithdrawal, DEFAULT_MIN_WITHDRAWAL_USDT))}.</li>
+                <li>Frais actuels : {Number(withdrawalFees).toLocaleString("fr-FR", { maximumFractionDigits: 2 })}% du montant demandé.</li>
+                <li>Réseau : USDT BEP20.</li>
+                <li>Horaires : {withdrawalStartHour}h00 – {withdrawalEndHour}h00.</li>
+                <li>Maximum : {maxWithdrawalsPerDay} retrait(s) par jour et par utilisateur.</li>
+              </ul>
+            </FaqItem>
+          </div>
         </section>
 
-        <section className="space-y-4 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">{rS3Title}</h2>
-          <FaqItem question={referralQuestion}>
-            <p>{referralAnswer}</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>Niveau 1 : {lv1}%.</li>
-              <li>Niveau 2 : {lv2}%.</li>
-              <li>Niveau 3 : {lv3}%.</li>
-              <li>Niveau 4 : {lv4}%.</li>
-            </ul>
-            <p className="mt-2">{rS3b4}</p>
-          </FaqItem>
+        <section className="ielp-rules-section">
+          <h2 className="ielp-rules-heading"><span className="ielp-rules-index">04</span>{cleanSectionNumber(rS3Title)}</h2>
+          <div className="ielp-rules-faq-stack">
+            <FaqItem question={referralQuestion}>
+              <p>{referralAnswer}</p>
+              <ul className="ielp-rules-values ielp-rules-referral">
+                <li>Niveau 1 : {lv1}%.</li>
+                <li>Niveau 2 : {lv2}%.</li>
+                <li>Niveau 3 : {lv3}%.</li>
+                <li>Niveau 4 : {lv4}%.</li>
+              </ul>
+              <p className="mt-2">{rS3b4}</p>
+            </FaqItem>
+          </div>
         </section>
 
-        <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="ielp-rules-heading border-l-4 border-[#004a99] pl-3 text-lg font-bold text-[#004a99]">{rS5Title}</h2>
-          <ul className="list-disc space-y-2 pl-5 text-sm text-[#3f474d]">
+        <section className="ielp-rules-section">
+          <h2 className="ielp-rules-heading"><span className="ielp-rules-index">05</span>{cleanSectionNumber(rS5Title)}</h2>
+          <ul className="ielp-rules-list">
             <li>{rS5b1}</li>
             <li>{rS5b2}</li>
             <li>{rS5b3}</li>
           </ul>
         </section>
-      </div>
+        <footer className="ielp-rules-footer">BIT CAPITAL</footer>
+      </main>
     </div>
   );
 }
