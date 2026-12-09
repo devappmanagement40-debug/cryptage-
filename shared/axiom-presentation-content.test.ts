@@ -13,8 +13,8 @@ test("accepts the localized BIT CAPITAL company profile defaults", () => {
 test("includes a complete long profile in all eight supported languages", () => {
   for (const [language, content] of Object.entries(DEFAULT_AXIOM_PRESENTATION_CONTENT)) {
     assert.equal(content.blocks.filter((block) => block.type === "lead").length, 1, language);
-    assert.equal(content.blocks.filter((block) => block.type === "heading").length, 10, language);
-    assert.equal(content.blocks.filter((block) => block.type === "paragraph").length, 10, language);
+    assert.equal(content.blocks.filter((block) => block.type === "heading").length, 18, language);
+    assert.equal(content.blocks.filter((block) => block.type === "paragraph").length, 18, language);
     const textLength = content.blocks.reduce((total, block) => {
       if (block.type === "lead" || block.type === "paragraph") return total + block.text.length;
       if (block.type === "heading") return total + block.title.length;
@@ -27,6 +27,25 @@ test("includes a complete long profile in all eight supported languages", () => 
       language,
     );
   }
+});
+
+test("provides at least 10,000 body words across the eight languages", () => {
+  const Segmenter = (Intl as any).Segmenter as new (
+    locale: string,
+    options: { granularity: "word" },
+  ) => { segment: (input: string) => Iterable<{ isWordLike?: boolean }> };
+  let totalWords = 0;
+
+  for (const [language, content] of Object.entries(DEFAULT_AXIOM_PRESENTATION_CONTENT)) {
+    const body = content.blocks
+      .filter((block) => block.type === "lead" || block.type === "paragraph")
+      .map((block) => block.text)
+      .join(" ");
+    const segmenter = new Segmenter(language, { granularity: "word" });
+    totalWords += Array.from(segmenter.segment(body)).filter((segment) => segment.isWordLike).length;
+  }
+
+  assert.ok(totalWords >= 10_000, `expected at least 10,000 words, found ${totalWords}`);
 });
 
 test("accepts a locally uploaded image and rejects external image URLs", () => {
