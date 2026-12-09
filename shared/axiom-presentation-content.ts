@@ -98,7 +98,7 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     cardTitle: "Présentation de BIT CAPITAL",
     pageTitle: "BIT CAPITAL — Présentation",
     excerpt: "Découvrez une plateforme d’investissement en ligne qui réunit les offres, le suivi du compte et un programme de parrainage complémentaire.",
-    lead: "BIT CAPITAL est une plateforme d’investissement en ligne qui place la découverte et le suivi des offres au cœur de l’expérience. Depuis un même espace, les membres peuvent consulter les informations disponibles, suivre l’activité de leur compte et accéder à un programme de parrainage distinct et complémentaire.",
+    lead: "BIT CAPITAL est une plateforme en ligne consacrée à l’investissement et au suivi de l’activité des membres. Elle permet de consulter différentes offres, d’en examiner les conditions et de retrouver les informations de son compte au même endroit. Un programme de parrainage sur quatre niveaux complète cette offre sans se substituer à l’investissement. Cette présentation explique les principaux repères de la plateforme et les points à vérifier avant toute décision.",
     sections: [
       {
         title: "Des offres à examiner en détail",
@@ -128,7 +128,7 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     cardTitle: "About BIT CAPITAL",
     pageTitle: "BIT CAPITAL — Company profile",
     excerpt: "Explore an online investment platform that brings offers, account tracking and a complementary referral program together.",
-    lead: "BIT CAPITAL is an online investment platform built around exploring offers and following account activity. In one place, members can review the information available, track their account and access a separate, complementary referral program.",
+    lead: "BIT CAPITAL is an online investment platform focused on exploring offers and following member account activity. Members can review different offers, examine their terms and find account information in one place. A four-level referral program complements the platform without replacing investing. This overview explains the main features and the points members should review before making a decision.",
     sections: [
       {
         title: "Offers to examine in detail",
@@ -158,7 +158,7 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     cardTitle: "نبذة عن BIT CAPITAL",
     pageTitle: "BIT CAPITAL — نبذة عن الشركة",
     excerpt: "تعرّف على منصة للاستثمار عبر الإنترنت تجمع بين استعراض العروض ومتابعة الحساب وبرنامج إحالة تكميلي.",
-    lead: "BIT CAPITAL منصة للاستثمار عبر الإنترنت تضع استعراض العروض ومتابعة نشاط الحساب في صميم التجربة. ومن خلال مساحة واحدة، يمكن للأعضاء الاطلاع على المعلومات المتاحة ومتابعة حساباتهم والوصول إلى برنامج إحالة مستقل ومكمّل للاستثمار.",
+    lead: "BIT CAPITAL منصة عبر الإنترنت تركز على الاستثمار ومتابعة نشاط حسابات الأعضاء. يمكن للأعضاء استعراض عروض مختلفة وفهم شروطها والرجوع إلى معلومات حساباتهم من مساحة واحدة. ويكمّل برنامج الإحالة المكوّن من أربعة مستويات خدمات المنصة من دون أن يحل محل الاستثمار. يوضح هذا العرض أبرز وظائف المنصة والنقاط التي ينبغي مراجعتها قبل اتخاذ أي قرار.",
     sections: [
       {
         title: "عروض تستحق الدراسة",
@@ -188,7 +188,7 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     cardTitle: "BIT CAPITAL 简介",
     pageTitle: "BIT CAPITAL — 企业简介",
     excerpt: "了解一个集投资项目浏览、账户跟踪和辅助推荐计划于一体的在线平台。",
-    lead: "BIT CAPITAL 是一个在线投资平台，重点在于了解可用项目并跟踪账户活动。会员可以在同一空间查看相关信息、跟踪账户，并使用与投资相互独立且起补充作用的推荐计划。",
+    lead: "BIT CAPITAL 是一个在线投资平台，专注于了解投资项目并跟踪会员账户活动。会员可以在同一空间查看不同项目、了解相关条款并查询账户信息。四级推荐计划是平台的补充功能，不会取代投资。本简介说明平台的主要功能，并列出会员在作出决定前应核对的信息。",
     sections: [
       {
         title: "仔细了解每项项目",
@@ -218,7 +218,7 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     cardTitle: "Acerca de BIT CAPITAL",
     pageTitle: "BIT CAPITAL — Perfil de la empresa",
     excerpt: "Conozca una plataforma de inversión en línea que reúne ofertas, seguimiento de cuenta y un programa de referidos complementario.",
-    lead: "BIT CAPITAL es una plataforma de inversión en línea centrada en explorar ofertas y seguir la actividad de la cuenta. Desde un mismo espacio, los miembros pueden consultar la información disponible, hacer seguimiento de su cuenta y acceder a un programa de referidos independiente y complementario.",
+    lead: "BIT CAPITAL es una plataforma en línea dedicada a la inversión y al seguimiento de la actividad de los miembros. Permite consultar distintas ofertas, revisar sus condiciones y encontrar la información de la cuenta en un mismo espacio. Un programa de referidos de cuatro niveles complementa la plataforma, pero no sustituye la inversión. Esta presentación explica sus funciones principales y los aspectos que conviene revisar antes de decidir.",
     sections: [
       {
         title: "Ofertas que conviene analizar",
@@ -248,7 +248,7 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     cardTitle: "Sobre a BIT CAPITAL",
     pageTitle: "BIT CAPITAL — Perfil da empresa",
     excerpt: "Conheça uma plataforma de investimento online que reúne ofertas, acompanhamento da conta e um programa de indicação complementar.",
-    lead: "A BIT CAPITAL é uma plataforma de investimento online centrada na consulta de ofertas e no acompanhamento da atividade da conta. Num único espaço, os membros podem consultar as informações disponíveis, acompanhar a conta e aceder a um programa de indicação distinto e complementar.",
+    lead: "A BIT CAPITAL é uma plataforma online dedicada ao investimento e ao acompanhamento da atividade dos membros. Permite consultar diferentes ofertas, analisar as respetivas condições e encontrar as informações da conta num só espaço. Um programa de indicação com quatro níveis complementa a plataforma, mas não substitui o investimento. Esta apresentação explica as principais funcionalidades e os pontos a verificar antes de tomar uma decisão.",
     sections: [
       {
         title: "Ofertas para analisar com atenção",
@@ -278,7 +278,7 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     cardTitle: "Über BIT CAPITAL",
     pageTitle: "BIT CAPITAL — Unternehmensprofil",
     excerpt: "Lernen Sie eine Online-Investmentplattform kennen, die Angebote, Kontoverfolgung und ein ergänzendes Empfehlungsprogramm verbindet.",
-    lead: "BIT CAPITAL ist eine Online-Investmentplattform, bei der das Erkunden von Angeboten und die Übersicht über die Kontoaktivität im Mittelpunkt stehen. In einem Bereich können Mitglieder verfügbare Informationen einsehen, ihr Konto verfolgen und ein eigenständiges, ergänzendes Empfehlungsprogramm nutzen.",
+    lead: "BIT CAPITAL ist eine Online-Plattform für Investments und die Übersicht über die Kontoaktivität. Mitglieder können verschiedene Angebote einsehen, deren Bedingungen prüfen und Kontoinformationen an einem Ort finden. Ein Empfehlungsprogramm mit vier Ebenen ergänzt die Plattform, ersetzt aber keine Anlage. Dieses Profil erläutert die wichtigsten Funktionen und nennt Punkte, die vor einer Entscheidung geprüft werden sollten.",
     sections: [
       {
         title: "Angebote sorgfältig prüfen",
@@ -308,7 +308,7 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
     cardTitle: "Kuhusu BIT CAPITAL",
     pageTitle: "BIT CAPITAL — Wasifu wa kampuni",
     excerpt: "Fahamu jukwaa la uwekezaji mtandaoni linalounganisha ofa, ufuatiliaji wa akaunti na mpango wa rufaa wa ziada.",
-    lead: "BIT CAPITAL ni jukwaa la uwekezaji mtandaoni linaloweka uchunguzi wa ofa na ufuatiliaji wa shughuli za akaunti mbele. Katika sehemu moja, wanachama wanaweza kusoma taarifa zilizopo, kufuatilia akaunti zao na kutumia mpango wa rufaa ulio tofauti na unaosaidia uwekezaji.",
+    lead: "BIT CAPITAL ni jukwaa la mtandaoni linalohusu uwekezaji na ufuatiliaji wa shughuli za akaunti za wanachama. Wanachama wanaweza kuona ofa tofauti, kusoma masharti yake na kupata taarifa za akaunti katika sehemu moja. Mpango wa rufaa wa ngazi nne unaongezea huduma za jukwaa lakini hauchukui nafasi ya uwekezaji. Utangulizi huu unaeleza vipengele muhimu na mambo ya kukagua kabla ya kufanya uamuzi.",
     sections: [
       {
         title: "Chunguza kila ofa kwa makini",
@@ -336,13 +336,196 @@ export const AXIOM_PRESENTATION: Record<AxiomPresentationLanguage, {
   },
 };
 
+const EXTENDED_PRESENTATION_SECTIONS: Record<
+  AxiomPresentationLanguage,
+  { title: string; text: string }[]
+> = {
+  fr: [
+    {
+      title: "Comparer les éléments avant de choisir",
+      text: "Une offre ne se résume pas à son intitulé. Prenez le temps de lire les informations présentées et de comparer, lorsque cela est possible, le prix, la durée, les conditions d’accès, les frais éventuels et les modalités de retrait. Ces paramètres peuvent différer d’une offre à l’autre. Fiez-vous aux conditions affichées au moment de votre décision et posez vos questions avant de confirmer une opération si un point important reste incertain.",
+    },
+    {
+      title: "Lire l’historique avec discernement",
+      text: "Les soldes, achats et opérations visibles dans l’espace membre aident à suivre les mouvements enregistrés sur le compte. Consultez les dates, les statuts et les détails associés; gardez toutefois à l’esprit qu’un historique décrit des opérations passées. Il ne prédit ni la valeur future d’un actif, ni le résultat d’une offre, ni le délai ou l’issue d’une demande de retrait. En cas d’écart, vérifiez d’abord les informations de l’opération concernée.",
+    },
+    {
+      title: "Le parrainage reste distinct de l’investissement",
+      text: "Le lien personnel permet de présenter la plateforme et de suivre les indicateurs de réseau disponibles. L’organisation sur quatre niveaux décrit la structure du programme; elle ne crée pas automatiquement un droit à commission. Les éventuelles commissions dépendent des règles en vigueur et des opérations éligibles. Présentez le fonctionnement avec exactitude, sans promettre de gains et sans laisser entendre qu’une invitation oblige quelqu’un à s’inscrire ou à investir.",
+    },
+    {
+      title: "Gérer le risque selon sa situation",
+      text: "Avant toute décision, demandez-vous si vous pouvez supporter une perte ou une période pendant laquelle les fonds ne seraient pas disponibles. Évitez d’engager l’argent nécessaire au logement, à l’alimentation, aux soins, au remboursement de dettes ou à d’autres dépenses essentielles. Ne vous endettez pas pour investir et ne prenez pas une décision sous la pression d’un message, d’une invitation ou d’une urgence. La prudence commence par une évaluation réaliste de votre budget.",
+    },
+    {
+      title: "Des informations utiles, sans promesse de résultat",
+      text: "BIT CAPITAL met à disposition des informations sur les offres et des outils de suivi du compte afin d’aider les membres à comprendre leur activité. Les textes, indicateurs ou montants affichés ne garantissent pas une performance et ne constituent pas une recommandation personnalisée. Les actifs peuvent évoluer défavorablement et le capital engagé peut perdre de la valeur. Prenez le temps de lire les conditions, décidez librement et demandez des précisions si une information reste incomprise.",
+    },
+  ],
+  en: [
+    {
+      title: "Compare the details before choosing",
+      text: "An offer is more than its title. Take time to review the information provided and, where possible, compare its price, duration, access terms, possible fees and withdrawal conditions. These details can differ from one offer to another. Base your decision on the terms displayed at that time, and ask questions before confirming an action if an important point is still uncertain.",
+    },
+    {
+      title: "Read account history in context",
+      text: "Balances, purchases and transactions shown in the member area help you follow activity recorded on your account. Check dates, statuses and related details, while remembering that a history describes past activity. It does not predict an asset’s future value, the outcome of an offer, or the timing or result of a withdrawal request. If something appears inconsistent, first review the details of the specific transaction.",
+    },
+    {
+      title: "Referrals remain separate from investing",
+      text: "A personal link lets members introduce the platform and review available network indicators. The four-level structure describes how the referral program is organized; it does not automatically create a right to commission. Any commissions depend on current rules and eligible activity. Explain the program accurately, without promising earnings or suggesting that an invitation obliges anyone to register or invest.",
+    },
+    {
+      title: "Manage risk within your circumstances",
+      text: "Before making a decision, consider whether you could withstand a loss or a period when funds are unavailable. Avoid committing money needed for housing, food, healthcare, debt payments or other essential expenses. Do not borrow to invest or decide under pressure from a message, invitation or artificial urgency. Prudence starts with an honest assessment of your budget and financial situation.",
+    },
+    {
+      title: "Useful information, not a promise of results",
+      text: "BIT CAPITAL provides offer information and account-tracking tools to help members understand their activity. Displayed text, indicators and amounts do not guarantee performance or constitute personalized advice. Assets may move against you, and invested capital can lose value. Take time to read the terms, make your own decision and ask for clarification whenever important information is unclear.",
+    },
+  ],
+  ar: [
+    {
+      title: "قارن التفاصيل قبل الاختيار",
+      text: "لا يقتصر العرض على اسمه فقط. خصص وقتًا لمراجعة المعلومات المعروضة ومقارنة السعر والمدة وشروط الانضمام والرسوم المحتملة وشروط السحب متى توفرت هذه التفاصيل. قد تختلف الشروط من عرض إلى آخر. اعتمد على المعلومات المعروضة وقت اتخاذ القرار، واطلب توضيحًا قبل تأكيد أي عملية إذا بقيت نقطة مهمة غير واضحة.",
+    },
+    {
+      title: "اقرأ سجل الحساب ضمن سياقه",
+      text: "تساعد الأرصدة والمشتريات والعمليات الظاهرة في مساحة العضو على متابعة النشاط المسجل في الحساب. راجع التواريخ والحالات والتفاصيل المرتبطة، مع تذكّر أن السجل يصف عمليات سابقة فقط. فهو لا يتنبأ بالقيمة المستقبلية للأصل أو بنتيجة العرض أو بموعد طلب السحب أو نتيجته. إذا لاحظت اختلافًا، فتحقق أولًا من تفاصيل العملية المعنية.",
+    },
+    {
+      title: "الإحالة منفصلة عن الاستثمار",
+      text: "يتيح الرابط الشخصي للأعضاء التعريف بالمنصة ومراجعة مؤشرات الشبكة المتاحة. ويشرح التنظيم على أربعة مستويات بنية برنامج الإحالة، لكنه لا ينشئ تلقائيًا حقًا في العمولة. وتعتمد أي عمولات محتملة على القواعد السارية والعمليات المؤهلة. اشرح البرنامج بدقة من دون الوعد بأرباح أو الإيحاء بأن الدعوة تلزم أي شخص بالتسجيل أو الاستثمار.",
+    },
+    {
+      title: "أدر المخاطر بما يناسب وضعك",
+      text: "قبل اتخاذ القرار، فكّر في قدرتك على تحمّل الخسارة أو فترة لا تتوفر خلالها الأموال. تجنب استخدام الأموال اللازمة للسكن أو الطعام أو الرعاية الصحية أو سداد الديون أو النفقات الأساسية الأخرى. لا تقترض من أجل الاستثمار، ولا تتخذ قرارًا تحت ضغط رسالة أو دعوة أو استعجال مصطنع. تبدأ الحيطة بتقييم واقعي لميزانيتك ووضعك المالي.",
+    },
+    {
+      title: "معلومات مفيدة من دون وعد بالنتائج",
+      text: "توفّر BIT CAPITAL معلومات عن العروض وأدوات لمتابعة الحساب لمساعدة الأعضاء على فهم نشاطهم. لا تضمن النصوص أو المؤشرات أو المبالغ المعروضة أداءً معينًا، ولا تُعد توصية شخصية. قد تتحرك قيمة الأصول في اتجاه غير ملائم وقد يخسر رأس المال المستثمر جزءًا من قيمته أو كله. اقرأ الشروط، واتخذ قرارك بنفسك، واطلب التوضيح عند غموض أي معلومة مهمة.",
+    },
+  ],
+  zh: [
+    {
+      title: "选择前先比较具体条件",
+      text: "了解一项项目不能只看名称。请仔细阅读所提供的信息，并在条件允许时比较价格、期限、参与条件、可能产生的费用和提款规则。不同项目的具体条件可能并不相同。请以作出决定时平台展示的条款为依据；如果重要内容仍不清楚，应先询问，再确认操作。",
+    },
+    {
+      title: "结合背景查看账户记录",
+      text: "会员页面显示的余额、购买和交易记录可以帮助跟踪账户已记录的活动。请查看日期、状态和相关详情，同时记住，历史记录只说明过去发生的事情。它不能预测资产未来的价值、项目结果，也不能保证提款申请的处理时间或结果。如果发现信息不一致，请先核对相关交易的具体内容。",
+    },
+    {
+      title: "推荐计划与投资相互独立",
+      text: "个人邀请链接可用于介绍平台，并查看页面提供的网络指标。四个层级说明了推荐计划的组织方式，但不会自动产生佣金权利。可能产生的佣金取决于现行规则和符合条件的活动。请准确说明计划内容，不要承诺收益，也不要暗示受邀者必须注册或投资。",
+    },
+    {
+      title: "根据自身情况管理风险",
+      text: "作出决定前，请考虑自己能否承受损失，或资金暂时无法使用的情况。不要投入用于住房、食品、医疗、偿还债务或其他必要开支的资金。不要借钱投资，也不要因为消息、邀请或人为制造的紧迫感而仓促决定。审慎行动应从客观评估自己的预算和财务状况开始。",
+    },
+    {
+      title: "提供信息，不承诺结果",
+      text: "BIT CAPITAL 提供项目资料和账户跟踪工具，帮助会员了解自己的账户活动。页面上的文字、指标和金额不保证投资表现，也不构成个性化建议。资产可能出现不利变化，投入的资金可能贬值或全部损失。请仔细阅读条款，自行作出决定；遇到重要信息不明确时，先寻求解释。",
+    },
+  ],
+  es: [
+    {
+      title: "Compare los detalles antes de elegir",
+      text: "Una oferta no se define únicamente por su nombre. Dedique tiempo a revisar la información disponible y, cuando sea posible, compare el precio, la duración, las condiciones de acceso, los posibles gastos y las reglas de retiro. Estos detalles pueden variar entre ofertas. Base su decisión en las condiciones mostradas en ese momento y solicite aclaraciones antes de confirmar una operación si algo importante no está claro.",
+    },
+    {
+      title: "Interprete el historial de su cuenta",
+      text: "Los saldos, las compras y las operaciones visibles en el espacio de miembro ayudan a seguir la actividad registrada en la cuenta. Revise las fechas, los estados y los detalles relacionados, recordando que el historial describe operaciones pasadas. No predice el valor futuro de un activo, el resultado de una oferta ni el plazo o desenlace de una solicitud de retiro. Si observa una diferencia, compruebe primero los datos de la operación concreta.",
+    },
+    {
+      title: "Los referidos son independientes de la inversión",
+      text: "El enlace personal permite presentar la plataforma y consultar los indicadores de red disponibles. La estructura de cuatro niveles describe cómo se organiza el programa, pero no genera automáticamente un derecho a comisión. Las posibles comisiones dependen de las reglas vigentes y de las operaciones elegibles. Explique el programa con precisión, sin prometer ganancias ni insinuar que una invitación obliga a registrarse o invertir.",
+    },
+    {
+      title: "Gestione el riesgo según su situación",
+      text: "Antes de decidir, piense si podría asumir una pérdida o un periodo en el que no disponga de los fondos. Evite comprometer dinero necesario para vivienda, alimentación, salud, pago de deudas u otros gastos esenciales. No se endeude para invertir ni decida bajo la presión de un mensaje, una invitación o una urgencia artificial. La prudencia empieza con una evaluación realista de su presupuesto y situación financiera.",
+    },
+    {
+      title: "Información útil, sin prometer resultados",
+      text: "BIT CAPITAL ofrece información sobre las ofertas y herramientas de seguimiento de la cuenta para ayudar a los miembros a entender su actividad. Los textos, indicadores y cantidades mostrados no garantizan resultados ni constituyen asesoramiento personalizado. Los activos pueden evolucionar desfavorablemente y el capital invertido puede perder valor. Lea las condiciones, decida por cuenta propia y solicite aclaraciones cuando un dato importante no esté claro.",
+    },
+  ],
+  pt: [
+    {
+      title: "Compare os detalhes antes de escolher",
+      text: "Uma oferta não se resume ao seu nome. Reserve tempo para ler as informações disponíveis e, sempre que possível, comparar o preço, o prazo, as condições de acesso, os custos eventuais e as regras de levantamento. Estes elementos podem variar entre ofertas. Baseie a sua decisão nas condições apresentadas nesse momento e peça esclarecimentos antes de confirmar uma operação se algum ponto importante não estiver claro.",
+    },
+    {
+      title: "Leia o histórico da conta com contexto",
+      text: "Os saldos, as compras e as operações visíveis na área de membro ajudam a acompanhar a atividade registada na conta. Consulte as datas, os estados e os detalhes associados, lembrando-se de que o histórico descreve operações passadas. Não prevê o valor futuro de um ativo, o resultado de uma oferta, nem o prazo ou o desfecho de um pedido de levantamento. Se encontrar uma diferença, confirme primeiro os dados da operação em causa.",
+    },
+    {
+      title: "A indicação é distinta do investimento",
+      text: "O link pessoal permite apresentar a plataforma e consultar os indicadores de rede disponíveis. A organização em quatro níveis descreve a estrutura do programa, mas não cria automaticamente direito a comissão. As eventuais comissões dependem das regras em vigor e das operações elegíveis. Explique o programa com rigor, sem prometer ganhos nem sugerir que um convite obriga alguém a inscrever-se ou a investir.",
+    },
+    {
+      title: "Gerir o risco de acordo com a sua situação",
+      text: "Antes de decidir, avalie se conseguiria suportar uma perda ou um período sem acesso aos fundos. Evite comprometer dinheiro necessário para habitação, alimentação, saúde, pagamento de dívidas ou outras despesas essenciais. Não contraia dívidas para investir nem decida sob pressão de uma mensagem, convite ou urgência artificial. A prudência começa com uma avaliação realista do seu orçamento e da sua situação financeira.",
+    },
+    {
+      title: "Informação útil, sem promessa de resultados",
+      text: "A BIT CAPITAL disponibiliza informações sobre as ofertas e ferramentas de acompanhamento da conta para ajudar os membros a compreender a sua atividade. Os textos, indicadores e montantes apresentados não garantem resultados nem constituem aconselhamento personalizado. Os ativos podem evoluir desfavoravelmente e o capital investido pode perder valor. Leia as condições, decida por si e peça esclarecimentos quando alguma informação importante não estiver clara.",
+    },
+  ],
+  de: [
+    {
+      title: "Details vor einer Auswahl vergleichen",
+      text: "Ein Angebot lässt sich nicht allein anhand seines Namens beurteilen. Lesen Sie die verfügbaren Angaben sorgfältig und vergleichen Sie, soweit möglich, Preis, Laufzeit, Zugangsvoraussetzungen, mögliche Gebühren und Auszahlungsbedingungen. Diese Punkte können sich je nach Angebot unterscheiden. Maßgeblich sind die zum Zeitpunkt Ihrer Entscheidung angezeigten Bedingungen. Fragen Sie nach, bevor Sie einen Vorgang bestätigen, wenn ein wichtiger Punkt noch unklar ist.",
+    },
+    {
+      title: "Kontoverläufe im Zusammenhang lesen",
+      text: "Guthaben, Käufe und Vorgänge im Mitgliederbereich helfen dabei, die auf dem Konto erfasste Aktivität nachzuvollziehen. Prüfen Sie Daten, Status und zugehörige Einzelheiten; ein Verlauf beschreibt jedoch vergangene Vorgänge. Er sagt weder den künftigen Wert eines Vermögenswerts noch das Ergebnis eines Angebots oder Zeitpunkt und Ausgang eines Auszahlungsantrags voraus. Bei Abweichungen prüfen Sie zuerst die Angaben zum betreffenden Vorgang.",
+    },
+    {
+      title: "Empfehlungen bleiben von Anlagen getrennt",
+      text: "Mit einem persönlichen Link können Mitglieder die Plattform vorstellen und verfügbare Netzwerkkennzahlen einsehen. Die vier Ebenen beschreiben den Aufbau des Empfehlungsprogramms, begründen aber nicht automatisch einen Provisionsanspruch. Mögliche Provisionen richten sich nach den geltenden Regeln und berechtigten Vorgängen. Erklären Sie das Programm sachlich, ohne Gewinne zu versprechen oder den Eindruck zu erwecken, eine Einladung verpflichte jemanden zur Registrierung oder Anlage.",
+    },
+    {
+      title: "Risiken passend zur eigenen Lage abwägen",
+      text: "Überlegen Sie vor einer Entscheidung, ob Sie einen Verlust oder eine Zeit ohne Zugriff auf die Mittel tragen könnten. Verwenden Sie kein Geld, das Sie für Wohnen, Lebensmittel, Gesundheit, Schuldentilgung oder andere notwendige Ausgaben benötigen. Nehmen Sie keine Schulden für eine Anlage auf und entscheiden Sie nicht unter dem Druck einer Nachricht, Einladung oder künstlichen Dringlichkeit. Eine sorgfältige Entscheidung beginnt mit einem realistischen Blick auf Budget und finanzielle Lage.",
+    },
+    {
+      title: "Informationen, aber keine Ergebnisgarantie",
+      text: "BIT CAPITAL stellt Angebotsinformationen und Werkzeuge zur Kontoverfolgung bereit, damit Mitglieder ihre Aktivitäten nachvollziehen können. Angezeigte Texte, Kennzahlen und Beträge garantieren keine Wertentwicklung und sind keine persönliche Anlageberatung. Vermögenswerte können sich ungünstig entwickeln, und eingesetztes Kapital kann an Wert verlieren. Lesen Sie die Bedingungen, entscheiden Sie selbst und holen Sie Erläuterungen ein, wenn wichtige Angaben unklar bleiben.",
+    },
+  ],
+  sw: [
+    {
+      title: "Linganisha maelezo kabla ya kuchagua",
+      text: "Ofa haiwezi kueleweka kwa jina lake pekee. Tenga muda wa kusoma taarifa zilizopo na, inapowezekana, kulinganisha bei, muda, masharti ya kujiunga, ada zinazoweza kuwepo na taratibu za kutoa fedha. Maelezo haya yanaweza kutofautiana kati ya ofa. Tegemea masharti yanayoonyeshwa wakati wa uamuzi wako na uombe ufafanuzi kabla ya kuthibitisha hatua ikiwa jambo muhimu bado haliko wazi.",
+    },
+    {
+      title: "Soma historia ya akaunti kwa muktadha",
+      text: "Salio, ununuzi na miamala inayoonekana kwenye sehemu ya mwanachama husaidia kufuatilia shughuli zilizorekodiwa kwenye akaunti. Angalia tarehe, hali na maelezo yanayohusiana, huku ukikumbuka kuwa historia inaeleza yaliyopita tu. Haitabiri thamani ya baadaye ya mali, matokeo ya ofa, wala muda au matokeo ya ombi la kutoa fedha. Ukiona tofauti, kagua kwanza maelezo ya muamala husika.",
+    },
+    {
+      title: "Rufaa ni tofauti na uwekezaji",
+      text: "Kiungo binafsi kinaweza kutumika kuitambulisha jukwaa na kuona viashiria vya mtandao vinavyopatikana. Mpangilio wa ngazi nne unaeleza muundo wa mpango wa rufaa, lakini hauleti moja kwa moja haki ya kamisheni. Kamisheni zozote hutegemea kanuni zinazotumika na shughuli zinazostahili. Eleza mpango kwa usahihi, bila kuahidi mapato au kuashiria kuwa mwaliko unamlazimisha mtu kujisajili au kuwekeza.",
+    },
+    {
+      title: "Pima hatari kulingana na hali yako",
+      text: "Kabla ya kuamua, fikiria kama unaweza kuvumilia hasara au kipindi ambacho fedha hazipatikani. Epuka kutumia fedha zinazohitajika kwa makazi, chakula, afya, kulipa madeni au matumizi mengine muhimu. Usikope ili kuwekeza wala kuamua kwa shinikizo la ujumbe, mwaliko au haraka iliyotengenezwa. Tahadhari huanza kwa kutathmini bajeti na hali yako ya kifedha kwa uhalisia.",
+    },
+    {
+      title: "Taarifa muhimu, bila ahadi ya matokeo",
+      text: "BIT CAPITAL hutoa taarifa za ofa na zana za kufuatilia akaunti ili kuwasaidia wanachama kuelewa shughuli zao. Maandishi, viashiria na kiasi kinachoonyeshwa havihakikishi matokeo wala si ushauri binafsi. Thamani ya mali inaweza kushuka na mtaji uliowekezwa unaweza kupoteza thamani. Soma masharti, fanya uamuzi wako mwenyewe na uombe ufafanuzi ikiwa taarifa muhimu haiko wazi.",
+    },
+  ],
+};
+
 function defaultBlocks(language: AxiomPresentationLanguage): AxiomPresentationBlock[] {
   const copy = AXIOM_PRESENTATION[language];
-  const accents: AxiomPresentationAccent[] = ["blue", "cyan", "lime", "blue", "cyan"];
+  const sections = [...copy.sections, ...EXTENDED_PRESENTATION_SECTIONS[language]];
+  const accents: AxiomPresentationAccent[] = ["blue", "cyan"];
   const blocks: AxiomPresentationBlock[] = [
     { id: `intro-${language}`, type: "lead", text: copy.lead },
   ];
-  copy.sections.forEach((section, index) => {
+  sections.forEach((section, index) => {
     blocks.push({
       id: `heading-${language}-${index + 1}`,
       type: "heading",

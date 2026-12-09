@@ -13,8 +13,14 @@ test("accepts the localized BIT CAPITAL company profile defaults", () => {
 test("includes a complete long profile in all eight supported languages", () => {
   for (const [language, content] of Object.entries(DEFAULT_AXIOM_PRESENTATION_CONTENT)) {
     assert.equal(content.blocks.filter((block) => block.type === "lead").length, 1, language);
-    assert.equal(content.blocks.filter((block) => block.type === "heading").length, 5, language);
-    assert.equal(content.blocks.filter((block) => block.type === "paragraph").length, 5, language);
+    assert.equal(content.blocks.filter((block) => block.type === "heading").length, 10, language);
+    assert.equal(content.blocks.filter((block) => block.type === "paragraph").length, 10, language);
+    const textLength = content.blocks.reduce((total, block) => {
+      if (block.type === "lead" || block.type === "paragraph") return total + block.text.length;
+      if (block.type === "heading") return total + block.title.length;
+      return total;
+    }, 0);
+    assert.ok(textLength > 1000, `${language}: profile copy is too short`);
     assert.equal(
       JSON.stringify(content).toLowerCase().includes("axiom group"),
       false,
