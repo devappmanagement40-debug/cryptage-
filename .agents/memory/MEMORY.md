@@ -46,4 +46,5 @@
 - [Axiom language support](axiom-language-support.md) — support eight approved languages with flags; expose further locales only after their translations are complete.
 - [Axiom community demo](axiom-community-privacy.md) — homepage member cards are labeled fictional examples; do not show real account identities or balances.
 - [BIT CAPITAL testimonials](bit-capital-testimonials.md) — the user confirms the submitted testimonials are authentic and authorized; keep email addresses private and don't pair them with generated portraits.
+- [BIT CAPITAL profile imagery](bit-capital-profile-imagery.md) — generated people shown in the company profile are illustrative, not verified employees.
 - [BIT CAPITAL investment positioning](bit-capital-investment-positioning.md) — present investment offers as the core business and the four-level referral program as complementary; avoid guaranteed-return claims.

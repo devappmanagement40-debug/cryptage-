@@ -4,6 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
 import { rebrandVisibleText } from "@/lib/brand-copy";
 import { FloatingSupport } from "@/components/floating-support";
+import profileDuo from "@/assets/bit-capital-profile-duo.webp";
+import profileProfessional from "@/assets/bit-capital-profile-professional.webp";
+import profileColleagues from "@/assets/bit-capital-profile-colleagues.webp";
 import {
   AXIOM_PRESENTATION,
   DEFAULT_AXIOM_PRESENTATION_CONTENT,
@@ -13,6 +16,57 @@ import {
   type AxiomPresentationContent,
 } from "@/lib/axiom-presentation";
 import "./axiom-presentation.css";
+
+const PROFILE_GALLERY_COPY = {
+  fr: {
+    title: "BIT CAPITAL en images",
+    duo: "Visuel illustratif : deux personnes portant les couleurs de BIT CAPITAL.",
+    professional: "Visuel illustratif : une professionnelle portant les couleurs de BIT CAPITAL.",
+    colleagues: "Visuel illustratif : des collègues portant les couleurs de BIT CAPITAL.",
+  },
+  en: {
+    title: "BIT CAPITAL in pictures",
+    duo: "Illustrative image: two people wearing BIT CAPITAL colours.",
+    professional: "Illustrative image: a professional wearing BIT CAPITAL colours.",
+    colleagues: "Illustrative image: colleagues wearing BIT CAPITAL colours.",
+  },
+  ar: {
+    title: "BIT CAPITAL بالصور",
+    duo: "صورة توضيحية: شخصان يرتديان ألوان BIT CAPITAL.",
+    professional: "صورة توضيحية: مهنية ترتدي ألوان BIT CAPITAL.",
+    colleagues: "صورة توضيحية: زملاء يرتدون ألوان BIT CAPITAL.",
+  },
+  zh: {
+    title: "BIT CAPITAL 图集",
+    duo: "示意图片：两位身着 BIT CAPITAL 品牌服饰的人士。",
+    professional: "示意图片：一位身着 BIT CAPITAL 品牌服饰的专业人士。",
+    colleagues: "示意图片：几位身着 BIT CAPITAL 品牌服饰的同事。",
+  },
+  es: {
+    title: "BIT CAPITAL en imágenes",
+    duo: "Imagen ilustrativa: dos personas con los colores de BIT CAPITAL.",
+    professional: "Imagen ilustrativa: una profesional con los colores de BIT CAPITAL.",
+    colleagues: "Imagen ilustrativa: colegas con los colores de BIT CAPITAL.",
+  },
+  pt: {
+    title: "BIT CAPITAL em imagens",
+    duo: "Imagem ilustrativa: duas pessoas com as cores da BIT CAPITAL.",
+    professional: "Imagem ilustrativa: uma profissional com as cores da BIT CAPITAL.",
+    colleagues: "Imagem ilustrativa: colegas com as cores da BIT CAPITAL.",
+  },
+  de: {
+    title: "BIT CAPITAL in Bildern",
+    duo: "Symbolbild: zwei Personen in den Farben von BIT CAPITAL.",
+    professional: "Symbolbild: eine Fachkraft in den Farben von BIT CAPITAL.",
+    colleagues: "Symbolbild: Kolleginnen und Kollegen in den Farben von BIT CAPITAL.",
+  },
+  sw: {
+    title: "BIT CAPITAL kwa picha",
+    duo: "Picha ya mfano: watu wawili waliovaa rangi za BIT CAPITAL.",
+    professional: "Picha ya mfano: mtaalamu aliyevaa rangi za BIT CAPITAL.",
+    colleagues: "Picha ya mfano: wafanyakazi wenzake waliovaa rangi za BIT CAPITAL.",
+  },
+} as const;
 
 const ACCENT_CLASS: Record<AxiomPresentationAccent, string> = {
   cyan: "axiom-presentation-accent--cyan",
@@ -75,6 +129,7 @@ export default function AboutPage() {
     savedContent ?? DEFAULT_AXIOM_PRESENTATION_CONTENT,
   )[lang];
   const pageTitle = rebrandVisibleText(content.pageTitle);
+  const galleryCopy = PROFILE_GALLERY_COPY[lang];
 
   return (
     <main
@@ -102,6 +157,24 @@ export default function AboutPage() {
         <article className="axiom-presentation-content">
           <section className="axiom-presentation-card" aria-label={pageTitle}>
             <h1>{pageTitle}</h1>
+            <section className="axiom-profile-gallery" aria-label={galleryCopy.title}>
+              <div className="axiom-profile-gallery-heading">
+                <span className="axiom-profile-gallery-kicker">BIT CAPITAL</span>
+                <h2>{galleryCopy.title}</h2>
+              </div>
+              <figure className="axiom-profile-photo axiom-profile-photo--duo">
+                <img src={profileDuo} alt={galleryCopy.duo} loading="lazy" />
+                <figcaption>{galleryCopy.duo}</figcaption>
+              </figure>
+              <figure className="axiom-profile-photo axiom-profile-photo--professional">
+                <img src={profileProfessional} alt={galleryCopy.professional} loading="lazy" />
+                <figcaption>{galleryCopy.professional}</figcaption>
+              </figure>
+              <figure className="axiom-profile-photo axiom-profile-photo--colleagues">
+                <img src={profileColleagues} alt={galleryCopy.colleagues} loading="lazy" />
+                <figcaption>{galleryCopy.colleagues}</figcaption>
+              </figure>
+            </section>
             <div className="axiom-presentation-copy">
               {content.blocks.map((block) => (
                 <PresentationBlock key={block.id} block={block} />
