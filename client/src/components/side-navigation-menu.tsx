@@ -278,7 +278,7 @@ type MenuLink = { key: keyof MenuCopy; path: string; Icon: LucideIcon };
 const MAIN_LINKS: MenuLink[] = [
   { key: "dashboard", path: "/", Icon: House },
   { key: "products", path: "/orders", Icon: Package },
-  { key: "vip", path: "/invest", Icon: Award },
+  { key: "vip", path: "/vip", Icon: Award },
   { key: "leaderSalary", path: "/salary-bonus", Icon: BadgeDollarSign },
   { key: "team", path: "/team", Icon: Network },
 ];

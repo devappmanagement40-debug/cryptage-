@@ -286,6 +286,13 @@ function RouterComponent() {
           </AppLayout>
         </ProtectedRoute>
       </Route>
+      <Route path="/vip">
+        <ProtectedRoute>
+          <AppLayout home productListScroll>
+            <ProductsPage />
+          </AppLayout>
+        </ProtectedRoute>
+      </Route>
       <Route path="/orders">
         <ProtectedRoute>
           <AppLayout>
