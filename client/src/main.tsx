@@ -13,20 +13,27 @@ if ("serviceWorker" in navigator) {
     });
   } else {
     const hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+    const reloadKey = "axiom-dev-sw-reload-pending";
+    const reloadAlreadyPending = window.sessionStorage.getItem(reloadKey) === "1";
     void navigator.serviceWorker.getRegistrations()
       .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
       .then(() => ("caches" in window ? window.caches.keys() : []))
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith("axiom-"))
+          .filter((key) => key.startsWith("axiom-") || key.startsWith("bit-capital-assets-"))
           .map((key) => window.caches.delete(key)),
       ))
       .then(() => {
-        const reloadKey = "axiom-dev-sw-cleared";
-        if (hadServiceWorkerController && !window.sessionStorage.getItem(reloadKey)) {
+        if (!hadServiceWorkerController) {
+          window.sessionStorage.removeItem(reloadKey);
+          return;
+        }
+        if (!reloadAlreadyPending) {
           window.sessionStorage.setItem(reloadKey, "1");
           window.location.reload();
+          return;
         }
+        window.sessionStorage.removeItem(reloadKey);
       })
       .catch((error) => {
         console.warn("Could not clear the development service-worker cache:", error);
