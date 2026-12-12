@@ -1,8 +1,8 @@
 export const DEFAULT_REFERRAL_COMMISSION_RATES = {
-  level1Commission: "12",
+  level1Commission: "6",
   level2Commission: "3",
-  level3Commission: "2",
-  level4Commission: "2",
+  level3Commission: "1.5",
+  level4Commission: "0.5",
 } as const;
 
 export const REFERRAL_COMMISSION_SETTING_KEYS = [

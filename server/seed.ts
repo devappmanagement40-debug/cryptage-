@@ -696,7 +696,7 @@ export async function seed() {
   // an administrator has already customized.
   if (!existingSettings.some(setting => setting.key === REFERRAL_COMMISSION_DEFAULT_MIGRATION_KEY)) {
     const currentRates = Object.fromEntries(
-      ["level1Commission", "level2Commission", "level3Commission"].map(key => [
+      ["level1Commission", "level2Commission", "level3Commission", "level4Commission"].map(key => [
         key,
         existingSettings.find(setting => setting.key === key)?.value,
       ]),
@@ -704,17 +704,18 @@ export async function seed() {
     const isLegacyDefaultRates =
       Number(currentRates.level1Commission) === 10 &&
       Number(currentRates.level2Commission) === 2 &&
-      Number(currentRates.level3Commission) === 1;
+      Number(currentRates.level3Commission) === 1 &&
+      (currentRates.level4Commission === undefined || Number(currentRates.level4Commission) === 2);
 
     if (isLegacyDefaultRates) {
       await db.transaction(async tx => {
-        for (const key of ["level1Commission", "level2Commission", "level3Commission"] as const) {
+        for (const key of ["level1Commission", "level2Commission", "level3Commission", "level4Commission"] as const) {
           await tx.update(platformSettings)
             .set({ value: DEFAULT_REFERRAL_COMMISSION_RATES[key] })
             .where(eq(platformSettings.key, key));
         }
       });
-      console.log("Legacy referral commission defaults upgraded to 12/3/2");
+      console.log("Legacy referral commission defaults upgraded to 6/3/1.5/0.5");
     }
 
     await db.insert(platformSettings)
