@@ -359,11 +359,8 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
     closeMenu();
   };
 
-  const openProfile = () => {
-    if (!user?.isAdmin) {
-      goTo("/account");
-      return;
-    }
+  const openAdminAccess = () => {
+    if (!user?.isAdmin) return;
     if (user.isAdminPasswordRequired === false) {
       goTo("/admin");
       return;
@@ -456,7 +453,8 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
               <button
                 type="button"
                 className="side-navigation-profile__photo"
-                onClick={openProfile}
+                onClick={openAdminAccess}
+                disabled={!user.isAdmin}
                 aria-label={user.isAdmin ? t.adminPanel : profileCopy.fullName}
                 title={user.isAdmin ? t.adminPanel : profileCopy.fullName}
                 data-testid="side-menu-profile-avatar"
@@ -542,6 +540,20 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
               </button>
             );
           })}
+          {user?.isAdmin && (
+            <button
+              type="button"
+              className="side-navigation-item"
+              onClick={openAdminAccess}
+              data-testid="side-menu-admin"
+            >
+              <span className="side-navigation-item__icon" aria-hidden="true">
+                <ShieldCheck size={18} />
+              </span>
+              <span className="side-navigation-item__label">{t.adminPanel}</span>
+              <ChevronRight size={18} className="side-navigation-item__chevron" aria-hidden="true" />
+            </button>
+          )}
           <div className="side-navigation-section-divider" role="separator" aria-hidden="true" />
           {ACCOUNT_LINKS.map(({ key, path, Icon }) => {
             const active = isCurrentPath(location, path);
