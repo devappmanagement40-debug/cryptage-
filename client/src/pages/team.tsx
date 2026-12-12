@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { buildInvitationUrl } from "@/lib/opaque-routes";
 import { LanguagePicker } from "@/components/language-picker";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
+import { DEFAULT_REFERRAL_COMMISSION_RATES } from "@shared/referral-commission-settings";
 import "./team.css";
 
 interface TeamStats {
@@ -204,6 +205,20 @@ const numberFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
+function getCommissionRate(value: string | undefined, fallback: string): number {
+  const rate = Number(value ?? fallback);
+  return Number.isFinite(rate) && rate >= 0 && rate <= 100
+    ? rate
+    : Number(fallback);
+}
+
+function formatCommissionRate(value: number, lang: Lang): string {
+  const formattedRate = new Intl.NumberFormat(localeForLang(lang), {
+    maximumFractionDigits: 2,
+  }).format(value);
+  return `${formattedRate}%`;
+}
+
 const SOCIALS = [
   { id: "x", label: "X", Icon: FaXTwitter },
   { id: "facebook", label: "Facebook", Icon: FaFacebookF },
@@ -238,6 +253,10 @@ export default function TeamPage() {
     queryKey: ["/api/team/stats"],
     staleTime: 60_000,
   });
+  const { data: referralSettings } = useQuery<Record<string, string>>({
+    queryKey: ["/api/settings"],
+    staleTime: 60_000,
+  });
   if (!user) return null;
 
   const referralCode = user.referralCode || "";
@@ -258,6 +277,12 @@ export default function TeamPage() {
     level: index + 1,
     count,
     valid: levelValidCounts[index],
+    rate: getCommissionRate(
+      referralSettings?.[`level${index + 1}Commission`],
+      DEFAULT_REFERRAL_COMMISSION_RATES[
+        `level${index + 1}Commission` as keyof typeof DEFAULT_REFERRAL_COMMISSION_RATES
+      ],
+    ),
   }));
   const totalUsers = [
     allStats?.level1Count ?? stats?.level1Count ?? 0,
@@ -430,17 +455,22 @@ export default function TeamPage() {
           </section>
 
           <section className="ielp-team-levels" aria-label={copy.teamSize}>
-            {levelCards.map(({ level, count, valid }) => (
+            {levelCards.map(({ level, count, valid, rate }) => (
               <button
                 type="button"
                 className="ielp-team-level-card"
                 key={level}
                 onClick={() => navigate(`/team-details/${level}`)}
-                aria-label={`${copy.details}: ${copy.level} ${level}`}
+                aria-label={`${copy.details}: ${copy.level} ${level}, ${formatCommissionRate(rate, lang)} ${copy.referralRates}`}
                 data-testid={`button-team-level-${level}`}
               >
-                <span className="ielp-team-level-title">
-                  <span aria-hidden="true">LEV</span> {level}
+                <span className="ielp-team-level-identity">
+                  <span className="ielp-team-level-title">
+                    <span aria-hidden="true">LEV</span> {level}
+                  </span>
+                  <span className="ielp-team-level-rate">
+                    {formatCommissionRate(rate, lang)}
+                  </span>
                 </span>
                 <span className="ielp-team-level-count">
                   <span>{copy.count}</span>
