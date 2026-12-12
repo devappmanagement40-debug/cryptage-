@@ -3,6 +3,12 @@ import type { Product } from "@shared/schema";
 import type { ProductCardCopy } from "@/lib/product-card-copy";
 import { formatProductCardAmount, ProductCardFrame } from "@/components/product-card-frame";
 
+function formatCatalogAmount(value: number) {
+  return Number.isFinite(value)
+    ? value.toLocaleString("en-US", { maximumFractionDigits: 2 })
+    : "—";
+}
+
 interface ProductCatalogCardProps {
   product: Product;
   displayName: string;
@@ -57,13 +63,13 @@ export function ProductCatalogCard({
                 : "—"}
             </dd>
           </div>
-          <div>
+          <div className="bc-product-price-range">
             <dt>{labels.priceLabel}</dt>
             <dd>
               {isConfiguredForUsdt
                 ? product.maxPrice != null
-                  ? <>{formatProductCardAmount(Number(product.price))}–{formatProductCardAmount(Number(product.maxPrice))} <small>USDT</small></>
-                  : <>{formatProductCardAmount(Number(product.price))} <small>USDT</small></>
+                  ? <>{formatCatalogAmount(Number(product.price))}–{formatCatalogAmount(Number(product.maxPrice))} <small>USDT</small></>
+                  : <>{formatCatalogAmount(Number(product.price))} <small>USDT</small></>
                 : "—"}
             </dd>
           </div>

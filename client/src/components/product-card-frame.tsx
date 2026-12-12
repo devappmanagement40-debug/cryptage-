@@ -84,9 +84,6 @@ export function ProductCardFrame({
             ) : (
               <h3>{displayName}</h3>
             )}
-            {catalogLayout && (
-              <div className="diamant-invest-product-catalog-action">{footer}</div>
-            )}
           </div>
           <dl>{details}</dl>
         </div>
@@ -106,6 +103,9 @@ export function ProductCardFrame({
           </div>
         )}
       </div>
+      {catalogLayout && (
+        <div className="diamant-invest-product-catalog-action">{footer}</div>
+      )}
       {!catalogLayout && <div className="diamant-invest-product-footer">{footer}</div>}
     </article>
   );
