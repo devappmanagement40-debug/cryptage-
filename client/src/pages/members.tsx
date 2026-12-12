@@ -87,8 +87,11 @@ function EmptyState() {
 
 /* ── Main component ──────────────────────────────────── */
 export default function MembersPage() {
-  const [activeLevel, setActiveLevel] = useState<1 | 2 | 3 | 4>(1);
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
+  const [activeLevel, setActiveLevel] = useState<1 | 2 | 3 | 4>(() => {
+    const routeLevel = location.match(/^\/team-details\/([1-4])$/)?.[1];
+    return routeLevel ? Number(routeLevel) as 1 | 2 | 3 | 4 : 1;
+  });
   const { t }        = useI18n();
 
   const { data: team, isLoading } = useQuery<TeamDetails>({
@@ -141,7 +144,12 @@ export default function MembersPage() {
         {levels.map(lv => (
           <button
             key={lv.num}
-            onClick={() => setActiveLevel(lv.num)}
+            onClick={() => {
+              setActiveLevel(lv.num);
+              if (location.startsWith("/team-details")) {
+                navigate(`/team-details/${lv.num}`);
+              }
+            }}
             className="flex-1 py-3 text-center text-sm font-semibold relative transition-colors"
             style={{ color: activeLevel === lv.num ? RED : "#9ca3af" }}
             data-testid={`tab-level-${lv.num}`}
