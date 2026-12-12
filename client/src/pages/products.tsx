@@ -77,6 +77,17 @@ const INVEST_COPY: Record<Lang, {
   },
 });
 
+const VIP_BUY_COPY: Record<Lang, string> = {
+  fr: "Acheter",
+  en: "Buy",
+  ar: "شراء",
+  zh: "购买",
+  es: "Comprar",
+  pt: "Comprar",
+  de: "Kaufen",
+  sw: "Nunua",
+};
+
 type ProductWithOwnership = Product & { isOwned?: boolean; ownedCount?: number };
 type CatalogCopy = {
   range: string; amount: string; amountHelp: string; invalidAmount: string; outOfRange: string;
@@ -275,9 +286,9 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
                 product={product}
                 displayName={name}
                 labels={PRODUCT_CARD_COPY[lang]}
-                actionLabel={copy.investNow}
+                actionLabel={vipOnly ? VIP_BUY_COPY[lang] : copy.investNow}
                 actionStatusLabel={status}
-                actionAriaLabel={`${status ?? copy.investNow}: ${name}`}
+                actionAriaLabel={`${status ?? (vipOnly ? VIP_BUY_COPY[lang] : copy.investNow)}: ${name}`}
                 onAction={() => openPurchase(product)}
                 onCardClick={!blocked && !purchaseMutation.isPending ? () => openPurchase(product) : undefined}
                 disabled={blocked || purchaseMutation.isPending}
