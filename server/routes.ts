@@ -4230,6 +4230,7 @@ export async function registerRoutes(
       const {
         name,
         price,
+        maxPrice,
         dailyEarnings,
         cycleDays,
         imageUrl,
@@ -4243,14 +4244,18 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Champs requis manquants" });
       }
       const priceNum = parseFloat(price);
+      const maxPriceNum = maxPrice === undefined || maxPrice === null || maxPrice === ""
+        ? null
+        : Number(maxPrice);
       const dailyNum = parseFloat(dailyEarnings);
       const cycleInt = parseInt(cycleDays);
       if (
         !Number.isFinite(priceNum) || priceNum <= 0 ||
+        (maxPriceNum !== null && (!Number.isFinite(maxPriceNum) || maxPriceNum <= priceNum)) ||
         !Number.isFinite(dailyNum) || dailyNum <= 0 ||
         !Number.isInteger(cycleInt) || cycleInt <= 0
       ) {
-        return res.status(400).json({ message: "Prix, gains et durée doivent être des valeurs positives valides" });
+        return res.status(400).json({ message: "Vérifiez le prix minimum, le maximum, les gains et la durée." });
       }
       const product = await storage.createProduct({
         name,
@@ -4258,6 +4263,7 @@ export async function registerRoutes(
         market: "international",
         currency: "USDT",
         price: String(priceNum),
+        maxPrice: maxPriceNum === null ? null : String(maxPriceNum),
         dailyEarnings: String(dailyNum),
         cycleDays: cycleInt,
         totalReturn: String((dailyNum * cycleInt).toFixed(2)),
@@ -4302,12 +4308,33 @@ export async function registerRoutes(
           return res.status(400).json({ message: error.message });
         }
       }
+      if (body.maxPrice !== undefined) {
+        if (body.maxPrice === null || body.maxPrice === "") {
+          body.maxPrice = null;
+        } else {
+          const maxPrice = Number(body.maxPrice);
+          if (!Number.isFinite(maxPrice) || maxPrice <= 0) {
+            return res.status(400).json({ message: "Le montant maximum doit être un montant positif valide." });
+          }
+          body.maxPrice = String(maxPrice);
+        }
+      }
       // Normalize numeric fields when present
       if (body.maxOwned !== undefined) body.maxOwned = parseInt(body.maxOwned) || 0;
       if (body.stockPercentage !== undefined) body.stockPercentage = Math.min(100, Math.max(0, parseInt(body.stockPercentage) || 0));
       const id = parseInt(req.params.id as string);
       const existingProduct = await storage.getProduct(id);
       if (!existingProduct) return res.status(404).json({ message: "Produit introuvable." });
+      const effectiveMinimumPrice = Number(body.price ?? existingProduct.price);
+      const effectiveMaximumPrice = body.maxPrice !== undefined
+        ? body.maxPrice === null ? null : Number(body.maxPrice)
+        : existingProduct.maxPrice === null ? null : Number(existingProduct.maxPrice);
+      if (
+        !Number.isFinite(effectiveMinimumPrice) || effectiveMinimumPrice <= 0 ||
+        (effectiveMaximumPrice !== null && (!Number.isFinite(effectiveMaximumPrice) || effectiveMaximumPrice <= effectiveMinimumPrice))
+      ) {
+        return res.status(400).json({ message: "Le montant maximum doit être supérieur au montant minimum." });
+      }
       if (body.price !== undefined || body.dailyEarnings !== undefined || body.totalReturn !== undefined) {
         const price = Number(body.price);
         const dailyEarnings = Number(body.dailyEarnings);

@@ -48,7 +48,16 @@ export function ProductCatalogCard({
         <>
           <div><dt>{labels.term}</dt><dd>{product.cycleDays} {labels.days}</dd></div>
           <div><dt>{labels.daily}</dt><dd>{isConfiguredForUsdt ? <>{formatProductCardAmount(Number(product.dailyEarnings))} <small>USDT</small></> : "—"}</dd></div>
-          <div><dt>{labels.priceLabel}</dt><dd>{isConfiguredForUsdt ? <>{formatProductCardAmount(Number(product.price))} <small>USDT</small></> : "—"}</dd></div>
+          <div>
+            <dt>{labels.priceLabel}</dt>
+            <dd>
+              {isConfiguredForUsdt
+                ? product.maxPrice != null
+                  ? <>{formatProductCardAmount(Number(product.price))}–{formatProductCardAmount(Number(product.maxPrice))} <small>USDT</small></>
+                  : <>{formatProductCardAmount(Number(product.price))} <small>USDT</small></>
+                : "—"}
+            </dd>
+          </div>
         </>
       }
       footer={

@@ -1,253 +1,352 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { ArrowUpRight, Check, ShieldCheck } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { AlertTriangle, CircleHelp, Image as ImageIcon, Loader2, Minus, Plus, RefreshCw, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { withAdditionalLocales } from "@/lib/additional-locales";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
+import { ProductCatalogCard } from "@/components/product-catalog-card";
+import { PRODUCT_CARD_COPY } from "@/lib/product-card-copy";
+import { getProductImageUrl } from "@/lib/product-visuals";
+import { rebrandText } from "@/lib/content";
+import type { Product } from "@shared/schema";
+import { amountToXofCents, calculatePurchaseDebitAllocation, getMaxAffordableProductQuantity } from "@shared/product-purchase-policy";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./products.css";
 
-type OfferId = "starter" | "advanced" | "elite";
-type Offer = { id: OfferId; name: string; minAmountCents: number; maxAmountCents: number; currency: "USDT" };
-
-const OFFERS: Offer[] = [
-  { id: "starter", name: "BIT CAPITAL STARTER", minAmountCents: 5_000, maxAmountCents: 99_900, currency: "USDT" },
-  { id: "advanced", name: "BIT CAPITAL ADVANCED", minAmountCents: 100_000, maxAmountCents: 999_900, currency: "USDT" },
-  { id: "elite", name: "BIT CAPITAL ELITE", minAmountCents: 1_000_000, maxAmountCents: 5_000_000, currency: "USDT" },
-];
-
-const COPY: Record<Lang, {
-  title: string; range: string; choose: string; preview: string;
-  amount: string; amountHelp: string; cancel: string; confirm: string; close: string;
-  formatError: string; rangeError: string; confirmed: string; noDebit: string;
-  access: string; dialogIntro: string; amountLabel: string;
-}> = {
+const INVEST_COPY: Record<Lang, {
+  genericProduct: string; overview: string; investNow: string; soldOut: string; unavailable: string;
+  purchaseHint: string; multipleHint: string; purchaseLimit: string; unlimitedPurchases: string;
+  quantity: string; maxQuantity: string; increaseQuantity: string; decreaseQuantity: string;
+  purchaseLimitReached: string; totalAmount: string; unitPrice: string; paymentBreakdown: string;
+  depositBalance: string; earningsBalance: string; loading: string; retry: string;
+}> = withAdditionalLocales({
   fr: {
-    title: "Choisissez votre offre",
-    range: "Fourchette de montant", choose: "Choisir cette offre", preview: "Aperçu uniquement",
-    amount: "Montant à tester", amountHelp: "Saisissez un montant en USDT, avec deux décimales maximum.",
-    cancel: "Annuler", confirm: "Confirmer l’aperçu", close: "Terminer", formatError: "Entrez un montant valide avec au maximum deux décimales.",
-    rangeError: "Le montant doit être compris entre {min} et {max} USDT pour cette offre.",
-    confirmed: "Aperçu confirmé", noDebit: "Ceci est un aperçu uniquement. Aucun achat n’a été effectué et aucun solde n’a été débité.",
-    access: "Espace membre sécurisé", dialogIntro: "Choisissez un montant dans la fourchette de cette offre.",
-    amountLabel: "USDT",
+    ...PRODUCT_CARD_COPY.fr, genericProduct: "Produit", overview: "Découvrez les produits d’investissement BIT CAPITAL",
+    investNow: "Investir", soldOut: "Épuisé", unavailable: "Bientôt disponible",
+    purchaseHint: "Les gains sont crédités selon les conditions affichées pour ce produit.",
+    multipleHint: "Vous pouvez acheter plusieurs unités de ce produit.",
+    purchaseLimit: "Maximum d’achats par membre : {0}", unlimitedPurchases: "Illimité",
+    quantity: "Quantité", maxQuantity: "Maximum pour cet achat : {0}", increaseQuantity: "Augmenter la quantité",
+    decreaseQuantity: "Réduire la quantité", purchaseLimitReached: "Vous avez atteint la limite d’achats configurée pour ce produit.",
+    totalAmount: "Total à payer", unitPrice: "Prix unitaire : {0} {1}", paymentBreakdown: "Répartition du paiement",
+    depositBalance: "Solde des dépôts", earningsBalance: "Solde des gains", loading: "Chargement des produits", retry: "Réessayer",
   },
   en: {
-    title: "Choose your offer",
-    range: "Amount range", choose: "Choose this offer", preview: "Preview only",
-    amount: "Amount to test", amountHelp: "Enter an amount in USDT, up to two decimal places.",
-    cancel: "Cancel", confirm: "Confirm preview", close: "Done", formatError: "Enter a valid amount with no more than two decimal places.",
-    rangeError: "The amount must be between {min} and {max} USDT for this offer.",
-    confirmed: "Preview confirmed", noDebit: "This is a preview only. No purchase was made and no balance was debited.",
-    access: "Secure member area", dialogIntro: "Choose an amount within this offer’s range.",
-    amountLabel: "USDT",
+    ...PRODUCT_CARD_COPY.en, genericProduct: "Product", overview: "Explore BIT CAPITAL investment products",
+    investNow: "Invest", soldOut: "Sold out", unavailable: "Unavailable",
+    purchaseHint: "Earnings are credited according to the terms shown for this product.",
+    multipleHint: "You can purchase multiple units of this product.",
+    purchaseLimit: "Maximum purchases per member: {0}", unlimitedPurchases: "Unlimited",
+    quantity: "Quantity", maxQuantity: "Maximum for this order: {0}", increaseQuantity: "Increase quantity",
+    decreaseQuantity: "Decrease quantity", purchaseLimitReached: "You have reached the configured purchase limit for this product.",
+    totalAmount: "Total to pay", unitPrice: "Unit price: {0} {1}", paymentBreakdown: "Payment breakdown",
+    depositBalance: "Deposit balance", earningsBalance: "Earnings balance", loading: "Loading products", retry: "Try again",
   },
   ar: {
-    title: "اختر العرض المناسب",
-    range: "نطاق المبلغ", choose: "اختر هذا العرض", preview: "معاينة فقط",
-    amount: "المبلغ للاختبار", amountHelp: "أدخل المبلغ بعملة USDT، بحد أقصى منزلتين عشريتين.",
-    cancel: "إلغاء", confirm: "تأكيد المعاينة", close: "تم", formatError: "أدخل مبلغًا صالحًا بحد أقصى منزلتين عشريتين.",
-    rangeError: "يجب أن يكون المبلغ بين {min} و{max} USDT لهذا العرض.",
-    confirmed: "تم تأكيد المعاينة", noDebit: "هذه معاينة فقط. لم يتم أي شراء ولم يتم خصم أي رصيد.",
-    access: "منطقة أعضاء آمنة", dialogIntro: "اختر مبلغًا ضمن نطاق هذا العرض.",
-    amountLabel: "USDT",
+    ...PRODUCT_CARD_COPY.ar, genericProduct: "منتج", overview: "اكتشف منتجات BIT CAPITAL الاستثمارية",
+    investNow: "استثمر", soldOut: "نفد المخزون", unavailable: "غير متاح",
+    purchaseHint: "تُضاف الأرباح وفق الشروط الموضحة لهذا المنتج.",
+    multipleHint: "يمكنك شراء وحدات متعددة من هذا المنتج.",
+    purchaseLimit: "الحد الأقصى للمشتريات لكل عضو: {0}", unlimitedPurchases: "غير محدود",
+    quantity: "الكمية", maxQuantity: "الحد الأقصى لهذا الطلب: {0}", increaseQuantity: "زيادة الكمية",
+    decreaseQuantity: "تقليل الكمية", purchaseLimitReached: "لقد وصلت إلى حد الشراء المحدد لهذا المنتج.",
+    totalAmount: "الإجمالي المطلوب", unitPrice: "سعر الوحدة: {0} {1}", paymentBreakdown: "تفاصيل الدفع",
+    depositBalance: "رصيد الإيداعات", earningsBalance: "رصيد الأرباح", loading: "جارٍ تحميل المنتجات", retry: "إعادة المحاولة",
   },
   zh: {
-    title: "选择您的方案",
-    range: "金额范围", choose: "选择此方案", preview: "仅供预览",
-    amount: "测试金额", amountHelp: "输入 USDT 金额，最多保留两位小数。",
-    cancel: "取消", confirm: "确认预览", close: "完成", formatError: "请输入有效金额，最多保留两位小数。",
-    rangeError: "此方案金额须介于 {min} 至 {max} USDT 之间。",
-    confirmed: "预览已确认", noDebit: "这仅是预览。未进行购买，也未扣除任何余额。",
-    access: "安全会员专区", dialogIntro: "请选择此方案范围内的金额。",
-    amountLabel: "USDT",
+    ...PRODUCT_CARD_COPY.zh, genericProduct: "产品", overview: "探索 BIT CAPITAL 投资产品",
+    investNow: "投资", soldOut: "已售罄", unavailable: "暂不可用",
+    purchaseHint: "收益将按照此产品显示的条款入账。",
+    multipleHint: "您可以购买此产品的多个单位。",
+    purchaseLimit: "每位成员最多购买：{0}", unlimitedPurchases: "不限",
+    quantity: "数量", maxQuantity: "本次订单最多：{0}", increaseQuantity: "增加数量",
+    decreaseQuantity: "减少数量", purchaseLimitReached: "您已达到此产品设置的购买上限。",
+    totalAmount: "应付总额", unitPrice: "单价：{0} {1}", paymentBreakdown: "支付明细",
+    depositBalance: "存款余额", earningsBalance: "收益余额", loading: "正在加载产品", retry: "重试",
   },
-  es: {
-    title: "Elige tu oferta",
-    range: "Rango del importe", choose: "Elegir esta oferta", preview: "Solo vista previa",
-    amount: "Importe de prueba", amountHelp: "Introduce un importe en USDT, con un máximo de dos decimales.",
-    cancel: "Cancelar", confirm: "Confirmar vista previa", close: "Listo", formatError: "Introduce un importe válido con un máximo de dos decimales.",
-    rangeError: "El importe debe estar entre {min} y {max} USDT para esta oferta.",
-    confirmed: "Vista previa confirmada", noDebit: "Esto es solo una vista previa. No se realizó ninguna compra ni se debitó saldo.",
-    access: "Área segura para miembros", dialogIntro: "Elige un importe dentro del rango de esta oferta.",
-    amountLabel: "USDT",
-  },
-  pt: {
-    title: "Escolha sua oferta",
-    range: "Faixa de valor", choose: "Escolher esta oferta", preview: "Somente prévia",
-    amount: "Valor para testar", amountHelp: "Insira um valor em USDT, com até duas casas decimais.",
-    cancel: "Cancelar", confirm: "Confirmar prévia", close: "Concluir", formatError: "Insira um valor válido com no máximo duas casas decimais.",
-    rangeError: "O valor deve estar entre {min} e {max} USDT para esta oferta.",
-    confirmed: "Prévia confirmada", noDebit: "Esta é apenas uma prévia. Nenhuma compra foi feita e nenhum saldo foi debitado.",
-    access: "Área segura para membros", dialogIntro: "Escolha um valor dentro da faixa desta oferta.",
-    amountLabel: "USDT",
-  },
-  de: {
-    title: "Angebot auswählen",
-    range: "Betragsspanne", choose: "Dieses Angebot wählen", preview: "Nur Vorschau",
-    amount: "Testbetrag", amountHelp: "Betrag in USDT eingeben, mit höchstens zwei Nachkommastellen.",
-    cancel: "Abbrechen", confirm: "Vorschau bestätigen", close: "Fertig", formatError: "Gib einen gültigen Betrag mit höchstens zwei Nachkommastellen ein.",
-    rangeError: "Der Betrag muss für dieses Angebot zwischen {min} und {max} USDT liegen.",
-    confirmed: "Vorschau bestätigt", noDebit: "Dies ist nur eine Vorschau. Es wurde kein Kauf getätigt und kein Guthaben abgebucht.",
-    access: "Sicherer Mitgliederbereich", dialogIntro: "Wähle einen Betrag innerhalb der Spanne dieses Angebots.",
-    amountLabel: "USDT",
-  },
-  sw: {
-    title: "Chagua ofa yako",
-    range: "Kiwango cha kiasi", choose: "Chagua ofa hii", preview: "Onyesho pekee",
-    amount: "Kiasi cha kujaribu", amountHelp: "Weka kiasi cha USDT, hadi nafasi mbili za desimali.",
-    cancel: "Ghairi", confirm: "Thibitisha onyesho", close: "Maliza", formatError: "Weka kiasi halali chenye nafasi zisizozidi mbili za desimali.",
-    rangeError: "Kiasi lazima kiwe kati ya {min} na {max} USDT kwa ofa hii.",
-    confirmed: "Onyesho limethibitishwa", noDebit: "Hili ni onyesho pekee. Hakuna ununuzi uliofanyika wala salio lililokatwa.",
-    access: "Eneo salama la wanachama", dialogIntro: "Chagua kiasi ndani ya kiwango cha ofa hii.",
-    amountLabel: "USDT",
-  },
+});
+
+type ProductWithOwnership = Product & { isOwned?: boolean; ownedCount?: number };
+type CatalogCopy = {
+  range: string; amount: string; amountHelp: string; invalidAmount: string; outOfRange: string;
+  chooseAmount: string; confirmPurchase: string; cancel: string; amountPlaceholder: string;
+  purchased: string; formatError: string;
 };
 
-function formatAmount(cents: number) {
-  return (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const CATALOG_COPY: Record<Lang, CatalogCopy> = {
+  fr: { range: "Fourchette de montant", amount: "Montant à investir", amountHelp: "Saisissez un montant en USDT, avec deux décimales maximum.", invalidAmount: "Entrez un montant valide avec au maximum deux décimales.", outOfRange: "Le montant doit être compris entre {min} et {max} USDT.", chooseAmount: "Choisissez un montant dans la fourchette du produit.", confirmPurchase: "Confirmer l’achat", cancel: "Annuler", amountPlaceholder: "Montant en USDT", purchased: "Achat effectué", formatError: "Montant invalide" },
+  en: { range: "Investment range", amount: "Investment amount", amountHelp: "Enter an amount in USDT, up to two decimal places.", invalidAmount: "Enter a valid amount with no more than two decimal places.", outOfRange: "The amount must be between {min} and {max} USDT.", chooseAmount: "Choose an amount within this product’s range.", confirmPurchase: "Confirm purchase", cancel: "Cancel", amountPlaceholder: "Amount in USDT", purchased: "Purchase complete", formatError: "Invalid amount" },
+  ar: { range: "نطاق الاستثمار", amount: "مبلغ الاستثمار", amountHelp: "أدخل مبلغًا بعملة USDT، بحد أقصى منزلتين عشريتين.", invalidAmount: "أدخل مبلغًا صالحًا بحد أقصى منزلتين عشريتين.", outOfRange: "يجب أن يكون المبلغ بين {min} و{max} USDT.", chooseAmount: "اختر مبلغًا ضمن نطاق هذا المنتج.", confirmPurchase: "تأكيد الشراء", cancel: "إلغاء", amountPlaceholder: "المبلغ بعملة USDT", purchased: "اكتمل الشراء", formatError: "مبلغ غير صالح" },
+  zh: { range: "投资金额范围", amount: "投资金额", amountHelp: "输入 USDT 金额，最多保留两位小数。", invalidAmount: "请输入有效金额，最多保留两位小数。", outOfRange: "金额须介于 {min} 至 {max} USDT 之间。", chooseAmount: "请选择此产品范围内的金额。", confirmPurchase: "确认购买", cancel: "取消", amountPlaceholder: "USDT 金额", purchased: "购买完成", formatError: "金额无效" },
+  es: { range: "Rango de inversión", amount: "Importe de inversión", amountHelp: "Introduce un importe en USDT, con un máximo de dos decimales.", invalidAmount: "Introduce un importe válido con un máximo de dos decimales.", outOfRange: "El importe debe estar entre {min} y {max} USDT.", chooseAmount: "Elige un importe dentro del rango del producto.", confirmPurchase: "Confirmar compra", cancel: "Cancelar", amountPlaceholder: "Importe en USDT", purchased: "Compra completada", formatError: "Importe no válido" },
+  pt: { range: "Faixa de investimento", amount: "Valor do investimento", amountHelp: "Insira um valor em USDT, com até duas casas decimais.", invalidAmount: "Insira um valor válido com no máximo duas casas decimais.", outOfRange: "O valor deve estar entre {min} e {max} USDT.", chooseAmount: "Escolha um valor dentro da faixa do produto.", confirmPurchase: "Confirmar compra", cancel: "Cancelar", amountPlaceholder: "Valor em USDT", purchased: "Compra concluída", formatError: "Valor inválido" },
+  de: { range: "Investitionsspanne", amount: "Investitionsbetrag", amountHelp: "Betrag in USDT eingeben, mit höchstens zwei Nachkommastellen.", invalidAmount: "Gib einen gültigen Betrag mit höchstens zwei Nachkommastellen ein.", outOfRange: "Der Betrag muss zwischen {min} und {max} USDT liegen.", chooseAmount: "Wähle einen Betrag innerhalb der Produktspanne.", confirmPurchase: "Kauf bestätigen", cancel: "Abbrechen", amountPlaceholder: "Betrag in USDT", purchased: "Kauf abgeschlossen", formatError: "Ungültiger Betrag" },
+  sw: { range: "Kiwango cha uwekezaji", amount: "Kiasi cha uwekezaji", amountHelp: "Weka kiasi cha USDT, hadi nafasi mbili za desimali.", invalidAmount: "Weka kiasi halali chenye nafasi zisizozidi mbili za desimali.", outOfRange: "Kiasi lazima kiwe kati ya {min} na {max} USDT.", chooseAmount: "Chagua kiasi ndani ya kiwango cha bidhaa hii.", confirmPurchase: "Thibitisha ununuzi", cancel: "Ghairi", amountPlaceholder: "Kiasi cha USDT", purchased: "Ununuzi umekamilika", formatError: "Kiasi si sahihi" },
+};
+
+function formatMoney(value: number) {
+  return Number.isFinite(value) ? value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "0.00";
+}
+function safeUsdtCents(value: number): number | null {
+  try { return amountToXofCents(value); } catch { return null; }
 }
 
 export default function ProductsPage() {
-  const { user } = useAuth();
-  const { lang } = useI18n();
-  const copy = COPY[lang];
-  const [selectedOffer, setSelectedOffer] = useState<Offer | null>(null);
-  const [amount, setAmount] = useState("");
-  const [attempted, setAttempted] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
-  const isRtl = lang === "ar";
+  const { user, refreshUser } = useAuth();
+  const { toast } = useToast();
+  const { t, lang } = useI18n();
+  const copy = INVEST_COPY[lang];
+  const local = CATALOG_COPY[lang];
+  const [confirmProduct, setConfirmProduct] = useState<ProductWithOwnership | null>(null);
+  const [purchaseQuantity, setPurchaseQuantity] = useState(1);
+  const [rangeAmount, setRangeAmount] = useState("");
+  const [rangeAttempted, setRangeAttempted] = useState(false);
+
+  const productsQuery = useQuery<ProductWithOwnership[]>({ queryKey: ["/api/products"] });
+  const products = productsQuery.data ?? [];
+
+  const purchaseMutation = useMutation({
+    mutationFn: async ({ productId, quantity, expectedUnitPriceCents }: { productId: number; quantity: number; expectedUnitPriceCents: number }) => {
+      const response = await apiRequest("POST", `/api/products/${productId}/purchase`, { quantity, expectedUnitPriceCents });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.message || t.errorOccurred);
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      void queryClient.invalidateQueries({ queryKey: ["/api/user/products"] });
+      refreshUser();
+      closePurchase();
+      toast({ title: t.purchaseSuccess, description: t.purchaseSuccessDescription });
+    },
+    onError: (error: Error) => {
+      closePurchase();
+      toast({ title: error.message || t.errorOccurred, variant: "destructive" });
+    },
+  });
 
   if (!user) return null;
 
-  const parsedCents = /^\d+(?:\.\d{1,2})?$/.test(amount.trim()) ? Math.round(Number(amount) * 100) : null;
-  const isInRange = !!selectedOffer && parsedCents !== null &&
-    parsedCents >= selectedOffer.minAmountCents && parsedCents <= selectedOffer.maxAmountCents;
-  const validation = attempted && !confirmed
-    ? parsedCents === null
-      ? copy.formatError
-      : selectedOffer && !isInRange
-        ? copy.rangeError.replace("{min}", formatAmount(selectedOffer.minAmountCents)).replace("{max}", formatAmount(selectedOffer.maxAmountCents))
+  const depositBalance = Number(user.balanceUsdt) || 0;
+  const earningsBalance = Number(user.totalEarningsUsdt) || 0;
+  const depositBalanceCents = safeUsdtCents(Math.max(0, depositBalance)) ?? 0;
+  const earningsBalanceCents = safeUsdtCents(Math.max(0, earningsBalance)) ?? 0;
+  const availableBalanceCents = depositBalanceCents + earningsBalanceCents;
+  const productIsRange = !!confirmProduct && confirmProduct.maxPrice != null;
+  const amountCents = /^\d+(?:\.\d{1,2})?$/.test(rangeAmount.trim()) ? Math.round(Number(rangeAmount) * 100) : null;
+  const rangeMinCents = confirmProduct ? safeUsdtCents(Number(confirmProduct.price)) : null;
+  const rangeMaxCents = confirmProduct?.maxPrice != null ? safeUsdtCents(Number(confirmProduct.maxPrice)) : null;
+  const rangeValid = productIsRange && amountCents !== null && rangeMinCents !== null && rangeMaxCents !== null &&
+    amountCents >= rangeMinCents && amountCents <= rangeMaxCents;
+  const fixedUnitPriceCents = confirmProduct && !productIsRange ? safeUsdtCents(Number(confirmProduct.price)) : null;
+  const selectedUnitCents = productIsRange ? (rangeValid ? amountCents : null) : fixedUnitPriceCents;
+  const selectedQuantity = productIsRange ? 1 : purchaseQuantity;
+  const allocation = selectedUnitCents !== null ? calculatePurchaseDebitAllocation({
+    unitPriceCents: selectedUnitCents,
+    quantity: selectedQuantity,
+    depositBalanceCents,
+    earningsBalanceCents,
+  }) : null;
+  const configuredLimit = Math.max(0, Number(confirmProduct?.maxOwned) || 0);
+  const ownedCount = Math.max(0, Number(confirmProduct?.ownedCount) || 0);
+  const remainingLimit = configuredLimit > 0 ? Math.max(0, configuredLimit - ownedCount) : null;
+  const maxSelectableQuantity = fixedUnitPriceCents !== null ? getMaxAffordableProductQuantity({
+    unitPriceCents: fixedUnitPriceCents,
+    availableBalanceCents,
+    remainingProductLimit: remainingLimit,
+  }) : 0;
+  const productLimitReached = remainingLimit === 0;
+  const validation = rangeAttempted && productIsRange
+    ? amountCents === null
+      ? local.invalidAmount
+      : !rangeValid
+        ? local.outOfRange.replace("{min}", formatMoney((rangeMinCents ?? 0) / 100)).replace("{max}", formatMoney((rangeMaxCents ?? 0) / 100))
         : ""
     : "";
 
-  const openOffer = (offer: Offer) => {
-    setSelectedOffer(offer);
-    setAmount("");
-    setAttempted(false);
-    setConfirmed(false);
-  };
-  const closeDialog = () => {
-    setSelectedOffer(null);
-    setAmount("");
-    setAttempted(false);
-    setConfirmed(false);
-  };
-  const confirmPreview = () => {
-    setAttempted(true);
-    if (isInRange) setConfirmed(true);
-  };
+  function closePurchase() {
+    setConfirmProduct(null);
+    setPurchaseQuantity(1);
+    setRangeAmount("");
+    setRangeAttempted(false);
+  }
+  function openPurchase(product: ProductWithOwnership) {
+    setPurchaseQuantity(1);
+    setRangeAmount("");
+    setRangeAttempted(false);
+    setConfirmProduct(product);
+  }
+  function submitPurchase() {
+    if (!confirmProduct) return;
+    if (productIsRange && !rangeValid) {
+      setRangeAttempted(true);
+      return;
+    }
+    if (selectedUnitCents === null || !allocation || allocation.shortfallCents > 0 ||
+      (productIsRange ? productLimitReached : !maxSelectableQuantity || purchaseQuantity > maxSelectableQuantity || productLimitReached)) return;
+    purchaseMutation.mutate({
+      productId: confirmProduct.id,
+      quantity: selectedQuantity,
+      expectedUnitPriceCents: selectedUnitCents,
+    });
+  }
+
+  const displayName = (product: Product) => rebrandText(product.name);
+  const depositDebit = allocation?.depositDebitCents ?? 0;
+  const earningsDebit = allocation?.earningsDebitCents ?? 0;
+  const shortfall = allocation?.shortfallCents ?? 0;
+  const isRtl = lang === "ar";
 
   return (
-    <main className="ielp-home-page diamant-invest-page bc-offers-page" lang={lang} dir={isRtl ? "rtl" : "ltr"}>
-      <div className="ielp-home-shell diamant-invest-shell bc-offers-shell">
-        <header className="ielp-home-header diamant-invest-header bc-offers-header">
+    <main className="ielp-home-page diamant-invest-page bc-catalog-page" lang={lang} dir={isRtl ? "rtl" : "ltr"}>
+      <div className="ielp-home-shell diamant-invest-shell bc-catalog-shell">
+        <header className="ielp-home-header diamant-invest-header bc-catalog-header">
           <Link className="diamant-invest-brand" href="/" aria-label="BIT CAPITAL">
             <img src={bitCapitalIcon} alt="BIT CAPITAL" />
           </Link>
-          <div className="bc-member-note"><ShieldCheck size={15} aria-hidden="true" />{copy.access}</div>
+          <div className="bc-member-note"><ShieldCheck size={16} aria-hidden="true" /><span>{lang === "fr" ? "Espace membre sécurisé" : lang === "ar" ? "منطقة أعضاء آمنة" : lang === "zh" ? "安全会员专区" : lang === "es" ? "Área segura para miembros" : lang === "pt" ? "Área segura para membros" : lang === "de" ? "Sicherer Mitgliederbereich" : lang === "sw" ? "Eneo salama la wanachama" : "Secure member area"}</span></div>
           <div className="ielp-home-header__actions"><LanguagePicker variant="home" /></div>
         </header>
 
-        <section className="bc-offers-content" aria-label={copy.title}>
-          <div className="bc-offers-intro">
-            <div className="bc-offers-title-row">
-              <h1>{copy.title}</h1>
-            </div>
-          </div>
-
-          <div className="bc-offers-grid">
-            {OFFERS.map((offer) => (
-              <article
-                className={`bc-offer-card bc-offer-card--${offer.id}`}
-                key={offer.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`${copy.choose}: ${offer.name}`}
-                aria-haspopup="dialog"
-                onClick={() => openOffer(offer)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    openOffer(offer);
-                  }
-                }}
-                data-testid={`offer-card-${offer.id}`}
-              >
-                <div className="bc-offer-card__topline" aria-hidden="true"><span className="bc-offer-card__rule" /></div>
-                <div className="bc-offer-card__monogram" aria-hidden="true">{offer.id === "starter" ? "S" : offer.id === "advanced" ? "A" : "E"}</div>
-                <h2>{offer.name}</h2>
-                <div className="bc-offer-card__range-label">{copy.range}</div>
-                <div className="bc-offer-card__range">
-                  <strong>{formatAmount(offer.minAmountCents)}<small> USDT</small></strong>
-                  <span aria-hidden="true">—</span>
-                  <strong>{formatAmount(offer.maxAmountCents)}<small> USDT</small></strong>
-                </div>
-                <div className="bc-offer-card__footer">
-                  <span>{copy.preview}</span>
-                  <span className="bc-offer-card__action">{copy.choose}<ArrowUpRight size={16} aria-hidden="true" /></span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <FloatingSupport placement="home" />
-        <Dialog open={!!selectedOffer} onOpenChange={(open) => { if (!open) closeDialog(); }}>
-          {selectedOffer && (
-            <DialogContent className="bc-offer-dialog">
-              <div className={`bc-dialog-mark bc-dialog-mark--${selectedOffer.id}`} aria-hidden="true">{selectedOffer.id === "starter" ? "S" : selectedOffer.id === "advanced" ? "A" : "E"}</div>
-              <div className="bc-dialog-heading">
-                <DialogTitle>{selectedOffer.name}</DialogTitle>
-                <p>{copy.dialogIntro}</p>
+        <div className="bc-catalog-content">
+          <section className="bc-catalog-intro" aria-label={copy.overview}>
+            <div className="bc-catalog-kicker"><span /> BIT CAPITAL <span className="bc-catalog-kicker__line" /></div>
+            <h1>{t.products}</h1>
+            <p>{copy.overview}</p>
+          </section>
+          <section className="bc-catalog-grid" aria-label={copy.overview}>
+            {productsQuery.isLoading ? (
+              <div className="bc-catalog-loading" aria-label={copy.loading} aria-busy="true">
+                {[0, 1, 2, 3, 4, 5].map((item) => <div className="bc-catalog-skeleton" key={item}><i /><span /><span /><b /></div>)}
               </div>
-              {confirmed ? (
-                <div className="bc-confirmation" role="status" data-testid="preview-confirmation">
-                  <span className="bc-confirmation__check"><Check size={20} aria-hidden="true" /></span>
-                  <strong>{copy.confirmed}</strong>
-                  <p>{copy.noDebit}</p>
-                  <div className="bc-confirmation__amount">{formatAmount(parsedCents ?? 0)} <small>USDT</small></div>
+            ) : productsQuery.isError ? (
+              <div className="diamant-invest-state bc-catalog-state">
+                <CircleHelp size={29} aria-hidden="true" /><p>{t.errorOccurred}</p>
+                <button type="button" onClick={() => void productsQuery.refetch()}><RefreshCw size={15} aria-hidden="true" />{copy.retry}</button>
+              </div>
+            ) : products.length === 0 ? (
+              <div className="diamant-invest-state bc-catalog-state"><CircleHelp size={29} aria-hidden="true" /><p>{t.noProducts}</p></div>
+            ) : products.filter((product) => !product.isFree).map((product, index) => {
+              const stock = Math.min(100, Math.max(0, Number(product.stockPercentage) || 0));
+              const blocked = stock >= 100 || !!product.isUnavailable;
+              const status = product.isUnavailable ? copy.unavailable : stock >= 100 ? copy.soldOut : undefined;
+              const name = displayName(product) || `${copy.genericProduct} ${index + 1}`;
+              return <ProductCatalogCard
+                key={product.id}
+                product={product}
+                displayName={name}
+                labels={PRODUCT_CARD_COPY[lang]}
+                actionLabel={copy.investNow}
+                actionStatusLabel={status}
+                actionAriaLabel={`${status ?? copy.investNow}: ${name}`}
+                onAction={() => openPurchase(product)}
+                onCardClick={!blocked && !purchaseMutation.isPending ? () => openPurchase(product) : undefined}
+                disabled={blocked || purchaseMutation.isPending}
+                blocked={blocked}
+                pending={purchaseMutation.isPending && purchaseMutation.variables?.productId === product.id}
+                rootTestId={`product-card-${product.id}`}
+                actionTestId={`button-purchase-${product.id}`}
+              />;
+            })}
+          </section>
+        </div>
+        <FloatingSupport placement="home" />
+
+        <Dialog open={!!confirmProduct} onOpenChange={(open) => { if (!open) closePurchase(); }}>
+          {confirmProduct && (
+            <DialogContent className="diamant-purchase-dialog bc-purchase-dialog">
+              <DialogTitle className="sr-only">{t.investConfirmDesc} — {displayName(confirmProduct)}</DialogTitle>
+              <div className="diamant-purchase-dialog__visual">
+                {getProductImageUrl(confirmProduct.imageUrl)
+                  ? <img src={getProductImageUrl(confirmProduct.imageUrl)!} alt={displayName(confirmProduct)} />
+                  : <div className="bc-product-image-empty"><ImageIcon size={40} aria-hidden="true" /></div>}
+              </div>
+              <div className="diamant-purchase-dialog__body">
+                <div className="diamant-purchase-dialog__heading">
+                  <div><span>BIT CAPITAL / {copy.totalAmount}</span><h2>{displayName(confirmProduct)}</h2></div>
+                  <strong data-testid="purchase-total">{formatMoney((allocation?.totalPriceCents ?? 0) / 100)}<small> USDT</small></strong>
                 </div>
-              ) : (
-                <div className="bc-amount-field">
-                  <label htmlFor="offer-amount">{copy.amount}</label>
-                  <div className="bc-amount-input-wrap">
-                    <input
-                      id="offer-amount"
-                      type="text"
-                      inputMode="decimal"
-                      autoComplete="off"
-                      value={amount}
-                      onChange={(event) => { setAmount(event.target.value); setAttempted(false); }}
-                      onBlur={() => { if (amount) setAttempted(true); }}
-                      aria-invalid={!!validation}
-                      aria-describedby={validation ? "offer-amount-error" : "offer-amount-help"}
-                      placeholder={`${formatAmount(selectedOffer.minAmountCents)} – ${formatAmount(selectedOffer.maxAmountCents)}`}
-                      data-testid="input-offer-amount"
-                    />
-                    <span>{copy.amountLabel}</span>
+                <p className="diamant-purchase-dialog__hint">{copy.purchaseHint}</p>
+                {productIsRange ? (
+                  <div className="bc-range-entry">
+                    <label htmlFor="product-range-amount">{local.amount}</label>
+                    <div className="bc-range-input-wrap">
+                      <input
+                        id="product-range-amount"
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={rangeAmount}
+                        onChange={(event) => { setRangeAmount(event.target.value); setRangeAttempted(false); }}
+                        onBlur={() => { if (rangeAmount) setRangeAttempted(true); }}
+                        aria-invalid={!!validation}
+                        aria-describedby={validation ? "range-amount-error" : "range-amount-help"}
+                        placeholder={`${formatMoney((rangeMinCents ?? 0) / 100)} – ${formatMoney((rangeMaxCents ?? 0) / 100)}`}
+                        data-testid="input-product-range-amount"
+                      />
+                      <span>USDT</span>
+                    </div>
+                    <p id={validation ? "range-amount-error" : "range-amount-help"} className={validation ? "bc-range-error" : "bc-range-help"} role={validation ? "alert" : undefined}>
+                      {validation || local.amountHelp}
+                    </p>
+                    <div className="bc-range-bounds"><span>{local.range}</span><strong>{formatMoney((rangeMinCents ?? 0) / 100)} – {formatMoney((rangeMaxCents ?? 0) / 100)} USDT</strong></div>
                   </div>
-                  <p id={validation ? "offer-amount-error" : "offer-amount-help"} className={validation ? "bc-field-error" : "bc-field-help"} role={validation ? "alert" : undefined}>
-                    {validation || copy.amountHelp}
-                  </p>
+                ) : (
+                  <>
+                    <p className="diamant-purchase-dialog__hint diamant-purchase-dialog__hint--subtle">
+                      {copy.unitPrice.replace("{0}", formatMoney(Number(confirmProduct.price))).replace("{1}", "USDT")}
+                    </p>
+                    <p className="diamant-purchase-dialog__hint diamant-purchase-dialog__hint--subtle">{copy.multipleHint}</p>
+                    <p className="diamant-purchase-dialog__hint diamant-purchase-dialog__hint--subtle" data-testid="purchase-limit">
+                      {copy.purchaseLimit.replace("{0}", configuredLimit > 0 ? String(configuredLimit) : copy.unlimitedPurchases)}
+                    </p>
+                    {maxSelectableQuantity > 0 && (
+                      <div className="diamant-purchase-quantity" data-testid="purchase-quantity-control">
+                        <div className="diamant-purchase-quantity__heading"><span>{copy.quantity}</span><small>{copy.maxQuantity.replace("{0}", String(maxSelectableQuantity))}</small></div>
+                        <div className="diamant-purchase-quantity__controls">
+                          <button type="button" aria-label={copy.decreaseQuantity} onClick={() => setPurchaseQuantity((quantity) => Math.max(1, quantity - 1))} disabled={purchaseMutation.isPending || purchaseQuantity <= 1}><Minus size={16} aria-hidden="true" /></button>
+                          <output aria-live="polite" data-testid="purchase-quantity-value">{purchaseQuantity}</output>
+                          <button type="button" aria-label={copy.increaseQuantity} onClick={() => setPurchaseQuantity((quantity) => Math.min(maxSelectableQuantity, quantity + 1))} disabled={purchaseMutation.isPending || purchaseQuantity >= maxSelectableQuantity}><Plus size={16} aria-hidden="true" /></button>
+                        </div>
+                      </div>
+                    )}
+                    {productLimitReached && <div className="diamant-purchase-alert" role="alert"><AlertTriangle size={17} aria-hidden="true" /><p>{copy.purchaseLimitReached}</p></div>}
+                  </>
+                )}
+                {shortfall > 0 && <div className="diamant-purchase-alert" role="alert"><AlertTriangle size={17} aria-hidden="true" /><p>{t.investInsufficient.replace("{0}", `${formatMoney(shortfall / 100)} USDT`)}</p></div>}
+                <div className="diamant-payment-breakdown">
+                  <p>{copy.paymentBreakdown}</p>
+                  <div><span>{copy.depositBalance}</span><strong>−{formatMoney(depositDebit / 100)} USDT</strong></div>
+                  {earningsDebit > 0 && <div><span>{copy.earningsBalance}</span><strong>−{formatMoney(earningsDebit / 100)} USDT</strong></div>}
                 </div>
-              )}
-              <div className="bc-dialog-range"><span>{copy.range}</span><strong>{formatAmount(selectedOffer.minAmountCents)} – {formatAmount(selectedOffer.maxAmountCents)} USDT</strong></div>
-              <div className="bc-dialog-actions">
-                <button type="button" className="bc-dialog-cancel" onClick={closeDialog}>{confirmed ? copy.close : copy.cancel}</button>
-                {!confirmed && <button type="button" className="bc-dialog-confirm" onClick={confirmPreview} data-testid="button-confirm-preview">{copy.confirm}</button>}
+                <div className="diamant-purchase-stats">
+                  {[
+                    { value: `${Number(confirmProduct.cycleDays)} ${t.ordersDaysLbl}`, label: t.duration },
+                    { value: `${formatMoney(Number(confirmProduct.dailyEarnings) * selectedQuantity)} USDT`, label: t.dailyRevenue },
+                    { value: `${formatMoney(Number(confirmProduct.totalReturn) * selectedQuantity)} USDT`, label: t.totalRevenue },
+                  ].map((stat) => <div key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
+                </div>
+              </div>
+              <div className="diamant-purchase-actions">
+                <button type="button" onClick={closePurchase} data-testid="button-cancel-purchase">{local.cancel}</button>
+                <button
+                  type="button"
+                  onClick={submitPurchase}
+                  disabled={purchaseMutation.isPending || selectedUnitCents === null || !allocation || shortfall > 0 ||
+                    (productIsRange ? !rangeValid || productLimitReached : !maxSelectableQuantity || purchaseQuantity > maxSelectableQuantity || productLimitReached)}
+                  data-testid="button-confirm-purchase"
+                >
+                  {purchaseMutation.isPending && <Loader2 size={17} className="animate-spin" aria-hidden="true" />}
+                  {productIsRange ? local.confirmPurchase : t.confirm}
+                </button>
               </div>
             </DialogContent>
           )}

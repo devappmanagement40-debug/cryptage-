@@ -126,6 +126,7 @@ export const products = pgTable("products", {
   market: text("market").$type<ProductMarket>().notNull().default("legacy"),
   currency: text("currency").notNull().default("XOF"),
   price: decimal("price", { precision: 15, scale: 2 }).notNull(),
+  maxPrice: decimal("max_price", { precision: 15, scale: 2 }),
   dailyEarnings: decimal("daily_earnings", { precision: 15, scale: 2 }).notNull(),
   cycleDays: integer("cycle_days").notNull().default(80),
   totalReturn: decimal("total_return", { precision: 15, scale: 2 }).notNull(),

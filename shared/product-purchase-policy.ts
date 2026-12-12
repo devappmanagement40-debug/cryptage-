@@ -36,6 +36,41 @@ export function amountToXofCents(value: unknown): number {
   return cents;
 }
 
+export function resolveProductPurchaseAmountCents(input: {
+  minimumPriceCents: number;
+  maximumPriceCents: number | null;
+  requestedAmountCents?: number;
+  quantity: number;
+}): number {
+  const { minimumPriceCents, maximumPriceCents, requestedAmountCents, quantity } = input;
+  if (!Number.isSafeInteger(minimumPriceCents) || minimumPriceCents <= 0) {
+    throw new Error("Le prix minimum du produit est mal configuré.");
+  }
+  if (maximumPriceCents === null) {
+    if (requestedAmountCents !== undefined && requestedAmountCents !== minimumPriceCents) {
+      throw new Error("Le prix du produit a changé. Rouvrez la fenêtre d'achat pour vérifier le nouveau montant.");
+    }
+    return minimumPriceCents;
+  }
+  if (!Number.isSafeInteger(maximumPriceCents) || maximumPriceCents <= minimumPriceCents) {
+    throw new Error("La fourchette de prix de ce produit est mal configurée.");
+  }
+  if (quantity !== 1) {
+    throw new Error("Une fourchette de prix doit être achetée en une seule quantité.");
+  }
+  if (requestedAmountCents === undefined) {
+    throw new Error("Saisissez le montant de votre investissement.");
+  }
+  if (
+    !Number.isSafeInteger(requestedAmountCents) ||
+    requestedAmountCents < minimumPriceCents ||
+    requestedAmountCents > maximumPriceCents
+  ) {
+    throw new Error("Le montant doit respecter la fourchette actuelle de ce produit.");
+  }
+  return requestedAmountCents;
+}
+
 export function getMaxAffordableProductQuantity(input: {
   unitPriceCents: number;
   availableBalanceCents: number;

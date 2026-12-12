@@ -36,6 +36,7 @@ import {
   amountToXofCents,
   calculatePurchaseDebitAllocation,
   parseProductPurchaseQuantity,
+  resolveProductPurchaseAmountCents,
 } from "@shared/product-purchase-policy";
 import {
   prepareAdminAuditForStorage,
@@ -923,14 +924,16 @@ export class DatabaseStorage implements IStorage {
       if ((product.stockPercentage ?? 0) >= 100) {
         throw new Error("Ce produit est épuisé — stock complet");
       }
-      if (
-        expectedUnitPriceCents !== undefined &&
-        amountToXofCents(product.price) !== expectedUnitPriceCents
-      ) {
-        throw new Error(
-          "Le prix du produit a changé. Rouvrez la fenêtre d'achat pour vérifier le nouveau montant.",
-        );
-      }
+      const minimumPriceCents = amountToXofCents(product.price);
+      const maximumPriceCents = product.maxPrice == null
+        ? null
+        : amountToXofCents(product.maxPrice);
+      const unitPriceCents = resolveProductPurchaseAmountCents({
+        minimumPriceCents,
+        maximumPriceCents,
+        requestedAmountCents: expectedUnitPriceCents,
+        quantity,
+      });
 
       const [activeOwnedCountRow] = await tx.select({
         count: sql<number>`count(*)::int`,
@@ -952,7 +955,6 @@ export class DatabaseStorage implements IStorage {
         );
       }
 
-      const unitPriceCents = amountToXofCents(product.price);
       const depositBalanceCents = amountToXofCents(productCurrency === "USDT" ? user.balanceUsdt : user.balance);
       const earningsBalanceCents = amountToXofCents(productCurrency === "USDT" ? user.totalEarningsUsdt : user.totalEarnings);
       const allocation = calculatePurchaseDebitAllocation({
@@ -1087,7 +1089,11 @@ export class DatabaseStorage implements IStorage {
         .values(Array.from({ length: quantity }, () => ({
           userId,
           productId,
-          productSnapshot: { ...product, earningsMode: "daily_24h" as const },
+          productSnapshot: {
+            ...product,
+            price: (unitPriceCents / 100).toFixed(2),
+            earningsMode: "daily_24h" as const,
+          },
           daysRemaining: product.cycleDays,
           assignedByAdmin: false,
           lastEarningDate: purchaseDate,

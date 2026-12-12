@@ -6,6 +6,7 @@ import {
   getMaxAffordableProductQuantity,
   MAX_PRODUCT_UNITS_PER_PURCHASE,
   parseProductPurchaseQuantity,
+  resolveProductPurchaseAmountCents,
 } from "./product-purchase-policy";
 
 test("purchase quantity defaults to one for existing clients", () => {
@@ -26,6 +27,27 @@ test("XOF values are converted to exact cents", () => {
   assert.equal(amountToXofCents("1250.25"), 125025);
   assert.throws(() => amountToXofCents("-1"));
   assert.throws(() => amountToXofCents("not-money"));
+});
+
+test("ranged purchases accept either inclusive boundary and variable amounts", () => {
+  const range = { minimumPriceCents: 5_000, maximumPriceCents: 99_900, quantity: 1 };
+  assert.equal(resolveProductPurchaseAmountCents({ ...range, requestedAmountCents: 5_000 }), 5_000);
+  assert.equal(resolveProductPurchaseAmountCents({ ...range, requestedAmountCents: 52_550 }), 52_550);
+  assert.equal(resolveProductPurchaseAmountCents({ ...range, requestedAmountCents: 99_900 }), 99_900);
+});
+
+test("ranged purchases require an amount inside the range and a single unit", () => {
+  const range = { minimumPriceCents: 5_000, maximumPriceCents: 99_900, quantity: 1 };
+  assert.throws(() => resolveProductPurchaseAmountCents(range), /Saisissez le montant/);
+  assert.throws(() => resolveProductPurchaseAmountCents({ ...range, requestedAmountCents: 4_999 }));
+  assert.throws(() => resolveProductPurchaseAmountCents({ ...range, requestedAmountCents: 99_901 }));
+  assert.throws(() => resolveProductPurchaseAmountCents({ ...range, quantity: 2, requestedAmountCents: 5_000 }));
+});
+
+test("fixed-price products keep the old purchase behavior", () => {
+  const fixed = { minimumPriceCents: 1_000, maximumPriceCents: null, quantity: 2 };
+  assert.equal(resolveProductPurchaseAmountCents(fixed), 1_000);
+  assert.throws(() => resolveProductPurchaseAmountCents({ ...fixed, requestedAmountCents: 1_001 }));
 });
 
 test("selectable quantity respects both balance and remaining user limit", () => {

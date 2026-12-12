@@ -25,6 +25,7 @@ import { getProductImageUrl } from "@/lib/product-visuals";
 const productSchema = z.object({
   name: z.string().min(2, "Nom requis"),
   price: z.string().min(1, "Prix requis"),
+  maxPrice: z.string().optional(),
   dailyEarnings: z.string().min(1, "Gains journaliers requis"),
   cycleDays: z.string().min(1, "Durée requise"),
   imageUrl: z.string().optional(),
@@ -78,15 +79,26 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
         </FormItem>
       )} />
 
-      {/* Price + Daily */}
+      {/* Investment range */}
       <div className="grid grid-cols-2 gap-4">
         <FormField control={form.control} name="price" render={({ field }) => (
           <FormItem>
-            <FormLabel>Prix ({currency})</FormLabel>
-            <FormControl><Input {...field} type="number" placeholder="Ex: 15000" /></FormControl>
+            <FormLabel>Montant minimum ({currency})</FormLabel>
+            <FormControl><Input {...field} type="number" min="0.01" step="0.01" placeholder="Ex. 50" /></FormControl>
             <FormMessage />
           </FormItem>
         )} />
+        <FormField control={form.control} name="maxPrice" render={({ field }) => (
+          <FormItem>
+            <FormLabel>Montant maximum ({currency})</FormLabel>
+            <FormControl><Input {...field} type="number" min="0.01" step="0.01" placeholder="Vide = prix fixe" /></FormControl>
+            <FormMessage />
+          </FormItem>
+        )} />
+      </div>
+
+      {/* Existing payout conditions */}
+      <div className="grid grid-cols-2 gap-4">
         <FormField control={form.control} name="dailyEarnings" render={({ field }) => (
           <FormItem>
             <FormLabel>Gains/jour ({currency})</FormLabel>
@@ -216,7 +228,7 @@ export default function AdminProducts() {
   });
 
   const defaultValues: ProductForm = {
-    name: "", price: "", dailyEarnings: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
+    name: "", price: "", maxPrice: "", dailyEarnings: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
     imageUrl: "", maxOwned: "0", stockPercentage: 0,
   };
 
@@ -253,6 +265,7 @@ export default function AdminProducts() {
         market: "international",
         currency: "USDT",
         price: parseFloat(data.price),
+        maxPrice: data.maxPrice?.trim() ? parseFloat(data.maxPrice) : null,
         dailyEarnings: parseFloat(data.dailyEarnings),
         cycleDays: parseInt(data.cycleDays),
         totalReturn: parseFloat((parseFloat(data.dailyEarnings) * parseInt(data.cycleDays)).toFixed(2)),
@@ -342,6 +355,7 @@ export default function AdminProducts() {
     editForm.reset({
       name: rebrandText(product.name),
       price: product.currency === "USDT" ? product.price.toString() : "",
+      maxPrice: product.maxPrice?.toString() || "",
       dailyEarnings: product.currency === "USDT" ? product.dailyEarnings.toString() : "",
       cycleDays: product.cycleDays.toString(),
       imageUrl: product.imageUrl || "",
@@ -426,7 +440,9 @@ export default function AdminProducts() {
                     </div>
                      {product.currency === "USDT" ? (
                        <p className="text-sm text-muted-foreground">
-                         {Number(product.price).toLocaleString(currentLocale())} USDT — {Number(product.dailyEarnings).toLocaleString(currentLocale())} USDT/jour
+                          {Number(product.price).toLocaleString(currentLocale())}
+                          {product.maxPrice != null ? `–${Number(product.maxPrice).toLocaleString(currentLocale())}` : ""}
+                          {" USDT — "}{Number(product.dailyEarnings).toLocaleString(currentLocale())} USDT/jour
                        </p>
                      ) : (
                        <p className="text-sm font-medium text-amber-700">Anciennes valeurs non converties — reconfigurer en USDT</p>
@@ -484,8 +500,11 @@ export default function AdminProducts() {
               {product.currency === "USDT" && (
                 <div className="grid grid-cols-3 gap-2 text-sm">
                   <div>
-                    <p className="text-muted-foreground">Prix (USDT)</p>
-                    <p className="font-medium text-foreground">{Number(product.price).toLocaleString(currentLocale())}</p>
+                    <p className="text-muted-foreground">{product.maxPrice != null ? "Fourchette (USDT)" : "Prix (USDT)"}</p>
+                    <p className="font-medium text-foreground">
+                      {Number(product.price).toLocaleString(currentLocale())}
+                      {product.maxPrice != null ? `–${Number(product.maxPrice).toLocaleString(currentLocale())}` : ""}
+                    </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Gains/jour (USDT)</p>
@@ -508,6 +527,31 @@ export default function AdminProducts() {
       <Dialog open={showCreateForm} onOpenChange={(open) => { if (!open) { setShowCreateForm(false); createForm.reset(defaultValues); } }}>
         <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Nouveau plan USDT</DialogTitle></DialogHeader>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { label: "Starter", range: "50–999 USDT", name: "BIT CAPITAL STARTER", minimum: "50", maximum: "999" },
+              { label: "Advanced", range: "1 000–9 999 USDT", name: "BIT CAPITAL ADVANCED", minimum: "1000", maximum: "9999" },
+              { label: "Elite", range: "10 000–50 000 USDT", name: "BIT CAPITAL ELITE", minimum: "10000", maximum: "50000" },
+            ].map((tier) => (
+              <Button
+                key={tier.name}
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-auto min-h-12 px-1 text-[10px] leading-tight"
+                onClick={() => {
+                  createForm.setValue("name", tier.name, { shouldDirty: true });
+                  createForm.setValue("price", tier.minimum, { shouldDirty: true });
+                  createForm.setValue("maxPrice", tier.maximum, { shouldDirty: true });
+                }}
+              >
+                <span className="flex flex-col items-center gap-1">
+                  <span className="font-semibold">{tier.label}</span>
+                  <span className="text-[9px] text-muted-foreground">{tier.range}</span>
+                </span>
+              </Button>
+            ))}
+          </div>
           <Form {...createForm}>
             <ProductFormFields
               form={createForm}
