@@ -2,7 +2,6 @@ import type { Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "./additional-locales";
 
 export type ProductCardCopy = {
-  grade: string;
   daily: string;
   term: string;
   days: string;
@@ -12,7 +11,6 @@ export type ProductCardCopy = {
 
 export const PRODUCT_CARD_COPY: Record<Lang, ProductCardCopy> = withAdditionalLocales({
   fr: {
-    grade: "Grade",
     daily: "Bénéfice quotidien",
     term: "Durée",
     days: "jours",
@@ -20,7 +18,6 @@ export const PRODUCT_CARD_COPY: Record<Lang, ProductCardCopy> = withAdditionalLo
     priceLabel: "Prix",
   },
   en: {
-    grade: "Grade",
     daily: "Daily benefit",
     term: "Duration",
     days: "days",
@@ -28,7 +25,6 @@ export const PRODUCT_CARD_COPY: Record<Lang, ProductCardCopy> = withAdditionalLo
     priceLabel: "Price",
   },
   ar: {
-    grade: "المستوى",
     daily: "العائد اليومي",
     term: "المدة",
     days: "أيام",
@@ -36,7 +32,6 @@ export const PRODUCT_CARD_COPY: Record<Lang, ProductCardCopy> = withAdditionalLo
     priceLabel: "السعر",
   },
   zh: {
-    grade: "等级",
     daily: "每日收益",
     term: "周期",
     days: "天",

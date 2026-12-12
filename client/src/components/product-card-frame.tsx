@@ -12,7 +12,6 @@ interface ProductCardFrameProps {
   details: ReactNode;
   footer: ReactNode;
   catalogLayout?: boolean;
-  catalogGradeLabel?: string;
   compact?: boolean;
   onCardClick?: () => void;
   rootTestId?: string;
@@ -30,7 +29,6 @@ export function ProductCardFrame({
   details,
   footer,
   catalogLayout = false,
-  catalogGradeLabel = "Grade",
   compact = false,
   onCardClick,
   rootTestId,
@@ -75,7 +73,6 @@ export function ProductCardFrame({
           <div className="diamant-invest-product-title-row">
             {catalogLayout ? (
               <div className="diamant-invest-product-grade">
-                <span>{catalogGradeLabel}</span>
                 <h3>
                   <span className="diamant-invest-product-name">{displayName}</span>
                 </h3>
