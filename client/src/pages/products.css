@@ -1058,13 +1058,13 @@
 .bc-catalog-content {
   width: min(1180px, 100%);
   margin: 0 auto;
-  padding: clamp(28px, 4.5vw, 56px) clamp(18px, 4.5vw, 58px) 72px;
+  padding: clamp(22px, 3.5vw, 42px) clamp(18px, 4.5vw, 58px) 64px;
 }
 
 .bc-catalog-intro {
   position: relative;
-  margin: 0 0 22px;
-  padding: 0 0 18px;
+  margin: 0 0 16px;
+  padding: 0 0 14px;
   border-bottom: 1px solid var(--bc-catalog-line);
 }
 
@@ -1087,10 +1087,10 @@
 
 .bc-catalog-kicker__line { width: clamp(30px, 8vw, 112px); height: 1px; background: var(--bc-catalog-line); }
 .bc-catalog-intro h1 {
-  margin: 12px 0 6px;
+  margin: 8px 0 4px;
   color: #f0f5ff;
   font-family: "Manrope", "DM Sans", sans-serif;
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: clamp(24px, 3.5vw, 34px);
   font-weight: 750;
   letter-spacing: -.055em;
   line-height: 1.04;
@@ -1336,9 +1336,9 @@
   .bc-catalog-page .diamant-invest-brand > img { width: 88px; }
   .bc-catalog-page .bc-member-note { gap: 0; }
   .bc-catalog-page .bc-member-note span { display: none; }
-  .bc-catalog-content { padding: 24px 15px 60px; }
-  .bc-catalog-intro { margin-bottom: 14px; padding-bottom: 14px; }
-  .bc-catalog-intro h1 { margin-top: 9px; font-size: 26px; }
+  .bc-catalog-content { padding: 16px 15px 48px; }
+  .bc-catalog-intro { margin-bottom: 10px; padding-bottom: 10px; }
+  .bc-catalog-intro h1 { margin-top: 6px; font-size: 22px; }
   .bc-catalog-intro p { font-size: 12px; }
   .bc-catalog-grid, .bc-catalog-loading { grid-template-columns: 1fr; gap: 10px; }
   .bc-catalog-page .diamant-invest-product-catalog-action { justify-content: stretch; }
