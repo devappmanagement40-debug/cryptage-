@@ -254,7 +254,6 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
 
         <div className="bc-catalog-content">
           <section className="bc-catalog-intro" aria-labelledby="product-catalog-title">
-            <div className="bc-catalog-kicker"><span /> BIT CAPITAL <span className="bc-catalog-kicker__line" /></div>
             <h1 id="product-catalog-title">{t.products}</h1>
           </section>
           <section className="bc-catalog-grid" aria-labelledby="product-catalog-title">
