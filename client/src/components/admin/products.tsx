@@ -607,9 +607,9 @@ export default function AdminProducts() {
           <DialogHeader><DialogTitle>Nouveau plan USDT</DialogTitle></DialogHeader>
           <div className="grid grid-cols-3 gap-2">
             {[
-              { label: "Starter", range: "50–999 USDT", name: "BIT CAPITAL STARTER", minimum: "50", maximum: "999", dailyRate: "2", cycleDays: "200" },
-              { label: "Advanced", range: "1 000–9 999 USDT", name: "BIT CAPITAL ADVANCED", minimum: "1000", maximum: "9999", dailyRate: "5", cycleDays: "50" },
-              { label: "Elite", range: "10 000–50 000 USDT", name: "BIT CAPITAL ELITE", minimum: "10000", maximum: "50000", dailyRate: "8", cycleDays: "20" },
+              { label: "Starter", range: "50–999 USDT", name: "BIT CAPITAL STARTER", minimum: "50", maximum: "999", dailyRate: "2.5", cycleDays: "200" },
+              { label: "Advanced", range: "1 000–9 999 USDT", name: "BIT CAPITAL ADVANCED", minimum: "1000", maximum: "9999", dailyRate: "3", cycleDays: "50" },
+              { label: "Elite", range: "10 000–50 000 USDT", name: "BIT CAPITAL ELITE", minimum: "10000", maximum: "50000", dailyRate: "5", cycleDays: "20" },
             ].map((tier) => (
               <Button
                 key={tier.name}
