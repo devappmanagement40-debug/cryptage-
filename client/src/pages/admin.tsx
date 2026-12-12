@@ -10,7 +10,6 @@ import AdminDeposits from "@/components/admin/deposits";
 import AdminWithdrawals from "@/components/admin/withdrawals";
 import AdminUsers from "@/components/admin/users";
 import AdminProducts from "@/components/admin/products";
-import AdminTasks from "@/components/admin/tasks";
 import AdminLeaderSalary from "@/components/admin/leader-salary";
 import AdminSettings from "@/components/admin/settings";
 import AdminGiftCodes from "@/components/admin/gift-codes";
@@ -56,7 +55,6 @@ export default function AdminPage() {
               <TabsTrigger value="withdrawals" data-testid="tab-withdrawals">{t.adminTabWithdrawals}</TabsTrigger>
               <TabsTrigger value="users" data-testid="tab-users">{t.adminTabUsers}</TabsTrigger>
               <TabsTrigger value="products" data-testid="tab-products">{t.adminTabProducts}</TabsTrigger>
-              <TabsTrigger value="tasks" data-testid="tab-tasks">{t.adminTabTasks}</TabsTrigger>
               <TabsTrigger value="leader-salary" data-testid="tab-leader-salary">{leaderSalaryTabLabel}</TabsTrigger>
               <TabsTrigger value="countries" data-testid="tab-countries">{t.adminTabCountries}</TabsTrigger>
               <TabsTrigger value="payment-channels" data-testid="tab-payment-channels">Moyens de paiement</TabsTrigger>
@@ -87,10 +85,6 @@ export default function AdminPage() {
 
           <TabsContent value="products" className="mt-4">
             <AdminProducts />
-          </TabsContent>
-
-          <TabsContent value="tasks" className="mt-4">
-            <AdminTasks />
           </TabsContent>
 
           <TabsContent value="leader-salary" className="mt-4">
