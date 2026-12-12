@@ -8,10 +8,12 @@ import ImageUploader from "@/components/admin/image-uploader";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import AdminTasks from "@/components/admin/tasks";
 import type { LeaderSalaryTier } from "@shared/schema";
 import { Edit, Loader2, Plus, Trash2, Trophy } from "lucide-react";
 
@@ -25,6 +27,8 @@ type TierForm = {
 };
 
 const COPY: Record<Lang, {
+  salarySection: string;
+  tasksSection: string;
   title: string;
   description: string;
   newTier: string;
@@ -51,6 +55,8 @@ const COPY: Record<Lang, {
   deleted: string;
 }> = withAdditionalLocales({
   fr: {
+    salarySection: "Salaire de chef",
+    tasksSection: "Tâches et récompenses",
     title: "Paliers Salaire de chef",
     description: "Les montants de départ sont modifiables. Les paliers restent inactifs jusqu’à leur validation par l’administration.",
     newTier: "Ajouter un palier",
@@ -77,6 +83,8 @@ const COPY: Record<Lang, {
     deleted: "Palier supprimé.",
   },
   en: {
+    salarySection: "Leader salary",
+    tasksSection: "Tasks and rewards",
     title: "Team leader salary tiers",
     description: "Starter amounts can be edited. Tiers stay inactive until an administrator reviews and enables them.",
     newTier: "Add a tier",
@@ -103,6 +111,8 @@ const COPY: Record<Lang, {
     deleted: "Tier deleted.",
   },
   ar: {
+    salarySection: "راتب القائد",
+    tasksSection: "المهام والمكافآت",
     title: "مستويات راتب قائد الفريق",
     description: "يمكن تعديل المبالغ الأولية. تبقى المستويات غير نشطة حتى يراجعها المسؤول ويفعّلها.",
     newTier: "إضافة مستوى",
@@ -129,6 +139,8 @@ const COPY: Record<Lang, {
     deleted: "تم حذف المستوى.",
   },
   zh: {
+    salarySection: "负责人薪酬",
+    tasksSection: "任务与奖励",
     title: "团队负责人薪酬等级",
     description: "初始金额可编辑。等级在管理员审核并启用前保持停用。",
     newTier: "添加等级",
@@ -302,8 +314,15 @@ export default function AdminLeaderSalary() {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
+    <Tabs defaultValue="salary" className="space-y-4">
+      <TabsList className="grid w-full grid-cols-2">
+        <TabsTrigger value="salary">{copy.salarySection}</TabsTrigger>
+        <TabsTrigger value="tasks">{copy.tasksSection}</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="salary" className="mt-4">
+        <div className="space-y-4">
+          <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{copy.title}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{copy.description}</p>
@@ -421,7 +440,13 @@ export default function AdminLeaderSalary() {
             </Button>
           </div>
         </DialogContent>
-      </Dialog>
-    </div>
+          </Dialog>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="tasks" className="mt-4">
+        <AdminTasks />
+      </TabsContent>
+    </Tabs>
   );
 }
