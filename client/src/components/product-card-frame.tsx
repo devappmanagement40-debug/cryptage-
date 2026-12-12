@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Image as ImageIcon, Star } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 import type { Product } from "@shared/schema";
 import { getProductImageUrl } from "@/lib/product-visuals";
 import "@/pages/products.css";
@@ -78,7 +78,6 @@ export function ProductCardFrame({
                 <span>{catalogGradeLabel}</span>
                 <h3>
                   <span className="diamant-invest-product-name">{displayName}</span>
-                  <Star size={15} fill="currentColor" aria-hidden="true" />
                 </h3>
               </div>
             ) : (
