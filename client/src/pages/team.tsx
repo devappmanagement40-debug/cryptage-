@@ -5,7 +5,6 @@ import {
   CalendarDays,
   ChevronRight,
   Copy,
-  MessageSquare,
 } from "lucide-react";
 import {
   FaFacebookF,
@@ -325,16 +324,6 @@ export default function TeamPage() {
           </a>
           <div className="ielp-home-header__actions">
             <LanguagePicker variant="home" />
-            <button
-              type="button"
-              className="ielp-home-chat-top ielp-team-chat-top"
-              onClick={() => openTelegramSupportLink(supportLink)}
-              disabled={!supportLink}
-              aria-label={t.customerService}
-              title={t.customerService}
-            >
-              <MessageSquare size={17} strokeWidth={2.1} aria-hidden="true" />
-            </button>
           </div>
         </header>
 
