@@ -82,7 +82,11 @@ import {
   DEFAULT_WITHDRAWAL_END_HOUR,
   DEFAULT_WITHDRAWAL_START_HOUR,
 } from "@shared/financial-settings";
-import { parseProductPurchaseQuantity } from "@shared/product-purchase-policy";
+import {
+  amountToXofCents,
+  calculateDailyEarningsCents,
+  parseProductPurchaseQuantity,
+} from "@shared/product-purchase-policy";
 import { notifyAdminTelegram } from "./telegram-admin";
 import { registerMarketQuoteRoute } from "./market-quotes";
 import {
@@ -4232,6 +4236,7 @@ export async function registerRoutes(
         price,
         maxPrice,
         dailyEarnings,
+        dailyEarningsPercent,
         cycleDays,
         imageUrl,
         cardColor,
@@ -4240,22 +4245,37 @@ export async function registerRoutes(
       } = req.body;
       // New catalog entries use one category; existing product categories remain untouched.
       const productType = "stability";
-      if (!name || !price || !dailyEarnings || !cycleDays) {
+      if (!name || !price || !cycleDays) {
         return res.status(400).json({ message: "Champs requis manquants" });
       }
       const priceNum = parseFloat(price);
       const maxPriceNum = maxPrice === undefined || maxPrice === null || maxPrice === ""
         ? null
         : Number(maxPrice);
-      const dailyNum = parseFloat(dailyEarnings);
-      const cycleInt = parseInt(cycleDays);
+      const dailyRateNum = dailyEarningsPercent === undefined || dailyEarningsPercent === null || dailyEarningsPercent === ""
+        ? null
+        : Number(dailyEarningsPercent);
+      const cycleInt = Number(cycleDays);
+      let dailyNum = Number(dailyEarnings);
+      if (maxPriceNum !== null && dailyRateNum !== null && Number.isFinite(priceNum)) {
+        try {
+          dailyNum = calculateDailyEarningsCents({
+            investedAmountCents: amountToXofCents(String(priceNum)),
+            dailyRateHundredths: amountToXofCents(String(dailyRateNum)),
+          }) / 100;
+        } catch {
+          dailyNum = Number.NaN;
+        }
+      }
       if (
         !Number.isFinite(priceNum) || priceNum <= 0 ||
         (maxPriceNum !== null && (!Number.isFinite(maxPriceNum) || maxPriceNum <= priceNum)) ||
+        (maxPriceNum !== null && (dailyRateNum === null || !Number.isFinite(dailyRateNum) || dailyRateNum <= 0)) ||
+        (maxPriceNum === null && dailyRateNum !== null) ||
         !Number.isFinite(dailyNum) || dailyNum <= 0 ||
         !Number.isInteger(cycleInt) || cycleInt <= 0
       ) {
-        return res.status(400).json({ message: "Vérifiez le prix minimum, le maximum, les gains et la durée." });
+        return res.status(400).json({ message: "Vérifiez la fourchette, le taux journalier, les gains et la durée." });
       }
       const product = await storage.createProduct({
         name,
@@ -4265,6 +4285,7 @@ export async function registerRoutes(
         price: String(priceNum),
         maxPrice: maxPriceNum === null ? null : String(maxPriceNum),
         dailyEarnings: String(dailyNum),
+        dailyEarningsPercent: dailyRateNum === null ? null : String(dailyRateNum),
         cycleDays: cycleInt,
         totalReturn: String((dailyNum * cycleInt).toFixed(2)),
         imageUrl: imageUrl || null,
@@ -4319,6 +4340,17 @@ export async function registerRoutes(
           body.maxPrice = String(maxPrice);
         }
       }
+      if (body.dailyEarningsPercent !== undefined) {
+        if (body.dailyEarningsPercent === null || body.dailyEarningsPercent === "") {
+          body.dailyEarningsPercent = null;
+        } else {
+          const dailyRate = Number(body.dailyEarningsPercent);
+          if (!Number.isFinite(dailyRate) || dailyRate <= 0) {
+            return res.status(400).json({ message: "Le taux journalier doit être un pourcentage positif valide." });
+          }
+          body.dailyEarningsPercent = String(dailyRate);
+        }
+      }
       // Normalize numeric fields when present
       if (body.maxOwned !== undefined) body.maxOwned = parseInt(body.maxOwned) || 0;
       if (body.stockPercentage !== undefined) body.stockPercentage = Math.min(100, Math.max(0, parseInt(body.stockPercentage) || 0));
@@ -4335,27 +4367,58 @@ export async function registerRoutes(
       ) {
         return res.status(400).json({ message: "Le montant maximum doit être supérieur au montant minimum." });
       }
-      if (body.price !== undefined || body.dailyEarnings !== undefined || body.totalReturn !== undefined) {
-        const price = Number(body.price);
-        const dailyEarnings = Number(body.dailyEarnings);
-        const cycleDays = Number(body.cycleDays);
+      const financialTermsChanged = [
+        "price",
+        "maxPrice",
+        "dailyEarnings",
+        "dailyEarningsPercent",
+        "cycleDays",
+      ].some((key) => body[key] !== undefined);
+      if (financialTermsChanged) {
+        const price = effectiveMinimumPrice;
+        const cycleDays = Number(body.cycleDays ?? existingProduct.cycleDays);
+        const dailyRateValue = body.dailyEarningsPercent !== undefined
+          ? body.dailyEarningsPercent
+          : existingProduct.dailyEarningsPercent;
+        const dailyRate = dailyRateValue === null ? null : Number(dailyRateValue);
+        let dailyEarnings = Number(body.dailyEarnings ?? existingProduct.dailyEarnings);
+        if (effectiveMaximumPrice !== null && dailyRate !== null && Number.isFinite(dailyRate) && price > 0) {
+          try {
+            dailyEarnings = calculateDailyEarningsCents({
+              investedAmountCents: amountToXofCents(String(price)),
+              dailyRateHundredths: amountToXofCents(String(dailyRate)),
+            }) / 100;
+          } catch {
+            dailyEarnings = Number.NaN;
+          }
+        }
         if (
-          !Number.isFinite(price) || price <= 0
-          || !Number.isFinite(dailyEarnings) || dailyEarnings <= 0
-          || !Number.isInteger(cycleDays) || cycleDays <= 0
+          !Number.isFinite(price) || price <= 0 ||
+          !Number.isInteger(cycleDays) || cycleDays <= 0 ||
+          (effectiveMaximumPrice !== null && (dailyRate === null || !Number.isFinite(dailyRate) || dailyRate <= 0)) ||
+          (effectiveMaximumPrice === null && dailyRate !== null) ||
+          !Number.isFinite(dailyEarnings) || dailyEarnings <= 0
         ) {
-          return res.status(400).json({ message: "Saisissez le nouveau prix et les gains quotidiens en USDT avant d’enregistrer ce plan." });
+          return res.status(400).json({ message: "Vérifiez le prix, le taux journalier, les gains et la durée du plan." });
         }
         body.market = "international";
         body.currency = "USDT";
+        body.dailyEarnings = String(dailyEarnings);
         body.totalReturn = String(Number((dailyEarnings * cycleDays).toFixed(2)));
       }
       if (body.isActive === true) {
         const price = Number(body.price ?? existingProduct.price);
         const dailyEarnings = Number(body.dailyEarnings ?? existingProduct.dailyEarnings);
+        const dailyRateValue = body.dailyEarningsPercent !== undefined
+          ? body.dailyEarningsPercent
+          : existingProduct.dailyEarningsPercent;
+        const dailyRate = dailyRateValue === null ? null : Number(dailyRateValue);
         const willBeUsdt = body.currency === "USDT" || existingProduct.currency === "USDT";
         if (!willBeUsdt || price <= 0 || dailyEarnings <= 0 || existingProduct.isUnavailable) {
           return res.status(400).json({ message: "Configurez d’abord le prix et les gains en USDT, puis rendez le plan disponible avant de l’activer." });
+        }
+        if (effectiveMaximumPrice !== null && (dailyRate === null || !Number.isFinite(dailyRate) || dailyRate <= 0)) {
+          return res.status(400).json({ message: "Configurez un taux journalier positif avant d’activer une offre à fourchette." });
         }
       }
       const product = await storage.updateProduct(id, body);

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   amountToXofCents,
+  calculateDailyEarningsCents,
   calculatePurchaseDebitAllocation,
   getMaxAffordableProductQuantity,
   MAX_PRODUCT_UNITS_PER_PURCHASE,
@@ -48,6 +49,27 @@ test("fixed-price products keep the old purchase behavior", () => {
   const fixed = { minimumPriceCents: 1_000, maximumPriceCents: null, quantity: 2 };
   assert.equal(resolveProductPurchaseAmountCents(fixed), 1_000);
   assert.throws(() => resolveProductPurchaseAmountCents({ ...fixed, requestedAmountCents: 1_001 }));
+});
+
+test("daily percentage earnings scale from the confirmed investment amount", () => {
+  assert.equal(calculateDailyEarningsCents({
+    investedAmountCents: 5_000,
+    dailyRateHundredths: amountToXofCents("2"),
+  }), 100);
+  assert.equal(calculateDailyEarningsCents({
+    investedAmountCents: 100_000,
+    dailyRateHundredths: amountToXofCents("5"),
+  }), 5_000);
+  assert.equal(calculateDailyEarningsCents({
+    investedAmountCents: 1_000_000,
+    dailyRateHundredths: amountToXofCents("8"),
+  }), 80_000);
+});
+
+test("daily percentage earnings round half-up to cents and reject invalid inputs", () => {
+  assert.equal(calculateDailyEarningsCents({ investedAmountCents: 25, dailyRateHundredths: 200 }), 1);
+  assert.throws(() => calculateDailyEarningsCents({ investedAmountCents: 0, dailyRateHundredths: 200 }));
+  assert.throws(() => calculateDailyEarningsCents({ investedAmountCents: 100, dailyRateHundredths: 0 }));
 });
 
 test("selectable quantity respects both balance and remaining user limit", () => {

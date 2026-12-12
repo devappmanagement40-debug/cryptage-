@@ -19,6 +19,7 @@ import { rebrandText } from "@/lib/content";
 import { Edit, Image as ImageIcon, Loader2, Plus, Trash2, ShoppingBag } from "lucide-react";
 import type { Product } from "@shared/schema";
 import { DEFAULT_EXPLORE_CYCLE_DAYS } from "@shared/product-settings";
+import { amountToXofCents, calculateDailyEarningsCents } from "@shared/product-purchase-policy";
 import ImageUploader from "@/components/admin/image-uploader";
 import { getProductImageUrl } from "@/lib/product-visuals";
 
@@ -26,11 +27,35 @@ const productSchema = z.object({
   name: z.string().min(2, "Nom requis"),
   price: z.string().min(1, "Prix requis"),
   maxPrice: z.string().optional(),
-  dailyEarnings: z.string().min(1, "Gains journaliers requis"),
+  dailyEarnings: z.string().optional(),
+  dailyEarningsPercent: z.string().optional(),
   cycleDays: z.string().min(1, "Durée requise"),
   imageUrl: z.string().optional(),
   maxOwned: z.string().optional(),
   stockPercentage: z.number().min(0).max(100).optional(),
+}).superRefine((data, context) => {
+  const minimum = Number(data.price);
+  const maximum = data.maxPrice?.trim() ? Number(data.maxPrice) : null;
+  const rate = data.dailyEarningsPercent?.trim() ? Number(data.dailyEarningsPercent) : null;
+  const dailyEarnings = data.dailyEarnings?.trim() ? Number(data.dailyEarnings) : null;
+  const cycleDays = Number(data.cycleDays);
+
+  if (!Number.isFinite(minimum) || minimum <= 0) {
+    context.addIssue({ code: "custom", path: ["price"], message: "Le montant minimum doit être positif." });
+  }
+  if (maximum !== null && (!Number.isFinite(maximum) || maximum <= minimum)) {
+    context.addIssue({ code: "custom", path: ["maxPrice"], message: "Le maximum doit dépasser le minimum." });
+  }
+  if (!Number.isInteger(cycleDays) || cycleDays <= 0) {
+    context.addIssue({ code: "custom", path: ["cycleDays"], message: "La durée doit être un nombre entier positif." });
+  }
+  if (maximum !== null) {
+    if (rate === null || !Number.isFinite(rate) || rate <= 0) {
+      context.addIssue({ code: "custom", path: ["dailyEarningsPercent"], message: "Saisissez un taux journalier positif." });
+    }
+  } else if (rate !== null || dailyEarnings === null || !Number.isFinite(dailyEarnings) || dailyEarnings <= 0) {
+    context.addIssue({ code: "custom", path: ["dailyEarnings"], message: "Saisissez un gain journalier positif en USDT." });
+  }
 });
 
 type ProductForm = z.infer<typeof productSchema>;
@@ -68,6 +93,22 @@ interface ProductFormFieldsProps {
 }
 
 function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }: ProductFormFieldsProps) {
+  const hasVariableAmount = Boolean(form.watch("maxPrice")?.trim());
+  const minimum = Number(form.watch("price") || 0);
+  const dailyRate = Number(form.watch("dailyEarningsPercent") || 0);
+  const fixedDailyEarnings = Number(form.watch("dailyEarnings") || 0);
+  const cycleDays = Number(form.watch("cycleDays") || 0);
+  let dailyAtMinimumCents: number | null = null;
+  try {
+    dailyAtMinimumCents = hasVariableAmount
+      ? calculateDailyEarningsCents({
+          investedAmountCents: amountToXofCents(minimum),
+          dailyRateHundredths: amountToXofCents(dailyRate),
+        })
+      : amountToXofCents(fixedDailyEarnings);
+  } catch {
+    dailyAtMinimumCents = null;
+  }
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       {/* Name */}
@@ -91,7 +132,23 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
         <FormField control={form.control} name="maxPrice" render={({ field }) => (
           <FormItem>
             <FormLabel>Montant maximum ({currency})</FormLabel>
-            <FormControl><Input {...field} type="number" min="0.01" step="0.01" placeholder="Vide = prix fixe" /></FormControl>
+            <FormControl>
+              <Input
+                {...field}
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="Vide = prix fixe"
+                onChange={(event) => {
+                  field.onChange(event);
+                  if (event.target.value.trim()) {
+                    form.setValue("dailyEarnings", "", { shouldDirty: true });
+                  } else {
+                    form.setValue("dailyEarningsPercent", "", { shouldDirty: true });
+                  }
+                }}
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         )} />
@@ -99,13 +156,24 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
 
       {/* Existing payout conditions */}
       <div className="grid grid-cols-2 gap-4">
+        {hasVariableAmount ? (
+          <FormField control={form.control} name="dailyEarningsPercent" render={({ field }) => (
+            <FormItem>
+              <FormLabel>Gain journalier (%)</FormLabel>
+              <FormControl><Input {...field} type="number" min="0.01" step="0.01" placeholder="Ex. 2" /></FormControl>
+              <p className="text-[10px] text-muted-foreground">Pourcentage du montant investi versé chaque jour.</p>
+              <FormMessage />
+            </FormItem>
+          )} />
+        ) : (
         <FormField control={form.control} name="dailyEarnings" render={({ field }) => (
           <FormItem>
             <FormLabel>Gains/jour ({currency})</FormLabel>
-            <FormControl><Input {...field} type="number" placeholder="Ex: 300" /></FormControl>
+            <FormControl><Input {...field} type="number" min="0.01" step="0.01" placeholder="Ex: 300" /></FormControl>
             <FormMessage />
           </FormItem>
         )} />
+        )}
       </div>
 
       {/* Cycle */}
@@ -118,11 +186,11 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
       )} />
 
       {/* Total return preview */}
-      {form.watch("price") && form.watch("dailyEarnings") && form.watch("cycleDays") && (
+      {minimum > 0 && dailyAtMinimumCents !== null && dailyAtMinimumCents > 0 && cycleDays > 0 && (
         <div className="bg-primary/10 rounded-lg p-3 text-sm">
-          <p className="text-muted-foreground">Retour total estimé :</p>
+          <p className="text-muted-foreground">Retour total estimé au montant minimum :</p>
           <p className="font-bold text-primary text-lg">
-             {(parseFloat(form.watch("dailyEarnings") || "0") * parseInt(form.watch("cycleDays") || "0")).toLocaleString(currentLocale())} {currency}
+             {((dailyAtMinimumCents * cycleDays) / 100).toLocaleString(currentLocale())} {currency}
           </p>
         </div>
       )}
@@ -228,7 +296,7 @@ export default function AdminProducts() {
   });
 
   const defaultValues: ProductForm = {
-    name: "", price: "", maxPrice: "", dailyEarnings: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
+    name: "", price: "", maxPrice: "", dailyEarnings: "", dailyEarningsPercent: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
     imageUrl: "", maxOwned: "0", stockPercentage: 0,
   };
 
@@ -266,9 +334,12 @@ export default function AdminProducts() {
         currency: "USDT",
         price: parseFloat(data.price),
         maxPrice: data.maxPrice?.trim() ? parseFloat(data.maxPrice) : null,
-        dailyEarnings: parseFloat(data.dailyEarnings),
+        dailyEarnings: data.maxPrice?.trim() ? undefined : parseFloat(data.dailyEarnings || ""),
+        dailyEarningsPercent: data.dailyEarningsPercent?.trim() ? parseFloat(data.dailyEarningsPercent) : null,
         cycleDays: parseInt(data.cycleDays),
-        totalReturn: parseFloat((parseFloat(data.dailyEarnings) * parseInt(data.cycleDays)).toFixed(2)),
+        totalReturn: data.maxPrice?.trim()
+          ? undefined
+          : parseFloat((parseFloat(data.dailyEarnings || "0") * parseInt(data.cycleDays)).toFixed(2)),
         imageUrl: data.imageUrl || null,
         maxOwned: parseInt(data.maxOwned || "0") || 0,
         stockPercentage: Math.min(100, Math.max(0, data.stockPercentage ?? 0)),
@@ -356,7 +427,8 @@ export default function AdminProducts() {
       name: rebrandText(product.name),
       price: product.currency === "USDT" ? product.price.toString() : "",
       maxPrice: product.maxPrice?.toString() || "",
-      dailyEarnings: product.currency === "USDT" ? product.dailyEarnings.toString() : "",
+      dailyEarnings: product.currency === "USDT" && product.dailyEarningsPercent == null ? product.dailyEarnings.toString() : "",
+      dailyEarningsPercent: product.dailyEarningsPercent?.toString() || "",
       cycleDays: product.cycleDays.toString(),
       imageUrl: product.imageUrl || "",
       maxOwned: String(product.maxOwned ?? 0),
@@ -442,7 +514,9 @@ export default function AdminProducts() {
                        <p className="text-sm text-muted-foreground">
                           {Number(product.price).toLocaleString(currentLocale())}
                           {product.maxPrice != null ? `–${Number(product.maxPrice).toLocaleString(currentLocale())}` : ""}
-                          {" USDT — "}{Number(product.dailyEarnings).toLocaleString(currentLocale())} USDT/jour
+                          {" USDT — "}{product.dailyEarningsPercent != null
+                            ? `${Number(product.dailyEarningsPercent).toLocaleString(currentLocale())}%/jour`
+                            : `${Number(product.dailyEarnings).toLocaleString(currentLocale())} USDT/jour`}
                        </p>
                      ) : (
                        <p className="text-sm font-medium text-amber-700">Anciennes valeurs non converties — reconfigurer en USDT</p>
@@ -507,8 +581,12 @@ export default function AdminProducts() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">Gains/jour (USDT)</p>
-                    <p className="font-medium text-foreground">{Number(product.dailyEarnings).toLocaleString(currentLocale())}</p>
+                    <p className="text-muted-foreground">{product.dailyEarningsPercent != null ? "Gain journalier" : "Gains/jour (USDT)"}</p>
+                    <p className="font-medium text-foreground">
+                      {product.dailyEarningsPercent != null
+                        ? `${Number(product.dailyEarningsPercent).toLocaleString(currentLocale())}% / jour`
+                        : Number(product.dailyEarnings).toLocaleString(currentLocale())}
+                    </p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Total (USDT, {product.cycleDays}j)</p>
@@ -529,9 +607,9 @@ export default function AdminProducts() {
           <DialogHeader><DialogTitle>Nouveau plan USDT</DialogTitle></DialogHeader>
           <div className="grid grid-cols-3 gap-2">
             {[
-              { label: "Starter", range: "50–999 USDT", name: "BIT CAPITAL STARTER", minimum: "50", maximum: "999" },
-              { label: "Advanced", range: "1 000–9 999 USDT", name: "BIT CAPITAL ADVANCED", minimum: "1000", maximum: "9999" },
-              { label: "Elite", range: "10 000–50 000 USDT", name: "BIT CAPITAL ELITE", minimum: "10000", maximum: "50000" },
+              { label: "Starter", range: "50–999 USDT", name: "BIT CAPITAL STARTER", minimum: "50", maximum: "999", dailyRate: "2", cycleDays: "200" },
+              { label: "Advanced", range: "1 000–9 999 USDT", name: "BIT CAPITAL ADVANCED", minimum: "1000", maximum: "9999", dailyRate: "5", cycleDays: "50" },
+              { label: "Elite", range: "10 000–50 000 USDT", name: "BIT CAPITAL ELITE", minimum: "10000", maximum: "50000", dailyRate: "8", cycleDays: "20" },
             ].map((tier) => (
               <Button
                 key={tier.name}
@@ -543,6 +621,9 @@ export default function AdminProducts() {
                   createForm.setValue("name", tier.name, { shouldDirty: true });
                   createForm.setValue("price", tier.minimum, { shouldDirty: true });
                   createForm.setValue("maxPrice", tier.maximum, { shouldDirty: true });
+                  createForm.setValue("dailyEarnings", "", { shouldDirty: true });
+                  createForm.setValue("dailyEarningsPercent", tier.dailyRate, { shouldDirty: true });
+                  createForm.setValue("cycleDays", tier.cycleDays, { shouldDirty: true });
                 }}
               >
                 <span className="flex flex-col items-center gap-1">

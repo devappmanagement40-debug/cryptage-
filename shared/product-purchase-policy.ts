@@ -71,6 +71,25 @@ export function resolveProductPurchaseAmountCents(input: {
   return requestedAmountCents;
 }
 
+export function calculateDailyEarningsCents(input: {
+  investedAmountCents: number;
+  dailyRateHundredths: number;
+}): number {
+  const { investedAmountCents, dailyRateHundredths } = input;
+  if (!Number.isSafeInteger(investedAmountCents) || investedAmountCents <= 0) {
+    throw new Error("Le montant investi doit être supérieur à zéro.");
+  }
+  if (!Number.isSafeInteger(dailyRateHundredths) || dailyRateHundredths <= 0) {
+    throw new Error("Le taux journalier doit être supérieur à zéro.");
+  }
+  const roundedDailyCents =
+    (BigInt(investedAmountCents) * BigInt(dailyRateHundredths) + BigInt(5_000)) / BigInt(10_000);
+  if (roundedDailyCents <= BigInt(0) || roundedDailyCents > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new Error("Le gain journalier calculé est invalide.");
+  }
+  return Number(roundedDailyCents);
+}
+
 export function getMaxAffordableProductQuantity(input: {
   unitPriceCents: number;
   availableBalanceCents: number;

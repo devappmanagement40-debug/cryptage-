@@ -24,7 +24,7 @@
 - [DIAMANT purchase snapshots](diamant-purchase-snapshots.md) — existing purchases keep their purchase-time terms; catalog edits or removal must not rewrite or revoke them.
 - [DIAMANT product sections](diamant-product-sections.md) — hide legacy category and VIP controls; preserve stored values and existing purchase rules.
 - [DIAMANT admin-managed product images](diamant-admin-product-images.md) — keep product images editable in admin; remove color controls but preserve colors already saved on existing products.
-- [BIT CAPITAL product-tier coexistence](diamant-product-tier-coexistence.md) — add the three new offer tiers without hiding or disabling existing active USDT products.
+- [BIT CAPITAL product-tier coexistence](diamant-product-tier-coexistence.md) — add 2%/5%/8% daily investment tiers without hiding existing products; keep rates and durations admin-editable.
 - [DIAMANT admin configurability](diamant-admin-configurability.md) — business values and their live customer-facing explanations must come from admin settings, not fixed UI copies.
 - [Plesk runtime configuration](plesk-runtime-config.md) — set the public URL through Plesk, never a hard-coded fallback; Search Console is needed to identify the Safe Browsing issue.
 - [DIAMANT public metadata](diamant-public-metadata.md) — omit all public page and install-manifest descriptions.

@@ -128,6 +128,7 @@ export const products = pgTable("products", {
   price: decimal("price", { precision: 15, scale: 2 }).notNull(),
   maxPrice: decimal("max_price", { precision: 15, scale: 2 }),
   dailyEarnings: decimal("daily_earnings", { precision: 15, scale: 2 }).notNull(),
+  dailyEarningsPercent: decimal("daily_earnings_percent", { precision: 7, scale: 2 }),
   cycleDays: integer("cycle_days").notNull().default(80),
   totalReturn: decimal("total_return", { precision: 15, scale: 2 }).notNull(),
   imageUrl: text("image_url"),

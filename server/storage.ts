@@ -34,6 +34,7 @@ import { getCustomerMarket, getMarketCurrency, isSupportedMarketCountryCode } fr
 import { formatUsdtWithdrawalAmount, parseUsdtWithdrawalAmount } from "@shared/withdrawal-fees";
 import {
   amountToXofCents,
+  calculateDailyEarningsCents,
   calculatePurchaseDebitAllocation,
   parseProductPurchaseQuantity,
   resolveProductPurchaseAmountCents,
@@ -934,6 +935,16 @@ export class DatabaseStorage implements IStorage {
         requestedAmountCents: expectedUnitPriceCents,
         quantity,
       });
+      const dailyEarningsCents = product.dailyEarningsPercent == null
+        ? amountToXofCents(product.dailyEarnings)
+        : calculateDailyEarningsCents({
+            investedAmountCents: unitPriceCents,
+            dailyRateHundredths: amountToXofCents(product.dailyEarningsPercent),
+          });
+      const totalReturnCents = dailyEarningsCents * product.cycleDays;
+      if (!Number.isSafeInteger(totalReturnCents)) {
+        throw new Error("Le rendement total calculé est invalide.");
+      }
 
       const [activeOwnedCountRow] = await tx.select({
         count: sql<number>`count(*)::int`,
@@ -1092,6 +1103,8 @@ export class DatabaseStorage implements IStorage {
           productSnapshot: {
             ...product,
             price: (unitPriceCents / 100).toFixed(2),
+            dailyEarnings: (dailyEarningsCents / 100).toFixed(2),
+            totalReturn: (totalReturnCents / 100).toFixed(2),
             earningsMode: "daily_24h" as const,
           },
           daysRemaining: product.cycleDays,

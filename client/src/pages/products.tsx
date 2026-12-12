@@ -15,7 +15,12 @@ import { PRODUCT_CARD_COPY } from "@/lib/product-card-copy";
 import { getProductImageUrl } from "@/lib/product-visuals";
 import { rebrandText } from "@/lib/content";
 import type { Product } from "@shared/schema";
-import { amountToXofCents, calculatePurchaseDebitAllocation, getMaxAffordableProductQuantity } from "@shared/product-purchase-policy";
+import {
+  amountToXofCents,
+  calculateDailyEarningsCents,
+  calculatePurchaseDebitAllocation,
+  getMaxAffordableProductQuantity,
+} from "@shared/product-purchase-policy";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./products.css";
 
@@ -96,6 +101,9 @@ function formatMoney(value: number) {
 function safeUsdtCents(value: number): number | null {
   try { return amountToXofCents(value); } catch { return null; }
 }
+function safeDailyEarningsCents(investedAmountCents: number, dailyRateHundredths: number): number | null {
+  try { return calculateDailyEarningsCents({ investedAmountCents, dailyRateHundredths }); } catch { return null; }
+}
 
 export default function ProductsPage() {
   const { user, refreshUser } = useAuth();
@@ -149,6 +157,21 @@ export default function ProductsPage() {
   const fixedUnitPriceCents = confirmProduct && !productIsRange ? safeUsdtCents(Number(confirmProduct.price)) : null;
   const selectedUnitCents = productIsRange ? (rangeValid ? amountCents : null) : fixedUnitPriceCents;
   const selectedQuantity = productIsRange ? 1 : purchaseQuantity;
+  const dailyRateHundredths = confirmProduct?.dailyEarningsPercent == null
+    ? null
+    : safeUsdtCents(Number(confirmProduct.dailyEarningsPercent));
+  const selectedDailyEarningsCents = productIsRange
+    ? rangeValid && amountCents !== null && dailyRateHundredths !== null
+      ? safeDailyEarningsCents(amountCents, dailyRateHundredths)
+      : null
+    : confirmProduct
+      ? (safeUsdtCents(Number(confirmProduct.dailyEarnings)) ?? 0) * selectedQuantity
+      : null;
+  const selectedTotalReturnCents = productIsRange && selectedDailyEarningsCents !== null && confirmProduct
+    ? selectedDailyEarningsCents * confirmProduct.cycleDays
+    : confirmProduct
+      ? (safeUsdtCents(Number(confirmProduct.totalReturn)) ?? 0) * selectedQuantity
+      : null;
   const allocation = selectedUnitCents !== null ? calculatePurchaseDebitAllocation({
     unitPriceCents: selectedUnitCents,
     quantity: selectedQuantity,
@@ -330,8 +353,8 @@ export default function ProductsPage() {
                 <div className="diamant-purchase-stats">
                   {[
                     { value: `${Number(confirmProduct.cycleDays)} ${t.ordersDaysLbl}`, label: t.duration },
-                    { value: `${formatMoney(Number(confirmProduct.dailyEarnings) * selectedQuantity)} USDT`, label: t.dailyRevenue },
-                    { value: `${formatMoney(Number(confirmProduct.totalReturn) * selectedQuantity)} USDT`, label: t.totalRevenue },
+                    { value: `${formatMoney((selectedDailyEarningsCents ?? 0) / 100)} USDT`, label: t.dailyRevenue },
+                    { value: `${formatMoney((selectedTotalReturnCents ?? 0) / 100)} USDT`, label: t.totalRevenue },
                   ].map((stat) => <div key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
                 </div>
               </div>
