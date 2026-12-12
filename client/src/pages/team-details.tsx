@@ -212,22 +212,23 @@ export default function TeamDetailsPage() {
         <span aria-hidden="true" />
       </header>
 
-      {lockedLevel === null && (
-        <div className="ielp-team-details-level-tabs" role="tablist" aria-label="Niveaux de l'équipe">
-          {levels.map((level) => (
-            <button
-              key={level.num}
-              type="button"
-              role="tab"
-              aria-selected={selectedLevel === level.num}
-              onClick={() => setActiveLevel(level.num)}
-              data-testid={`tab-level-${level.num}`}
-            >
-              {level.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="ielp-team-details-level-tabs" role="tablist" aria-label="Niveaux de l'équipe">
+        {levels.map((level) => (
+          <button
+            key={level.num}
+            type="button"
+            role="tab"
+            aria-selected={selectedLevel === level.num}
+            onClick={() => {
+              setActiveLevel(level.num);
+              if (lockedLevel !== null) navigate(`/team-details/${level.num}`);
+            }}
+            data-testid={`tab-level-${level.num}`}
+          >
+            {level.label}
+          </button>
+        ))}
+      </div>
 
       {isLoading ? (
         <div className="ielp-team-details-loading" role="status" aria-label={copy.loading}>
