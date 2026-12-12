@@ -1278,9 +1278,9 @@
 }
 
 .bc-purchase-dialog {
-  width: min(calc(100% - 24px), 570px) !important;
-  max-width: 570px !important;
-  max-height: min(92dvh, 850px);
+  width: min(calc(100% - 28px), 520px) !important;
+  max-width: 520px !important;
+  max-height: min(88dvh, 760px);
   padding: 0 !important;
   overflow: auto;
   border: 1px solid rgba(130, 169, 226, .28) !important;
@@ -1290,13 +1290,13 @@
   box-shadow: 0 30px 100px rgba(0, 0, 0, .58) !important;
 }
 .bc-purchase-dialog .diamant-purchase-dialog__visual {
-  height: 168px;
+  height: 138px;
   overflow: hidden;
   background: #0b1424;
 }
 .bc-purchase-dialog .diamant-purchase-dialog__visual img { width: 100%; height: 100%; object-fit: cover; }
 .bc-product-image-empty { display: grid; height: 100%; place-items: center; color: #637995; }
-.bc-purchase-dialog .diamant-purchase-dialog__body { padding: 20px 23px 0; }
+.bc-purchase-dialog .diamant-purchase-dialog__body { padding: 16px 19px 0; }
 .bc-purchase-dialog .diamant-purchase-dialog__heading {
   display: flex;
   align-items: flex-start;
@@ -1304,22 +1304,22 @@
   gap: 12px;
 }
 .bc-purchase-dialog .diamant-purchase-dialog__heading span { color: #7fa9df; font: 700 9px ui-monospace, monospace; letter-spacing: .11em; }
-.bc-purchase-dialog .diamant-purchase-dialog__heading h2 { margin: 6px 0 0; color: #edf4ff; font: 750 20px/1.2 "Manrope", "DM Sans", sans-serif; }
-.bc-purchase-dialog .diamant-purchase-dialog__heading > strong { color: #dceaff; font: 750 19px ui-monospace, monospace; white-space: nowrap; }
+.bc-purchase-dialog .diamant-purchase-dialog__heading h2 { margin: 5px 0 0; color: #edf4ff; font: 750 18px/1.2 "Manrope", "DM Sans", sans-serif; }
+.bc-purchase-dialog .diamant-purchase-dialog__heading > strong { color: #dceaff; font: 750 18px ui-monospace, monospace; white-space: nowrap; }
 .bc-purchase-dialog .diamant-purchase-dialog__heading > strong small { color: #86a9d7; font-size: 9px; }
-.bc-purchase-dialog .diamant-purchase-dialog__hint { margin: 12px 0 0; color: #a7b6cc; font-size: 12px; line-height: 1.5; }
-.bc-purchase-dialog .diamant-purchase-dialog__hint--subtle { margin-top: 7px; color: #91a3bf; }
-.bc-range-entry { margin-top: 18px; }
-.bc-range-entry label { display: block; margin-bottom: 7px; color: #d9e5f6; font-size: 12px; font-weight: 700; }
-.bc-range-input-wrap { display: flex; min-height: 48px; align-items: center; border: 1px solid rgba(134, 168, 217, .35); border-radius: 7px; background: #0d1728; }
+.bc-purchase-dialog .diamant-purchase-dialog__hint { margin: 9px 0 0; color: #a7b6cc; font-size: 12px; line-height: 1.45; }
+.bc-purchase-dialog .diamant-purchase-dialog__hint--subtle { margin-top: 6px; color: #91a3bf; }
+.bc-range-entry { margin-top: 13px; }
+.bc-range-entry label { display: block; margin-bottom: 6px; color: #d9e5f6; font-size: 12px; font-weight: 700; }
+.bc-range-input-wrap { display: flex; min-height: 44px; align-items: center; border: 1px solid rgba(134, 168, 217, .35); border-radius: 7px; background: #0d1728; }
 .bc-range-input-wrap:focus-within { border-color: #5a9df2; box-shadow: 0 0 0 3px rgba(90, 157, 242, .12); }
-.bc-range-input-wrap input { width: 100%; min-width: 0; height: 46px; padding: 0 12px; border: 0; outline: 0; color: #f3f7ff; background: transparent; font: 650 15px ui-monospace, monospace; }
+.bc-range-input-wrap input { width: 100%; min-width: 0; height: 42px; padding: 0 12px; border: 0; outline: 0; color: #f3f7ff; background: transparent; font: 650 15px ui-monospace, monospace; }
 .bc-range-input-wrap input::placeholder { color: #7689a5; font-size: 11px; }
 .bc-range-input-wrap > span { padding: 0 13px; color: #8fadd3; font-size: 10px; font-weight: 750; }
 .bc-range-help, .bc-range-error { min-height: 16px; margin: 6px 0 0; font-size: 10px; line-height: 1.45; }
 .bc-range-help { color: #92a4bd; }
 .bc-range-error { color: #ffaaa9; }
-.bc-range-bounds { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 10px 0; border-block: 1px solid rgba(130, 169, 226, .14); color: #8fa2bd; font-size: 10px; }
+.bc-range-bounds { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 8px 0; border-block: 1px solid rgba(130, 169, 226, .14); color: #8fa2bd; font-size: 10px; }
 .bc-range-bounds strong { color: #dce9fb; text-align: end; }
 .bc-purchase-dialog .diamant-purchase-quantity { margin-top: 15px; }
 .bc-purchase-dialog .diamant-purchase-quantity__heading { display: flex; justify-content: space-between; color: #d9e5f6; font-size: 11px; }
@@ -1330,16 +1330,16 @@
 .bc-purchase-dialog .diamant-purchase-quantity__controls output { color: #eef4ff; font: 700 13px ui-monospace, monospace; }
 .bc-purchase-dialog .diamant-purchase-alert { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 9px; border: 1px solid rgba(230, 155, 92, .25); border-radius: 7px; color: #f0bd93; background: rgba(100, 57, 29, .18); font-size: 11px; }
 .bc-purchase-dialog .diamant-purchase-alert p { margin: 0; }
-.bc-purchase-dialog .diamant-payment-breakdown { margin-top: 15px; padding: 12px 0 2px; border-top: 1px solid rgba(130, 169, 226, .16); }
+.bc-purchase-dialog .diamant-payment-breakdown { margin-top: 12px; padding: 10px 0 2px; border-top: 1px solid rgba(130, 169, 226, .16); }
 .bc-purchase-dialog .diamant-payment-breakdown > p { margin: 0 0 7px; color: #96abc9; font-size: 10px; font-weight: 700; }
 .bc-purchase-dialog .diamant-payment-breakdown > div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; color: #aebdd2; font-size: 11px; }
 .bc-purchase-dialog .diamant-payment-breakdown strong { color: #e5edf9; font: 650 11px ui-monospace, monospace; }
-.bc-purchase-dialog .diamant-purchase-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
-.bc-purchase-dialog .diamant-purchase-stats > div { display: flex; min-height: 54px; flex-direction: column; justify-content: center; gap: 5px; padding: 8px; border: 1px solid rgba(130, 169, 226, .12); border-radius: 7px; background: rgba(24, 39, 63, .62); }
+.bc-purchase-dialog .diamant-purchase-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+.bc-purchase-dialog .diamant-purchase-stats > div { display: flex; min-height: 48px; flex-direction: column; justify-content: center; gap: 4px; padding: 7px; border: 1px solid rgba(130, 169, 226, .12); border-radius: 7px; background: rgba(24, 39, 63, .62); }
 .bc-purchase-dialog .diamant-purchase-stats strong { color: #e7f0ff; font-size: 11px; }
 .bc-purchase-dialog .diamant-purchase-stats span { color: #91a4c0; font-size: 9px; }
-.bc-purchase-dialog .diamant-purchase-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 9px; padding: 18px 23px 21px; }
-.bc-purchase-dialog .diamant-purchase-actions button { display: inline-flex; min-height: 43px; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(140, 168, 210, .25); border-radius: 7px; color: #cfdaea; background: #1a2941; font-size: 12px; font-weight: 700; cursor: pointer; }
+.bc-purchase-dialog .diamant-purchase-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; padding: 14px 19px 17px; }
+.bc-purchase-dialog .diamant-purchase-actions button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(140, 168, 210, .25); border-radius: 7px; color: #cfdaea; background: #1a2941; font-size: 12px; font-weight: 700; cursor: pointer; }
 .bc-purchase-dialog .diamant-purchase-actions button:last-child { border-color: #2b68ae; color: #f1f6ff; background: #245da4; }
 .bc-purchase-dialog .diamant-purchase-actions button:last-child:hover:not(:disabled) { background: #3075c5; }
 .bc-purchase-dialog .diamant-purchase-actions button:disabled { opacity: .5; cursor: not-allowed; }
@@ -1356,6 +1356,9 @@
   .bc-catalog-grid, .bc-catalog-loading { grid-template-columns: 1fr; gap: 10px; }
   .bc-catalog-page .diamant-invest-product-catalog-action { justify-content: stretch; }
   .bc-catalog-page .diamant-invest-product-catalog-action .diamant-invest-buy { width: 100%; }
+  .bc-purchase-dialog .diamant-purchase-dialog__visual { height: 118px; }
+  .bc-purchase-dialog .diamant-purchase-dialog__body { padding-inline: 16px; }
+  .bc-purchase-dialog .diamant-purchase-actions { padding-inline: 16px; }
 }
 
 @media (max-width: 390px) {
@@ -1370,8 +1373,8 @@
   .bc-catalog-page .is-catalog .diamant-invest-product-copy .bc-product-price-range dd { font-size: 17px; }
   .bc-catalog-page .is-catalog .diamant-invest-product-copy .bc-product-price-range dd small { font-size: 10px; }
   .bc-catalog-page .diamant-invest-product-catalog-action .diamant-invest-buy { min-width: 90px; min-height: 38px; padding-inline: 9px; font-size: 10px; }
-  .bc-purchase-dialog .diamant-purchase-dialog__body { padding-inline: 16px; }
-  .bc-purchase-dialog .diamant-purchase-actions { padding-inline: 16px; }
+  .bc-purchase-dialog .diamant-purchase-dialog__body { padding-inline: 14px; }
+  .bc-purchase-dialog .diamant-purchase-actions { padding-inline: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
