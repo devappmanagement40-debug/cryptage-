@@ -25,14 +25,14 @@ import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./products.css";
 
 const INVEST_COPY: Record<Lang, {
-  genericProduct: string; overview: string; investNow: string; soldOut: string; unavailable: string;
+  genericProduct: string; investNow: string; soldOut: string; unavailable: string;
   purchaseHint: string; multipleHint: string; purchaseLimit: string; unlimitedPurchases: string;
   quantity: string; maxQuantity: string; increaseQuantity: string; decreaseQuantity: string;
   purchaseLimitReached: string; totalAmount: string; unitPrice: string; paymentBreakdown: string;
   depositBalance: string; earningsBalance: string; loading: string; retry: string;
 }> = withAdditionalLocales({
   fr: {
-    ...PRODUCT_CARD_COPY.fr, genericProduct: "Produit", overview: "Découvrez les produits d’investissement BIT CAPITAL",
+    ...PRODUCT_CARD_COPY.fr, genericProduct: "Produit",
     investNow: "Investir", soldOut: "Épuisé", unavailable: "Bientôt disponible",
     purchaseHint: "Les gains sont crédités selon les conditions affichées pour ce produit.",
     multipleHint: "Vous pouvez acheter plusieurs unités de ce produit.",
@@ -43,7 +43,7 @@ const INVEST_COPY: Record<Lang, {
     depositBalance: "Solde des dépôts", earningsBalance: "Solde des gains", loading: "Chargement des produits", retry: "Réessayer",
   },
   en: {
-    ...PRODUCT_CARD_COPY.en, genericProduct: "Product", overview: "Explore BIT CAPITAL investment products",
+    ...PRODUCT_CARD_COPY.en, genericProduct: "Product",
     investNow: "Invest", soldOut: "Sold out", unavailable: "Unavailable",
     purchaseHint: "Earnings are credited according to the terms shown for this product.",
     multipleHint: "You can purchase multiple units of this product.",
@@ -54,7 +54,7 @@ const INVEST_COPY: Record<Lang, {
     depositBalance: "Deposit balance", earningsBalance: "Earnings balance", loading: "Loading products", retry: "Try again",
   },
   ar: {
-    ...PRODUCT_CARD_COPY.ar, genericProduct: "منتج", overview: "اكتشف منتجات BIT CAPITAL الاستثمارية",
+    ...PRODUCT_CARD_COPY.ar, genericProduct: "منتج",
     investNow: "استثمر", soldOut: "نفد المخزون", unavailable: "غير متاح",
     purchaseHint: "تُضاف الأرباح وفق الشروط الموضحة لهذا المنتج.",
     multipleHint: "يمكنك شراء وحدات متعددة من هذا المنتج.",
@@ -65,7 +65,7 @@ const INVEST_COPY: Record<Lang, {
     depositBalance: "رصيد الإيداعات", earningsBalance: "رصيد الأرباح", loading: "جارٍ تحميل المنتجات", retry: "إعادة المحاولة",
   },
   zh: {
-    ...PRODUCT_CARD_COPY.zh, genericProduct: "产品", overview: "探索 BIT CAPITAL 投资产品",
+    ...PRODUCT_CARD_COPY.zh, genericProduct: "产品",
     investNow: "投资", soldOut: "已售罄", unavailable: "暂不可用",
     purchaseHint: "收益将按照此产品显示的条款入账。",
     multipleHint: "您可以购买此产品的多个单位。",
@@ -253,12 +253,11 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
         </header>
 
         <div className="bc-catalog-content">
-          <section className="bc-catalog-intro" aria-label={copy.overview}>
+          <section className="bc-catalog-intro" aria-labelledby="product-catalog-title">
             <div className="bc-catalog-kicker"><span /> BIT CAPITAL <span className="bc-catalog-kicker__line" /></div>
-            <h1>{t.products}</h1>
-            <p>{copy.overview}</p>
+            <h1 id="product-catalog-title">{t.products}</h1>
           </section>
-          <section className="bc-catalog-grid" aria-label={copy.overview}>
+          <section className="bc-catalog-grid" aria-labelledby="product-catalog-title">
             {productsQuery.isLoading ? (
               <div className="bc-catalog-loading" aria-label={copy.loading} aria-busy="true">
                 {[0, 1, 2, 3, 4, 5].map((item) => <div className="bc-catalog-skeleton" key={item}><i /><span /><span /><b /></div>)}
