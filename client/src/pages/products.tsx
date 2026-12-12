@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, CircleHelp, Image as ImageIcon, Loader2, Minus, Plus, RefreshCw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CircleHelp, Image as ImageIcon, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -248,7 +248,7 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
           <Link className="diamant-invest-brand" href="/" aria-label="BIT CAPITAL">
             <img src={bitCapitalIcon} alt="BIT CAPITAL" />
           </Link>
-          <div className="bc-member-note"><ShieldCheck size={16} aria-hidden="true" /><span>{lang === "fr" ? "Espace membre sécurisé" : lang === "ar" ? "منطقة أعضاء آمنة" : lang === "zh" ? "安全会员专区" : lang === "es" ? "Área segura para miembros" : lang === "pt" ? "Área segura para membros" : lang === "de" ? "Sicherer Mitgliederbereich" : lang === "sw" ? "Eneo salama la wanachama" : "Secure member area"}</span></div>
+          <div className="bc-member-note"><span>{lang === "fr" ? "Espace membre sécurisé" : lang === "ar" ? "منطقة أعضاء آمنة" : lang === "zh" ? "安全会员专区" : lang === "es" ? "Área segura para miembros" : lang === "pt" ? "Área segura para membros" : lang === "de" ? "Sicherer Mitgliederbereich" : lang === "sw" ? "Eneo salama la wanachama" : "Secure member area"}</span></div>
           <div className="ielp-home-header__actions"><LanguagePicker variant="home" /></div>
         </header>
 
