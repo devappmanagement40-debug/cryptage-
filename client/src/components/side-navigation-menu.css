@@ -131,6 +131,14 @@
   border: 1px solid rgba(255, 255, 255, .68);
   border-radius: 11px;
   background: rgba(255, 255, 255, .14);
+  color: inherit;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.side-navigation-profile__photo:focus-visible {
+  outline: 2px solid #f5b323;
+  outline-offset: 3px;
 }
 
 .side-navigation-profile__portrait {

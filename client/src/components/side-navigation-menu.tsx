@@ -38,6 +38,11 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { getUserAvatar } from "@/lib/avatar";
 import { useAuth } from "@/lib/auth";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { useTelegramChannelAction, useTelegramSupportLink } from "@/lib/telegram-support";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./side-navigation-menu.css";
@@ -306,6 +311,7 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   const [location, navigate] = useLocation();
   const { lang, t } = useI18n();
   const { user, logout } = useAuth();
+  const { toast } = useToast();
   const supportLink = useTelegramSupportLink();
   const channelAction = useTelegramChannelAction();
   const channelActionContent = (
@@ -322,6 +328,9 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   const [logoutPending, setLogoutPending] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState<{ key: string; success: boolean } | null>(null);
+  const [showAdminPin, setShowAdminPin] = useState(false);
+  const [adminPin, setAdminPin] = useState("");
+  const [adminPinPending, setAdminPinPending] = useState(false);
   const copyFeedbackTimer = useRef<number | undefined>(undefined);
 
   const memberCode = user ? String(user.referralCode || user.id) : "";
@@ -348,6 +357,40 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
   const goTo = (path: string) => {
     navigate(path);
     closeMenu();
+  };
+
+  const openProfile = () => {
+    if (!user?.isAdmin) {
+      goTo("/account");
+      return;
+    }
+    if (user.isAdminPasswordRequired === false) {
+      goTo("/admin");
+      return;
+    }
+    setAdminPin("");
+    closeMenu();
+    setShowAdminPin(true);
+  };
+
+  const verifyAdminPin = async () => {
+    if (adminPin.length !== 4 || adminPinPending) return;
+    setAdminPinPending(true);
+    try {
+      const response = await apiRequest("POST", "/api/admin/verify-pin", { pin: adminPin });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || t.incorrectPin);
+      setShowAdminPin(false);
+      setAdminPin("");
+      navigate("/admin");
+    } catch (error) {
+      toast({
+        title: error instanceof Error ? error.message : t.incorrectPin,
+        variant: "destructive",
+      });
+    } finally {
+      setAdminPinPending(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -410,14 +453,21 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
         {user && (
           <div className="side-navigation-profile" data-testid="side-menu-profile">
             <div className="side-navigation-profile__heading">
-              <span className="side-navigation-profile__photo" aria-hidden="true">
+              <button
+                type="button"
+                className="side-navigation-profile__photo"
+                onClick={openProfile}
+                aria-label={user.isAdmin ? t.adminPanel : profileCopy.fullName}
+                title={user.isAdmin ? t.adminPanel : profileCopy.fullName}
+                data-testid="side-menu-profile-avatar"
+              >
                 <img
                   className="side-navigation-profile__portrait"
                   src={getUserAvatar(user.id)}
                   alt=""
                 />
                 <img className="side-navigation-profile__brand" src={bitCapitalIcon} alt="" />
-              </span>
+              </button>
               <div className="side-navigation-profile__identity">
                 <span className="side-navigation-profile__eyebrow">BIT CAPITAL</span>
                 <strong className="side-navigation-profile__name">{user.fullName}</strong>
@@ -576,6 +626,33 @@ export default function SideNavigationMenu({ home = false }: { home?: boolean })
           </button>
         </div>
       </SheetContent>
+      <Dialog open={showAdminPin} onOpenChange={setShowAdminPin}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="text-center">{t.adminAccessCode}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Input
+              type="password"
+              value={adminPin}
+              onChange={(event) => setAdminPin(event.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder={t.pinPlaceholder}
+              className="text-center text-2xl tracking-widest"
+              maxLength={4}
+              data-testid="side-menu-admin-pin"
+            />
+            <Button
+              onClick={() => void verifyAdminPin()}
+              disabled={adminPinPending || adminPin.length !== 4}
+              className="w-full"
+              data-testid="side-menu-admin-pin-submit"
+              style={{ backgroundColor: "#004a99", color: "#ffffff" }}
+            >
+              {adminPinPending ? "…" : t.confirm}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Sheet>
   );
 }
