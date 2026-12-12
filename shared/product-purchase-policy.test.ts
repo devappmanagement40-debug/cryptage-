@@ -54,6 +54,10 @@ test("fixed-price products keep the old purchase behavior", () => {
 test("daily percentage earnings scale from the confirmed investment amount", () => {
   assert.equal(calculateDailyEarningsCents({
     investedAmountCents: 5_000,
+    dailyRateHundredths: amountToXofCents("2.5"),
+  }), 125);
+  assert.equal(calculateDailyEarningsCents({
+    investedAmountCents: 5_000,
     dailyRateHundredths: amountToXofCents("2"),
   }), 100);
   assert.equal(calculateDailyEarningsCents({
