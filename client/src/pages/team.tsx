@@ -3,15 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import {
   CalendarDays,
-  ChartNoAxesCombined,
   ChevronRight,
   Copy,
-  House,
-  Layers,
   MessageSquare,
-  UserRound,
-  UsersRound,
-  type LucideIcon,
 } from "lucide-react";
 import {
   FaFacebookF,
@@ -278,15 +272,6 @@ export default function TeamPage() {
     ? new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric" })
       .format(new Date(`${selectedDate}T12:00:00`))
     : copy.selectionPeriod;
-  const bottomNavigation: { label: string; path: string; Icon: LucideIcon }[] = [
-    { label: copy.navHome, path: "/", Icon: House },
-    { label: copy.navLevels, path: "/team-details", Icon: Layers },
-    { label: copy.navInvest, path: "/invest", Icon: ChartNoAxesCombined },
-    { label: copy.navTeam, path: "/team", Icon: UsersRound },
-    { label: copy.navAccount, path: "/account", Icon: UserRound },
-  ];
-  const currentPath = location.split("?")[0];
-
   async function copyValue(value: string, message: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -495,20 +480,6 @@ export default function TeamPage() {
         <img src={bitCapitalIcon} alt="" />
       </button>
 
-      <nav className="ielp-team-bottom-nav" aria-label={copy.navigation}>
-        {bottomNavigation.map(({ label, path, Icon }) => (
-          <button
-            type="button"
-            key={path}
-            className={currentPath === path ? "is-active" : ""}
-            onClick={() => navigate(path)}
-            aria-current={currentPath === path ? "page" : undefined}
-          >
-            <Icon size={19} strokeWidth={2.2} aria-hidden="true" />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
     </main>
   );
 }
