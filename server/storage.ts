@@ -1,10 +1,10 @@
 import { 
-  users, customerDataLookups, products, userProducts, deposits, shareReports, withdrawalProofs, withdrawals, withdrawalWallets,
+  users, customerDataLookups, products, userProducts, deposits, shareReports, withdrawals, withdrawalWallets,
   paymentChannels, paymentNumbers, depositChannels, stakingProducts, userStakings, referralCommissions, tasks, userTasks,
   leaderSalaryTiers, userLeaderSalaryClaims, transactions, platformSettings, adminAuditLog,
   giftCodes, giftCodeClaims, countries, supportChatMessages,
   referralCodeAliases,
-  type User, type Product, type UserProduct, type Deposit, type ShareReport, type WithdrawalProof, type WithdrawalProofStatus, type Withdrawal,
+  type User, type Product, type UserProduct, type Deposit, type ShareReport, type Withdrawal,
   type PaymentChannel, type PaymentNumber, type DepositChannel, type StakingProduct, type UserStaking, type ReferralCommission, type Task, type UserTask,
   type LeaderSalaryTier, type UserLeaderSalaryClaim, type Transaction, type PlatformSetting,
   type GiftCode, type GiftCodeClaim, type Country, type SupportChatMessage, type SupportChatSenderRole,
@@ -48,7 +48,6 @@ import {
   prepareUserForStorage,
   prepareUserLookupForStorage,
   prepareWithdrawalForStorage,
-  prepareWithdrawalProofForStorage,
   revealAdminAudit,
   revealDeposit,
   revealShareReport,
@@ -56,7 +55,6 @@ import {
   revealTransaction,
   revealUser,
   revealWithdrawal,
-  revealWithdrawalProof,
 } from "./customer-data-fields";
 import {
   createCustomerDataBlindIndex,
@@ -126,8 +124,6 @@ function finiteAmount(value: unknown): number {
 }
 
 type ShareReportUser = Pick<User, "id" | "fullName" | "phone" | "country">;
-type WithdrawalProofUser = Pick<User, "id" | "fullName" | "phone" | "country">;
-
 export type WithdrawalRequestCreationResult =
   | { status: "created"; withdrawal: Withdrawal }
   | { status: "user_missing" }
@@ -223,29 +219,6 @@ export interface IStorage {
   createShareReport(data: Partial<ShareReport>): Promise<ShareReport>;
   getShareReports(status?: string): Promise<(ShareReport & { user: ShareReportUser })[]>;
   updateShareReport(id: number, data: Partial<ShareReport>): Promise<ShareReport>;
-  createWithdrawalProof(data: {
-    userId: number;
-    proofImage: string;
-    proofImage2?: string | null;
-    message: string;
-  }): Promise<WithdrawalProof>;
-  getWithdrawalProofs(status?: WithdrawalProofStatus | "all", limit?: number): Promise<(WithdrawalProof & { user: WithdrawalProofUser })[]>;
-  getWithdrawalProof(id: number): Promise<(WithdrawalProof & { user: WithdrawalProofUser }) | undefined>;
-  deleteWithdrawalProof(id: number, deletedBy: number): Promise<{
-    id: number;
-    userId: number;
-    status: WithdrawalProofStatus;
-    shareBonusXof: number;
-  } | undefined>;
-  approvePendingWithdrawalProof(
-    id: number,
-    data: { shareBonusUsdt: string; displayAmountUsdt: string; processedAt: Date; processedBy: number },
-  ): Promise<WithdrawalProof | undefined>;
-  reviewPendingWithdrawalProof(
-    id: number,
-    data: Pick<WithdrawalProof, "status" | "shareBonusUsdt" | "displayAmountUsdt" | "processedAt" | "processedBy">,
-  ): Promise<WithdrawalProof | undefined>;
-
   // Internal customer support chat
   getSupportChatMessages(userId: number): Promise<SupportChatMessage[]>;
   createSupportChatMessage(data: {
@@ -1774,159 +1747,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(shareReports.id, id))
       .returning();
     return revealShareReport(shareReport);
-  }
-
-  async createWithdrawalProof(data: {
-    userId: number;
-    proofImage: string;
-    proofImage2?: string | null;
-    message: string;
-  }): Promise<WithdrawalProof> {
-    const [proof] = await db.insert(withdrawalProofs)
-      .values(prepareWithdrawalProofForStorage(data) as any)
-      .returning();
-    return revealWithdrawalProof(proof);
-  }
-
-  async getWithdrawalProofs(
-    status?: WithdrawalProofStatus | "all",
-    limit = 100,
-  ): Promise<(WithdrawalProof & { user: WithdrawalProofUser })[]> {
-    let query = db.select({
-      proof: withdrawalProofs,
-      user: {
-        id: users.id,
-        fullName: users.fullName,
-        phone: users.phone,
-        country: users.country,
-      },
-    }).from(withdrawalProofs)
-      .innerJoin(users, eq(withdrawalProofs.userId, users.id));
-
-    if (status && status !== "all") {
-      query = query.where(eq(withdrawalProofs.status, status)) as any;
-    }
-
-    const results = await query
-      .orderBy(desc(withdrawalProofs.createdAt))
-      .limit(Math.min(Math.max(Math.floor(limit), 1), 500));
-
-    return results.map((result) => ({
-      ...revealWithdrawalProof(result.proof),
-      user: revealUser(result.user),
-    }));
-  }
-
-  async getWithdrawalProof(id: number): Promise<(WithdrawalProof & { user: WithdrawalProofUser }) | undefined> {
-    const [result] = await db.select({
-      proof: withdrawalProofs,
-      user: {
-        id: users.id,
-        fullName: users.fullName,
-        phone: users.phone,
-        country: users.country,
-      },
-    }).from(withdrawalProofs)
-      .innerJoin(users, eq(withdrawalProofs.userId, users.id))
-      .where(eq(withdrawalProofs.id, id))
-      .limit(1);
-
-    return result
-      ? { ...revealWithdrawalProof(result.proof), user: revealUser(result.user) }
-      : undefined;
-  }
-
-  async deleteWithdrawalProof(
-    id: number,
-    deletedBy: number,
-  ): Promise<{
-    id: number;
-    userId: number;
-    status: WithdrawalProofStatus;
-    shareBonusXof: number;
-  } | undefined> {
-    return db.transaction(async (tx) => {
-      const [proof] = await tx.delete(withdrawalProofs)
-        .where(eq(withdrawalProofs.id, id))
-        .returning({
-          id: withdrawalProofs.id,
-          userId: withdrawalProofs.userId,
-          status: withdrawalProofs.status,
-          shareBonusXof: withdrawalProofs.shareBonusXof,
-        });
-      if (!proof) return undefined;
-
-      await tx.insert(adminAuditLog).values(prepareAdminAuditForStorage({
-        adminId: deletedBy,
-        action: "delete_withdrawal_proof",
-        targetUserId: proof.userId,
-        details: `Preuve de retrait ${proof.id} supprimée (statut ${proof.status}); aucun ajustement du solde ni de l’historique financier`,
-      }));
-
-      return revealWithdrawalProof(proof);
-    });
-  }
-
-  async approvePendingWithdrawalProof(
-    id: number,
-    data: { shareBonusUsdt: string; displayAmountUsdt: string; processedAt: Date; processedBy: number },
-  ): Promise<WithdrawalProof | undefined> {
-    return db.transaction(async (tx) => {
-      const [proof] = await tx.update(withdrawalProofs)
-        .set({ ...data, status: "approved" })
-        .where(and(eq(withdrawalProofs.id, id), eq(withdrawalProofs.status, "pending")))
-        .returning();
-      if (!proof) return undefined;
-
-      let bonusDetails = "aucune prime de partage";
-      const bonusAmount = Number(proof.shareBonusUsdt || "0");
-      if (bonusAmount > 0) {
-        const [user] = await tx.select({ id: users.id })
-          .from(users)
-          .where(eq(users.id, proof.userId))
-          .for("update");
-        if (!user) throw new Error("Utilisateur introuvable pour créditer la prime de partage.");
-        const [creditedUser] = await tx.update(users)
-          .set({ totalEarningsUsdt: sql`(COALESCE(${users.totalEarningsUsdt}, 0)::numeric + ${proof.shareBonusUsdt}::numeric)::numeric(15, 8)` })
-          .where(eq(users.id, proof.userId))
-          .returning({ id: users.id });
-        if (!creditedUser) {
-          throw new Error("Impossible de créditer la prime de partage au compte du membre");
-        }
-
-        await tx.insert(transactions).values({
-          userId: proof.userId,
-          type: "withdrawal_proof_bonus",
-          amount: proof.shareBonusUsdt,
-          currency: "USDT",
-          description: protectTransactionDescription(`Prime de partage de preuve de retrait #${proof.id}`),
-        });
-        bonusDetails = `prime de partage ${proof.shareBonusUsdt} USDT créditée au solde des gains`;
-      }
-
-      const displayDetails = Number(proof.displayAmountUsdt) > 0
-        ? `montant indicatif ${proof.displayAmountUsdt} USDT affiché publiquement sans crédit`
-        : "aucun montant indicatif affiché";
-        await tx.insert(adminAuditLog).values(prepareAdminAuditForStorage({
-        adminId: data.processedBy,
-        action: "approve_withdrawal_proof",
-        targetUserId: proof.userId,
-        details: `Preuve de retrait ${proof.id} approuvée; ${bonusDetails}; ${displayDetails}`,
-        }));
-
-      return revealWithdrawalProof(proof);
-    });
-  }
-
-  async reviewPendingWithdrawalProof(
-    id: number,
-    data: Pick<WithdrawalProof, "status" | "shareBonusUsdt" | "displayAmountUsdt" | "processedAt" | "processedBy">,
-  ): Promise<WithdrawalProof | undefined> {
-    const [proof] = await db.update(withdrawalProofs)
-      .set(data)
-      .where(and(eq(withdrawalProofs.id, id), eq(withdrawalProofs.status, "pending")))
-      .returning();
-    return revealWithdrawalProof(proof);
   }
 
   async getSupportChatMessages(userId: number): Promise<SupportChatMessage[]> {

@@ -18,7 +18,6 @@ import AdminCountries from "@/components/admin/countries";
 import AdminContent from "@/components/admin/content";
 import AdminBannerConfig from "@/components/admin/banner-config";
 import AdminShareReports from "@/components/admin/share-reports";
-import AdminWithdrawalProofs from "@/components/admin/withdrawal-proofs";
 import AdminChannels from "@/components/admin/channels";
 import AdminDepositChannels from "@/components/admin/deposit-channels";
 
@@ -54,7 +53,6 @@ export default function AdminPage() {
               <TabsTrigger value="content" data-testid="tab-content">{t.adminTabContent}</TabsTrigger>
               <TabsTrigger value="deposits" data-testid="tab-deposits">{t.adminTabDeposits}</TabsTrigger>
               <TabsTrigger value="share-reports" data-testid="tab-share-reports">Rapports partagés</TabsTrigger>
-              <TabsTrigger value="withdrawal-proofs" data-testid="tab-withdrawal-proofs">Preuves de retrait</TabsTrigger>
               <TabsTrigger value="withdrawals" data-testid="tab-withdrawals">{t.adminTabWithdrawals}</TabsTrigger>
               <TabsTrigger value="users" data-testid="tab-users">{t.adminTabUsers}</TabsTrigger>
               <TabsTrigger value="products" data-testid="tab-products">{t.adminTabProducts}</TabsTrigger>
@@ -79,10 +77,6 @@ export default function AdminPage() {
           <TabsContent value="share-reports" className="mt-4">
             <AdminShareReports />
           </TabsContent>
-          <TabsContent value="withdrawal-proofs" className="mt-4">
-            <AdminWithdrawalProofs />
-          </TabsContent>
-
           <TabsContent value="withdrawals" className="mt-4">
             <AdminWithdrawals />
           </TabsContent>

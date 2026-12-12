@@ -56,7 +56,6 @@ const ProductsPage = lazy(() => import("@/pages/products"));
 const OrdersPage = lazy(() => import("@/pages/orders"));
 const TeamPage = lazy(() => import("@/pages/team"));
 const ShareInformationPage = lazy(() => import("@/pages/share-information"));
-const WithdrawalProofsPage = lazy(() => import("@/pages/withdrawal-proofs"));
 const AccountPage = lazy(() => import("@/pages/account"));
 const ADMIN_PAGE_RETRY_KEY = "admin-page-import-retried";
 const loadAdminPage = async () => {
@@ -339,13 +338,6 @@ function RouterComponent() {
         <ProtectedRoute>
           <AppLayout>
             <ShareInformationPage />
-          </AppLayout>
-        </ProtectedRoute>
-      </Route>
-      <Route path="/withdrawal-proofs">
-        <ProtectedRoute>
-          <AppLayout>
-            <WithdrawalProofsPage />
           </AppLayout>
         </ProtectedRoute>
       </Route>
