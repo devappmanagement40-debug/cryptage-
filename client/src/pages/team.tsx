@@ -23,7 +23,6 @@ import { useToast } from "@/hooks/use-toast";
 import { buildInvitationUrl } from "@/lib/opaque-routes";
 import { LanguagePicker } from "@/components/language-picker";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
-import { openTelegramSupportLink, useTelegramSupportLink } from "@/lib/telegram-support";
 import "./team.css";
 
 interface TeamStats {
@@ -224,9 +223,8 @@ function formatMoney(value: unknown) {
 export default function TeamPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const { lang, t } = useI18n();
-  const [location, navigate] = useLocation();
-  const supportLink = useTelegramSupportLink();
+  const { lang } = useI18n();
+  const [, navigate] = useLocation();
   const copy = COPY[lang];
   const [selectedDate, setSelectedDate] = useState("");
   const statsUrl = selectedDate
@@ -456,18 +454,6 @@ export default function TeamPage() {
           </section>
         </div>
       </div>
-
-      <button
-        type="button"
-        className="ielp-team-support-fab"
-        onClick={() => openTelegramSupportLink(supportLink)}
-        disabled={!supportLink}
-        aria-label={t.customerService}
-        title={t.customerService}
-        data-testid="button-team-support"
-      >
-        <img src={bitCapitalIcon} alt="" />
-      </button>
 
     </main>
   );
