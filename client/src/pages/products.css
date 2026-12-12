@@ -1303,7 +1303,7 @@
   justify-content: space-between;
   gap: 12px;
 }
-.bc-purchase-dialog .diamant-purchase-dialog__heading span { color: #7fa9df; font: 700 9px ui-monospace, monospace; letter-spacing: .11em; }
+.bc-purchase-dialog .diamant-purchase-dialog__heading span { color: #63a8ff; font: 750 10px ui-monospace, monospace; letter-spacing: .11em; }
 .bc-purchase-dialog .diamant-purchase-dialog__heading h2 { margin: 5px 0 0; color: #edf4ff; font: 750 18px/1.2 "Manrope", "DM Sans", sans-serif; }
 .bc-purchase-dialog .diamant-purchase-dialog__heading > strong { color: #dceaff; font: 750 18px ui-monospace, monospace; white-space: nowrap; }
 .bc-purchase-dialog .diamant-purchase-dialog__heading > strong small { color: #86a9d7; font-size: 9px; }
