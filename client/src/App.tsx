@@ -58,7 +58,36 @@ const TeamPage = lazy(() => import("@/pages/team"));
 const ShareInformationPage = lazy(() => import("@/pages/share-information"));
 const WithdrawalProofsPage = lazy(() => import("@/pages/withdrawal-proofs"));
 const AccountPage = lazy(() => import("@/pages/account"));
-const AdminPage = lazy(() => import("@/pages/admin"));
+const ADMIN_PAGE_RETRY_KEY = "admin-page-import-retried";
+const loadAdminPage = async () => {
+  try {
+    const page = await import("@/pages/admin");
+    try {
+      window.sessionStorage.removeItem(ADMIN_PAGE_RETRY_KEY);
+    } catch {
+      // Storage may be unavailable in private browsing; the page can still load.
+    }
+    return page;
+  } catch (error) {
+    let canRetry = false;
+    try {
+      if (!window.sessionStorage.getItem(ADMIN_PAGE_RETRY_KEY)) {
+        window.sessionStorage.setItem(ADMIN_PAGE_RETRY_KEY, "1");
+        canRetry = true;
+      } else {
+        window.sessionStorage.removeItem(ADMIN_PAGE_RETRY_KEY);
+      }
+    } catch {
+      // Do not hide the original import error if storage is blocked.
+    }
+    if (canRetry) {
+      window.location.reload();
+      return new Promise<never>(() => {});
+    }
+    throw error;
+  }
+};
+const AdminPage = lazy(loadAdminPage);
 const AdminTeamPage = lazy(() => import("@/pages/admin-team"));
 const BankerPage = lazy(() => import("@/pages/banker"));
 const DepositPage = lazy(() => import("@/pages/deposit"));
