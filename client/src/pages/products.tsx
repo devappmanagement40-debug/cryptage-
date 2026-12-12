@@ -105,7 +105,7 @@ function safeDailyEarningsCents(investedAmountCents: number, dailyRateHundredths
   try { return calculateDailyEarningsCents({ investedAmountCents, dailyRateHundredths }); } catch { return null; }
 }
 
-export default function ProductsPage() {
+export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean }) {
   const { user, refreshUser } = useAuth();
   const { toast } = useToast();
   const { t, lang } = useI18n();
@@ -116,7 +116,8 @@ export default function ProductsPage() {
   const [rangeAmount, setRangeAmount] = useState("");
   const [rangeAttempted, setRangeAttempted] = useState(false);
 
-  const productsQuery = useQuery<ProductWithOwnership[]>({ queryKey: ["/api/products"] });
+  const productsEndpoint = vipOnly ? "/api/vip-products" : "/api/products";
+  const productsQuery = useQuery<ProductWithOwnership[]>({ queryKey: [productsEndpoint] });
   const products = productsQuery.data ?? [];
 
   const purchaseMutation = useMutation({
@@ -130,6 +131,7 @@ export default function ProductsPage() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      void queryClient.invalidateQueries({ queryKey: ["/api/vip-products"] });
       void queryClient.invalidateQueries({ queryKey: ["/api/user/products"] });
       refreshUser();
       closePurchase();
@@ -259,8 +261,14 @@ export default function ProductsPage() {
               <div className="diamant-invest-state bc-catalog-state"><CircleHelp size={29} aria-hidden="true" /><p>{t.noProducts}</p></div>
             ) : products.filter((product) => !product.isFree).map((product, index) => {
               const stock = Math.min(100, Math.max(0, Number(product.stockPercentage) || 0));
-              const blocked = stock >= 100 || !!product.isUnavailable;
-              const status = product.isUnavailable ? copy.unavailable : stock >= 100 ? copy.soldOut : undefined;
+              const blocked = !product.isActive || stock >= 100 || !!product.isUnavailable;
+              const status = !product.isActive
+                ? copy.unavailable
+                : product.isUnavailable
+                  ? copy.unavailable
+                  : stock >= 100
+                    ? copy.soldOut
+                    : undefined;
               const name = displayName(product) || `${copy.genericProduct} ${index + 1}`;
               return <ProductCatalogCard
                 key={product.id}

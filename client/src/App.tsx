@@ -289,7 +289,7 @@ function RouterComponent() {
       <Route path="/vip">
         <ProtectedRoute>
           <AppLayout home productListScroll>
-            <ProductsPage />
+            <ProductsPage vipOnly />
           </AppLayout>
         </ProtectedRoute>
       </Route>

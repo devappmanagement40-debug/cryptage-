@@ -980,6 +980,14 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/vip-products", requireAuth, async (_req, res) => {
+    try {
+      res.json(await storage.getVipTierProducts());
+    } catch (error: any) {
+      res.status(500).json({ message: error.message || "Impossible de charger les offres VIP." });
+    }
+  });
+
   // Deprecated compatibility route: product gains can no longer be collected manually.
   app.post("/api/user/collect-final/:userProductId", requireAuth, (_req, res) => {
     return res.status(410).json({

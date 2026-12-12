@@ -156,6 +156,7 @@ export interface IStorage {
   
   // Products
   getProducts(): Promise<Product[]>;
+  getVipTierProducts(): Promise<Product[]>;
   getProduct(id: number): Promise<Product | undefined>;
   createProduct(data: Partial<Product>): Promise<Product>;
   updateProduct(id: number, data: Partial<Product>): Promise<Product>;
@@ -766,6 +767,17 @@ export class DatabaseStorage implements IStorage {
       : eq(products.isActive, true);
     return await db.select().from(products)
       .where(whereClause)
+      .orderBy(products.sortOrder, products.id);
+  }
+
+  async getVipTierProducts(): Promise<Product[]> {
+    return await db.select().from(products)
+      .where(and(
+        eq(products.market, "international"),
+        eq(products.currency, "USDT"),
+        isNotNull(products.maxPrice),
+        isNotNull(products.dailyEarningsPercent),
+      ))
       .orderBy(products.sortOrder, products.id);
   }
 
