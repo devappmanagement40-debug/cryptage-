@@ -1014,7 +1014,7 @@
   height: auto;
   min-height: 100dvh;
   overflow-x: clip;
-  overflow-y: auto;
+  overflow-y: visible;
   color: var(--bc-catalog-pale);
   background:
     radial-gradient(ellipse at 83% 8%, rgba(25, 78, 151, .19), transparent 31rem),
