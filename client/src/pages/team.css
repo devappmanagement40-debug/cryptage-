@@ -1244,21 +1244,6 @@ button.ielp-team-metric:active {
     display: none;
   }
 
-  .ielp-team-page .ielp-team-language-picker {
-    height: 30px !important;
-    padding-inline: 6px !important;
-    font-size: 11px !important;
-  }
-
-  .ielp-team-page .ielp-team-language-picker svg {
-    width: 13px;
-    height: 13px;
-  }
-
-  .ielp-team-page .language-picker-team-label {
-    font-size: 11px;
-  }
-
   .ielp-team-content {
     padding-inline: 13px;
   }

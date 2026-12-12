@@ -324,7 +324,7 @@ export default function TeamPage() {
             <strong>BIT CAPITAL</strong>
           </a>
           <div className="ielp-home-header__actions">
-            <LanguagePicker variant="team" />
+            <LanguagePicker variant="home" />
             <button
               type="button"
               className="ielp-home-chat-top ielp-team-chat-top"
