@@ -7,8 +7,9 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { Link } from "wouter";
-import type { Task } from "@shared/schema";
+import type { Task, TaskPhysicalRewardClaimStatus } from "@shared/schema";
 import { FloatingSupport } from "@/components/floating-support";
+import TaskPhysicalRewardInfo from "@/components/task-physical-reward-info";
 
 interface TaskWithStatus extends Task {
   isCompleted: boolean;
@@ -18,6 +19,7 @@ interface TaskWithStatus extends Task {
   claimedReward: number | null;
   rewardCurrency?: "USDT";
   claimedRewardCurrency?: string;
+  physicalRewardClaimStatus: TaskPhysicalRewardClaimStatus | null;
 }
 
 const REWARD_GREEN = "#085db8";
@@ -29,7 +31,7 @@ function formatInvitations(count: number, label: string) {
 
 export default function TasksPage() {
   const { user, refreshUser } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { toast } = useToast();
 
   const { data: tasks, isLoading } = useQuery<TaskWithStatus[]>({
@@ -163,6 +165,14 @@ export default function TasksPage() {
                           {displayedReward.toLocaleString(currentLocale())} {displayedCurrency}
                         </span>
                       </p>
+                      <TaskPhysicalRewardInfo
+                        lang={lang}
+                        name={task.physicalRewardName}
+                        imageUrl={task.physicalRewardImageUrl}
+                        stock={task.physicalRewardStock}
+                        status={task.physicalRewardClaimStatus}
+                        isCompleted={task.isCompleted}
+                      />
                     </div>
                   </div>
 

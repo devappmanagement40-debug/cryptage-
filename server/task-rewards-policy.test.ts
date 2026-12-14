@@ -3,11 +3,13 @@ import { test } from "node:test";
 import {
   adminTaskCreateSchema,
   adminTaskUpdateSchema,
+  taskPhysicalRewardReviewSchema,
 } from "../shared/task-validation";
 import {
   canClaimTask,
   countEligibleDirectReferrals,
   formatTaskRewardAmount,
+  hasPhysicalRewardStock,
 } from "./task-rewards-policy";
 
 const validTask = {
@@ -29,6 +31,13 @@ test("invalid invite counts cannot make a reward claimable", () => {
   assert.equal(canClaimTask(-1, 3, false), false);
   assert.equal(canClaimTask(3, 0, false), false);
   assert.equal(canClaimTask(2.5, 3, false), false);
+});
+
+test("physical prizes require available whole-unit stock before claiming", () => {
+  assert.equal(hasPhysicalRewardStock(null, 0), true);
+  assert.equal(hasPhysicalRewardStock("Phone", 1), true);
+  assert.equal(hasPhysicalRewardStock("Phone", 0), false);
+  assert.equal(hasPhysicalRewardStock("Phone", 1.5), false);
 });
 
 test("eligibility counts unique, non-banned direct referrals with active paid products", () => {
@@ -61,6 +70,32 @@ test("updates require at least one supported field", () => {
   assert.equal(adminTaskUpdateSchema.safeParse({}).success, false);
   assert.equal(adminTaskUpdateSchema.safeParse({ id: 99 }).success, false);
   assert.equal(adminTaskUpdateSchema.safeParse({ isActive: false }).success, true);
+});
+
+test("physical rewards are optional and require a positive stock when configured", () => {
+  assert.equal(adminTaskCreateSchema.safeParse(validTask).success, true);
+  assert.equal(adminTaskCreateSchema.safeParse({
+    ...validTask,
+    physicalRewardName: "Téléphone",
+    physicalRewardImageUrl: "/uploads/phone.webp",
+    physicalRewardStock: "3",
+  }).success, true);
+  assert.equal(adminTaskCreateSchema.safeParse({
+    ...validTask,
+    physicalRewardName: "Téléphone",
+    physicalRewardStock: "0",
+  }).success, false);
+  assert.equal(adminTaskCreateSchema.safeParse({
+    ...validTask,
+    physicalRewardStock: "3",
+  }).success, false);
+});
+
+test("physical reward review accepts only administrative approval decisions", () => {
+  assert.equal(taskPhysicalRewardReviewSchema.safeParse({ status: "approved" }).success, true);
+  assert.equal(taskPhysicalRewardReviewSchema.safeParse({ status: "rejected", note: "Stock indisponible" }).success, true);
+  assert.equal(taskPhysicalRewardReviewSchema.safeParse({ status: "pending" }).success, false);
+  assert.equal(taskPhysicalRewardReviewSchema.safeParse({ status: "approved", unexpected: true }).success, false);
 });
 
 test("reward ledger amounts preserve USDT precision up to eight decimals", () => {

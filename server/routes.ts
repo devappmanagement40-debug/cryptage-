@@ -6,12 +6,15 @@ import {
   LeaderSalaryClaimError,
   LeaderSalaryTierHasClaimsError,
   TaskHasClaimsError,
+  TaskPhysicalRewardReviewError,
 } from "./storage";
 import { decryptCustomerBuffer } from "./customer-data-crypto";
 import {
   adminTaskCreateSchema,
   adminTaskUpdateSchema,
   taskIdSchema,
+  taskPhysicalRewardClaimIdSchema,
+  taskPhysicalRewardReviewSchema,
 } from "@shared/task-validation";
 import {
   leaderSalaryTierCreateSchema,
@@ -2828,17 +2831,18 @@ export async function registerRoutes(
       const taskId = parsedId.data;
       const userId = req.session.userId!;
 
-      const reward = await storage.claimTask(userId, taskId);
-      const claimant = await storage.getUser(userId);
-      const currency = claimant
-        ? getMarketCurrency(getCustomerMarket(claimant.country))
-        : "USDT";
+      const result = await storage.claimTask(userId, taskId);
+      const currency = "USDT";
 
       res.json({
         success: true,
-        amount: reward,
+        amount: result.rewardUsdt,
         currency,
-        message: `Félicitations ! Vous avez reçu ${reward.toLocaleString()} ${currency}`,
+        physicalRewardName: result.physicalRewardName,
+        physicalRewardStatus: result.physicalRewardStatus,
+        message: result.physicalRewardName
+          ? `Félicitations ! Vous avez reçu ${result.rewardUsdt.toLocaleString()} ${currency}. La remise de votre prix physique « ${result.physicalRewardName} » est en attente de validation.`
+          : `Félicitations ! Vous avez reçu ${result.rewardUsdt.toLocaleString()} ${currency}`,
       });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -4319,6 +4323,45 @@ export async function registerRoutes(
           code: "TASK_HAS_CLAIMS",
           message: error.message,
         });
+      }
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/task-physical-reward-claims", requireAdmin, async (_req, res) => {
+    try {
+      res.json(await storage.getTaskPhysicalRewardClaims());
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/task-physical-reward-claims/:id/review", requireAdmin, async (req, res) => {
+    try {
+      const parsedId = taskPhysicalRewardClaimIdSchema.safeParse(req.params.id);
+      if (!parsedId.success) return res.status(400).json({ message: "Identifiant de demande invalide" });
+      const parsedDecision = taskPhysicalRewardReviewSchema.safeParse(req.body);
+      if (!parsedDecision.success) {
+        return res.status(400).json({
+          message: "La décision de remise est invalide.",
+          errors: parsedDecision.error.flatten(),
+        });
+      }
+      const claim = await storage.reviewTaskPhysicalRewardClaim(
+        parsedId.data,
+        req.session.userId!,
+        parsedDecision.data,
+      );
+      await storage.logAdminAction(
+        req.session.userId!,
+        `${parsedDecision.data.status}_task_physical_reward`,
+        claim.userId,
+        `Demande de prix physique #${claim.id} ${parsedDecision.data.status === "approved" ? "validée" : "refusée"}`,
+      );
+      res.json(claim);
+    } catch (error: any) {
+      if (error instanceof TaskPhysicalRewardReviewError) {
+        return res.status(409).json({ message: error.message });
       }
       res.status(400).json({ message: error.message });
     }

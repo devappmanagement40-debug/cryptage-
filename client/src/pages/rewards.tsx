@@ -8,10 +8,11 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, HelpCircle, Users } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { displayCurrencyText } from "@/lib/content";
+import TaskPhysicalRewardInfo from "@/components/task-physical-reward-info";
 
 export default function RewardsPage() {
   const { user, refreshUser } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { toast } = useToast();
   const [, navigate] = useLocation();
 
@@ -130,6 +131,14 @@ export default function RewardsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] font-semibold text-gray-800 leading-tight truncate">{displayCurrencyText(displayedDescription)}</p>
                     <p className="text-[10px] text-gray-400 leading-tight">{t.rewardsRewardLabel}: <span className="text-blue-500 font-semibold">{displayedReward.toLocaleString(currentLocale())} {displayedCurrency}</span></p>
+                    <TaskPhysicalRewardInfo
+                      lang={lang}
+                      name={task.physicalRewardName ?? null}
+                      imageUrl={task.physicalRewardImageUrl ?? null}
+                      stock={Number(task.physicalRewardStock || 0)}
+                      status={task.physicalRewardClaimStatus ?? null}
+                      isCompleted={Boolean(task.isCompleted)}
+                    />
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className="text-[10px] text-gray-400">{task.currentInvites}/{requiredInvites}</span>

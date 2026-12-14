@@ -1,23 +1,25 @@
 import { 
   users, customerDataLookups, products, userProducts, deposits, shareReports, withdrawals, withdrawalWallets,
   paymentChannels, paymentNumbers, depositChannels, stakingProducts, userStakings, referralCommissions, tasks, userTasks,
-  leaderSalaryTiers, userLeaderSalaryClaims, transactions, platformSettings, adminAuditLog,
+  leaderSalaryTiers, userLeaderSalaryClaims, taskPhysicalRewardClaims, transactions, platformSettings, adminAuditLog,
   giftCodes, giftCodeClaims, countries, supportChatMessages,
   referralCodeAliases,
   type User, type Product, type UserProduct, type Deposit, type ShareReport, type Withdrawal,
   type PaymentChannel, type PaymentNumber, type DepositChannel, type StakingProduct, type UserStaking, type ReferralCommission, type Task, type UserTask,
+  type TaskPhysicalRewardClaim, type TaskPhysicalRewardClaimStatus,
   type LeaderSalaryTier, type UserLeaderSalaryClaim, type Transaction, type PlatformSetting,
   type GiftCode, type GiftCodeClaim, type Country, type SupportChatMessage, type SupportChatSenderRole,
   type SupportChatAttachmentType, type SupportChatConversation, type ProductMarket, type ProductSnapshot
 } from "@shared/schema";
 import { db, pool } from "./db";
-import { eq, and, asc, desc, sql, gte, lt, lte, or, inArray, isNotNull, isNull, ne } from "drizzle-orm";
+import { eq, and, asc, desc, sql, gte, gt, lt, lte, or, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import {
   canClaimTask,
   countEligibleDirectReferrals,
   formatTaskRewardAmount,
+  hasPhysicalRewardStock,
 } from "./task-rewards-policy";
-import type { AdminTaskCreateInput, AdminTaskUpdateInput } from "@shared/task-validation";
+import type { AdminTaskCreateInput, AdminTaskUpdateInput, TaskPhysicalRewardReviewInput } from "@shared/task-validation";
 import type { LeaderSalaryTierCreateInput, LeaderSalaryTierUpdateInput } from "@shared/leader-salary-validation";
 import { canClaimLeaderSalaryTier } from "@shared/leader-salary-policy";
 import bcrypt from "bcryptjs";
@@ -84,6 +86,19 @@ export class LeaderSalaryClaimError extends Error {
   }
 }
 
+export class TaskPhysicalRewardReviewError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "TaskPhysicalRewardReviewError";
+  }
+}
+
+export type TaskClaimResult = {
+  rewardUsdt: number;
+  physicalRewardStatus: TaskPhysicalRewardClaimStatus | null;
+  physicalRewardName: string | null;
+};
+
 export type TaskWithStatus = Task & {
   isCompleted: boolean;
   canClaim: boolean;
@@ -92,6 +107,7 @@ export type TaskWithStatus = Task & {
   claimedDescription: string | null;
   claimedRequiredInvites: number | null;
   claimedReward: number | null;
+  physicalRewardClaimStatus: TaskPhysicalRewardClaimStatus | null;
 };
 
 export type LeaderSalaryTierWithStatus = LeaderSalaryTier & {
@@ -309,7 +325,13 @@ export interface IStorage {
   getTasks(): Promise<Task[]>;
   getAllTasksAdmin(): Promise<Task[]>;
   getTasksWithStatus(userId: number): Promise<TaskWithStatus[]>;
-  claimTask(userId: number, taskId: number): Promise<number>;
+  claimTask(userId: number, taskId: number): Promise<TaskClaimResult>;
+  getTaskPhysicalRewardClaims(): Promise<TaskPhysicalRewardClaim[]>;
+  reviewTaskPhysicalRewardClaim(
+    claimId: number,
+    adminId: number,
+    decision: TaskPhysicalRewardReviewInput,
+  ): Promise<TaskPhysicalRewardClaim>;
   createTask(data: AdminTaskCreateInput): Promise<Task>;
   updateTask(id: number, data: AdminTaskUpdateInput): Promise<Task | undefined>;
   deleteTask(id: number): Promise<boolean>;
@@ -3013,16 +3035,50 @@ export class DatabaseStorage implements IStorage {
       ...data,
       reward: 0,
       rewardUsdt: String(data.rewardUsdt),
+      physicalRewardName: data.physicalRewardName ?? null,
+      physicalRewardImageUrl: data.physicalRewardImageUrl ?? null,
+      physicalRewardStock: data.physicalRewardStock ?? 0,
       isActive: true,
     }).returning();
     return task;
   }
 
   async updateTask(id: number, data: AdminTaskUpdateInput): Promise<Task | undefined> {
+    const physicalRewardConfigChanged = (
+      data.physicalRewardName !== undefined
+      || data.physicalRewardImageUrl !== undefined
+      || data.physicalRewardStock !== undefined
+    );
     const { rewardUsdt, ...otherFields } = data;
     const updateData = rewardUsdt === undefined
       ? otherFields
       : { ...otherFields, rewardUsdt: String(rewardUsdt) };
+    if (physicalRewardConfigChanged) {
+      return db.transaction(async (tx) => {
+        const [currentTask] = await tx.select().from(tasks)
+          .where(eq(tasks.id, id))
+          .for("update");
+        if (!currentTask) return undefined;
+        const [pendingClaim] = await tx.select({ id: taskPhysicalRewardClaims.id })
+          .from(taskPhysicalRewardClaims)
+          .where(and(
+            eq(taskPhysicalRewardClaims.taskId, id),
+            eq(taskPhysicalRewardClaims.status, "pending"),
+          ))
+          .limit(1);
+        const valuesChanged = (
+          (data.physicalRewardName !== undefined && data.physicalRewardName !== currentTask.physicalRewardName)
+          || (data.physicalRewardImageUrl !== undefined && data.physicalRewardImageUrl !== currentTask.physicalRewardImageUrl)
+          || (data.physicalRewardStock !== undefined && data.physicalRewardStock !== currentTask.physicalRewardStock)
+        );
+        if (pendingClaim && valuesChanged) {
+          throw new Error("Traitez les demandes de prix en attente avant de modifier ce prix ou son stock.");
+        }
+        const [task] = await tx.update(tasks).set(updateData).where(eq(tasks.id, id)).returning();
+        return task;
+      });
+    }
+
     const [task] = await db.update(tasks).set(updateData).where(eq(tasks.id, id)).returning();
     return task;
   }
@@ -3083,9 +3139,13 @@ export class DatabaseStorage implements IStorage {
 
     const completedTasks = await db.select().from(userTasks).where(eq(userTasks.userId, userId));
     const claimsByTaskId = new Map(completedTasks.map((claim) => [claim.taskId, claim]));
+    const physicalClaims = await db.select().from(taskPhysicalRewardClaims)
+      .where(eq(taskPhysicalRewardClaims.userId, userId));
+    const physicalClaimsByTaskId = new Map(physicalClaims.map((claim) => [claim.taskId, claim]));
 
     return allTasks.map((task) => {
       const claim = claimsByTaskId.get(task.id);
+      const physicalClaim = physicalClaimsByTaskId.get(task.id);
       const isCompleted = Boolean(claim);
       const configuredUsdtReward = Number(task.rewardUsdt || "0");
       return {
@@ -3093,7 +3153,8 @@ export class DatabaseStorage implements IStorage {
         reward: configuredUsdtReward,
         rewardCurrency: "USDT",
         isCompleted,
-        canClaim: canClaimTask(currentInvites, task.requiredInvites, isCompleted),
+        canClaim: canClaimTask(currentInvites, task.requiredInvites, isCompleted)
+          && hasPhysicalRewardStock(task.physicalRewardName, task.physicalRewardStock),
         currentInvites,
         claimedName: claim?.taskNameSnapshot ?? null,
         claimedDescription: claim?.taskDescriptionSnapshot ?? null,
@@ -3102,17 +3163,21 @@ export class DatabaseStorage implements IStorage {
           ? Number(claim.rewardSnapshotUsdt)
           : null,
         claimedRewardCurrency: claim?.rewardCurrency === "USDT" ? "USDT" : undefined,
+        physicalRewardClaimStatus: physicalClaim?.status ?? null,
       };
     });
   }
 
-  async claimTask(userId: number, taskId: number): Promise<number> {
+  async claimTask(userId: number, taskId: number): Promise<TaskClaimResult> {
     const tasksStatus = await this.getTasksWithStatus(userId);
     const taskStatus = tasksStatus.find(t => t.id === taskId);
 
     if (!taskStatus) throw new Error("Tâche non trouvée");
     if (taskStatus.isCompleted) throw new Error("Tâche déjà réclamée");
     if (!taskStatus.canClaim) {
+      if (taskStatus.physicalRewardName && taskStatus.physicalRewardStock <= 0) {
+        throw new Error("Le prix physique de cette tâche est épuisé.");
+      }
       throw new Error(`Invitations insuffisantes (${taskStatus.currentInvites}/${taskStatus.requiredInvites})`);
     }
 
@@ -3120,7 +3185,11 @@ export class DatabaseStorage implements IStorage {
     if (!claimant) throw new Error("Utilisateur non trouvé");
     const rewardCurrency = "USDT" as const;
 
-    let claimedReward = 0;
+    let claimedResult: TaskClaimResult = {
+      rewardUsdt: 0,
+      physicalRewardStatus: null,
+      physicalRewardName: null,
+    };
     try {
       await db.transaction(async (tx) => {
         const [currentTask] = await tx.select().from(tasks)
@@ -3146,7 +3215,21 @@ export class DatabaseStorage implements IStorage {
         if (!Number.isFinite(rewardAmount) || rewardAmount <= 0) {
           throw new Error("Montant de récompense invalide.");
         }
-        await tx.insert(userTasks).values({
+        const physicalRewardName = currentTask.physicalRewardName?.trim() || null;
+        let physicalRewardStatus: TaskPhysicalRewardClaimStatus | null = null;
+        if (physicalRewardName) {
+          if (currentTask.physicalRewardStock <= 0) {
+            throw new Error("Le prix physique de cette tâche est épuisé.");
+          }
+          const [stockUpdate] = await tx.update(tasks)
+            .set({ physicalRewardStock: sql`${tasks.physicalRewardStock} - 1` })
+            .where(and(eq(tasks.id, taskId), gt(tasks.physicalRewardStock, 0)))
+            .returning({ id: tasks.id });
+          if (!stockUpdate) throw new Error("Le prix physique de cette tâche est épuisé.");
+          physicalRewardStatus = "pending";
+        }
+
+        const [userTask] = await tx.insert(userTasks).values({
           userId,
           taskId,
           rewardClaimed: true,
@@ -3156,7 +3239,19 @@ export class DatabaseStorage implements IStorage {
           rewardSnapshot: currentTask.reward,
           rewardSnapshotUsdt: rewardCurrency === "USDT" ? rewardAmount.toFixed(8) : null,
           rewardCurrency,
-        });
+        }).returning({ id: userTasks.id });
+
+        if (physicalRewardName && userTask) {
+          await tx.insert(taskPhysicalRewardClaims).values({
+            userId,
+            taskId,
+            userTaskId: userTask.id,
+            taskNameSnapshot: currentTask.name,
+            prizeNameSnapshot: physicalRewardName,
+            prizeImageUrlSnapshot: currentTask.physicalRewardImageUrl,
+            status: "pending",
+          });
+        }
 
         const updatedUser = await tx.update(users)
           .set(rewardCurrency === "USDT"
@@ -3174,7 +3269,11 @@ export class DatabaseStorage implements IStorage {
           description: protectTransactionDescription(`Récompense: ${currentTask.name}`),
         });
 
-        claimedReward = rewardAmount;
+        claimedResult = {
+          rewardUsdt: rewardAmount,
+          physicalRewardStatus,
+          physicalRewardName,
+        };
       });
     } catch (error: any) {
       if (error?.code === "23505") {
@@ -3183,7 +3282,52 @@ export class DatabaseStorage implements IStorage {
       throw error;
     }
 
-    return claimedReward;
+    return claimedResult;
+  }
+
+  async getTaskPhysicalRewardClaims(): Promise<TaskPhysicalRewardClaim[]> {
+    return db.select().from(taskPhysicalRewardClaims)
+      .orderBy(
+        sql`CASE WHEN ${taskPhysicalRewardClaims.status} = 'pending' THEN 0 ELSE 1 END`,
+        desc(taskPhysicalRewardClaims.requestedAt),
+      );
+  }
+
+  async reviewTaskPhysicalRewardClaim(
+    claimId: number,
+    adminId: number,
+    decision: TaskPhysicalRewardReviewInput,
+  ): Promise<TaskPhysicalRewardClaim> {
+    return db.transaction(async (tx) => {
+      const [claim] = await tx.select().from(taskPhysicalRewardClaims)
+        .where(eq(taskPhysicalRewardClaims.id, claimId))
+        .for("update");
+      if (!claim) throw new TaskPhysicalRewardReviewError("Demande de prix introuvable.");
+      if (claim.status !== "pending") {
+        throw new TaskPhysicalRewardReviewError("Cette demande a déjà été traitée.");
+      }
+
+      if (decision.status === "rejected") {
+        await tx.update(tasks)
+          .set({ physicalRewardStock: sql`${tasks.physicalRewardStock} + 1` })
+          .where(eq(tasks.id, claim.taskId));
+      }
+
+      const [updated] = await tx.update(taskPhysicalRewardClaims)
+        .set({
+          status: decision.status,
+          reviewedAt: new Date(),
+          reviewedBy: adminId,
+          reviewNote: decision.note?.trim() || null,
+        })
+        .where(and(
+          eq(taskPhysicalRewardClaims.id, claimId),
+          eq(taskPhysicalRewardClaims.status, "pending"),
+        ))
+        .returning();
+      if (!updated) throw new TaskPhysicalRewardReviewError("Cette demande a déjà été traitée.");
+      return updated;
+    });
   }
 
   async getLeaderSalaryTiers(): Promise<LeaderSalaryTier[]> {

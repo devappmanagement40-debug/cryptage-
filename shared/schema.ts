@@ -399,6 +399,9 @@ export const tasks = pgTable("tasks", {
   requiredInvites: integer("required_invites").notNull(),
   reward: numeric("reward", { precision: 15, scale: 2, mode: "number" }).notNull(),
   rewardUsdt: decimal("reward_usdt", { precision: 15, scale: 8 }).notNull().default("0"),
+  physicalRewardName: text("physical_reward_name"),
+  physicalRewardImageUrl: text("physical_reward_image_url"),
+  physicalRewardStock: integer("physical_reward_stock").notNull().default(0),
   sortOrder: integer("sort_order").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
 });
@@ -418,6 +421,28 @@ export const userTasks = pgTable("user_tasks", {
   rewardCurrency: text("reward_currency").notNull().default("XOF"),
 }, (table) => ({
   userTaskUnique: uniqueIndex("user_tasks_user_task_unique").on(table.userId, table.taskId),
+}));
+
+export type TaskPhysicalRewardClaimStatus = "pending" | "approved" | "rejected";
+
+export const taskPhysicalRewardClaims = pgTable("task_physical_reward_claims", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  taskId: integer("task_id").notNull().references(() => tasks.id),
+  userTaskId: integer("user_task_id").notNull()
+    .references(() => userTasks.id, { onDelete: "cascade" }),
+  taskNameSnapshot: text("task_name_snapshot").notNull(),
+  prizeNameSnapshot: text("prize_name_snapshot").notNull(),
+  prizeImageUrlSnapshot: text("prize_image_url_snapshot"),
+  status: text("status").$type<TaskPhysicalRewardClaimStatus>().notNull().default("pending"),
+  requestedAt: timestamp("requested_at").notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: integer("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+  reviewNote: text("review_note"),
+}, (table) => ({
+  userTaskUnique: uniqueIndex("task_physical_reward_claims_user_task_id_key").on(table.userTaskId),
+  statusRequestedAt: index("task_physical_reward_claims_status_requested_at_idx")
+    .on(table.status, table.requestedAt),
 }));
 
 // Team leader salary tiers use cumulative paid USDT purchases from referral
@@ -724,6 +749,7 @@ export type PaymentChannel = typeof paymentChannels.$inferSelect;
 export type ReferralCommission = typeof referralCommissions.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
 export type UserTask = typeof userTasks.$inferSelect;
+export type TaskPhysicalRewardClaim = typeof taskPhysicalRewardClaims.$inferSelect;
 export type LeaderSalaryTier = typeof leaderSalaryTiers.$inferSelect;
 export type UserLeaderSalaryClaim = typeof userLeaderSalaryClaims.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;

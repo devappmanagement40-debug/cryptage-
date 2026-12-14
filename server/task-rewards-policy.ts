@@ -25,6 +25,14 @@ export function canClaimTask(
     && currentInvites >= requiredInvites;
 }
 
+export function hasPhysicalRewardStock(
+  physicalRewardName: string | null | undefined,
+  stock: number,
+): boolean {
+  return !physicalRewardName?.trim()
+    || (Number.isSafeInteger(stock) && stock > 0);
+}
+
 export function formatTaskRewardAmount(amount: number): string {
   if (!Number.isFinite(amount) || amount < 0 || amount > 9_999_999.99999999) {
     throw new Error("Montant de récompense invalide");

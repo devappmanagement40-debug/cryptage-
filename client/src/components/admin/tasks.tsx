@@ -16,9 +16,12 @@ import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/lib/i18n";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { displayCurrencyText } from "@/lib/content";
+import ImageUploader from "@/components/admin/image-uploader";
+import TaskPhysicalRewardClaims from "@/components/admin/task-physical-reward-claims";
+import { getTaskPhysicalRewardCopy } from "@/lib/task-physical-reward-copy";
 import { Edit, Loader2, Trophy, Plus, Trash2 } from "lucide-react";
 import type { Task } from "@shared/schema";
-import { MAX_TASK_INVITES, MAX_TASK_REWARD } from "@shared/task-validation";
+import { MAX_TASK_INVITES, MAX_TASK_REWARD, MAX_TASK_PHYSICAL_REWARD_STOCK } from "@shared/task-validation";
 
 const taskSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -29,9 +32,29 @@ const taskSchema = z.object({
   rewardUsdt: z.string().trim()
     .regex(/^\d+(?:\.\d{1,8})?$/, "Montant invalide")
     .refine((value) => Number(value) > 0 && Number(value) <= MAX_TASK_REWARD, "Saisissez une récompense USDT positive."),
+  physicalRewardName: z.string().trim().max(200),
+  physicalRewardImageUrl: z.string().trim().max(2_048),
+  physicalRewardStock: z.string().trim()
+    .regex(/^(0|[1-9]\d*)$/, "Le stock doit être un entier positif ou nul")
+    .refine((value) => Number(value) <= MAX_TASK_PHYSICAL_REWARD_STOCK, "Stock trop élevé"),
   sortOrder: z.string().trim()
     .regex(/^(0|[1-9]\d*)$/, "L’ordre doit être un entier positif ou nul")
     .refine((value) => Number(value) <= MAX_TASK_INVITES, "Ordre trop élevé"),
+}).superRefine((value, ctx) => {
+  if (value.physicalRewardName && Number(value.physicalRewardStock) < 1) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["physicalRewardStock"],
+      message: "Ajoutez au moins une unité en stock.",
+    });
+  }
+  if (!value.physicalRewardName && (value.physicalRewardImageUrl || Number(value.physicalRewardStock) > 0)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["physicalRewardName"],
+      message: "Saisissez le nom du prix physique.",
+    });
+  }
 });
 
 type TaskForm = z.infer<typeof taskSchema>;
@@ -41,10 +64,12 @@ function TaskFormFields({
   form,
   isPending,
   t,
+  physicalCopy,
 }: {
   form: any;
   isPending: boolean;
   t: TranslationStrings;
+  physicalCopy: ReturnType<typeof getTaskPhysicalRewardCopy>;
 }) {
   return (
     <div className="space-y-4">
@@ -85,6 +110,32 @@ function TaskFormFields({
           </FormItem>
         )} />
       </div>
+      <FormField control={form.control} name="physicalRewardName" render={({ field }) => (
+        <FormItem>
+          <FormLabel>{physicalCopy.name}</FormLabel>
+          <FormControl><Input placeholder={physicalCopy.namePlaceholder} maxLength={200} {...field} /></FormControl>
+          <FormMessage />
+        </FormItem>
+      )} />
+      <FormField control={form.control} name="physicalRewardImageUrl" render={({ field }) => (
+        <FormItem>
+          <FormLabel>{physicalCopy.image}</FormLabel>
+          <FormControl>
+            <ImageUploader value={field.value || ""} onChange={field.onChange} label="" previewHeight={120} />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )} />
+      <FormField control={form.control} name="physicalRewardStock" render={({ field }) => (
+        <FormItem>
+          <FormLabel>{physicalCopy.stock}</FormLabel>
+          <FormControl>
+            <Input type="number" min="0" max={MAX_TASK_PHYSICAL_REWARD_STOCK} step="1" {...field} />
+          </FormControl>
+          <p className="text-xs text-muted-foreground">{physicalCopy.stockHelp}</p>
+          <FormMessage />
+        </FormItem>
+      )} />
       <Button type="submit" className="w-full" disabled={isPending}>
         {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
         {t.adminSave}
@@ -95,7 +146,8 @@ function TaskFormFields({
 
 export default function AdminTasks() {
   const { toast } = useToast();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const physicalCopy = getTaskPhysicalRewardCopy(lang);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
@@ -106,12 +158,18 @@ export default function AdminTasks() {
 
   const editForm = useForm<TaskForm>({
     resolver: zodResolver(taskSchema),
-    defaultValues: { name: "", description: "", requiredInvites: "1", rewardUsdt: "0.01", sortOrder: "1" },
+    defaultValues: {
+      name: "", description: "", requiredInvites: "1", rewardUsdt: "0.01",
+      physicalRewardName: "", physicalRewardImageUrl: "", physicalRewardStock: "0", sortOrder: "1",
+    },
   });
 
   const createForm = useForm<TaskForm>({
     resolver: zodResolver(taskSchema),
-    defaultValues: { name: "", description: "", requiredInvites: "1", rewardUsdt: "0.01", sortOrder: "1" },
+    defaultValues: {
+      name: "", description: "", requiredInvites: "1", rewardUsdt: "0.01",
+      physicalRewardName: "", physicalRewardImageUrl: "", physicalRewardStock: "0", sortOrder: "1",
+    },
   });
 
   const invalidate = () => {
@@ -126,6 +184,9 @@ export default function AdminTasks() {
         description: data.description,
         requiredInvites: Number(data.requiredInvites),
         rewardUsdt: Number(data.rewardUsdt),
+        physicalRewardName: data.physicalRewardName.trim() || null,
+        physicalRewardImageUrl: data.physicalRewardImageUrl.trim() || null,
+        physicalRewardStock: Number(data.physicalRewardStock),
         sortOrder: Number(data.sortOrder),
       });
       if (!res.ok) { const r = await res.json(); throw new Error(r.message || t.errorOccurred); }
@@ -180,6 +241,9 @@ export default function AdminTasks() {
       description: task.description,
       requiredInvites: task.requiredInvites.toString(),
       rewardUsdt: String(task.rewardUsdt || "0.01"),
+      physicalRewardName: task.physicalRewardName || "",
+      physicalRewardImageUrl: task.physicalRewardImageUrl || "",
+      physicalRewardStock: String(task.physicalRewardStock || 0),
       sortOrder: task.sortOrder.toString(),
     });
   };
@@ -191,9 +255,12 @@ export default function AdminTasks() {
       data: {
         name: data.name,
         description: data.description,
-          requiredInvites: Number(data.requiredInvites),
-          rewardUsdt: String(data.rewardUsdt),
-          sortOrder: Number(data.sortOrder),
+        requiredInvites: Number(data.requiredInvites),
+        rewardUsdt: String(data.rewardUsdt),
+        physicalRewardName: data.physicalRewardName.trim() || null,
+        physicalRewardImageUrl: data.physicalRewardImageUrl.trim() || null,
+        physicalRewardStock: Number(data.physicalRewardStock),
+        sortOrder: Number(data.sortOrder),
       },
     });
   };
@@ -205,6 +272,9 @@ export default function AdminTasks() {
       description: "",
       requiredInvites: "1",
       rewardUsdt: "0.01",
+      physicalRewardName: "",
+      physicalRewardImageUrl: "",
+      physicalRewardStock: "0",
       sortOrder: String(nextSortOrder),
     });
     setShowCreateForm(true);
@@ -247,13 +317,21 @@ export default function AdminTasks() {
                         <Badge variant="outline" className="text-xs">#{task.sortOrder}</Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5">{displayCurrencyText(task.description)}</p>
-                      <div className="flex gap-4 mt-2 text-xs">
+                      <div className="flex flex-wrap gap-4 mt-2 text-xs">
                         <span className="text-blue-600 font-medium">
                           👥 {task.requiredInvites} {t.adminTaskRequiredInvites}
                         </span>
                         <span className="text-gray-600 font-medium">
                           🎁 {Number(task.rewardUsdt || 0).toLocaleString(currentLocale())} USDT
                         </span>
+                        {task.physicalRewardName && (
+                          <span className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                            {task.physicalRewardImageUrl && (
+                              <img src={task.physicalRewardImageUrl} alt="" className="h-6 w-6 rounded object-cover" />
+                            )}
+                            {task.physicalRewardName} · {task.physicalRewardStock} {physicalCopy.stock.toLowerCase()}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -282,7 +360,7 @@ export default function AdminTasks() {
           <DialogHeader><DialogTitle>{t.adminTaskNew}</DialogTitle></DialogHeader>
           <Form {...createForm}>
             <form onSubmit={createForm.handleSubmit(d => createMutation.mutate(d))}>
-              <TaskFormFields form={createForm} isPending={createMutation.isPending} t={t} />
+              <TaskFormFields form={createForm} isPending={createMutation.isPending} t={t} physicalCopy={physicalCopy} />
             </form>
           </Form>
         </DialogContent>
@@ -294,7 +372,7 @@ export default function AdminTasks() {
           <DialogHeader><DialogTitle>{t.adminTaskEdit}</DialogTitle></DialogHeader>
           <Form {...editForm}>
             <form onSubmit={editForm.handleSubmit(handleUpdate)}>
-              <TaskFormFields form={editForm} isPending={updateMutation.isPending} t={t} />
+              <TaskFormFields form={editForm} isPending={updateMutation.isPending} t={t} physicalCopy={physicalCopy} />
             </form>
           </Form>
         </DialogContent>
@@ -319,6 +397,8 @@ export default function AdminTasks() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <TaskPhysicalRewardClaims />
     </div>
   );
 }
