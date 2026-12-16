@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "type": "module",
   "packageManager": "pnpm@10.26.1",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "bcrypt",
+      "bufferutil",
+      "esbuild"
+    ]
+  },
   "license": "MIT",
   "engines": {
     "node": ">=20"
