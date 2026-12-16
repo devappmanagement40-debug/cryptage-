@@ -97,6 +97,7 @@ import {
   verifyAdminAccessPin,
 } from "./admin-pin-security";
 import { createApiOriginGuard, isSameOriginRequest } from "./request-origin";
+import { isPendingWithdrawalDecision } from "./withdrawal-decision-policy";
 
 /**
  * Résout les paramètres WestPay.
@@ -3597,7 +3598,7 @@ export async function registerRoutes(
       if (withdrawalData.currency?.toUpperCase() !== "USDT") {
         return res.status(410).json({ message: "Cet ancien dossier est archivé." });
       }
-      if (withdrawalData.status !== "pending") {
+      if (!isPendingWithdrawalDecision(withdrawalData.status)) {
         return res.status(409).json({ message: "Ce retrait a déjà été traité" });
       }
       const isUsdtBep20 = withdrawalData.paymentMethod === "USDT BEP20";
@@ -3610,11 +3611,10 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Utilisez l'action NOWPayments en mode semi-automatique" });
       }
 
-      const withdrawal = await storage.updateWithdrawal(withdrawalId, {
-        status: "approved",
-        processedAt: new Date(),
-        processedBy: req.session.userId,
-      });
+      const withdrawal = await storage.approvePendingWithdrawal(withdrawalId, req.session.userId!);
+      if (!withdrawal) {
+        return res.status(409).json({ message: "Ce retrait a déjà été traité" });
+      }
 
       await storage.logAdminAction(
         req.session.userId!,
@@ -3651,12 +3651,11 @@ export async function registerRoutes(
       if (existing.currency?.toUpperCase() !== "USDT") {
         return res.status(410).json({ message: "Cet ancien dossier est archivé." });
       }
-      if (existing.status !== "pending") {
+      if (!isPendingWithdrawalDecision(existing.status)) {
         return res.status(409).json({ message: "Seul un retrait en attente peut être rejeté" });
       }
-      const withdrawal = await storage.refundWithdrawal(
+      const withdrawal = await storage.rejectPendingWithdrawal(
         withdrawalId,
-        "rejected",
         "Retrait rejeté par l'administration",
       );
       if (!withdrawal) {
@@ -5164,14 +5163,16 @@ export async function registerRoutes(
       if (withdrawalData.currency?.toUpperCase() === "USDT") {
         return res.status(400).json({ message: "Les retraits internationaux USDT doivent être envoyés par NOWPayments." });
       }
-      if (withdrawalData.status !== "pending") {
+      if (!isPendingWithdrawalDecision(withdrawalData.status)) {
         return res.status(409).json({ message: "Ce retrait a déjà été traité" });
       }
-      const withdrawal = await storage.updateWithdrawal(parseInt(req.params.id as string), {
-        status: "approved",
-        processedAt: new Date(),
-        processedBy: req.session.userId,
-      });
+      const withdrawal = await storage.approvePendingWithdrawal(
+        parseInt(req.params.id as string),
+        req.session.userId!,
+      );
+      if (!withdrawal) {
+        return res.status(409).json({ message: "Ce retrait a déjà été traité" });
+      }
        await storage.logAdminAction(
          req.session.userId!,
          "approve_withdrawal",
@@ -5207,12 +5208,11 @@ export async function registerRoutes(
       if (existing.currency?.toUpperCase() !== "USDT") {
         return res.status(410).json({ message: "Cet ancien dossier est archivé." });
       }
-      if (existing.status !== "pending") {
+      if (!isPendingWithdrawalDecision(existing.status)) {
         return res.status(409).json({ message: "Seul un retrait en attente peut être rejeté" });
       }
-      const withdrawal = await storage.refundWithdrawal(
+      const withdrawal = await storage.rejectPendingWithdrawal(
         withdrawalId,
-        "rejected",
         "Retrait rejeté par le banker",
       );
       if (!withdrawal) {

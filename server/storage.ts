@@ -35,6 +35,7 @@ import {
   getUnpaidProductEarnings,
 } from "@shared/product-earnings";
 import { parseUsdtAmountCents } from "@shared/vip-progress";
+import { PENDING_WITHDRAWAL_STATUS, pendingWithdrawalPredicate } from "./withdrawal-decision-policy";
 import { getCustomerMarket, getMarketCurrency, isSupportedMarketCountryCode } from "@shared/country-codes";
 import { formatUsdtWithdrawalAmount, parseUsdtWithdrawalAmount } from "@shared/withdrawal-fees";
 import {
@@ -267,6 +268,7 @@ export interface IStorage {
   getWithdrawals(status?: string): Promise<(Withdrawal & { user: User })[]>;
   getUserWithdrawals(userId: number): Promise<Withdrawal[]>;
   updateWithdrawal(id: number, data: Partial<Withdrawal>): Promise<Withdrawal>;
+  approvePendingWithdrawal(id: number, processedBy: number): Promise<Withdrawal | undefined>;
   claimWithdrawalForNowPayments(
     id: number,
     processedBy: number,
@@ -291,7 +293,13 @@ export interface IStorage {
   ): Promise<Withdrawal | undefined>;
   getWithdrawalByNowPaymentsPayoutId(payoutId: string): Promise<Withdrawal | undefined>;
   getWithdrawalByNowPaymentsBatchId(batchId: string): Promise<Withdrawal | undefined>;
-  refundWithdrawal(id: number, status: "rejected" | "failed", reason: string): Promise<Withdrawal | undefined>;
+  rejectPendingWithdrawal(id: number, reason: string): Promise<Withdrawal | undefined>;
+  refundWithdrawal(
+    id: number,
+    status: "rejected" | "failed",
+    reason: string,
+    expectedStatus?: typeof PENDING_WITHDRAWAL_STATUS,
+  ): Promise<Withdrawal | undefined>;
   getUserWithdrawalCountToday(userId: number): Promise<number>;
   
   // Payment Channels
@@ -2427,6 +2435,19 @@ export class DatabaseStorage implements IStorage {
     return revealWithdrawal(withdrawal);
   }
 
+  async approvePendingWithdrawal(id: number, processedBy: number): Promise<Withdrawal | undefined> {
+    const [withdrawal] = await db
+      .update(withdrawals)
+      .set({
+        status: "approved",
+        processedAt: new Date(),
+        processedBy,
+      })
+      .where(pendingWithdrawalPredicate(id))
+      .returning();
+    return withdrawal ? revealWithdrawal(withdrawal) : undefined;
+  }
+
   /**
    * Claims a pending withdrawal before calling the external payout service.
    * This atomic transition prevents parallel admin requests from double-paying.
@@ -2567,12 +2588,20 @@ export class DatabaseStorage implements IStorage {
     return withdrawal ? revealWithdrawal(withdrawal) : undefined;
   }
 
+  async rejectPendingWithdrawal(id: number, reason: string): Promise<Withdrawal | undefined> {
+    return this.refundWithdrawal(id, "rejected", reason, PENDING_WITHDRAWAL_STATUS);
+  }
+
   async refundWithdrawal(
     id: number,
     status: "rejected" | "failed",
     reason: string,
+    expectedStatus?: typeof PENDING_WITHDRAWAL_STATUS,
   ): Promise<Withdrawal | undefined> {
     return db.transaction(async (tx) => {
+      // Manual rejection passes "pending" so it competes with approval as a
+      // compare-and-set. Provider failures omit it and keep their existing
+      // non-terminal transition rules.
       const [withdrawal] = await tx
         .update(withdrawals)
         .set({
@@ -2581,10 +2610,12 @@ export class DatabaseStorage implements IStorage {
           nowPaymentsStatus: status.toUpperCase(),
           nowPaymentsError: reason,
         })
-        .where(and(
-          eq(withdrawals.id, id),
-          sql`${withdrawals.status} NOT IN ('approved', 'rejected', 'failed')`,
-        ))
+        .where(expectedStatus === PENDING_WITHDRAWAL_STATUS
+          ? pendingWithdrawalPredicate(id)
+          : and(
+              eq(withdrawals.id, id),
+              sql`${withdrawals.status} NOT IN ('approved', 'rejected', 'failed')`,
+            ))
         .returning();
 
       if (!withdrawal) return undefined;
@@ -2603,16 +2634,16 @@ export class DatabaseStorage implements IStorage {
             .set({ totalEarnings: sql`${users.totalEarnings} + ${withdrawal.amount}` })
             .where(eq(users.id, withdrawal.userId))
             .returning({ id: users.id });
-      if (user) {
-        await tx.insert(transactions).values({
-          userId: user.id,
-          type: "withdrawal_refund",
-          amount: isUsdtWithdrawal ? "0" : withdrawal.amount.toString(),
-          ...(isUsdtWithdrawal ? { amountUsdt: withdrawal.amountUsdt || "0" } : {}),
-          currency: isUsdtWithdrawal ? "USDT" : "XOF",
-          description: protectTransactionDescription(`Remboursement du retrait ${withdrawal.id}: ${reason}`),
-        });
-      }
+      if (!user) throw new Error("Le compte du bénéficiaire est introuvable; le remboursement a été annulé.");
+
+      await tx.insert(transactions).values({
+        userId: user.id,
+        type: "withdrawal_refund",
+        amount: isUsdtWithdrawal ? "0" : withdrawal.amount.toString(),
+        ...(isUsdtWithdrawal ? { amountUsdt: withdrawal.amountUsdt || "0" } : {}),
+        currency: isUsdtWithdrawal ? "USDT" : "XOF",
+        description: protectTransactionDescription(`Remboursement du retrait ${withdrawal.id}: ${reason}`),
+      });
 
       return revealWithdrawal(withdrawal);
     });
