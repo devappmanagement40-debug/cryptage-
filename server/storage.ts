@@ -21,7 +21,10 @@ import {
 } from "./task-rewards-policy";
 import type { AdminTaskCreateInput, AdminTaskUpdateInput, TaskPhysicalRewardReviewInput } from "@shared/task-validation";
 import type { LeaderSalaryTierCreateInput, LeaderSalaryTierUpdateInput } from "@shared/leader-salary-validation";
-import { canClaimLeaderSalaryTier } from "@shared/leader-salary-policy";
+import {
+  canClaimLeaderSalaryTier,
+  LEADER_SALARY_REFERRAL_LEVELS,
+} from "@shared/leader-salary-policy";
 import bcrypt from "bcryptjs";
 import { generateReferralCode } from "./referral-codes";
 import {
@@ -453,7 +456,7 @@ async function getHistoricalReferralInvestmentCents(userId: number, executor: an
           WHERE aliases.user_id = parent_user.id
             AND UPPER(aliases.alias_code) = UPPER(child.referred_by)
         )
-      WHERE parent.depth < 3
+      WHERE parent.depth < ${LEADER_SALARY_REFERRAL_LEVELS}
         AND NOT (child.id = ANY(parent.path))
     )
     SELECT COALESCE(SUM(ROUND(

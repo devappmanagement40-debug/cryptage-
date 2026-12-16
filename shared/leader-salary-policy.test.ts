@@ -2,8 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   canClaimLeaderSalaryTier,
+  LEADER_SALARY_REFERRAL_LEVELS,
   leaderSalaryProgressPercent,
 } from "./leader-salary-policy";
+
+test("team leader salary counts four referral levels", () => {
+  assert.equal(LEADER_SALARY_REFERRAL_LEVELS, 4);
+});
 
 test("a salary tier unlocks at its cumulative investment threshold", () => {
   assert.equal(canClaimLeaderSalaryTier(499_999, 500_000, false), false);

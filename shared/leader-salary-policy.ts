@@ -1,3 +1,5 @@
+export const LEADER_SALARY_REFERRAL_LEVELS = 4;
+
 export function canClaimLeaderSalaryTier(
   investedCents: number,
   requiredCents: number,

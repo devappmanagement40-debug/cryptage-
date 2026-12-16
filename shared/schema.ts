@@ -446,7 +446,7 @@ export const taskPhysicalRewardClaims = pgTable("task_physical_reward_claims", {
 }));
 
 // Team leader salary tiers use cumulative paid USDT purchases from referral
-// levels 1–3 and remain separate from invitation-count task rewards.
+// levels 1–4 and remain separate from invitation-count task rewards.
 export const leaderSalaryTiers = pgTable("leader_salary_tiers", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
