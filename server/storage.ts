@@ -19,6 +19,7 @@ import {
   formatTaskRewardAmount,
   hasPhysicalRewardStock,
 } from "./task-rewards-policy";
+import { resolveReferralLevels } from "./referral-levels-policy";
 import type { AdminTaskCreateInput, AdminTaskUpdateInput, TaskPhysicalRewardReviewInput } from "@shared/task-validation";
 import type { LeaderSalaryTierCreateInput, LeaderSalaryTierUpdateInput } from "@shared/leader-salary-validation";
 import {
@@ -2690,22 +2691,26 @@ export class DatabaseStorage implements IStorage {
   // Referrals
   private async getReferralLevels(userId: number, maxLevel: number): Promise<User[][]> {
     const user = await this.getUser(userId);
-    const levels: User[][] = [];
-    let parentCodes = user ? [user.referralCode] : [];
-
-    for (let level = 1; level <= maxLevel; level++) {
-      if (parentCodes.length === 0) {
-        levels.push([]);
-        continue;
-      }
-      const referrals = await db.select()
-        .from(users)
-        .where(inArray(users.referredBy, parentCodes));
-      const decryptedReferrals = referrals.map(revealUser);
-      levels.push(decryptedReferrals);
-      parentCodes = decryptedReferrals.map((referral) => referral.referralCode);
-    }
-    return levels;
+    return resolveReferralLevels(user, maxLevel, {
+      getAliases: async (userIds) => {
+        if (userIds.length === 0) return [];
+        return db.select({
+          userId: referralCodeAliases.userId,
+          aliasCode: referralCodeAliases.aliasCode,
+        })
+          .from(referralCodeAliases)
+          .where(inArray(referralCodeAliases.userId, userIds));
+      },
+      getMembersReferredBy: async (normalizedCodes) => {
+        if (normalizedCodes.length === 0) return [];
+        const referrals = await db.select().from(users)
+          .where(inArray(
+            sql`UPPER(TRIM(${users.referredBy}))`,
+            normalizedCodes,
+          ));
+        return referrals.map(revealUser);
+      },
+    });
   }
 
   async getReferrals(userId: number, level: number): Promise<User[]> {
