@@ -14,3 +14,9 @@ Plesk uses Node 21.7.3 and pnpm. When switching domains, recheck the Application
 **Why:** Plesk resolves the startup file relative to Application root, and the full build output is required when using `dist` as that root.
 
 **How to apply:** Deploy the complete project and build output, verify the configured startup file exists relative to Application root, then check `/api/health` and `/api/auth/countries` after restart. Confirm the health response reports the intended public URL source and database before accepting payments.
+
+Plesk's pnpm deployment can enforce dependency build-script approval and fail with `ERR_PNPM_IGNORED_BUILDS`. Keep the narrow `onlyBuiltDependencies` allowlist in the root `package.json`'s `pnpm` field so its installer reads it alongside the manifest; this project needs `bcrypt`, `bufferutil`, and `esbuild`.
+
+**Why:** A Plesk deployment rejected the install scripts for these dependencies even though a normal local pnpm install only warned about them.
+
+**How to apply:** When a Plesk dependency install reports ignored builds, inspect the exact package names and approve only required scripts in the root package manifest; verify with `npm_config_strict_dep_builds=true pnpm install --frozen-lockfile` before redeploying.
