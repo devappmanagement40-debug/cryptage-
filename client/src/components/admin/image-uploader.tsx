@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 interface ImageUploaderProps {
   value: string;           // URL actuelle de l'image
   onChange: (url: string) => void;
+  onUploadingChange?: (uploading: boolean) => void;
   label?: string;
   maxSizeMb?: number;
   previewHeight?: number;
@@ -20,6 +21,7 @@ interface ImageUploaderProps {
 export default function ImageUploader({
   value,
   onChange,
+  onUploadingChange,
   label = "Image",
   maxSizeMb = 5,
   previewHeight = 120,
@@ -40,6 +42,7 @@ export default function ImageUploader({
     }
 
     setLoading(true);
+    onUploadingChange?.(true);
     try {
       const form = new FormData();
       form.append("file", file);
@@ -61,6 +64,7 @@ export default function ImageUploader({
       toast({ title: "Erreur", description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);
+      onUploadingChange?.(false);
     }
   }
 
@@ -80,6 +84,7 @@ export default function ImageUploader({
           <button
             type="button"
             onClick={() => onChange("")}
+            disabled={loading}
             className="absolute top-1 right-1 bg-destructive text-white rounded-full p-0.5 hover:opacity-80 transition"
             aria-label={removeLabel}
             title="Supprimer l’image"

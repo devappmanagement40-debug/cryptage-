@@ -4,6 +4,7 @@ import {
   amountToXofCents,
   calculateDailyEarningsCents,
   calculatePurchaseDebitAllocation,
+  calculateProductTotalReturnCents,
   getMaxAffordableProductQuantity,
   MAX_PRODUCT_UNITS_PER_PURCHASE,
   parseProductPurchaseQuantity,
@@ -74,6 +75,20 @@ test("daily percentage earnings round half-up to cents and reject invalid inputs
   assert.equal(calculateDailyEarningsCents({ investedAmountCents: 25, dailyRateHundredths: 200 }), 1);
   assert.throws(() => calculateDailyEarningsCents({ investedAmountCents: 0, dailyRateHundredths: 200 }));
   assert.throws(() => calculateDailyEarningsCents({ investedAmountCents: 100, dailyRateHundredths: 0 }));
+});
+
+test("paid products require a positive duration, daily gain, and safe total", () => {
+  assert.equal(calculateProductTotalReturnCents({ cycleDays: 200, dailyEarningsCents: 125 }), 25_000);
+  for (const cycleDays of [0, -1, 1.5, Number.NaN]) {
+    assert.throws(() => calculateProductTotalReturnCents({ cycleDays, dailyEarningsCents: 125 }));
+  }
+  for (const dailyEarningsCents of [0, -1, 1.5, Number.NaN]) {
+    assert.throws(() => calculateProductTotalReturnCents({ cycleDays: 20, dailyEarningsCents }));
+  }
+  assert.throws(() => calculateProductTotalReturnCents({
+    cycleDays: Number.MAX_SAFE_INTEGER,
+    dailyEarningsCents: 2,
+  }));
 });
 
 test("selectable quantity respects both balance and remaining user limit", () => {

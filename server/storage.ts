@@ -43,6 +43,7 @@ import { formatUsdtWithdrawalAmount, parseUsdtWithdrawalAmount } from "@shared/w
 import {
   amountToXofCents,
   calculateDailyEarningsCents,
+  calculateProductTotalReturnCents,
   calculatePurchaseDebitAllocation,
   parseProductPurchaseQuantity,
   resolveProductPurchaseAmountCents,
@@ -814,11 +815,6 @@ export class DatabaseStorage implements IStorage {
   async updateProduct(id: number, data: Partial<Product>): Promise<Product> {
     const [product] = await db.update(products).set({
       ...data,
-      productType: "stability",
-      seriesId: null,
-      minInviteCount: 0,
-      requiredVipLevel: 0,
-      requiredInvestmentUsdt: "0.00",
     }).where(eq(products.id, id)).returning();
     return product;
   }
@@ -940,6 +936,10 @@ export class DatabaseStorage implements IStorage {
       if ((product.stockPercentage ?? 0) >= 100) {
         throw new Error("Ce produit est épuisé — stock complet");
       }
+      const cycleDays = Number(product.cycleDays);
+      if (!Number.isSafeInteger(cycleDays) || cycleDays <= 0) {
+        throw new Error("Ce produit n’a pas de durée valide et ne peut pas être acheté.");
+      }
       const minimumPriceCents = amountToXofCents(product.price);
       const maximumPriceCents = product.maxPrice == null
         ? null
@@ -956,10 +956,10 @@ export class DatabaseStorage implements IStorage {
             investedAmountCents: unitPriceCents,
             dailyRateHundredths: amountToXofCents(product.dailyEarningsPercent),
           });
-      const totalReturnCents = dailyEarningsCents * product.cycleDays;
-      if (!Number.isSafeInteger(totalReturnCents)) {
-        throw new Error("Le rendement total calculé est invalide.");
-      }
+      const totalReturnCents = calculateProductTotalReturnCents({
+        cycleDays,
+        dailyEarningsCents,
+      });
 
       const [activeOwnedCountRow] = await tx.select({
         count: sql<number>`count(*)::int`,

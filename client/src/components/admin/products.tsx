@@ -21,7 +21,6 @@ import type { Product } from "@shared/schema";
 import { DEFAULT_EXPLORE_CYCLE_DAYS } from "@shared/product-settings";
 import { amountToXofCents, calculateDailyEarningsCents } from "@shared/product-purchase-policy";
 import ImageUploader from "@/components/admin/image-uploader";
-import { getProductImageUrl } from "@/lib/product-visuals";
 
 const productSchema = z.object({
   name: z.string().min(2, "Nom requis"),
@@ -61,7 +60,13 @@ const productSchema = z.object({
 type ProductForm = z.infer<typeof productSchema>;
 
 // ─── ImageUploadField ────────────────────────────────────────────────────────
-function ImageUploadField({ form }: { form: any }) {
+function ImageUploadField({
+  form,
+  onUploadingChange,
+}: {
+  form: any;
+  onUploadingChange: (uploading: boolean) => void;
+}) {
   const currentValue: string = form.watch("imageUrl") || "";
   return (
     <FormField
@@ -73,6 +78,7 @@ function ImageUploadField({ form }: { form: any }) {
           <ImageUploader
             value={currentValue}
             onChange={(url) => form.setValue("imageUrl", url, { shouldValidate: true, shouldDirty: true })}
+            onUploadingChange={onUploadingChange}
             label=""
             previewHeight={112}
           />
@@ -93,6 +99,7 @@ interface ProductFormFieldsProps {
 }
 
 function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }: ProductFormFieldsProps) {
+  const [isImageUploading, setIsImageUploading] = useState(false);
   const hasVariableAmount = Boolean(form.watch("maxPrice")?.trim());
   const minimum = Number(form.watch("price") || 0);
   const dailyRate = Number(form.watch("dailyEarningsPercent") || 0);
@@ -110,7 +117,16 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
     dailyAtMinimumCents = null;
   }
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+    <form
+      onSubmit={(event) => {
+        if (isImageUploading) {
+          event.preventDefault();
+          return;
+        }
+        void form.handleSubmit(onSubmit)(event);
+      }}
+      className="space-y-4"
+    >
       {/* Name */}
       <FormField control={form.control} name="name" render={({ field }) => (
         <FormItem>
@@ -227,7 +243,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
           <FormItem>
             <div className="flex items-center justify-between mb-1">
               <FormLabel className="text-sm font-semibold">
-                📊 Taux de remplissage du stock
+                 📊 Indicateur de stock manuel
               </FormLabel>
               <span
                 className="text-sm font-extrabold px-2 py-0.5 rounded-full text-white"
@@ -258,7 +274,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
               />
             </FormControl>
             <p className="text-[10px] text-muted-foreground">
-              À 100% → produit épuisé, achat bloqué
+              À 100 % → achat bloqué. Cette valeur ne baisse pas automatiquement après un achat.
             </p>
             <FormMessage />
           </FormItem>
@@ -266,9 +282,9 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
       </div>
 
       {/* Image */}
-      <ImageUploadField form={form} />
+      <ImageUploadField form={form} onUploadingChange={setIsImageUploading} />
 
-      <Button type="submit" className="w-full" disabled={isPending} data-testid="button-save-product">
+      <Button type="submit" className="w-full" disabled={isPending || isImageUploading} data-testid="button-save-product">
         {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : submitLabel}
       </Button>
     </form>
@@ -485,9 +501,9 @@ export default function AdminProducts() {
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  {getProductImageUrl(product.imageUrl) ? (
+                  {product.imageUrl?.trim() ? (
                     <img
-                      src={getProductImageUrl(product.imageUrl)!}
+                      src={product.imageUrl.trim()}
                       alt={`Image de ${rebrandText(product.name)}`}
                       className="w-12 h-12 rounded-lg object-cover border border-border"
                     />

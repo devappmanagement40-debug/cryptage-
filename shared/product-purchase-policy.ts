@@ -90,6 +90,25 @@ export function calculateDailyEarningsCents(input: {
   return Number(roundedDailyCents);
 }
 
+export function calculateProductTotalReturnCents(input: {
+  cycleDays: number;
+  dailyEarningsCents: number;
+}): number {
+  const { cycleDays, dailyEarningsCents } = input;
+  if (!Number.isSafeInteger(cycleDays) || cycleDays <= 0) {
+    throw new Error("La durée du produit doit être un nombre entier positif.");
+  }
+  if (!Number.isSafeInteger(dailyEarningsCents) || dailyEarningsCents <= 0) {
+    throw new Error("Le gain journalier du produit doit être positif.");
+  }
+
+  const totalReturnCents = cycleDays * dailyEarningsCents;
+  if (!Number.isSafeInteger(totalReturnCents) || totalReturnCents <= 0) {
+    throw new Error("Le rendement total calculé est invalide.");
+  }
+  return totalReturnCents;
+}
+
 export function getMaxAffordableProductQuantity(input: {
   unitPriceCents: number;
   availableBalanceCents: number;

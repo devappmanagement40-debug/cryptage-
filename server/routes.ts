@@ -4229,12 +4229,22 @@ export async function registerRoutes(
       if (body.isActive === true) {
         const price = Number(body.price ?? existingProduct.price);
         const dailyEarnings = Number(body.dailyEarnings ?? existingProduct.dailyEarnings);
+        const cycleDays = Number(body.cycleDays ?? existingProduct.cycleDays);
         const dailyRateValue = body.dailyEarningsPercent !== undefined
           ? body.dailyEarningsPercent
           : existingProduct.dailyEarningsPercent;
         const dailyRate = dailyRateValue === null ? null : Number(dailyRateValue);
         const willBeUsdt = body.currency === "USDT" || existingProduct.currency === "USDT";
-        if (!willBeUsdt || price <= 0 || dailyEarnings <= 0 || existingProduct.isUnavailable) {
+        if (
+          !willBeUsdt ||
+          !Number.isFinite(price) ||
+          price <= 0 ||
+          !Number.isFinite(dailyEarnings) ||
+          dailyEarnings <= 0 ||
+          !Number.isInteger(cycleDays) ||
+          cycleDays <= 0 ||
+          existingProduct.isUnavailable
+        ) {
           return res.status(400).json({ message: "Configurez d’abord le prix et les gains en USDT, puis rendez le plan disponible avant de l’activer." });
         }
         if (effectiveMaximumPrice !== null && (dailyRate === null || !Number.isFinite(dailyRate) || dailyRate <= 0)) {
