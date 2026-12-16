@@ -79,6 +79,9 @@ function ImageUploadField({
             value={currentValue}
             onChange={(url) => form.setValue("imageUrl", url, { shouldValidate: true, shouldDirty: true })}
             onUploadingChange={onUploadingChange}
+            purpose="product"
+            uploadDisabled={import.meta.env.DEV}
+            uploadDisabledMessage={import.meta.env.DEV ? "Les images des produits doivent être gérées depuis le panneau publié sur Plesk." : undefined}
             label=""
             previewHeight={112}
           />

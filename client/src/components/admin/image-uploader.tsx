@@ -12,6 +12,9 @@ interface ImageUploaderProps {
   value: string;           // URL actuelle de l'image
   onChange: (url: string) => void;
   onUploadingChange?: (uploading: boolean) => void;
+  purpose?: string;
+  uploadDisabled?: boolean;
+  uploadDisabledMessage?: string;
   label?: string;
   maxSizeMb?: number;
   previewHeight?: number;
@@ -22,6 +25,9 @@ export default function ImageUploader({
   value,
   onChange,
   onUploadingChange,
+  purpose,
+  uploadDisabled = false,
+  uploadDisabledMessage,
   label = "Image",
   maxSizeMb = 5,
   previewHeight = 120,
@@ -45,6 +51,7 @@ export default function ImageUploader({
     onUploadingChange?.(true);
     try {
       const form = new FormData();
+      if (purpose) form.append("purpose", purpose);
       form.append("file", file);
 
       const res = await fetch("/api/admin/upload", {
@@ -84,7 +91,7 @@ export default function ImageUploader({
           <button
             type="button"
             onClick={() => onChange("")}
-            disabled={loading}
+            disabled={loading || uploadDisabled}
             className="absolute top-1 right-1 bg-destructive text-white rounded-full p-0.5 hover:opacity-80 transition"
             aria-label={removeLabel}
             title="Supprimer l’image"
@@ -100,6 +107,7 @@ export default function ImageUploader({
         type="file"
         accept="image/*"
         className="hidden"
+        disabled={uploadDisabled}
         onChange={handleFile}
       />
 
@@ -108,7 +116,7 @@ export default function ImageUploader({
         type="button"
         variant="outline"
         className="w-full"
-        disabled={loading}
+        disabled={loading || uploadDisabled}
         onClick={() => fileRef.current?.click()}
       >
         {loading ? (
@@ -118,6 +126,9 @@ export default function ImageUploader({
         )}
         {loading ? "Envoi en cours…" : value ? "Changer l'image" : "Choisir depuis la galerie"}
       </Button>
+      {uploadDisabledMessage && (
+        <p className="text-xs text-muted-foreground">{uploadDisabledMessage}</p>
+      )}
     </div>
   );
 }

@@ -4998,6 +4998,12 @@ export async function registerRoutes(
         return res.status(status).json({ message: error.message || "Impossible de recevoir l’image" });
       }
       if (!req.file) return res.status(400).json({ message: "Aucun fichier reçu" });
+      if (req.body?.purpose === "product" && process.env.NODE_ENV !== "production") {
+        await fs.promises.unlink(req.file.path).catch(() => undefined);
+        return res.status(409).json({
+          message: "Les images des produits doivent être chargées depuis le panneau publié sur Plesk.",
+        });
+      }
 
       try {
         const bytes = await fs.promises.readFile(req.file.path);
