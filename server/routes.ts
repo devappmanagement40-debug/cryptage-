@@ -96,6 +96,7 @@ import {
   isValidAdminAccessPin,
   verifyAdminAccessPin,
 } from "./admin-pin-security";
+import { createApiOriginGuard, isSameOriginRequest } from "./request-origin";
 
 /**
  * Résout les paramètres WestPay.
@@ -393,15 +394,12 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 function requireSameOrigin(req: Request, res: Response, next: NextFunction) {
-  const origin = req.get("origin");
   const forwardedHost = req.get("x-forwarded-host");
   const requestHost = (forwardedHost || req.get("host") || "").split(",")[0].trim();
+  const forwardedProtocol = req.get("x-forwarded-proto");
+  const requestProtocol = (forwardedProtocol || req.protocol).split(",")[0].trim();
 
-  try {
-    if (!origin || !requestHost || new URL(origin).host !== requestHost) {
-      return res.status(403).json({ message: "Origine de la requête non autorisée" });
-    }
-  } catch {
+  if (!isSameOriginRequest(req.get("origin"), requestProtocol, requestHost)) {
     return res.status(403).json({ message: "Origine de la requête non autorisée" });
   }
 
@@ -527,6 +525,12 @@ export async function registerRoutes(
     "/market-quotes",
     "/nowpayments/ipn",
   ]);
+
+  // Reject cross-origin writes before loading a browser session from the
+  // shared PostgreSQL store. The external provider callbacks are exempt here
+  // only because their handlers verify the provider signature before mutation.
+  app.use("/api", createApiOriginGuard());
+
   app.use("/api", (req, res, next) => {
     if (publicApiPathsWithoutSession.has(req.path)) return next();
     return sessionMiddleware(req, res, next);
