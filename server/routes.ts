@@ -4770,32 +4770,7 @@ export async function registerRoutes(
       if (!giftCode) {
         return res.status(404).json({ message: "Code invalide" });
       }
-
-      if (!giftCode.isActive) {
-        return res.status(400).json({ message: "Ce code n'est plus actif" });
-      }
-
-      if (new Date() > new Date(giftCode.expiresAt)) {
-        return res.status(400).json({ message: "Ce code a expiré" });
-      }
-
-      if (giftCode.currentUses >= giftCode.maxUses) {
-        return res.status(400).json({ message: "Ce code a atteint sa limite d'utilisation" });
-      }
-
-      const hasClaimed = await storage.hasUserClaimedGiftCode(userId, giftCode.id);
-      if (hasClaimed) {
-        return res.status(400).json({ message: "Vous avez déjà utilisé ce code" });
-      }
-
-      let rewardAmount = parseFloat(giftCode.amount);
-      if (giftCode.amountMin !== null && giftCode.amountMax !== null) {
-        const minCents = Math.round(parseFloat(giftCode.amountMin) * 100);
-        const maxCents = Math.round(parseFloat(giftCode.amountMax) * 100);
-        rewardAmount = crypto.randomInt(minCents, maxCents + 1) / 100;
-      }
-
-      const creditedReward = await storage.claimGiftCode(userId, giftCode.id, rewardAmount);
+      const creditedReward = await storage.claimGiftCode(userId, giftCode.id);
       
       res.json({ 
         success: true, 

@@ -35,7 +35,8 @@
     "test:admin-pin": "tsx --test server/admin-pin-security.test.ts",
     "test:axiom-presentation": "tsx --test shared/axiom-presentation-content.test.ts",
     "test:request-origin": "tsx --test server/request-origin.test.ts",
-    "test:withdrawal-decisions": "tsx --test server/withdrawal-decision-policy.test.ts"
+    "test:withdrawal-decisions": "tsx --test server/withdrawal-decision-policy.test.ts",
+    "test:gift-code-claims": "tsx --test server/gift-code-claim-policy.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

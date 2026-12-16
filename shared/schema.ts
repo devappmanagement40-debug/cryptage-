@@ -554,7 +554,9 @@ export const giftCodeClaims = pgTable("gift_code_claims", {
   giftCodeId: integer("gift_code_id").notNull().references(() => giftCodes.id),
   userId: integer("user_id").notNull().references(() => users.id),
   claimedAt: timestamp("claimed_at").notNull().defaultNow(),
-});
+}, (table) => [
+  uniqueIndex("gift_code_claims_code_user_unique_idx").on(table.giftCodeId, table.userId),
+]);
 
 // Relations
 export const usersRelations = relations(users, ({ many, one }) => ({

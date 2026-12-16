@@ -36,6 +36,7 @@ import {
 } from "@shared/product-earnings";
 import { parseUsdtAmountCents } from "@shared/vip-progress";
 import { PENDING_WITHDRAWAL_STATUS, pendingWithdrawalPredicate } from "./withdrawal-decision-policy";
+import { claimGiftCodeInTransaction } from "./gift-code-claim-policy";
 import { getCustomerMarket, getMarketCurrency, isSupportedMarketCountryCode } from "@shared/country-codes";
 import { formatUsdtWithdrawalAmount, parseUsdtWithdrawalAmount } from "@shared/withdrawal-fees";
 import {
@@ -389,12 +390,7 @@ export interface IStorage {
     createdBy: number;
   }): Promise<GiftCode>;
   deleteGiftCode(id: number): Promise<void>;
-  hasUserClaimedGiftCode(userId: number, giftCodeId: number): Promise<boolean>;
-  claimGiftCode(
-    userId: number,
-    giftCodeId: number,
-    amount: number,
-  ): Promise<{ amount: number; currency: "XOF" | "USDT" }>;
+  claimGiftCode(userId: number, giftCodeId: number): Promise<{ amount: number; currency: "USDT" }>;
 
   // Countries
   getCountries(): Promise<Country[]>;
@@ -3713,49 +3709,65 @@ export class DatabaseStorage implements IStorage {
     await db.delete(giftCodes).where(eq(giftCodes.id, id));
   }
 
-  async hasUserClaimedGiftCode(userId: number, giftCodeId: number): Promise<boolean> {
-    const [claim] = await db.select().from(giftCodeClaims).where(
-      and(eq(giftCodeClaims.userId, userId), eq(giftCodeClaims.giftCodeId, giftCodeId))
-    );
-    return !!claim;
-  }
-
-  async claimGiftCode(
-    userId: number,
-    giftCodeId: number,
-    amount: number,
-  ): Promise<{ amount: number; currency: "USDT" }> {
-    return db.transaction(async (tx) => {
-      const [giftCode] = await tx.select().from(giftCodes)
-        .where(eq(giftCodes.id, giftCodeId))
-        .for("update");
-      const [user] = await tx.select({ country: users.country })
-        .from(users)
-        .where(eq(users.id, userId))
-        .for("update");
-      if (!giftCode) throw new Error("Code cadeau introuvable");
-      if (!user) throw new Error("Utilisateur non trouvé");
-
-      if (giftCode.currency !== "USDT") {
-        throw new Error("Ce code cadeau est dans l’ancienne devise et ne peut pas être converti automatiquement. Demandez à l’administration un code USDT.");
-      }
-      if (!Number.isFinite(amount) || amount <= 0) throw new Error("Montant du code cadeau invalide.");
-      await tx.insert(giftCodeClaims).values({ userId, giftCodeId });
-      await tx.update(giftCodes).set({
-        currentUses: sql`${giftCodes.currentUses} + 1`
-      }).where(eq(giftCodes.id, giftCodeId));
-      await tx.update(users).set({
-        totalEarningsUsdt: sql`(COALESCE(${users.totalEarningsUsdt}, 0)::numeric + ${amount.toFixed(8)}::numeric)::numeric(15, 8)`,
-      }).where(eq(users.id, userId));
-      await tx.insert(transactions).values({
-        userId,
-        type: "gift_code",
-        amount: amount.toFixed(8),
-        currency: "USDT",
-        description: protectTransactionDescription("Bonus code cadeau")
-      });
-      return { amount, currency: "USDT" };
-    });
+  async claimGiftCode(userId: number, giftCodeId: number): Promise<{ amount: number; currency: "USDT" }> {
+    return db.transaction(async (tx) => claimGiftCodeInTransaction({
+      lockGiftCode: async (id) => {
+        const [giftCode] = await tx.select().from(giftCodes)
+          .where(eq(giftCodes.id, id))
+          .for("update");
+        return giftCode;
+      },
+      lockUser: async (id) => {
+        const [user] = await tx.select({ id: users.id }).from(users)
+          .where(eq(users.id, id))
+          .for("update");
+        return !!user;
+      },
+      hasClaim: async (id, codeId) => {
+        const [claim] = await tx.select({ id: giftCodeClaims.id }).from(giftCodeClaims)
+          .where(and(
+            eq(giftCodeClaims.userId, id),
+            eq(giftCodeClaims.giftCodeId, codeId),
+          ))
+          .limit(1);
+        return !!claim;
+      },
+      insertClaim: async (id, codeId) => {
+        const [claim] = await tx.insert(giftCodeClaims)
+          .values({ userId: id, giftCodeId: codeId })
+          .onConflictDoNothing()
+          .returning({ id: giftCodeClaims.id });
+        return !!claim;
+      },
+      incrementUse: async (giftCode, now) => {
+        const [updated] = await tx.update(giftCodes)
+          .set({ currentUses: sql`${giftCodes.currentUses} + 1` })
+          .where(and(
+            eq(giftCodes.id, giftCode.id),
+            eq(giftCodes.currentUses, giftCode.currentUses),
+            lt(giftCodes.currentUses, giftCodes.maxUses),
+            eq(giftCodes.isActive, true),
+            gt(giftCodes.expiresAt, now),
+          ))
+          .returning({ id: giftCodes.id });
+        return !!updated;
+      },
+      creditUser: async (id, amount) => {
+        const [user] = await tx.update(users).set({
+          totalEarningsUsdt: sql`(COALESCE(${users.totalEarningsUsdt}, 0)::numeric + ${amount.toFixed(8)}::numeric)::numeric(15, 8)`,
+        }).where(eq(users.id, id)).returning({ id: users.id });
+        return !!user;
+      },
+      recordReward: async (id, amount) => {
+        await tx.insert(transactions).values({
+          userId: id,
+          type: "gift_code",
+          amount: amount.toFixed(8),
+          currency: "USDT",
+          description: protectTransactionDescription("Bonus code cadeau"),
+        });
+      },
+    }, userId, giftCodeId));
   }
 
   // Countries
