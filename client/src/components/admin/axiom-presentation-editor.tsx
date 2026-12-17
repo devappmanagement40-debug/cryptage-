@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ImageUploader from "@/components/admin/image-uploader";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { LanguageFlag } from "@/components/language-flag";
 import {
   AXIOM_PRESENTATION_LANGUAGES,
   DEFAULT_AXIOM_PRESENTATION_CONTENT,
@@ -29,14 +30,25 @@ import {
 } from "@shared/axiom-presentation-content";
 
 const LANGUAGE_LABELS: Record<AxiomPresentationLanguage, string> = {
-  fr: "🇫🇷 Français",
-  en: "🇬🇧 English",
-  ar: "🇸🇦 العربية",
-  zh: "🇨🇳 中文",
-  es: "🇪🇸 Español",
-  pt: "🇵🇹 Português",
-  de: "🇩🇪 Deutsch",
-  sw: "🇹🇿 Kiswahili",
+  fr: "Français",
+  en: "English",
+  ar: "العربية",
+  zh: "中文",
+  es: "Español",
+  pt: "Português",
+  de: "Deutsch",
+  sw: "Kiswahili",
+};
+
+const LANGUAGE_FLAG_CODES: Record<AxiomPresentationLanguage, string> = {
+  fr: "fr",
+  en: "gb",
+  ar: "sa",
+  zh: "cn",
+  es: "es",
+  pt: "pt",
+  de: "de",
+  sw: "tz",
 };
 
 const BLOCK_LABELS: Record<AxiomPresentationBlock["type"], string> = {
@@ -176,6 +188,10 @@ export default function AxiomPresentationEditor() {
               aria-selected={language === item}
               onClick={() => setLanguage(item)}
             >
+              <LanguageFlag
+                countryCode={LANGUAGE_FLAG_CODES[item]}
+                className="h-4 w-[22px] rounded-[2px] object-cover"
+              />
               <span data-no-static-translation>{LANGUAGE_LABELS[item]}</span>
             </Button>
           ))}
