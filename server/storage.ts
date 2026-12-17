@@ -19,7 +19,10 @@ import {
   formatTaskRewardAmount,
   hasPhysicalRewardStock,
 } from "./task-rewards-policy";
-import { resolveReferralLevels } from "./referral-levels-policy";
+import {
+  findUsersWithUnknownReferralCodes,
+  resolveReferralLevels,
+} from "./referral-levels-policy";
 import type { AdminTaskCreateInput, AdminTaskUpdateInput, TaskPhysicalRewardReviewInput } from "@shared/task-validation";
 import type { LeaderSalaryTierCreateInput, LeaderSalaryTierUpdateInput } from "@shared/leader-salary-validation";
 import {
@@ -147,6 +150,10 @@ function finiteAmount(value: unknown): number {
 }
 
 type ShareReportUser = Pick<User, "id" | "fullName" | "phone" | "country">;
+export type UnknownReferralCodeAccount = Pick<
+  User,
+  "id" | "fullName" | "phone" | "country" | "referralCode" | "referredBy" | "createdAt"
+> & { referredBy: string };
 export type WithdrawalRequestCreationResult =
   | { status: "created"; withdrawal: Withdrawal }
   | { status: "user_missing" }
@@ -167,6 +174,7 @@ export interface IStorage {
   getUsersByEmail(email: string): Promise<User[]>;
   getSuperAdminByPhone(phone: string): Promise<User | undefined>;
   getUserByReferralCode(code: string): Promise<User | undefined>;
+  getUsersWithUnknownReferralCodes(): Promise<UnknownReferralCodeAccount[]>;
   createUser(data: Partial<User>): Promise<User>;
   updateUser(id: number, data: Partial<User>): Promise<User>;
   migrateLegacyTransactionPasswords(): Promise<number>;
@@ -593,6 +601,43 @@ export class DatabaseStorage implements IStorage {
     if (!alias) return undefined;
 
     return this.getUser(alias.userId);
+  }
+
+  async getUsersWithUnknownReferralCodes(): Promise<UnknownReferralCodeAccount[]> {
+    const [accounts, primaryCodes, aliasCodes] = await Promise.all([
+      db.select({
+        id: users.id,
+        fullName: users.fullName,
+        phone: users.phone,
+        country: users.country,
+        referralCode: users.referralCode,
+        referredBy: users.referredBy,
+        createdAt: users.createdAt,
+      })
+        .from(users)
+        .where(isNotNull(users.referredBy))
+        .orderBy(desc(users.createdAt)),
+      db.select({ code: users.referralCode }).from(users),
+      db.select({ code: referralCodeAliases.aliasCode }).from(referralCodeAliases),
+    ]);
+
+    const knownCodes = [
+      ...primaryCodes.map(({ code }) => code),
+      ...aliasCodes.map(({ code }) => code),
+    ];
+
+    return findUsersWithUnknownReferralCodes(accounts, knownCodes).map((account) => {
+      const revealed = revealUser(account);
+      return {
+        id: account.id,
+        fullName: revealed.fullName ?? "",
+        phone: revealed.phone ?? "",
+        country: account.country,
+        referralCode: account.referralCode,
+        referredBy: account.referredBy!,
+        createdAt: account.createdAt,
+      };
+    });
   }
 
   async createUser(data: Partial<User>): Promise<User> {

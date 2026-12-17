@@ -3683,6 +3683,15 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/admin/referrals/unmatched-codes", requireAdmin, async (_req, res) => {
+    try {
+      const accounts = await storage.getUsersWithUnknownReferralCodes();
+      res.json({ accounts, total: accounts.length });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/admin/users", requireAdmin, async (req, res) => {
     try {
       const search = (req.query.search as string) || "";

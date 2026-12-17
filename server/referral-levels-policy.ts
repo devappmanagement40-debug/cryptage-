@@ -17,6 +17,24 @@ export function normalizeReferralCode(code: string | null | undefined): string {
   return code?.trim().toUpperCase() || "";
 }
 
+export function findUsersWithUnknownReferralCodes<
+  TMember extends { id: number; referredBy: string | null },
+>(
+  members: TMember[],
+  knownReferralCodes: Array<string | null | undefined>,
+): TMember[] {
+  const knownCodes = new Set(
+    knownReferralCodes
+      .map(normalizeReferralCode)
+      .filter(Boolean),
+  );
+
+  return members.filter((member) => {
+    const referredBy = normalizeReferralCode(member.referredBy);
+    return referredBy !== "" && !knownCodes.has(referredBy);
+  });
+}
+
 export async function resolveReferralLevels<TMember extends ReferralLevelMember>(
   root: TMember | undefined,
   maxLevel: number,

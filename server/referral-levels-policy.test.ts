@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { countEligibleDirectReferrals } from "./task-rewards-policy";
 import {
+  findUsersWithUnknownReferralCodes,
   normalizeReferralCode,
   resolveReferralLevels,
   type ReferralLevelDataSource,
@@ -82,4 +83,43 @@ test("referral traversal stops cycles and excludes already-seen members", async 
 
 test("invalid level depths return no levels", async () => {
   assert.deepEqual(await resolveReferralLevels(members[0], 0, createDataSource()), []);
+});
+
+test("les codes principaux correspondent sans tenir compte de la casse ni des espaces", () => {
+  const accounts = [
+    { id: 20, referredBy: "  root  " },
+    { id: 21, referredBy: "UNKNOWN" },
+  ];
+
+  assert.deepEqual(
+    findUsersWithUnknownReferralCodes(accounts, ["ROOT"]),
+    [accounts[1]],
+  );
+});
+
+test("les alias connus ne sont pas signalés comme introuvables", () => {
+  const accounts = [
+    { id: 30, referredBy: "  old-root " },
+    { id: 31, referredBy: "OLD-UNKNOWN" },
+  ];
+
+  assert.deepEqual(
+    findUsersWithUnknownReferralCodes(accounts, ["ROOT", "OLD-ROOT"]),
+    [accounts[1]],
+  );
+});
+
+test("les codes introuvables sont rapportés sans modifier leur valeur enregistrée", () => {
+  const unknownAccount = { id: 40, referredBy: "  no-such-account " };
+  const accounts = [
+    unknownAccount,
+    { id: 41, referredBy: "   " },
+    { id: 42, referredBy: null },
+  ];
+
+  assert.deepEqual(
+    findUsersWithUnknownReferralCodes(accounts, ["ROOT", "OLD-ROOT"]),
+    [unknownAccount],
+  );
+  assert.equal(unknownAccount.referredBy, "  no-such-account ");
 });

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Users, TrendingUp } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Users, TrendingUp } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { User } from "@shared/schema";
 import { getUserAvatar } from "@/lib/avatar";
@@ -35,6 +35,16 @@ interface DetailedTeam {
   totalLevel4Invested: number;
 }
 
+interface UnknownReferralCodeAccount {
+  id: number;
+  fullName: string;
+  phone: string;
+  country: string;
+  referralCode: string;
+  referredBy: string;
+  createdAt: string;
+}
+
 export default function AdminTeamPage() {
   const params = useParams<{ id: string }>();
   const [, navigate] = useLocation();
@@ -60,6 +70,19 @@ export default function AdminTeamPage() {
       return res.json();
     },
     enabled: !!userId,
+  });
+
+  const {
+    data: referralCodeReport,
+    isLoading: referralCodeReportLoading,
+    isError: referralCodeReportError,
+  } = useQuery<{ accounts: UnknownReferralCodeAccount[]; total: number }>({
+    queryKey: ["/api/admin/referrals/unmatched-codes"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/referrals/unmatched-codes", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch unmatched referral codes");
+      return res.json();
+    },
   });
 
   const isLoading = userLoading || teamLoading;
@@ -167,6 +190,69 @@ export default function AdminTeamPage() {
       </header>
 
       <main className="max-w-lg mx-auto p-4">
+        <Card className="mb-4 border-amber-500/40" data-testid="card-unmatched-referral-codes">
+          <CardContent className="p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <div>
+                  <h2 className="font-semibold">Codes de parrainage introuvables</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Comptes dont le code parrain ne correspond à aucun code principal ni alias.
+                    La casse et les espaces superflus sont ignorés. Diagnostic en lecture seule.
+                  </p>
+                </div>
+              </div>
+              {!referralCodeReportLoading && !referralCodeReportError && (
+                <Badge variant={referralCodeReport?.total ? "destructive" : "secondary"}>
+                  {referralCodeReport?.total ?? 0}
+                </Badge>
+              )}
+            </div>
+
+            {referralCodeReportLoading ? (
+              <div className="mt-4 space-y-2">
+                <Skeleton className="h-16" />
+                <Skeleton className="h-16" />
+              </div>
+            ) : referralCodeReportError ? (
+              <p className="mt-4 text-sm text-destructive" role="alert">
+                Impossible de charger le rapport des codes de parrainage.
+              </p>
+            ) : referralCodeReport?.accounts.length ? (
+              <div className="mt-4 space-y-2">
+                {referralCodeReport.accounts.map((account) => (
+                  <div
+                    key={account.id}
+                    className="rounded-lg border bg-card p-3"
+                    data-testid={`unmatched-referral-code-${account.id}`}
+                  >
+                    <p className="font-medium">
+                      {account.fullName} <span className="text-xs text-muted-foreground">#{account.id}</span>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {account.phone} · {account.country}
+                    </p>
+                    <p className="mt-2 break-all text-sm">
+                      Code du compte : <span className="font-mono">{account.referralCode}</span>
+                    </p>
+                    <p className="break-all text-sm text-destructive">
+                      Code parrain enregistré : <span className="font-mono">{account.referredBy}</span>
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Inscrit le {new Date(account.createdAt).toLocaleDateString(currentLocale())}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-muted-foreground">
+                Aucun code de parrainage introuvable détecté.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
         {isLoading ? (
           <div className="space-y-4">
             <Skeleton className="h-24" />
