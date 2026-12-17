@@ -1,5 +1,6 @@
 import { Link, useLocation, useSearch } from "wouter";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
+import { LanguageFlag } from "@/components/language-flag";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useTelegramSupportLink } from "@/lib/telegram-support";
 import { SiTelegram } from "react-icons/si";
@@ -243,7 +244,10 @@ export default function BitCapitalLandingPage() {
               aria-expanded={languageOpen}
               onClick={() => setLanguageOpen((open) => !open)}
             >
-              <span aria-hidden="true">{LANGUAGES.find((language) => language.code === lang)?.flag}</span>
+              <LanguageFlag
+                countryCode={LANGUAGES.find((language) => language.code === lang)?.flagCountryCode ?? "gb"}
+                className="h-4 w-[22px] rounded-[2px] object-cover"
+              />
               <span>{LANGUAGES.find((language) => language.code === lang)?.shortLabel ?? "EN"}</span>
               <ChevronDown size={13} aria-hidden="true" />
             </button>
@@ -260,7 +264,13 @@ export default function BitCapitalLandingPage() {
                       setLanguageOpen(false);
                     }}
                   >
-                    <span data-no-static-translation><span aria-hidden="true">{language.flag}</span> {language.nativeName}</span>
+                    <span className="inline-flex items-center gap-2" data-no-static-translation>
+                      <LanguageFlag
+                        countryCode={language.flagCountryCode}
+                        className="h-4 w-[22px] rounded-[2px] object-cover"
+                      />
+                      {language.nativeName}
+                    </span>
                     {language.code === lang && <Check size={16} aria-hidden="true" />}
                   </button>
                 ))}

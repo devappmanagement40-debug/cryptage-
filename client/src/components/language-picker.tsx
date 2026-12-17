@@ -1,8 +1,9 @@
-import { CheckCircle2, ChevronDown, Globe2, Search } from "lucide-react";
+import { CheckCircle2, ChevronDown, Search } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LANGUAGES, useI18n, type Lang } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
+import { LanguageFlag } from "@/components/language-flag";
 import "./language-picker.css";
 
 interface LanguagePickerProps {
@@ -145,15 +146,24 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
       >
         {variant === "team" ? (
           <>
-            <Globe2 size={16} aria-hidden="true" />
+            <LanguageFlag
+              countryCode={selectedLanguage.flagCountryCode}
+              className="h-[16px] w-6 shrink-0 rounded-[2px] object-cover"
+            />
             <span className="language-picker-team-label">{selectedLanguage.nativeName}</span>
             <ChevronDown size={13} aria-hidden="true" />
           </>
         ) : variant !== "default" ? (
-          <span aria-hidden="true" className="text-[25px] leading-none">{selectedLanguage.flag}</span>
+          <LanguageFlag
+            countryCode={selectedLanguage.flagCountryCode}
+            className="h-[18px] w-[27px] shrink-0 rounded-[2px] object-cover"
+          />
         ) : (
           <>
-            <span aria-hidden="true" className="text-[19px] leading-none">{selectedLanguage.flag}</span>
+            <LanguageFlag
+              countryCode={selectedLanguage.flagCountryCode}
+              className="h-[16px] w-[22px] shrink-0 rounded-[2px] object-cover"
+            />
             <ChevronDown size={14} color="#004a99" strokeWidth={2.4} />
           </>
         )}
@@ -223,7 +233,10 @@ export function LanguagePicker({ global = false, variant = "default" }: Language
                     style={filteredLanguages.length === 4 && index === 3 ? { gridColumn: "2" } : undefined}
                     data-testid={`language-option-${language.code}`}
                   >
-                    <span className="language-picker-option-flag" aria-hidden="true">{language.flag}</span>
+                    <LanguageFlag
+                      countryCode={language.flagCountryCode}
+                      className="language-picker-option-flag"
+                    />
                     <span className="language-picker-option-name" dir="auto" data-no-static-translation>{language.nativeName}</span>
                     {isSelected && (
                       <CheckCircle2

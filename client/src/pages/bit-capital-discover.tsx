@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { ArrowDown, ArrowRight, Check, ChevronDown, Menu, ShieldCheck, X } from "lucide-react";
 import { LANGUAGES, useI18n } from "@/lib/i18n";
+import { LanguageFlag } from "@/components/language-flag";
 import { toIndexPath } from "@/lib/opaque-routes";
 import { useTelegramSupportLink } from "@/lib/telegram-support";
 import { SiTelegram } from "react-icons/si";
@@ -117,7 +118,10 @@ export default function BitCapitalDiscoverPage() {
           <button className="bc-discover__nav-link" type="button" onClick={() => goToSection("bc-network")}>{t.navigation.referral}</button>
           <div className="bc-discover__language" ref={languageRef}>
             <button className="bc-discover__language-trigger" type="button" aria-label={t.navigation.chooseLanguage} aria-haspopup="menu" aria-expanded={languageOpen} onClick={() => setLanguageOpen((open) => !open)}>
-              <span aria-hidden="true">{LANGUAGES.find((item) => item.code === lang)?.flag}</span>
+              <LanguageFlag
+                countryCode={LANGUAGES.find((item) => item.code === lang)?.flagCountryCode ?? "fr"}
+                className="h-4 w-[22px] rounded-[2px] object-cover"
+              />
               <span>{LANGUAGES.find((item) => item.code === lang)?.shortLabel ?? "FR"}</span>
               <ChevronDown size={14} aria-hidden="true" />
             </button>
@@ -137,7 +141,13 @@ export default function BitCapitalDiscoverPage() {
                 setLanguageOpen(false);
                 languageRef.current?.querySelector<HTMLButtonElement>(".bc-discover__language-trigger")?.focus();
               }}>
-                <span><span aria-hidden="true">{language.flag}</span> {language.nativeName}</span>
+                <span className="inline-flex items-center gap-2">
+                  <LanguageFlag
+                    countryCode={language.flagCountryCode}
+                    className="h-4 w-[22px] rounded-[2px] object-cover"
+                  />
+                  {language.nativeName}
+                </span>
                 {language.code === lang && <Check size={15} aria-hidden="true" />}
               </button>)}
             </div>}

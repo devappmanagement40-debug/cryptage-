@@ -113,9 +113,13 @@
 }
 
 .language-picker-option-flag {
-  flex: none;
-  font-size: 20px;
-  line-height: 1;
+  display: block;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 19px;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(27, 43, 54, 0.16);
 }
 
 @media (max-width: 480px) {

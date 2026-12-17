@@ -11,15 +11,15 @@ export function localeForLang(lang: Lang): string {
   return LOCALE_BY_LANG[lang];
 }
 
-export const LANGUAGES: { code: Lang; label: string; shortLabel: string; nativeName: string; flag: string }[] = [
-  { code: "fr", label: "French", shortLabel: "FR", nativeName: "Français", flag: "🇫🇷" },
-  { code: "en", label: "English", shortLabel: "EN", nativeName: "English", flag: "🇬🇧" },
-  { code: "ar", label: "Arabic", shortLabel: "ع", nativeName: "العربية", flag: "🇸🇦" },
-  { code: "zh", label: "Chinese", shortLabel: "中", nativeName: "中文", flag: "🇨🇳" },
-  { code: "es", label: "Spanish", shortLabel: "ES", nativeName: "Español", flag: "🇪🇸" },
-  { code: "pt", label: "Portuguese", shortLabel: "PT", nativeName: "Português", flag: "🇵🇹" },
-  { code: "de", label: "German", shortLabel: "DE", nativeName: "Deutsch", flag: "🇩🇪" },
-  { code: "sw", label: "Swahili", shortLabel: "SW", nativeName: "Kiswahili", flag: "🇹🇿" },
+export const LANGUAGES: { code: Lang; label: string; shortLabel: string; nativeName: string; flagCountryCode: string }[] = [
+  { code: "fr", label: "French", shortLabel: "FR", nativeName: "Français", flagCountryCode: "fr" },
+  { code: "en", label: "English", shortLabel: "EN", nativeName: "English", flagCountryCode: "gb" },
+  { code: "ar", label: "Arabic", shortLabel: "ع", nativeName: "العربية", flagCountryCode: "sa" },
+  { code: "zh", label: "Chinese", shortLabel: "中", nativeName: "中文", flagCountryCode: "cn" },
+  { code: "es", label: "Spanish", shortLabel: "ES", nativeName: "Español", flagCountryCode: "es" },
+  { code: "pt", label: "Portuguese", shortLabel: "PT", nativeName: "Português", flagCountryCode: "pt" },
+  { code: "de", label: "German", shortLabel: "DE", nativeName: "Deutsch", flagCountryCode: "de" },
+  { code: "sw", label: "Swahili", shortLabel: "SW", nativeName: "Kiswahili", flagCountryCode: "tz" },
 ];
 
 export type Translations = {
