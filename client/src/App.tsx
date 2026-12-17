@@ -47,7 +47,6 @@ import { I18nProvider } from "@/lib/i18n";
 import SideNavigationMenu from "@/components/side-navigation-menu";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
-const GoogleSignupPage = lazy(() => import("@/pages/google-signup"));
 const BitCapitalLandingPage = lazy(() => import("@/pages/bit-capital-landing"));
 const BitCapitalDiscoverPage = lazy(() => import("@/pages/bit-capital-discover"));
 // Do not download the member/admin application before displaying sign-in.
@@ -285,11 +284,6 @@ function RouterComponent() {
         <Route path="/register">
           <PublicRoute>
             <RegisterPage />
-          </PublicRoute>
-        </Route>
-        <Route path="/google-signup">
-          <PublicRoute>
-            <GoogleSignupPage />
           </PublicRoute>
         </Route>
         <Route path="/invitation">

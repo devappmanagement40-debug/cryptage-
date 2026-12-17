@@ -41,7 +41,10 @@ import {
   getMarketCurrency,
   isCountryCode,
 } from "@shared/country-codes";
-import { AUTH_COUNTRY_CATALOG } from "@shared/auth-country-catalog";
+import {
+  AUTH_COUNTRY_CATALOG,
+  DEFAULT_AUTH_COUNTRY_CODE,
+} from "@shared/auth-country-catalog";
 import { z } from "zod";
 import { CodeChallengeMethod, OAuth2Client } from "google-auth-library";
 import ConnectPgSimple from "connect-pg-simple";
@@ -395,13 +398,6 @@ declare module "express-session" {
       mode: "login" | "register" | "link";
       startedAt: number;
       invitationCode?: string;
-    };
-    googlePendingSignup?: {
-      providerUserId: string;
-      email: string;
-      fullName: string;
-      invitationCode?: string;
-      createdAt: number;
     };
   }
 }
@@ -869,15 +865,41 @@ export async function registerRoutes(
         return redirectGoogleAuthError(res, mode, "account_not_found");
       }
 
-      req.session.googlePendingSignup = {
-        providerUserId: identity.providerUserId,
+      if (!isCountryCode(DEFAULT_AUTH_COUNTRY_CODE)) {
+        throw new Error("Invalid default signup country");
+      }
+
+      let referredBy: string | undefined;
+      if (flow.invitationCode) {
+        const referrer = await storage.getUserByReferralCode(flow.invitationCode);
+        if (!referrer) {
+          return redirectGoogleAuthError(res, mode, "invalid_invite");
+        }
+        referredBy = flow.invitationCode;
+      }
+
+      const fullName = identity.fullName.trim().length >= 2
+        ? identity.fullName.trim()
+        : identity.email.split("@")[0] || "Google User";
+      const user = await storage.createUser({
+        fullName,
         email: identity.email,
-        fullName: identity.fullName,
-        ...(flow.invitationCode ? { invitationCode: flow.invitationCode } : {}),
-        createdAt: Date.now(),
-      };
-      await saveRequestSession(req);
-      return res.redirect("/google-signup");
+        phone: "",
+        country: DEFAULT_AUTH_COUNTRY_CODE,
+        password: crypto.randomBytes(48).toString("base64url"),
+        referredBy,
+      }, {
+        provider: "google",
+        providerUserId: identity.providerUserId,
+      });
+
+      await authenticateSession(req, user.id);
+      notifyAdminTelegram({
+        kind: "signup",
+        userId: user.id,
+        country: user.country,
+      });
+      return res.redirect("/account");
     } catch (error) {
       if (error instanceof AuthProviderAlreadyLinkedError || (error as any)?.code === "23505") {
         return redirectGoogleAuthError(res, mode, "google_already_linked");
@@ -887,119 +909,6 @@ export async function registerRoutes(
         error instanceof Error ? error.name : "UnknownError",
       );
       return redirectGoogleAuthError(res, mode, "oauth_failed");
-    }
-  });
-
-  app.get("/api/auth/google/pending-signup", (req, res) => {
-    const pending = req.session.googlePendingSignup;
-    if (req.session.userId) {
-      delete req.session.googlePendingSignup;
-      return res.status(409).json({ message: "Connectez-vous avec Google depuis Mon compte pour associer un compte." });
-    }
-    if (!pending || Date.now() - pending.createdAt > 10 * 60 * 1000) {
-      delete req.session.googlePendingSignup;
-      return res.status(401).json({ message: "La validation Google a expiré. Recommencez l’inscription." });
-    }
-    res.setHeader("Cache-Control", "no-store");
-    res.json({
-      email: pending.email,
-      fullName: pending.fullName,
-      invitationCode: pending.invitationCode ?? "",
-    });
-  });
-
-  app.post("/api/auth/google/complete-signup", async (req, res) => {
-    const pending = req.session.googlePendingSignup;
-    if (req.session.userId) {
-      delete req.session.googlePendingSignup;
-      return res.status(409).json({ message: "Connectez-vous avec Google depuis Mon compte pour associer un compte." });
-    }
-    if (!pending || Date.now() - pending.createdAt > 10 * 60 * 1000) {
-      delete req.session.googlePendingSignup;
-      return res.status(401).json({ message: "La validation Google a expiré. Recommencez l’inscription." });
-    }
-    const country = typeof req.body?.country === "string" ? req.body.country.trim().toUpperCase() : "";
-    const invitationCode = typeof req.body?.invitationCode === "string"
-      ? req.body.invitationCode.trim().toUpperCase()
-      : "";
-    if (!isCountryCode(country)) {
-      return res.status(400).json({ message: "Choisissez un pays valide." });
-    }
-    if (!(await isGoogleAuthStorageReady())) {
-      return res.status(503).json({
-        code: "GOOGLE_AUTH_MIGRATION_REQUIRED",
-        message: "La liaison Google n’est pas encore disponible. Réessayez après la migration de la base.",
-      });
-    }
-
-    try {
-      if (await storage.getUserByAuthProvider("google", pending.providerUserId)) {
-        delete req.session.googlePendingSignup;
-        return res.status(409).json({ message: "Ce compte Google est déjà utilisé. Connectez-vous avec Google." });
-      }
-
-      const existingUsers = await storage.getUsersByEmail(pending.email);
-      if (existingUsers.length > 0) {
-        delete req.session.googlePendingSignup;
-        return res.status(409).json({
-          code: "GOOGLE_ACCOUNT_LINK_REQUIRED",
-          message: "Cette adresse existe déjà. Connectez-vous à votre compte puis associez Google depuis Mon compte.",
-        });
-      }
-
-      let referredBy: string | undefined;
-      if (invitationCode) {
-        const referrer = await storage.getUserByReferralCode(invitationCode);
-        if (!referrer) return res.status(400).json({ message: "Code d’invitation invalide." });
-        referredBy = invitationCode;
-      }
-
-      const fullName = pending.fullName.trim().length >= 2
-        ? pending.fullName.trim()
-        : pending.email.split("@")[0] || "Google User";
-      const randomPassword = crypto.randomBytes(48).toString("base64url");
-      const user = await storage.createUser({
-        fullName,
-        email: pending.email,
-        phone: "",
-        country,
-        password: randomPassword,
-        referredBy,
-      }, {
-        provider: "google",
-        providerUserId: pending.providerUserId,
-      });
-
-      delete req.session.googlePendingSignup;
-      await authenticateSession(req, user.id);
-      notifyAdminTelegram({
-        kind: "signup",
-        userId: user.id,
-        country: user.country,
-      });
-      res.json({
-        user: {
-          ...user,
-          balance: undefined,
-          totalEarnings: undefined,
-          todayEarnings: undefined,
-          password: undefined,
-          transactionPassword: undefined,
-          adminPin: undefined,
-        },
-      });
-    } catch (error: any) {
-      if (error instanceof AuthProviderAlreadyLinkedError || error?.code === "23505") {
-        return res.status(409).json({ message: "Ce compte Google est déjà utilisé." });
-      }
-      if (error?.name === "CountryNotAvailableError") {
-        return res.status(400).json({ message: error.message });
-      }
-      console.error(
-        "Google account creation failed:",
-        error instanceof Error ? error.name : "UnknownError",
-      );
-      res.status(500).json({ message: "Impossible de créer le compte Google pour le moment." });
     }
   });
 

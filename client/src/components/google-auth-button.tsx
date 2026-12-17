@@ -63,6 +63,10 @@ const errorMessages: Partial<Record<string, Partial<Record<Lang, string>>>> = {
     fr: "La base de données doit d’abord recevoir la migration Google.",
     en: "The Google database migration must be applied before sign-in can be enabled.",
   },
+  invalid_invite: {
+    fr: "Le code d’invitation est invalide. Vérifiez le lien reçu puis recommencez.",
+    en: "The invitation code is invalid. Check your invitation link and try again.",
+  },
 };
 
 function GoogleMark() {
