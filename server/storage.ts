@@ -1,5 +1,5 @@
 import { 
-  users, customerDataLookups, products, userProducts, deposits, shareReports, withdrawals, withdrawalWallets,
+  users, customerDataLookups, userAuthProviders, products, userProducts, deposits, shareReports, withdrawals, withdrawalWallets,
   paymentChannels, paymentNumbers, depositChannels, stakingProducts, userStakings, referralCommissions, tasks, userTasks,
   leaderSalaryTiers, userLeaderSalaryClaims, taskPhysicalRewardClaims, transactions, platformSettings, adminAuditLog,
   giftCodes, giftCodeClaims, countries, supportChatMessages,
@@ -96,6 +96,13 @@ export class LeaderSalaryClaimError extends Error {
   }
 }
 
+export class AuthProviderAlreadyLinkedError extends Error {
+  constructor() {
+    super("Ce compte Google est déjà associé à un autre compte.");
+    this.name = "AuthProviderAlreadyLinkedError";
+  }
+}
+
 export class TaskPhysicalRewardReviewError extends Error {
   constructor(message: string) {
     super(message);
@@ -175,7 +182,13 @@ export interface IStorage {
   getSuperAdminByPhone(phone: string): Promise<User | undefined>;
   getUserByReferralCode(code: string): Promise<User | undefined>;
   getUsersWithUnknownReferralCodes(): Promise<UnknownReferralCodeAccount[]>;
-  createUser(data: Partial<User>): Promise<User>;
+  getUserByAuthProvider(provider: "google", providerUserId: string): Promise<User | undefined>;
+  hasUserAuthProvider(userId: number, provider: "google"): Promise<boolean>;
+  linkUserAuthProvider(userId: number, provider: "google", providerUserId: string): Promise<void>;
+  createUser(
+    data: Partial<User>,
+    authProvider?: { provider: "google"; providerUserId: string },
+  ): Promise<User>;
   updateUser(id: number, data: Partial<User>): Promise<User>;
   migrateLegacyTransactionPasswords(): Promise<number>;
   deleteUser(id: number): Promise<void>;
@@ -579,6 +592,64 @@ export class DatabaseStorage implements IStorage {
     return legacyUsers.map(revealUser);
   }
 
+  async getUserByAuthProvider(
+    provider: "google",
+    providerUserId: string,
+  ): Promise<User | undefined> {
+    const [identity] = await db.select({ userId: userAuthProviders.userId })
+      .from(userAuthProviders)
+      .where(and(
+        eq(userAuthProviders.provider, provider),
+        eq(userAuthProviders.providerUserId, providerUserId),
+      ))
+      .limit(1);
+    return identity ? this.getUser(identity.userId) : undefined;
+  }
+
+  async hasUserAuthProvider(userId: number, provider: "google"): Promise<boolean> {
+    const [identity] = await db.select({ id: userAuthProviders.id })
+      .from(userAuthProviders)
+      .where(and(
+        eq(userAuthProviders.userId, userId),
+        eq(userAuthProviders.provider, provider),
+      ))
+      .limit(1);
+    return Boolean(identity);
+  }
+
+  async linkUserAuthProvider(
+    userId: number,
+    provider: "google",
+    providerUserId: string,
+  ): Promise<void> {
+    await db.transaction(async (tx) => {
+      const [identityOwner] = await tx.select({ userId: userAuthProviders.userId })
+        .from(userAuthProviders)
+        .where(and(
+          eq(userAuthProviders.provider, provider),
+          eq(userAuthProviders.providerUserId, providerUserId),
+        ))
+        .limit(1);
+      if (identityOwner) {
+        if (identityOwner.userId === userId) return;
+        throw new AuthProviderAlreadyLinkedError();
+      }
+
+      const [existingProvider] = await tx.select({ id: userAuthProviders.id })
+        .from(userAuthProviders)
+        .where(and(
+          eq(userAuthProviders.userId, userId),
+          eq(userAuthProviders.provider, provider),
+        ))
+        .limit(1);
+      if (existingProvider) {
+        throw new AuthProviderAlreadyLinkedError();
+      }
+
+      await tx.insert(userAuthProviders).values({ userId, provider, providerUserId });
+    });
+  }
+
   async getSuperAdminByPhone(phone: string): Promise<User | undefined> {
     const phoneSuffix = normalizePhoneSuffix(phone);
     if (!phoneSuffix) return undefined;
@@ -640,7 +711,10 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
-  async createUser(data: Partial<User>): Promise<User> {
+  async createUser(
+    data: Partial<User>,
+    authProvider?: { provider: "google"; providerUserId: string },
+  ): Promise<User> {
     const hashedPassword = await bcrypt.hash(data.password!, 10);
 
     return db.transaction(async (tx) => {
@@ -680,6 +754,13 @@ export class DatabaseStorage implements IStorage {
           data.phone,
           data.country!,
         ));
+      }
+      if (authProvider) {
+        await tx.insert(userAuthProviders).values({
+          userId: user.id,
+          provider: authProvider.provider,
+          providerUserId: authProvider.providerUserId,
+        });
       }
       return revealUser(user);
     });

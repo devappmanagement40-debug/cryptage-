@@ -36,6 +36,7 @@ use the preview for test registrations or financial operations.
 ## Environment Variables
 - `PORT` — defaults to 5000
 - `APP_URL` / `PUBLIC_URL` — public HTTPS URL read from the Plesk environment (`APP_URL` has priority); no hard-coded domain fallback is used, and payment callbacks remain unavailable until one is valid
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` — optional Google OAuth web-client settings; the redirect URI must be the exact HTTPS callback `/api/auth/google/callback` registered in Google Cloud
 - `CUSTOMER_DATA_ENCRYPTION_ENABLED` — keep unset or `false` until the explicit customer-data migration has completed
 
 ## Notes

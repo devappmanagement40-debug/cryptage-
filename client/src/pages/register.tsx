@@ -354,7 +354,7 @@ export default function RegisterPage() {
           {t.loginBtn}
         </button>
       </div>
-      <GoogleAuthButton mode="register" />
+      <GoogleAuthButton mode="register" invitationCode={refCode} />
       <CountrySelector
         countries={countries}
         open={countryModalOpen}

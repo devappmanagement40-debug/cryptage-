@@ -39,6 +39,22 @@
   background: rgba(15, 17, 29, .94);
 }
 
+.ielp-account-google {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--account-line);
+  border-radius: 10px;
+  background: rgba(15, 17, 29, .94);
+}
+
+.ielp-account-google .auth-google {
+  margin-top: 0;
+}
+
+.ielp-account-google .auth-google__hint--account {
+  color: rgba(255, 255, 255, .82);
+}
+
 .ielp-account-avatar-button {
   display: flex;
   width: 78px;

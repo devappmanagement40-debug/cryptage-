@@ -13,6 +13,7 @@ import { DiamantBrand } from "@/components/diamant-brand";
 import { FloatingSupport } from "@/components/floating-support";
 import { LanguagePicker } from "@/components/language-picker";
 import { BalanceActionCard } from "@/components/balance-action-card";
+import { GoogleAuthButton } from "@/components/google-auth-button";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n, type Lang } from "@/lib/i18n";
@@ -367,6 +368,10 @@ export default function AccountPage() {
                 <Star size={18} strokeWidth={2.5} aria-hidden="true" />
               </div>
             </div>
+          </section>
+
+          <section className="ielp-account-google" aria-label="Google">
+            <GoogleAuthButton mode="link" />
           </section>
 
           <BalanceActionCard

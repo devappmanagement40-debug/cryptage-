@@ -76,6 +76,21 @@ export const customerDataLookups = pgTable("customer_data_lookups", {
     .where(sql`${table.phoneHash} IS NOT NULL`),
 ]);
 
+export const userAuthProviders = pgTable("user_auth_providers", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  provider: text("provider").notNull(),
+  providerUserId: text("provider_user_id").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  uniqueIndex("user_auth_providers_provider_subject_unique")
+    .on(table.provider, table.providerUserId),
+  uniqueIndex("user_auth_providers_provider_user_unique")
+    .on(table.provider, table.userId),
+]);
+
+export type UserAuthProvider = typeof userAuthProviders.$inferSelect;
+
 // Legacy referral codes kept so links shared before the code-format migration
 // continue to resolve to the same account.
 export const referralCodeAliases = pgTable("referral_code_aliases", {
@@ -562,6 +577,7 @@ export const giftCodeClaims = pgTable("gift_code_claims", {
 export const usersRelations = relations(users, ({ many, one }) => ({
   products: many(userProducts),
   deposits: many(deposits),
+  authProviders: many(userAuthProviders),
   shareReports: many(shareReports),
   withdrawalProofs: many(withdrawalProofs),
   withdrawals: many(withdrawals),

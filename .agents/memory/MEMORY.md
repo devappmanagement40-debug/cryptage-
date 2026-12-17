@@ -45,6 +45,7 @@
 - [Mobile startup reliability](mobile-startup.md) — keep sign-in independent of private-page downloads and external font availability.
 - [Replit preview verification](replit-preview-verification.md) — test the exact dev link and prevent Vite watcher OOM from dependency symlinks; a local screenshot alone is not enough.
 - [Axiom language support](axiom-language-support.md) — support eight approved languages with flags; expose further locales only after their translations are complete.
+- [BIT CAPITAL Google account linking](google-auth-policy.md) — existing accounts must authenticate before linking; ask new Google users for their country after verification.
 - [Axiom community demo](axiom-community-privacy.md) — homepage member cards are labeled fictional examples; do not show real account identities or balances.
 - [BIT CAPITAL testimonials](bit-capital-testimonials.md) — the user confirms the submitted testimonials are authentic and authorized; keep email addresses private and don't pair them with generated portraits.
 - [BIT CAPITAL profile imagery](bit-capital-profile-imagery.md) — generated people shown in the company profile are illustrative, not verified employees.

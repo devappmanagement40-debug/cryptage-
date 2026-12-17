@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import session from "express-session";
 import {
   storage,
+  AuthProviderAlreadyLinkedError,
   LeaderSalaryClaimError,
   LeaderSalaryTierHasClaimsError,
   TaskHasClaimsError,
@@ -42,8 +43,13 @@ import {
 } from "@shared/country-codes";
 import { AUTH_COUNTRY_CATALOG } from "@shared/auth-country-catalog";
 import { z } from "zod";
+import { CodeChallengeMethod, OAuth2Client } from "google-auth-library";
 import ConnectPgSimple from "connect-pg-simple";
 import { db, pool } from "./db";
+import {
+  getGoogleOAuthConfig,
+  getVerifiedGoogleIdentity,
+} from "./google-auth-policy";
 import QRCode from "qrcode";
 import multer from "multer";
 import path from "path";
@@ -382,6 +388,21 @@ function isNowPaymentsPayout(body: Record<string, unknown>) {
 declare module "express-session" {
   interface SessionData {
     userId: number;
+    googleOAuth?: {
+      state: string;
+      nonce: string;
+      codeVerifier: string;
+      mode: "login" | "register" | "link";
+      startedAt: number;
+      invitationCode?: string;
+    };
+    googlePendingSignup?: {
+      providerUserId: string;
+      email: string;
+      fullName: string;
+      invitationCode?: string;
+      createdAt: number;
+    };
   }
 }
 
@@ -392,6 +413,61 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
     return res.status(401).json({ message: "Non authentifié" });
   }
   next();
+}
+
+function googleAuthReturnPath(mode: "login" | "register" | "link"): string {
+  if (mode === "link") return "/account";
+  return mode === "register" ? "/register" : "/login";
+}
+
+function redirectGoogleAuthError(
+  res: Response,
+  mode: "login" | "register" | "link",
+  error: string,
+): void {
+  res.redirect(`${googleAuthReturnPath(mode)}?google_error=${encodeURIComponent(error)}`);
+}
+
+function safeEqualString(left: string, right: string): boolean {
+  const leftBytes = Buffer.from(left);
+  const rightBytes = Buffer.from(right);
+  return leftBytes.length === rightBytes.length && crypto.timingSafeEqual(leftBytes, rightBytes);
+}
+
+function saveRequestSession(req: Request): Promise<void> {
+  return new Promise((resolve, reject) => {
+    req.session.save((error) => error ? reject(error) : resolve());
+  });
+}
+
+function authenticateSession(req: Request, userId: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((error) => {
+      if (error) return reject(error);
+      req.session.userId = userId;
+      req.session.save((saveError) => saveError ? reject(saveError) : resolve());
+    });
+  });
+}
+
+let googleAuthStorageCache: { ready: boolean; checkedAt: number } | undefined;
+
+async function isGoogleAuthStorageReady(): Promise<boolean> {
+  const now = Date.now();
+  if (googleAuthStorageCache && now - googleAuthStorageCache.checkedAt < 20_000) {
+    return googleAuthStorageCache.ready;
+  }
+  try {
+    const result = await pool.query<{ ready: boolean }>(
+      "SELECT to_regclass('public.user_auth_providers') IS NOT NULL AS ready",
+    );
+    const ready = result.rows[0]?.ready === true;
+    googleAuthStorageCache = { ready, checkedAt: now };
+    return ready;
+  } catch {
+    googleAuthStorageCache = { ready: false, checkedAt: now };
+    return false;
+  }
 }
 
 function requireSameOrigin(req: Request, res: Response, next: NextFunction) {
@@ -597,6 +673,335 @@ export async function registerRoutes(
   });
 
   registerMarketQuoteRoute(app);
+
+  // Google OAuth is configured per deployment, so preview and Plesk can use
+  // different client credentials and callback URLs without source edits.
+  app.get("/api/auth/google/status", async (_req, res) => {
+    const configured = Boolean(getGoogleOAuthConfig());
+    const databaseReady = configured ? await isGoogleAuthStorageReady() : false;
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      enabled: configured && databaseReady,
+      configured,
+      databaseReady,
+      reason: !configured ? "not_configured" : !databaseReady ? "database_migration_required" : undefined,
+    });
+  });
+
+  app.get("/api/auth/google/link-status", requireAuth, async (req, res) => {
+    try {
+      const configured = Boolean(getGoogleOAuthConfig());
+      const databaseReady = configured ? await isGoogleAuthStorageReady() : false;
+      if (!configured || !databaseReady) {
+        return res.json({
+          enabled: false,
+          linked: false,
+          reason: !configured ? "not_configured" : "database_migration_required",
+        });
+      }
+      res.json({
+        enabled: true,
+        linked: await storage.hasUserAuthProvider(req.session.userId!, "google"),
+      });
+    } catch (error) {
+      console.error("Google link status lookup failed:", error);
+      res.status(500).json({ message: "Impossible de vérifier la liaison Google." });
+    }
+  });
+
+  app.get("/api/auth/google", async (req, res) => {
+    const mode = req.query.mode === "register"
+      ? "register"
+      : req.query.mode === "link"
+        ? "link"
+        : "login";
+    if (mode !== "link" && req.session.userId) {
+      return res.redirect("/account");
+    }
+    const config = getGoogleOAuthConfig();
+    if (!config) {
+      return redirectGoogleAuthError(res, mode, "not_configured");
+    }
+    if (!(await isGoogleAuthStorageReady())) {
+      return redirectGoogleAuthError(res, mode, "database_migration_required");
+    }
+
+    if (mode === "link") {
+      if (!req.session.userId) {
+        return redirectGoogleAuthError(res, "login", "login_required");
+      }
+      const user = await storage.getUser(req.session.userId);
+      if (!user || user.isBanned) {
+        return redirectGoogleAuthError(res, "login", "login_required");
+      }
+    }
+
+    try {
+      const state = crypto.randomBytes(32).toString("base64url");
+      const nonce = crypto.randomBytes(32).toString("base64url");
+      const codeVerifier = crypto.randomBytes(48).toString("base64url");
+      const codeChallenge = crypto.createHash("sha256")
+        .update(codeVerifier)
+        .digest("base64url");
+      const rawInvitationCode = typeof req.query.invite === "string"
+        ? req.query.invite.trim().toUpperCase().slice(0, 80)
+        : "";
+
+      req.session.googleOAuth = {
+        state,
+        nonce,
+        codeVerifier,
+        mode,
+        startedAt: Date.now(),
+        ...(mode === "register" && rawInvitationCode
+          ? { invitationCode: rawInvitationCode }
+          : {}),
+      };
+      await saveRequestSession(req);
+
+      const client = new OAuth2Client(config.clientId, config.clientSecret, config.redirectUri);
+      const authorizationUrl = client.generateAuthUrl({
+        access_type: "online",
+        scope: ["openid", "email", "profile"],
+        prompt: "select_account",
+        state,
+        nonce,
+        code_challenge: codeChallenge,
+        code_challenge_method: CodeChallengeMethod.S256,
+      });
+      res.redirect(authorizationUrl);
+    } catch (error) {
+      console.error("Could not start Google OAuth flow.");
+      redirectGoogleAuthError(res, mode, "oauth_failed");
+    }
+  });
+
+  app.get("/api/auth/google/callback", async (req, res) => {
+    const flow = req.session.googleOAuth;
+    const mode = flow?.mode ?? "login";
+    const state = typeof req.query.state === "string" ? req.query.state : "";
+    const code = typeof req.query.code === "string" ? req.query.code : "";
+    const providerError = typeof req.query.error === "string" ? req.query.error : "";
+
+    if (!flow) {
+      return redirectGoogleAuthError(res, mode, "oauth_expired");
+    }
+    if (Date.now() - flow.startedAt > 10 * 60 * 1000) {
+      delete req.session.googleOAuth;
+      return redirectGoogleAuthError(res, mode, "oauth_expired");
+    }
+    if (!state || !safeEqualString(state, flow.state)) {
+      return redirectGoogleAuthError(res, mode, "oauth_invalid_state");
+    }
+    if (providerError) {
+      delete req.session.googleOAuth;
+      return redirectGoogleAuthError(res, mode, "oauth_cancelled");
+    }
+    if (!code) {
+      delete req.session.googleOAuth;
+      return redirectGoogleAuthError(res, mode, "oauth_invalid_state");
+    }
+    delete req.session.googleOAuth;
+
+    const config = getGoogleOAuthConfig();
+    if (!config) {
+      return redirectGoogleAuthError(res, mode, "not_configured");
+    }
+    if (!(await isGoogleAuthStorageReady())) {
+      return redirectGoogleAuthError(res, mode, "database_migration_required");
+    }
+
+    try {
+      const client = new OAuth2Client(config.clientId, config.clientSecret, config.redirectUri);
+      const { tokens } = await client.getToken({ code, codeVerifier: flow.codeVerifier });
+      if (!tokens.id_token) {
+        return redirectGoogleAuthError(res, mode, "oauth_failed");
+      }
+
+      const ticket = await client.verifyIdToken({
+        idToken: tokens.id_token,
+        audience: config.clientId,
+      });
+      const payload = ticket.getPayload();
+      if (!payload || payload.nonce !== flow.nonce) {
+        return redirectGoogleAuthError(res, mode, "oauth_invalid_state");
+      }
+      const identity = getVerifiedGoogleIdentity(payload as unknown as Record<string, unknown>);
+      if (!identity) {
+        return redirectGoogleAuthError(res, mode, "email_unverified");
+      }
+
+      if (mode === "link") {
+        const userId = req.session.userId;
+        if (!userId) return redirectGoogleAuthError(res, "login", "login_required");
+        const user = await storage.getUser(userId);
+        if (!user || user.isBanned) {
+          return redirectGoogleAuthError(res, "login", user?.isBanned ? "account_suspended" : "login_required");
+        }
+        await storage.linkUserAuthProvider(user.id, "google", identity.providerUserId);
+        return res.redirect("/account?google_linked=1");
+      }
+
+      const linkedUser = await storage.getUserByAuthProvider("google", identity.providerUserId);
+      if (linkedUser) {
+        if (linkedUser.isBanned) {
+          return redirectGoogleAuthError(res, mode, "account_suspended");
+        }
+        await authenticateSession(req, linkedUser.id);
+        if (linkedUser.isAdmin || linkedUser.isSuperAdmin) {
+          notifyAdminTelegram({
+            kind: "admin_login",
+            userId: linkedUser.id,
+            country: linkedUser.country,
+          });
+        }
+        return res.redirect("/account");
+      }
+
+      const emailMatches = await storage.getUsersByEmail(identity.email);
+      if (emailMatches.length > 1) {
+        return redirectGoogleAuthError(res, mode, "email_ambiguous");
+      }
+      if (emailMatches.length === 1) {
+        return redirectGoogleAuthError(res, mode, "link_required");
+      }
+      if (mode === "login") {
+        return redirectGoogleAuthError(res, mode, "account_not_found");
+      }
+
+      req.session.googlePendingSignup = {
+        providerUserId: identity.providerUserId,
+        email: identity.email,
+        fullName: identity.fullName,
+        ...(flow.invitationCode ? { invitationCode: flow.invitationCode } : {}),
+        createdAt: Date.now(),
+      };
+      await saveRequestSession(req);
+      return res.redirect("/google-signup");
+    } catch (error) {
+      if (error instanceof AuthProviderAlreadyLinkedError || (error as any)?.code === "23505") {
+        return redirectGoogleAuthError(res, mode, "google_already_linked");
+      }
+      console.error(
+        "Google OAuth callback failed:",
+        error instanceof Error ? error.name : "UnknownError",
+      );
+      return redirectGoogleAuthError(res, mode, "oauth_failed");
+    }
+  });
+
+  app.get("/api/auth/google/pending-signup", (req, res) => {
+    const pending = req.session.googlePendingSignup;
+    if (req.session.userId) {
+      delete req.session.googlePendingSignup;
+      return res.status(409).json({ message: "Connectez-vous avec Google depuis Mon compte pour associer un compte." });
+    }
+    if (!pending || Date.now() - pending.createdAt > 10 * 60 * 1000) {
+      delete req.session.googlePendingSignup;
+      return res.status(401).json({ message: "La validation Google a expiré. Recommencez l’inscription." });
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      email: pending.email,
+      fullName: pending.fullName,
+      invitationCode: pending.invitationCode ?? "",
+    });
+  });
+
+  app.post("/api/auth/google/complete-signup", async (req, res) => {
+    const pending = req.session.googlePendingSignup;
+    if (req.session.userId) {
+      delete req.session.googlePendingSignup;
+      return res.status(409).json({ message: "Connectez-vous avec Google depuis Mon compte pour associer un compte." });
+    }
+    if (!pending || Date.now() - pending.createdAt > 10 * 60 * 1000) {
+      delete req.session.googlePendingSignup;
+      return res.status(401).json({ message: "La validation Google a expiré. Recommencez l’inscription." });
+    }
+    const country = typeof req.body?.country === "string" ? req.body.country.trim().toUpperCase() : "";
+    const invitationCode = typeof req.body?.invitationCode === "string"
+      ? req.body.invitationCode.trim().toUpperCase()
+      : "";
+    if (!isCountryCode(country)) {
+      return res.status(400).json({ message: "Choisissez un pays valide." });
+    }
+    if (!(await isGoogleAuthStorageReady())) {
+      return res.status(503).json({
+        code: "GOOGLE_AUTH_MIGRATION_REQUIRED",
+        message: "La liaison Google n’est pas encore disponible. Réessayez après la migration de la base.",
+      });
+    }
+
+    try {
+      if (await storage.getUserByAuthProvider("google", pending.providerUserId)) {
+        delete req.session.googlePendingSignup;
+        return res.status(409).json({ message: "Ce compte Google est déjà utilisé. Connectez-vous avec Google." });
+      }
+
+      const existingUsers = await storage.getUsersByEmail(pending.email);
+      if (existingUsers.length > 0) {
+        delete req.session.googlePendingSignup;
+        return res.status(409).json({
+          code: "GOOGLE_ACCOUNT_LINK_REQUIRED",
+          message: "Cette adresse existe déjà. Connectez-vous à votre compte puis associez Google depuis Mon compte.",
+        });
+      }
+
+      let referredBy: string | undefined;
+      if (invitationCode) {
+        const referrer = await storage.getUserByReferralCode(invitationCode);
+        if (!referrer) return res.status(400).json({ message: "Code d’invitation invalide." });
+        referredBy = invitationCode;
+      }
+
+      const fullName = pending.fullName.trim().length >= 2
+        ? pending.fullName.trim()
+        : pending.email.split("@")[0] || "Google User";
+      const randomPassword = crypto.randomBytes(48).toString("base64url");
+      const user = await storage.createUser({
+        fullName,
+        email: pending.email,
+        phone: "",
+        country,
+        password: randomPassword,
+        referredBy,
+      }, {
+        provider: "google",
+        providerUserId: pending.providerUserId,
+      });
+
+      delete req.session.googlePendingSignup;
+      await authenticateSession(req, user.id);
+      notifyAdminTelegram({
+        kind: "signup",
+        userId: user.id,
+        country: user.country,
+      });
+      res.json({
+        user: {
+          ...user,
+          balance: undefined,
+          totalEarnings: undefined,
+          todayEarnings: undefined,
+          password: undefined,
+          transactionPassword: undefined,
+          adminPin: undefined,
+        },
+      });
+    } catch (error: any) {
+      if (error instanceof AuthProviderAlreadyLinkedError || error?.code === "23505") {
+        return res.status(409).json({ message: "Ce compte Google est déjà utilisé." });
+      }
+      if (error?.name === "CountryNotAvailableError") {
+        return res.status(400).json({ message: error.message });
+      }
+      console.error(
+        "Google account creation failed:",
+        error instanceof Error ? error.name : "UnknownError",
+      );
+      res.status(500).json({ message: "Impossible de créer le compte Google pour le moment." });
+    }
+  });
 
   // Auth routes
   app.get("/api/auth/captcha", (req, res) => {
