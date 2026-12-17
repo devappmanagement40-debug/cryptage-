@@ -15,8 +15,8 @@ Plesk uses Node 21.7.3 and pnpm. When switching domains, recheck the Application
 
 **How to apply:** Deploy the complete project and build output, verify the configured startup file exists relative to Application root, then check `/api/health` and `/api/auth/countries` after restart. Confirm the health response reports the intended public URL source and database before accepting payments.
 
-Plesk's pnpm deployment can enforce dependency build-script approval and fail with `ERR_PNPM_IGNORED_BUILDS`. Keep the narrow `onlyBuiltDependencies` allowlist in the root `package.json`'s `pnpm` field so its installer reads it alongside the manifest; this project needs `bcrypt`, `bufferutil`, and `esbuild`.
+Plesk's pnpm deployment can enforce dependency build-script approval and fail with `ERR_PNPM_IGNORED_BUILDS`. Keep the narrow `onlyBuiltDependencies` allowlist in the root `pnpm-workspace.yaml` for `bcrypt`, `bufferutil`, and `esbuild`; the manifest-only setting did not stop Plesk's install failure.
 
-**Why:** A Plesk deployment rejected the install scripts for these dependencies even though a normal local pnpm install only warned about them.
+**Why:** Plesk continued to reject the scripts when approval was recorded only in `package.json`; a strict forced install succeeds with the root workspace configuration.
 
-**How to apply:** When a Plesk dependency install reports ignored builds, inspect the exact package names and approve only required scripts in the root package manifest; verify with `npm_config_strict_dep_builds=true pnpm install --frozen-lockfile` before redeploying.
+**How to apply:** When a Plesk dependency install reports ignored builds, inspect the exact package names and allow only required scripts in `pnpm-workspace.yaml`; verify with `npm_config_strict_dep_builds=true pnpm install --force --frozen-lockfile`. Confirm Plesk itself only from its detailed install log or a successful deployment result.
