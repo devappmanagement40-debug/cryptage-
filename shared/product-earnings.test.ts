@@ -60,7 +60,7 @@ test("active Explore releases previously accrued gains even before another 24 ho
 });
 
 test("new purchases of every product type pay after each full 24-hour period", () => {
-  for (const productType of ["stability", "wellness", "activity", "vip"]) {
+  for (const productType of ["stability", "wellness", "activity", "vip", "placement"]) {
     const result = calculateProductEarningsSettlement({
       productType,
       earningsMode: "daily_24h",

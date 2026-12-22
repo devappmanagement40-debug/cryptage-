@@ -331,7 +331,9 @@ function RouterComponent() {
       <Route path="/placements">
         <ProtectedRoute>
           <AppLayout home productListScroll>
-            <PlacementsPage />
+            <ProductsPage catalogSection="placement">
+              <PlacementsPage />
+            </ProductsPage>
           </AppLayout>
         </ProtectedRoute>
       </Route>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CircleHelp, Image as ImageIcon, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
@@ -88,6 +88,17 @@ const VIP_BUY_COPY: Record<Lang, string> = {
   sw: "Nunua",
 };
 
+const PLACEMENT_CATALOG_TITLE: Record<Lang, string> = {
+  fr: "Placements",
+  en: "Placements",
+  ar: "الاستثمارات",
+  zh: "定期投资",
+  es: "Inversiones a plazo",
+  pt: "Investimentos a prazo",
+  de: "Laufzeitinvestitionen",
+  sw: "Uwekezaji wa muda",
+};
+
 type ProductWithOwnership = Product & { isOwned?: boolean; ownedCount?: number };
 type CatalogCopy = {
   range: string; amount: string; amountHelp: string; invalidAmount: string; outOfRange: string;
@@ -116,7 +127,15 @@ function safeDailyEarningsCents(investedAmountCents: number, dailyRateHundredths
   try { return calculateDailyEarningsCents({ investedAmountCents, dailyRateHundredths }); } catch { return null; }
 }
 
-export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean }) {
+export default function ProductsPage({
+  vipOnly = false,
+  catalogSection = "stability",
+  children,
+}: {
+  vipOnly?: boolean;
+  catalogSection?: "stability" | "placement";
+  children?: ReactNode;
+}) {
   const { user, refreshUser } = useAuth();
   const { toast } = useToast();
   const { t, lang } = useI18n();
@@ -127,7 +146,11 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
   const [rangeAmount, setRangeAmount] = useState("");
   const [rangeAttempted, setRangeAttempted] = useState(false);
 
-  const productsEndpoint = vipOnly ? "/api/vip-products" : "/api/products";
+  const productsEndpoint = vipOnly
+    ? "/api/vip-products"
+    : catalogSection === "placement"
+      ? "/api/products?catalog=placement"
+      : "/api/products";
   const productsQuery = useQuery<ProductWithOwnership[]>({ queryKey: [productsEndpoint] });
   const products = productsQuery.data ?? [];
 
@@ -142,6 +165,7 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      void queryClient.invalidateQueries({ queryKey: ["/api/products?catalog=placement"] });
       void queryClient.invalidateQueries({ queryKey: ["/api/vip-products"] });
       void queryClient.invalidateQueries({ queryKey: ["/api/user/products"] });
       refreshUser();
@@ -254,7 +278,9 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
 
         <div className="bc-catalog-content">
           <section className="bc-catalog-intro" aria-labelledby="product-catalog-title">
-            <h1 id="product-catalog-title">{t.products}</h1>
+            <h1 id="product-catalog-title">
+              {catalogSection === "placement" ? PLACEMENT_CATALOG_TITLE[lang] : t.products}
+            </h1>
           </section>
           <section className="bc-catalog-grid" aria-labelledby="product-catalog-title">
             {productsQuery.isLoading ? (
@@ -297,6 +323,7 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
               />;
             })}
           </section>
+          {children}
         </div>
         <FloatingSupport placement="home" />
 

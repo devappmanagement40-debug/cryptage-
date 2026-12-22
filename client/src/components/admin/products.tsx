@@ -24,6 +24,7 @@ import ImageUploader from "@/components/admin/image-uploader";
 
 const productSchema = z.object({
   name: z.string().min(2, "Nom requis"),
+  productType: z.enum(["stability", "placement"]),
   price: z.string().min(1, "Prix requis"),
   maxPrice: z.string().optional(),
   dailyEarnings: z.string().optional(),
@@ -135,6 +136,23 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
         <FormItem>
           <FormLabel>Nom du produit</FormLabel>
           <FormControl><Input {...field} placeholder="Ex. Produit 1" /></FormControl>
+          <FormMessage />
+        </FormItem>
+      )} />
+
+      <FormField control={form.control} name="productType" render={({ field }) => (
+        <FormItem>
+          <FormLabel>Catégorie du catalogue</FormLabel>
+          <FormControl>
+            <select
+              {...field}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              data-testid="select-product-catalog"
+            >
+              <option value="stability">Investissement</option>
+              <option value="placement">Placement</option>
+            </select>
+          </FormControl>
           <FormMessage />
         </FormItem>
       )} />
@@ -315,7 +333,7 @@ export default function AdminProducts() {
   });
 
   const defaultValues: ProductForm = {
-    name: "", price: "", maxPrice: "", dailyEarnings: "", dailyEarningsPercent: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
+    name: "", productType: "stability", price: "", maxPrice: "", dailyEarnings: "", dailyEarningsPercent: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
     imageUrl: "", maxOwned: "0", stockPercentage: 0,
   };
 
@@ -326,7 +344,6 @@ export default function AdminProducts() {
     mutationFn: async (data: ProductForm) => {
       const res = await apiRequest("POST", "/api/admin/products", {
         ...data,
-        productType: "stability",
         requiredVipLevel: 0,
         requiredInvestmentUsdt: "0.00",
         market: "international",
@@ -338,6 +355,7 @@ export default function AdminProducts() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products/all"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products?catalog=placement"] });
       toast({ title: "✅ Produit créé!" });
       setShowCreateForm(false);
       createForm.reset(defaultValues);
@@ -349,6 +367,7 @@ export default function AdminProducts() {
     mutationFn: async ({ id, data }: { id: number; data: ProductForm }) => {
       const payload = {
         name: data.name,
+        productType: data.productType,
         market: "international",
         currency: "USDT",
         price: parseFloat(data.price),
@@ -370,6 +389,7 @@ export default function AdminProducts() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products/all"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products?catalog=placement"] });
       toast({ title: "✅ Produit mis à jour!" });
       setSelectedProduct(null);
     },
@@ -385,6 +405,7 @@ export default function AdminProducts() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products/all"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products?catalog=placement"] });
     },
     onError: (e: any) => toast({ title: e.message || "Erreur", variant: "destructive" }),
   });
@@ -398,6 +419,7 @@ export default function AdminProducts() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products/all"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products?catalog=placement"] });
     },
     onError: (e: any) => toast({ title: e.message || "Erreur", variant: "destructive" }),
   });
@@ -411,6 +433,7 @@ export default function AdminProducts() {
       onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/products/all"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products?catalog=placement"] });
         toast({
           title: result.archived ? "Produit retiré du catalogue" : "Produit supprimé",
           description: result.archived ? "Les achats existants et leur historique sont conservés." : undefined,
@@ -444,6 +467,7 @@ export default function AdminProducts() {
     setSelectedProduct(product);
     editForm.reset({
       name: rebrandText(product.name),
+      productType: product.productType === "placement" ? "placement" : "stability",
       price: product.currency === "USDT" ? product.price.toString() : "",
       maxPrice: product.maxPrice?.toString() || "",
       dailyEarnings: product.currency === "USDT" && product.dailyEarningsPercent == null ? product.dailyEarnings.toString() : "",
@@ -458,7 +482,7 @@ export default function AdminProducts() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Catalogue commun · nouveaux produits dans une catégorie unique · USDT</p>
+        <p className="text-sm text-muted-foreground">Catalogues Investissement et Placement · USDT</p>
         <div className="flex items-center gap-3">
           <p className="text-sm text-muted-foreground">{visibleProducts.length} plan(s)</p>
           <Button onClick={() => { setShowCreateForm(true); createForm.reset(defaultValues); }} data-testid="button-add-product">
@@ -521,6 +545,9 @@ export default function AdminProducts() {
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-medium text-foreground">{rebrandText(product.name)}</p>
+                      <Badge variant="outline" className="text-xs">
+                        {product.productType === "placement" ? "Placement" : "Investissement"}
+                      </Badge>
                       {product.isFree && <Badge variant="secondary" className="text-xs">Gratuit</Badge>}
                       <Badge variant={product.isActive ? "default" : "outline"} className="text-xs">
                         {product.isActive ? "Actif" : "Inactif"}

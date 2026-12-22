@@ -904,10 +904,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Products
-  async getProducts(market?: ProductMarket): Promise<Product[]> {
+  async getProducts(
+    market?: ProductMarket,
+    catalog: Product["productType"] = "stability",
+  ): Promise<Product[]> {
     const whereClause = market
-      ? and(eq(products.isActive, true), eq(products.market, market))
-      : eq(products.isActive, true);
+      ? and(
+          eq(products.isActive, true),
+          eq(products.market, market),
+          eq(products.productType, catalog),
+        )
+      : and(eq(products.isActive, true), eq(products.productType, catalog));
     return await db.select().from(products)
       .where(whereClause)
       .orderBy(products.sortOrder, products.id);
@@ -918,6 +925,7 @@ export class DatabaseStorage implements IStorage {
       .where(and(
         eq(products.market, "international"),
         eq(products.currency, "USDT"),
+        eq(products.productType, "stability"),
         isNotNull(products.maxPrice),
         isNotNull(products.dailyEarningsPercent),
       ))
@@ -940,7 +948,7 @@ export class DatabaseStorage implements IStorage {
     const [product] = await db.insert(products)
       .values({
         ...data,
-        productType: "stability",
+        productType: data.productType ?? "stability",
         seriesId: null,
         minInviteCount: 0,
         requiredVipLevel: 0,

@@ -1,14 +1,9 @@
 import { useState, type CSSProperties } from "react";
-import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, BadgeCheck, CalendarClock, Check, CircleDollarSign, WalletCards } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
-import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
-import { LanguagePicker } from "@/components/language-picker";
-import { FloatingSupport } from "@/components/floating-support";
-import "./products.css";
 import "./placements.css";
 
 type PlacementStatus = "active" | "claimable" | "claimed";
@@ -283,8 +278,6 @@ const COPY: Record<Lang, PlacementCopy> = {
   },
 };
 
-type Filter = "all" | PlacementStatus;
-
 function formatAmount(amount: string | number, locale: string) {
   const value = Number(amount);
   return (Number.isFinite(value) ? value : 0).toLocaleString(locale, {
@@ -305,7 +298,6 @@ export default function PlacementsPage() {
   const { user, refreshUser } = useAuth();
   const { lang, t } = useI18n();
   const queryClient = useQueryClient();
-  const [filter, setFilter] = useState<Filter>("all");
   const [notice, setNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const copy = COPY[lang];
   const locale = localeForLang(lang);
@@ -336,15 +328,6 @@ export default function PlacementsPage() {
 
   if (!user) return null;
 
-  const activeCapital = placements
-    .filter((placement) => placement.status === "active" || placement.status === "claimable")
-    .reduce((total, placement) => total + (Number(placement.principalUsdt) || 0), 0);
-  const claimableCapital = placements
-    .filter((placement) => placement.status === "claimable")
-    .reduce((total, placement) => total + (Number(placement.principalUsdt) || 0), 0);
-  const visiblePlacements = filter === "all"
-    ? placements
-    : placements.filter((placement) => placement.status === filter);
   const statusLabel = (status: PlacementStatus) => {
     if (status === "claimable") return copy.claimable;
     if (status === "claimed") return copy.claimed;
@@ -352,46 +335,15 @@ export default function PlacementsPage() {
   };
 
   return (
-    <main className="ielp-home-page bc-catalog-page bit-placements" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
-      <div className="ielp-home-shell diamant-invest-shell bc-catalog-shell">
-        <header className="ielp-home-header diamant-invest-header bc-catalog-header">
-          <Link className="diamant-invest-brand" href="/" aria-label="BIT CAPITAL">
-            <img src={bitCapitalIcon} alt="BIT CAPITAL" />
-          </Link>
-          <div className="bc-member-note"><span>{copy.secure}</span></div>
-          <div className="ielp-home-header__actions"><LanguagePicker variant="home" /></div>
-        </header>
-
-      <div className="bit-placements__content bc-catalog-content">
-        <section className="bit-placements__intro" aria-labelledby="placements-title">
-          <div>
-            <h1 className="bit-placements__title" id="placements-title">{copy.title}</h1>
-          </div>
-        </section>
-
-        {!isLoading && !isError && (
-          <section className="bit-placements__summary" aria-label={copy.title}>
-            <div className="bit-placements__metric">
-              <span className="bit-placements__metric-label">{copy.invested}</span>
-              <strong className="bit-placements__metric-value">
-                {formatAmount(activeCapital, locale)} <small>USDT</small>
-              </strong>
-            </div>
-            <div className="bit-placements__metric">
-              <span className="bit-placements__metric-label">{copy.readyToClaim}</span>
-              <strong className="bit-placements__metric-value">
-                {formatAmount(claimableCapital, locale)} <small>USDT</small>
-              </strong>
-            </div>
-            <div className="bit-placements__metric">
-              <span className="bit-placements__metric-label">{copy.positions}</span>
-              <strong className="bit-placements__metric-value">
-                {placements.length.toLocaleString(locale)}
-              </strong>
-            </div>
-          </section>
-        )}
-
+    <section
+      className="bit-placements bit-placements__holdings"
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      aria-labelledby="placements-title"
+    >
+      <div className="bit-placements__toolbar">
+        <h2 className="bit-placements__section-title" id="placements-title">{copy.title}</h2>
+      </div>
         {notice && (
           <div
             className={`bit-placements__notice bit-placements__notice--${notice.type}`}
@@ -412,25 +364,6 @@ export default function PlacementsPage() {
             </button>
           </div>
         )}
-
-        <section aria-label={copy.title}>
-          {!isLoading && !isError && placements.length > 0 && (
-            <div className="bit-placements__toolbar bc-catalog-intro">
-              <div className="bit-placements__filters" role="group" aria-label={copy.title}>
-                {(["all", "active", "claimable", "claimed"] as Filter[]).map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    className="bit-placements__filter"
-                    aria-pressed={filter === option}
-                    onClick={() => setFilter(option)}
-                  >
-                    {option === "all" ? copy.all : statusLabel(option)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {isLoading ? (
             <div className="bit-placements__list" role="status" aria-label={t.loading} aria-busy="true">
@@ -464,14 +397,9 @@ export default function PlacementsPage() {
               <div className="bit-placements__empty-mark"><WalletCards size={24} aria-hidden="true" /></div>
               <h2>{copy.emptyTitle}</h2>
             </div>
-          ) : visiblePlacements.length === 0 ? (
-            <div className="bit-placements__empty" data-testid="placements-filter-empty">
-              <div className="bit-placements__empty-mark"><CircleDollarSign size={24} aria-hidden="true" /></div>
-              <h2>{copy.emptyFiltered}</h2>
-            </div>
           ) : (
             <div className="bit-placements__list bc-catalog-grid">
-              {visiblePlacements.map((placement, index) => {
+              {placements.map((placement, index) => {
                 const pending = claimMutation.isPending && claimMutation.variables === placement.id;
                 const days = Math.max(0, Number(placement.daysRemaining) || 0);
                 return (
@@ -545,10 +473,6 @@ export default function PlacementsPage() {
               })}
             </div>
           )}
-        </section>
-      </div>
-        <FloatingSupport placement="home" />
-      </div>
-    </main>
+    </section>
   );
 }

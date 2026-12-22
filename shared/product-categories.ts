@@ -1,6 +1,7 @@
 import type { ProductType } from "./schema";
 
-/** Legacy type values are normalized into the app's single product list. */
-export function normalizeProductType(_value: unknown): ProductType {
+/** Preserve the dedicated Placement catalog while folding retired categories into Investment. */
+export function normalizeProductType(value: unknown): ProductType {
+  if (value === "placement") return "placement";
   return "stability";
 }

@@ -129,55 +129,13 @@
   white-space: nowrap;
 }
 
-.bit-placements__summary {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
-  overflow: hidden;
-  margin-bottom: 28px;
-  border: 1px solid rgba(20, 43, 58, .1);
-  border-radius: 18px;
-  background: var(--bp-card);
-  box-shadow: 0 12px 35px rgba(32, 65, 68, .045);
-  animation: bp-rise .5s .06s both;
-}
-
-.bit-placements__metric {
-  min-width: 0;
-  padding: 21px 25px;
-}
-
-.bit-placements__metric + .bit-placements__metric {
-  border-inline-start: 1px solid var(--bp-line);
-}
-
-.bit-placements__metric-label {
-  display: block;
-  margin-bottom: 9px;
-  color: var(--bp-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.bit-placements__metric-value {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  color: var(--bp-ink);
-  font-size: clamp(20px, 3vw, 27px);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  letter-spacing: -.035em;
-}
-
-.bit-placements__metric:first-child .bit-placements__metric-value {
-  color: var(--bp-blue-deep);
-}
-
-.bit-placements__metric-value small {
-  color: var(--bp-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .06em;
+.bit-placements__holdings {
+  min-height: 0;
+  margin-top: 30px;
+  padding: 20px 0 12px;
+  color: inherit;
+  background: transparent;
+  font-family: inherit;
 }
 
 .bit-placements__toolbar {
@@ -195,35 +153,6 @@
   letter-spacing: -.01em;
 }
 
-.bit-placements__filters {
-  display: flex;
-  gap: 5px;
-  padding: 4px;
-  border: 1px solid var(--bp-line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .72);
-}
-
-.bit-placements__filter {
-  min-height: 34px;
-  padding: 0 13px;
-  border: 0;
-  border-radius: 999px;
-  color: var(--bp-muted);
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  transition: color .18s ease, background-color .18s ease;
-}
-
-.bit-placements__filter[aria-pressed="true"] {
-  color: #fff;
-  background: var(--bp-ink);
-}
-
-.bit-placements__filter:focus-visible,
 .bit-placements__back:focus-visible,
 .bit-placements__claim:focus-visible,
 .bit-placements__retry:focus-visible {
@@ -553,27 +482,6 @@
     justify-self: start;
   }
 
-  .bit-placements__summary {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .bit-placements__metric {
-    padding: 17px;
-  }
-
-  .bit-placements__metric:first-child {
-    grid-column: 1 / -1;
-    border-bottom: 1px solid var(--bp-line);
-  }
-
-  .bit-placements__metric + .bit-placements__metric {
-    border-inline-start: 0;
-  }
-
-  .bit-placements__metric:last-child {
-    border-inline-start: 1px solid var(--bp-line);
-  }
-
   .bit-placements__card {
     grid-template-columns: 78px minmax(0, 1fr);
     align-items: start;
@@ -654,14 +562,6 @@
     flex-direction: column;
   }
 
-  .bit-placements__filters {
-    width: 100%;
-  }
-
-  .bit-placements__filter {
-    flex: 1;
-    padding-inline: 8px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -699,31 +599,6 @@
   line-height: 1.04;
 }
 
-.bc-catalog-page .bit-placements__summary {
-  margin-bottom: 24px;
-  border-color: var(--bc-catalog-line);
-  border-radius: 12px;
-  background: linear-gradient(140deg, rgba(21, 31, 51, .96), rgba(19, 30, 51, .96));
-  box-shadow: 0 8px 24px rgba(3, 8, 18, .18), inset 0 1px rgba(255, 255, 255, .025);
-}
-
-.bc-catalog-page .bit-placements__metric {
-  padding: 18px 21px;
-}
-
-.bc-catalog-page .bit-placements__metric-label {
-  color: #91a3bf;
-}
-
-.bc-catalog-page .bit-placements__metric-value,
-.bc-catalog-page .bit-placements__metric:first-child .bit-placements__metric-value {
-  color: #dceaff;
-}
-
-.bc-catalog-page .bit-placements__metric-value small {
-  color: #8fbaff;
-}
-
 .bc-catalog-page .bit-placements__toolbar {
   margin: 0 0 15px;
   padding: 0 0 13px;
@@ -737,18 +612,13 @@
   font-weight: 750;
 }
 
-.bc-catalog-page .bit-placements__filters {
-  border-color: var(--bc-catalog-line);
-  background: #111a2b;
-}
-
-.bc-catalog-page .bit-placements__filter {
-  color: #9aabc5;
-}
-
-.bc-catalog-page .bit-placements__filter[aria-pressed="true"] {
-  color: #f3f7ff;
-  background: #245da4;
+.bc-catalog-page .bit-placements__holdings {
+  min-height: 0;
+  margin-top: 30px;
+  padding: 20px 0 12px;
+  color: #eaf1ff;
+  background: transparent;
+  font-family: inherit;
 }
 
 .bc-catalog-page .bit-placements__list {

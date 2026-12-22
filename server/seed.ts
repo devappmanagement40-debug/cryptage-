@@ -179,9 +179,8 @@ export async function seed() {
       AND up."product_snapshot" IS NULL
   `);
 
-  // Convert the old categorized catalog and purchase snapshots into one list.
-  // Keep every financial field and snapshot payout schedule unchanged; store
-  // the former schedule before replacing the category used by older purchases.
+  // Fold retired category labels into Investment while retaining the separate
+  // Placement catalog. Keep financial fields and snapshot payout schedules.
   const productCategoryConverted = await db.transaction(async (tx) => {
     const [claim] = await tx.insert(platformSettings)
       .values({ key: SINGLE_PRODUCT_CATEGORY_MIGRATION_KEY, value: "complete" })
@@ -214,7 +213,15 @@ export async function seed() {
                     true
                   )
                 END,
-                '{productType}', to_jsonb('stability'::text), true
+                '{productType}',
+                to_jsonb(
+                  CASE
+                    WHEN COALESCE(up."product_snapshot"->>'productType', p."product_type") = 'placement'
+                    THEN 'placement'
+                    ELSE 'stability'
+                  END::text
+                ),
+                true
               ),
               '{seriesId}', 'null'::jsonb, true
             ),
@@ -230,12 +237,15 @@ export async function seed() {
     `);
     await tx.execute(sql`
       UPDATE "products"
-      SET "product_type" = 'stability',
+      SET "product_type" = CASE
+            WHEN "product_type" = 'placement' THEN 'placement'
+            ELSE 'stability'
+          END,
           "series_id" = NULL,
           "min_invite_count" = 0,
           "required_vip_level" = 0,
           "required_investment_usdt" = 0
-      WHERE "product_type" IS DISTINCT FROM 'stability'
+      WHERE "product_type" NOT IN ('stability', 'placement')
          OR "series_id" IS NOT NULL
          OR "min_invite_count" <> 0
          OR "required_vip_level" <> 0

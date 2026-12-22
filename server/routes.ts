@@ -1268,13 +1268,14 @@ export async function registerRoutes(
   // Products
   app.get("/api/products", requireAuth, async (req, res) => {
     try {
+      const catalog = req.query.catalog === "placement" ? "placement" : "stability";
       const userId = req.session.userId!;
       const user = await storage.getUser(userId);
       if (!user) return res.status(401).json({ message: "Non authentifié" });
       const market = getCustomerMarket(user.country);
       const marketCurrency = getMarketCurrency(market);
       const [products, allUserProducts] = await Promise.all([
-        storage.getProducts(market),
+        storage.getProducts(market, catalog),
         storage.getAllUserProducts(userId),
       ]);
       const currentMarketProducts = products.filter(
@@ -4480,9 +4481,16 @@ export async function registerRoutes(
         cardColor,
         maxOwned,
         stockPercentage,
+        productType: requestedProductType,
       } = req.body;
-      // New catalog entries use one category; existing product categories remain untouched.
-      const productType = "stability";
+      if (
+        requestedProductType !== undefined &&
+        requestedProductType !== "stability" &&
+        requestedProductType !== "placement"
+      ) {
+        return res.status(400).json({ message: "Catégorie de produit invalide." });
+      }
+      const productType = requestedProductType === "placement" ? "placement" : "stability";
       if (!name || !price || !cycleDays) {
         return res.status(400).json({ message: "Champs requis manquants" });
       }
@@ -4552,8 +4560,9 @@ export async function registerRoutes(
       // This legacy switch no longer controls payout behavior. Preserve stored
       // values so existing purchases can still be interpreted correctly.
       delete body.collectAtEnd;
-      // Product categories and category-specific purchase rules are retired.
-      delete body.productType;
+      if (body.productType !== undefined && body.productType !== "stability" && body.productType !== "placement") {
+        return res.status(400).json({ message: "Catégorie de produit invalide." });
+      }
       delete body.seriesId;
       delete body.requiredVipLevel;
       delete body.requiredInvestmentUsdt;
