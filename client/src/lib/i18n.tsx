@@ -12,8 +12,8 @@ export function localeForLang(lang: Lang): string {
 }
 
 export const LANGUAGES: { code: Lang; label: string; shortLabel: string; nativeName: string; flagCountryCode: string }[] = [
-  { code: "fr", label: "French", shortLabel: "FR", nativeName: "Français", flagCountryCode: "fr" },
   { code: "en", label: "English", shortLabel: "EN", nativeName: "English", flagCountryCode: "gb" },
+  { code: "fr", label: "French", shortLabel: "FR", nativeName: "Français", flagCountryCode: "fr" },
   { code: "ar", label: "Arabic", shortLabel: "ع", nativeName: "العربية", flagCountryCode: "sa" },
   { code: "zh", label: "Chinese", shortLabel: "中", nativeName: "中文", flagCountryCode: "cn" },
   { code: "es", label: "Spanish", shortLabel: "ES", nativeName: "Español", flagCountryCode: "es" },

@@ -124,10 +124,10 @@ export default function BitCapitalDiscoverPage() {
           <div className="bc-discover__language" ref={languageRef}>
             <button className="bc-discover__language-trigger" type="button" aria-label={t.navigation.chooseLanguage} aria-haspopup="menu" aria-expanded={languageOpen} onClick={() => setLanguageOpen((open) => !open)}>
               <LanguageFlag
-                countryCode={LANGUAGES.find((item) => item.code === lang)?.flagCountryCode ?? "fr"}
+                countryCode={LANGUAGES.find((item) => item.code === lang)?.flagCountryCode ?? "gb"}
                 className="h-4 w-[22px] rounded-[2px] object-cover"
               />
-              <span>{LANGUAGES.find((item) => item.code === lang)?.shortLabel ?? "FR"}</span>
+              <span>{LANGUAGES.find((item) => item.code === lang)?.shortLabel ?? "EN"}</span>
               <ChevronDown size={14} aria-hidden="true" />
             </button>
             {languageOpen && <div className="bc-discover__language-menu" role="menu" aria-label={t.accessibility.languageMenu} onKeyDown={(event) => {

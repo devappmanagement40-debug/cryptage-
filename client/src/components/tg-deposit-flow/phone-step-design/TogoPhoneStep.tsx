@@ -76,7 +76,7 @@ export function TogoPhoneStep({
   onNext,
   onClose,
   onLanguage,
-  language = "fr",
+  language = "en",
 }: TogoPhoneStepProps) {
   const phoneId = useId();
   const isEnglish = language === "en";

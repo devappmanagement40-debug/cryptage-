@@ -85,7 +85,7 @@ function newBlock(type: AxiomPresentationBlock["type"], language: AxiomPresentat
 
 export default function AxiomPresentationEditor() {
   const { toast } = useToast();
-  const [language, setLanguage] = useState<AxiomPresentationLanguage>("fr");
+  const [language, setLanguage] = useState<AxiomPresentationLanguage>("en");
   const [content, setContent] = useState<AxiomPresentationContent>(DEFAULT_AXIOM_PRESENTATION_CONTENT);
 
   const { data: savedContent, isLoading } = useQuery<AxiomPresentationContent>({

@@ -106,7 +106,7 @@ export function TgPaymentInstructions({
   transactionId,
   copiedState,
   submitting,
-  language = "fr",
+  language = "en",
   onClose,
   onToggleLanguage,
   onCopy,

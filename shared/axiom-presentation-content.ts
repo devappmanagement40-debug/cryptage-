@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const AXIOM_PRESENTATION_LANGUAGES = ["fr", "en", "ar", "zh", "es", "pt", "de", "sw"] as const;
+export const AXIOM_PRESENTATION_LANGUAGES = ["en", "fr", "ar", "zh", "es", "pt", "de", "sw"] as const;
 export type AxiomPresentationLanguage = (typeof AXIOM_PRESENTATION_LANGUAGES)[number];
 
 export const AXIOM_PRESENTATION_ACCENTS = ["cyan", "lime", "blue"] as const;
