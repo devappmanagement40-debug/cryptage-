@@ -688,6 +688,26 @@
   line-height: 1.2;
 }
 
+.orders-placement-holdings {
+  --bc-catalog-line: rgba(145, 175, 224, .18);
+  --bc-catalog-blue: #4e9bff;
+  --bc-catalog-pale: #eef4ff;
+  position: relative;
+  z-index: 1;
+  color: var(--bc-catalog-pale);
+  background: linear-gradient(140deg, #0c1222 0%, #101a2c 55%, #0d1424 100%);
+}
+
+.orders-placement-holdings::before {
+  display: none;
+}
+
+.orders-placement-holdings .bit-placements__holdings {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 20px clamp(18px, 4vw, 48px) 96px;
+}
+
 .bc-catalog-page .bit-placements__status {
   padding: 5px 8px;
   border: 1px solid rgba(135, 176, 235, .18);

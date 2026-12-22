@@ -53,7 +53,7 @@ type PlacementCopy = {
 
 const COPY: Record<Lang, PlacementCopy> = {
   fr: {
-    title: "Mes placements",
+    title: "Échéances de placement",
     secure: "Compte membre sécurisé",
     invested: "Capital en placement",
     readyToClaim: "Disponible à réclamer",
@@ -81,7 +81,7 @@ const COPY: Record<Lang, PlacementCopy> = {
     claimFailure: "La réclamation n’a pas abouti. Veuillez réessayer.",
   },
   en: {
-    title: "My placements",
+    title: "Placement maturities",
     secure: "Secure member account",
     invested: "Capital on term",
     readyToClaim: "Ready to claim",
@@ -109,7 +109,7 @@ const COPY: Record<Lang, PlacementCopy> = {
     claimFailure: "The claim could not be completed. Please try again.",
   },
   ar: {
-    title: "استثماراتي",
+    title: "استحقاقات الاستثمار",
     secure: "حساب عضو آمن",
     invested: "رأس المال المستثمر",
     readyToClaim: "متاح للمطالبة",
@@ -137,7 +137,7 @@ const COPY: Record<Lang, PlacementCopy> = {
     claimFailure: "تعذرت المطالبة. يرجى المحاولة مرة أخرى.",
   },
   zh: {
-    title: "我的投资",
+    title: "投资到期",
     secure: "安全会员账户",
     invested: "定期投资本金",
     readyToClaim: "可领取金额",
@@ -165,7 +165,7 @@ const COPY: Record<Lang, PlacementCopy> = {
     claimFailure: "领取未能完成，请重试。",
   },
   es: {
-    title: "Mis inversiones",
+    title: "Vencimientos de inversión",
     secure: "Cuenta de miembro segura",
     invested: "Capital invertido",
     readyToClaim: "Disponible para reclamar",
@@ -193,7 +193,7 @@ const COPY: Record<Lang, PlacementCopy> = {
     claimFailure: "No se pudo completar la reclamación. Inténtalo de nuevo.",
   },
   pt: {
-    title: "Meus investimentos",
+    title: "Vencimentos dos investimentos",
     secure: "Conta de membro segura",
     invested: "Capital aplicado",
     readyToClaim: "Disponível para resgate",
@@ -221,7 +221,7 @@ const COPY: Record<Lang, PlacementCopy> = {
     claimFailure: "Não foi possível concluir o resgate. Tente novamente.",
   },
   de: {
-    title: "Meine Anlagen",
+    title: "Fällige Anlagen",
     secure: "Geschütztes Mitgliederkonto",
     invested: "Angelegtes Kapital",
     readyToClaim: "Zur Auszahlung bereit",
@@ -249,7 +249,7 @@ const COPY: Record<Lang, PlacementCopy> = {
     claimFailure: "Die Auszahlung konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
   },
   sw: {
-    title: "Uwekezaji wangu",
+    title: "Ukomavu wa uwekezaji",
     secure: "Akaunti salama ya mwanachama",
     invested: "Mtaji uliowekezwa",
     readyToClaim: "Tayari kudaiwa",

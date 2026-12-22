@@ -1063,7 +1063,11 @@ export class DatabaseStorage implements IStorage {
         .from(products)
         .where(eq(products.id, purchase.productId));
       const snapshot = purchase.productSnapshot ?? catalogProduct;
-      if (!snapshot || snapshot.currency?.toUpperCase() !== "USDT") {
+      if (
+        !snapshot ||
+        snapshot.productType !== "placement" ||
+        snapshot.currency?.toUpperCase() !== "USDT"
+      ) {
         return { status: "not_found" as const };
       }
 

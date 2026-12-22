@@ -1433,6 +1433,7 @@ export async function registerRoutes(
         if (userProduct.assignedByAdmin) return [];
         const snapshot = userProduct.productSnapshot ?? product;
         if (
+          snapshot.productType !== "placement" ||
           snapshot.currency?.toUpperCase() !== "USDT" ||
           snapshot.isFree
         ) return [];

@@ -22,7 +22,7 @@
 - [TGOOD signup bonus removal](tgood-signup-bonus.md) — new accounts receive no signup bonus; keep old balances and transaction history unchanged.
 - [DIAMANT product earnings schedule](tgood-product-earnings-collection.md) — product gains stay automatic; mature paid USDT principal has a separate one-time claim to the earnings balance.
 - [DIAMANT purchase snapshots](diamant-purchase-snapshots.md) — existing purchases keep their purchase-time terms; catalog edits or removal must not rewrite or revoke them.
-- [DIAMANT product sections](diamant-product-sections.md) — keep a separately managed Placement catalog beside Investment; preserve legacy categories and purchase rules.
+- [DIAMANT product sections](diamant-product-sections.md) — keep Placement as a separate catalog; show purchased placements and claims under My Investments.
 - [DIAMANT admin-managed product images](diamant-admin-product-images.md) — keep product images editable in admin; remove color controls but preserve colors already saved on existing products.
 - [BIT CAPITAL product-tier coexistence](diamant-product-tier-coexistence.md) — add 2%/5%/8% daily investment tiers without hiding existing products; keep rates and durations admin-editable.
 - [DIAMANT admin configurability](diamant-admin-configurability.md) — business values and their live customer-facing explanations must come from admin settings, not fixed UI copies.

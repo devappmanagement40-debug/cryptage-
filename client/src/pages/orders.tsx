@@ -7,6 +7,7 @@ import { rebrandText } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useLocation } from "wouter";
+import type { ReactNode } from "react";
 import { ProductOrderCard } from "@/components/product-order-card";
 import { formatProductCardAmount } from "@/components/product-card-frame";
 
@@ -39,7 +40,7 @@ function EmptyProductsIllustration() {
   );
 }
 
-export default function OrdersPage() {
+export default function OrdersPage({ children }: { children?: ReactNode }) {
   const { user } = useAuth();
   const { t, lang } = useI18n();
   const [, navigate] = useLocation();
@@ -60,11 +61,14 @@ export default function OrdersPage() {
     zh: "已购商品",
   })[lang];
   const emptyLabel = withAdditionalLocales({
-    fr: "Pas de données",
-    en: "No data",
-    ar: "لا توجد بيانات",
-    zh: "暂无数据",
+    fr: "Aucun autre achat",
+    en: "No other purchases",
+    ar: "لا توجد مشتريات أخرى",
+    zh: "没有其他购买记录",
   })[lang];
+  const nonPlacementProducts = userProducts.filter(
+    (item: any) => item.product?.productType !== "placement",
+  );
 
   return (
     <main className="flex min-h-screen flex-col bg-[#10121f]">
@@ -106,9 +110,9 @@ export default function OrdersPage() {
               <Skeleton key={i} className="h-32 w-full rounded-xl" />
             ))}
           </div>
-        ) : userProducts.length > 0 ? (
+        ) : nonPlacementProducts.length > 0 ? (
           <div className="space-y-4">
-            {userProducts.map((up: any) => {
+            {nonPlacementProducts.map((up: any) => {
               const productIsActive = isProductActive(up);
               const daysCompleted = (up.product?.cycleDays || 0) - (up.daysRemaining || 0);
               const totalEarned = Number(up.totalEarned ?? daysCompleted * Number(up.product?.dailyEarnings || 0));
@@ -179,7 +183,7 @@ export default function OrdersPage() {
               );
             })}
           </div>
-        ) : (
+        ) : userProducts.length > 0 || children ? null : (
           <div
             className="flex min-h-[364px] flex-col items-center justify-center rounded-xl border px-5 py-8 text-center"
             style={{ backgroundColor: "#25283a", borderColor: "#2c548b" }}
@@ -190,6 +194,11 @@ export default function OrdersPage() {
           </div>
         )}
       </div>
+      {children && (
+        <div className="bc-catalog-page orders-placement-holdings">
+          {children}
+        </div>
+      )}
     </main>
   );
 }

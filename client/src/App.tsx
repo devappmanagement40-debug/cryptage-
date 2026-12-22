@@ -324,16 +324,16 @@ function RouterComponent() {
       <Route path="/orders">
         <ProtectedRoute>
           <AppLayout>
-            <OrdersPage />
+            <OrdersPage>
+              <PlacementsPage />
+            </OrdersPage>
           </AppLayout>
         </ProtectedRoute>
       </Route>
       <Route path="/placements">
         <ProtectedRoute>
           <AppLayout home productListScroll>
-            <ProductsPage catalogSection="placement">
-              <PlacementsPage />
-            </ProductsPage>
+            <ProductsPage catalogSection="placement" />
           </AppLayout>
         </ProtectedRoute>
       </Route>
