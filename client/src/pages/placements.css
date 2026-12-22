@@ -701,3 +701,308 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Match the member catalog shown on the VIP page. */
+.bc-catalog-page .bit-placements__content {
+  width: min(1180px, 100%);
+  padding: clamp(22px, 3.5vw, 42px) clamp(18px, 4.5vw, 58px) 64px;
+}
+
+.bc-catalog-page .bit-placements__intro {
+  display: block;
+  margin: 0 0 20px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--bc-catalog-line);
+  animation: none;
+}
+
+.bc-catalog-page .bit-placements__title {
+  margin: 0;
+  color: #f0f5ff;
+  font-family: "Manrope", "DM Sans", sans-serif;
+  font-size: clamp(24px, 3.5vw, 34px);
+  font-weight: 750;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+
+.bc-catalog-page .bit-placements__subtitle {
+  max-width: 680px;
+  margin: 7px 0 0;
+  color: #9aabc5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.bc-catalog-page .bit-placements__summary {
+  margin-bottom: 24px;
+  border-color: var(--bc-catalog-line);
+  border-radius: 12px;
+  background: linear-gradient(140deg, rgba(21, 31, 51, .96), rgba(19, 30, 51, .96));
+  box-shadow: 0 8px 24px rgba(3, 8, 18, .18), inset 0 1px rgba(255, 255, 255, .025);
+}
+
+.bc-catalog-page .bit-placements__metric {
+  padding: 18px 21px;
+}
+
+.bc-catalog-page .bit-placements__metric-label {
+  color: #91a3bf;
+}
+
+.bc-catalog-page .bit-placements__metric-value,
+.bc-catalog-page .bit-placements__metric:first-child .bit-placements__metric-value {
+  color: #dceaff;
+}
+
+.bc-catalog-page .bit-placements__metric-value small {
+  color: #8fbaff;
+}
+
+.bc-catalog-page .bit-placements__toolbar {
+  margin: 0 0 15px;
+  padding: 0 0 13px;
+  border-bottom: 1px solid var(--bc-catalog-line);
+}
+
+.bc-catalog-page .bit-placements__section-title {
+  color: #f0f5ff;
+  font-family: "Manrope", "DM Sans", sans-serif;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.bc-catalog-page .bit-placements__filters {
+  border-color: var(--bc-catalog-line);
+  background: #111a2b;
+}
+
+.bc-catalog-page .bit-placements__filter {
+  color: #9aabc5;
+}
+
+.bc-catalog-page .bit-placements__filter[aria-pressed="true"] {
+  color: #f3f7ff;
+  background: #245da4;
+}
+
+.bc-catalog-page .bit-placements__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bc-catalog-page .bit-placements__card {
+  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 14px;
+  min-height: 230px;
+  padding: 16px;
+  border-color: rgba(112, 151, 210, .25);
+  border-radius: 12px;
+  color: #eaf1ff;
+  background: linear-gradient(140deg, rgba(27, 41, 68, .94), rgba(19, 30, 51, .96));
+  box-shadow: 0 8px 24px rgba(3, 8, 18, .18), inset 0 1px rgba(255, 255, 255, .025);
+  transition: transform .18s ease, border-color .18s ease, background-color .18s ease;
+}
+
+.bc-catalog-page .bit-placements__card::before {
+  content: none;
+}
+
+.bc-catalog-page .bit-placements__card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(95, 158, 244, .52);
+}
+
+.bc-catalog-page .bit-placements__product-image {
+  width: 76px;
+  height: 108px;
+  border-color: rgba(133, 168, 220, .28);
+  border-radius: 8px;
+  background: #111a2b;
+}
+
+.bc-catalog-page .bit-placements__product-image img {
+  padding: 0;
+  object-fit: cover;
+}
+
+.bc-catalog-page .bit-placements__image-fallback {
+  color: #a9cbff;
+  font-family: "Manrope", "DM Sans", sans-serif;
+}
+
+.bc-catalog-page .bit-placements__product-info {
+  align-self: center;
+  padding: 0;
+}
+
+.bc-catalog-page .bit-placements__card-heading {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bc-catalog-page .bit-placements__product-name {
+  color: #c9dcfa;
+  font-family: "Manrope", "DM Sans", sans-serif;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.bc-catalog-page .bit-placements__status {
+  padding: 5px 8px;
+  border: 1px solid rgba(135, 176, 235, .18);
+  border-radius: 7px;
+  color: #b7cae6;
+  background: rgba(35, 56, 87, .75);
+}
+
+.bc-catalog-page .bit-placements__status--claimable {
+  border-color: rgba(78, 155, 255, .36);
+  color: #d8e9ff;
+  background: rgba(36, 93, 164, .48);
+}
+
+.bc-catalog-page .bit-placements__status--claimed {
+  border-color: rgba(103, 172, 147, .28);
+  color: #b7e3d2;
+  background: rgba(31, 91, 73, .32);
+}
+
+.bc-catalog-page .bit-placements__detail-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  margin: 12px 0 0;
+}
+
+.bc-catalog-page .bit-placements__detail dt {
+  margin-bottom: 4px;
+  color: #91a3bf;
+  font-size: 10px;
+}
+
+.bc-catalog-page .bit-placements__detail dd {
+  color: #e7eefb;
+  font-size: 11px;
+}
+
+.bc-catalog-page .bit-placements__principal {
+  color: #a9cbff !important;
+  font-size: 13px !important;
+}
+
+.bc-catalog-page .bit-placements__action {
+  grid-column: 1 / -1;
+  min-width: 0;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(145, 170, 205, .16);
+}
+
+.bc-catalog-page .bit-placements__claim {
+  width: min(100%, 190px);
+  min-height: 42px;
+  padding-inline: 13px;
+  border: 1px solid rgba(124, 179, 255, .28);
+  border-radius: 7px;
+  color: #f3f7ff;
+  background: #245da4;
+  font-size: 12px;
+}
+
+.bc-catalog-page .bit-placements__claim:hover:not(:disabled) {
+  background: #3075c5;
+}
+
+.bc-catalog-page .bit-placements__claim-caption {
+  color: #91a3bf;
+  font-size: 10px;
+}
+
+.bc-catalog-page .bit-placements__empty,
+.bc-catalog-page .bit-placements__error {
+  border: 1px solid var(--bc-catalog-line);
+  border-radius: 12px;
+  color: #eaf1ff;
+  background: rgba(21, 31, 51, .82);
+}
+
+.bc-catalog-page .bit-placements__empty-mark {
+  border-color: rgba(117, 173, 255, .22);
+  color: #8fbaff;
+  background: #172640;
+}
+
+.bc-catalog-page .bit-placements__empty p,
+.bc-catalog-page .bit-placements__error p,
+.bc-catalog-page .bit-placements__footnote {
+  color: #9aabc5;
+}
+
+.bc-catalog-page .bit-placements__skeleton {
+  border-color: var(--bc-catalog-line);
+  border-radius: 12px;
+  background: #151f33;
+}
+
+.bc-catalog-page .bit-placements__shimmer {
+  background: linear-gradient(100deg, #1b2941 20%, #293b59 38%, #1b2941 60%);
+}
+
+.bc-catalog-page .bit-placements__retry {
+  border-color: rgba(117, 173, 255, .35);
+  border-radius: 7px;
+  color: #eaf2ff;
+  background: #1c3f6d;
+}
+
+@media (max-width: 760px) {
+  .bc-catalog-page .bit-placements__content {
+    padding: 16px 15px 48px;
+  }
+
+  .bc-catalog-page .bit-placements__list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .bc-catalog-page .bit-placements__card {
+    min-height: 220px;
+    padding: 14px;
+  }
+
+  .bc-catalog-page .bit-placements__action {
+    justify-content: stretch;
+  }
+
+  .bc-catalog-page .bit-placements__claim {
+    width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .bc-catalog-page .bit-placements__content {
+    padding-inline: 14px;
+  }
+
+  .bc-catalog-page .bit-placements__card {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 10px;
+    min-height: 215px;
+    padding: 14px 12px;
+  }
+
+  .bc-catalog-page .bit-placements__product-image {
+    width: 68px;
+    height: 96px;
+  }
+
+  .bc-catalog-page .bit-placements__product-name {
+    font-size: 16px;
+  }
+}

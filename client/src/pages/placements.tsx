@@ -1,11 +1,13 @@
 import { useState, type CSSProperties } from "react";
+import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, ArrowRight, BadgeCheck, CalendarClock, Check, CircleDollarSign, LockKeyhole, WalletCards } from "lucide-react";
+import { AlertCircle, BadgeCheck, CalendarClock, Check, CircleDollarSign, LockKeyhole, WalletCards } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
-import { useLocation } from "wouter";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
+import { LanguagePicker } from "@/components/language-picker";
+import { FloatingSupport } from "@/components/floating-support";
 import "./placements.css";
 
 type PlacementStatus = "active" | "claimable" | "claimed";
@@ -346,7 +348,6 @@ function formatDate(value: string | null, locale: string, fallback: string) {
 export default function PlacementsPage() {
   const { user, refreshUser } = useAuth();
   const { lang, t } = useI18n();
-  const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<Filter>("all");
   const [notice, setNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -388,8 +389,6 @@ export default function PlacementsPage() {
   const visiblePlacements = filter === "all"
     ? placements
     : placements.filter((placement) => placement.status === filter);
-  const BackIcon = lang === "ar" ? ArrowRight : ArrowLeft;
-
   const statusLabel = (status: PlacementStatus) => {
     if (status === "claimable") return copy.claimable;
     if (status === "claimed") return copy.claimed;
@@ -397,34 +396,21 @@ export default function PlacementsPage() {
   };
 
   return (
-    <main className="bit-placements" dir={lang === "ar" ? "rtl" : "ltr"}>
-      <header className="bit-placements__header">
-        <button
-          type="button"
-          className="bit-placements__back"
-          onClick={() => navigate("/account")}
-          aria-label={t.back}
-          data-testid="placements-back"
-        >
-          <BackIcon size={18} aria-hidden="true" />
-        </button>
-        <div className="bit-placements__brand" aria-label="BIT CAPITAL">
-          <img className="bit-placements__brand-mark" src={bitCapitalIcon} alt="" />
-          <span className="bit-placements__brand-name">BIT CAPITAL</span>
-        </div>
-        <span className="bit-placements__header-label">{copy.eyebrow.split("·")[0].trim()}</span>
-      </header>
+    <main className="ielp-home-page bc-catalog-page bit-placements" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className="ielp-home-shell diamant-invest-shell bc-catalog-shell">
+        <header className="ielp-home-header diamant-invest-header bc-catalog-header">
+          <Link className="diamant-invest-brand" href="/" aria-label="BIT CAPITAL">
+            <img src={bitCapitalIcon} alt="BIT CAPITAL" />
+          </Link>
+          <div className="bc-member-note"><span>{copy.secure}</span></div>
+          <div className="ielp-home-header__actions"><LanguagePicker variant="home" /></div>
+        </header>
 
-      <div className="bit-placements__content">
+      <div className="bit-placements__content bc-catalog-content">
         <section className="bit-placements__intro" aria-labelledby="placements-title">
           <div>
-            <p className="bit-placements__eyebrow">{copy.eyebrow}</p>
             <h1 className="bit-placements__title" id="placements-title">{copy.title}</h1>
             <p className="bit-placements__subtitle">{copy.subtitle}</p>
-          </div>
-          <div className="bit-placements__secure-note">
-            <LockKeyhole size={15} aria-hidden="true" />
-            <span>{copy.secure}</span>
           </div>
         </section>
 
@@ -473,8 +459,10 @@ export default function PlacementsPage() {
         )}
 
         <section aria-labelledby="placements-list-title">
-          <div className="bit-placements__toolbar">
-            <h2 className="bit-placements__section-title" id="placements-list-title">{copy.portfolio}</h2>
+          <div className="bit-placements__toolbar bc-catalog-intro">
+            <div>
+              <h2 className="bit-placements__section-title" id="placements-list-title">{copy.portfolio}</h2>
+            </div>
             {!isLoading && !isError && placements.length > 0 && (
               <div className="bit-placements__filters" role="group" aria-label={copy.portfolio}>
                 {(["all", "active", "claimable", "claimed"] as Filter[]).map((option) => (
@@ -531,14 +519,14 @@ export default function PlacementsPage() {
               <h2>{copy.emptyFiltered}</h2>
             </div>
           ) : (
-            <div className="bit-placements__list">
+            <div className="bit-placements__list bc-catalog-grid">
               {visiblePlacements.map((placement, index) => {
                 const pending = claimMutation.isPending && claimMutation.variables === placement.id;
                 const days = Math.max(0, Number(placement.daysRemaining) || 0);
                 return (
                   <article
                     key={placement.id}
-                    className="bit-placements__card"
+                    className="bit-placements__card diamant-invest-product-card is-catalog"
                     style={{
                       animationDelay: `${Math.min(index, 5) * 45}ms`,
                       "--placement-tint": placement.cardColor || "#e9edf3",
@@ -618,6 +606,8 @@ export default function PlacementsPage() {
           <LockKeyhole size={14} aria-hidden="true" />
           <span>{copy.footer}</span>
         </p>
+      </div>
+        <FloatingSupport placement="home" />
       </div>
     </main>
   );
