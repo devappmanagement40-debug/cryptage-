@@ -8,6 +8,9 @@ export type ProductEarningsSettlementInput = {
   earningsMode?: ProductEarningsMode;
   dailyEarnings: number;
   cyclesToAccrue: number;
+  cycleTotalEarnings?: number;
+  elapsedCyclesBefore?: number;
+  totalCycleDays?: number;
   previousTotal: number;
   previousPending: number;
   cycleCompleted: boolean;
@@ -58,6 +61,9 @@ export function calculateProductEarningsSettlement({
   earningsMode,
   dailyEarnings,
   cyclesToAccrue,
+  cycleTotalEarnings,
+  elapsedCyclesBefore,
+  totalCycleDays,
   previousTotal,
   previousPending,
   cycleCompleted,
@@ -66,7 +72,26 @@ export function calculateProductEarningsSettlement({
   const isExplore = earningsMode === "legacy_explore_daily" ||
     (!earningsMode && isLegacyExploreType(productType));
   const isDaily = isDailyProductEarnings({ productType, earningsMode });
-  const accrued = roundCurrency(dailyEarnings * cyclesToAccrue);
+  let accrued: number;
+  if (
+    isDaily &&
+    Number.isFinite(cycleTotalEarnings) &&
+    Number.isSafeInteger(elapsedCyclesBefore) &&
+    Number.isSafeInteger(totalCycleDays) &&
+    (totalCycleDays ?? 0) > 0
+  ) {
+    const totalCents = Math.round(Number(cycleTotalEarnings) * 100);
+    const cycleDays = Number(totalCycleDays);
+    const elapsed = Number(elapsedCyclesBefore);
+    const cycles = Math.min(Math.max(0, cyclesToAccrue), Math.max(0, cycleDays - elapsed));
+    const denominator = BigInt(cycleDays);
+    const roundedCumulativeCents = (completedCycles: number) =>
+      (BigInt(totalCents) * BigInt(completedCycles) + denominator / BigInt(2)) / denominator;
+    const accruedCents = roundedCumulativeCents(elapsed + cycles) - roundedCumulativeCents(elapsed);
+    accrued = roundCurrency(Number(accruedCents) / 100);
+  } else {
+    accrued = roundCurrency(dailyEarnings * cyclesToAccrue);
+  }
   const totalEarned = roundCurrency(previousTotal + accrued);
 
   if (isDaily) {

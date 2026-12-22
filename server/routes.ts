@@ -97,6 +97,8 @@ import {
 } from "@shared/financial-settings";
 import {
   amountToXofCents,
+  calculateAverageCycleReturnCents,
+  calculateCycleTotalReturnCents,
   calculateDailyEarningsCents,
   parseProductPurchaseQuantity,
 } from "@shared/product-purchase-policy";
@@ -4477,6 +4479,8 @@ export async function registerRoutes(
         maxPrice,
         dailyEarnings,
         dailyEarningsPercent,
+        cycleTotal,
+        cycleTotalPercent,
         cycleDays,
         imageUrl,
         cardColor,
@@ -4504,25 +4508,50 @@ export async function registerRoutes(
         : Number(dailyEarningsPercent);
       const cycleInt = Number(cycleDays);
       let dailyNum = Number(dailyEarnings);
-      if (maxPriceNum !== null && dailyRateNum !== null && Number.isFinite(priceNum)) {
+      let totalReturnNum = Number.NaN;
+      if (productType === "placement") {
+        try {
+          const totalCents = maxPriceNum === null
+            ? amountToXofCents(cycleTotal)
+            : calculateCycleTotalReturnCents({
+                investedAmountCents: amountToXofCents(String(priceNum)),
+                totalRateHundredths: amountToXofCents(cycleTotalPercent),
+              });
+          totalReturnNum = totalCents / 100;
+          dailyNum = calculateAverageCycleReturnCents({
+            cycleTotalCents: totalCents,
+            cycleDays: cycleInt,
+          }) / 100;
+        } catch {
+          dailyNum = Number.NaN;
+        }
+      } else if (maxPriceNum !== null && dailyRateNum !== null && Number.isFinite(priceNum)) {
         try {
           dailyNum = calculateDailyEarningsCents({
             investedAmountCents: amountToXofCents(String(priceNum)),
             dailyRateHundredths: amountToXofCents(String(dailyRateNum)),
           }) / 100;
+          totalReturnNum = Number((dailyNum * cycleInt).toFixed(2));
         } catch {
           dailyNum = Number.NaN;
         }
+      } else if (Number.isFinite(dailyNum)) {
+        totalReturnNum = Number((dailyNum * cycleInt).toFixed(2));
       }
       if (
         !Number.isFinite(priceNum) || priceNum <= 0 ||
         (maxPriceNum !== null && (!Number.isFinite(maxPriceNum) || maxPriceNum <= priceNum)) ||
-        (maxPriceNum !== null && (dailyRateNum === null || !Number.isFinite(dailyRateNum) || dailyRateNum <= 0)) ||
-        (maxPriceNum === null && dailyRateNum !== null) ||
-        !Number.isFinite(dailyNum) || dailyNum <= 0 ||
+        (productType === "placement"
+          ? maxPriceNum !== null
+            ? !Number.isFinite(Number(cycleTotalPercent)) || Number(cycleTotalPercent) <= 0
+            : !Number.isFinite(Number(cycleTotal)) || Number(cycleTotal) <= 0
+          : (maxPriceNum !== null && (dailyRateNum === null || !Number.isFinite(dailyRateNum) || dailyRateNum <= 0)) ||
+            (maxPriceNum === null && dailyRateNum !== null) ||
+            !Number.isFinite(dailyNum) || dailyNum <= 0) ||
+        !Number.isFinite(totalReturnNum) || totalReturnNum <= 0 ||
         !Number.isInteger(cycleInt) || cycleInt <= 0
       ) {
-        return res.status(400).json({ message: "Vérifiez la fourchette, le taux journalier, les gains et la durée." });
+        return res.status(400).json({ message: "Vérifiez la fourchette, le total des gains et la durée." });
       }
       const product = await storage.createProduct({
         name,
@@ -4532,9 +4561,9 @@ export async function registerRoutes(
         price: String(priceNum),
         maxPrice: maxPriceNum === null ? null : String(maxPriceNum),
         dailyEarnings: String(dailyNum),
-        dailyEarningsPercent: dailyRateNum === null ? null : String(dailyRateNum),
+        dailyEarningsPercent: productType === "placement" ? null : dailyRateNum === null ? null : String(dailyRateNum),
         cycleDays: cycleInt,
-        totalReturn: String((dailyNum * cycleInt).toFixed(2)),
+        totalReturn: String(totalReturnNum.toFixed(2)),
         imageUrl: imageUrl || null,
         cardColor: normalizeProductCardColor(cardColor),
         isFree: false,

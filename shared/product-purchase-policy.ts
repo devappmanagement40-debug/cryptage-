@@ -109,6 +109,96 @@ export function calculateProductTotalReturnCents(input: {
   return totalReturnCents;
 }
 
+export function calculateCycleTotalReturnCents(input: {
+  investedAmountCents: number;
+  totalRateHundredths: number;
+}): number {
+  const { investedAmountCents, totalRateHundredths } = input;
+  if (!Number.isSafeInteger(investedAmountCents) || investedAmountCents <= 0) {
+    throw new Error("Le montant investi doit être supérieur à zéro.");
+  }
+  if (!Number.isSafeInteger(totalRateHundredths) || totalRateHundredths <= 0) {
+    throw new Error("Le taux total du cycle doit être positif.");
+  }
+  const totalCents =
+    (BigInt(investedAmountCents) * BigInt(totalRateHundredths) + BigInt(5_000)) / BigInt(10_000);
+  if (totalCents <= BigInt(0) || totalCents > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new Error("Le gain total calculé est invalide.");
+  }
+  return Number(totalCents);
+}
+
+export function scaleCycleTotalReturnCents(input: {
+  minimumTotalCents: number;
+  minimumInvestmentCents: number;
+  investmentCents: number;
+}): number {
+  const { minimumTotalCents, minimumInvestmentCents, investmentCents } = input;
+  if (
+    !Number.isSafeInteger(minimumTotalCents) || minimumTotalCents <= 0 ||
+    !Number.isSafeInteger(minimumInvestmentCents) || minimumInvestmentCents <= 0 ||
+    !Number.isSafeInteger(investmentCents) || investmentCents <= 0
+  ) {
+    throw new Error("Les paramètres du gain total sont invalides.");
+  }
+  const scaledTotal =
+    (BigInt(minimumTotalCents) * BigInt(investmentCents) + BigInt(Math.floor(minimumInvestmentCents / 2))) /
+    BigInt(minimumInvestmentCents);
+  if (scaledTotal <= BigInt(0) || scaledTotal > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new Error("Le gain total calculé est invalide.");
+  }
+  return Number(scaledTotal);
+}
+
+export function calculateAverageCycleReturnCents(input: {
+  cycleTotalCents: number;
+  cycleDays: number;
+}): number {
+  const { cycleTotalCents, cycleDays } = input;
+  if (!Number.isSafeInteger(cycleTotalCents) || cycleTotalCents <= 0) {
+    throw new Error("Le gain total du cycle doit être positif.");
+  }
+  if (!Number.isSafeInteger(cycleDays) || cycleDays <= 0) {
+    throw new Error("La durée du produit doit être un nombre entier positif.");
+  }
+  const average = (BigInt(cycleTotalCents) + BigInt(Math.floor(cycleDays / 2))) / BigInt(cycleDays);
+  if (average > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new Error("Le gain journalier moyen est invalide.");
+  }
+  return Number(average);
+}
+
+export function calculateCycleEarningInstallmentCents(input: {
+  cycleTotalCents: number;
+  cycleDays: number;
+  elapsedCycles: number;
+  cyclesToAccrue: number;
+}): number {
+  const { cycleTotalCents, cycleDays, elapsedCycles, cyclesToAccrue } = input;
+  if (!Number.isSafeInteger(cycleTotalCents) || cycleTotalCents <= 0) {
+    throw new Error("Le gain total du cycle doit être positif.");
+  }
+  if (!Number.isSafeInteger(cycleDays) || cycleDays <= 0) {
+    throw new Error("La durée du produit doit être un nombre entier positif.");
+  }
+  if (
+    !Number.isSafeInteger(elapsedCycles) || elapsedCycles < 0 || elapsedCycles > cycleDays ||
+    !Number.isSafeInteger(cyclesToAccrue) || cyclesToAccrue < 0 ||
+    elapsedCycles + cyclesToAccrue > cycleDays
+  ) {
+    throw new Error("La période de versement est invalide.");
+  }
+
+  const total = BigInt(cycleTotalCents);
+  const denominator = BigInt(cycleDays);
+  const roundedCumulativeCents = (elapsed: number) =>
+    (total * BigInt(elapsed) + denominator / BigInt(2)) / denominator;
+  return Number(
+    roundedCumulativeCents(elapsedCycles + cyclesToAccrue) -
+    roundedCumulativeCents(elapsedCycles),
+  );
+}
+
 export function getMaxAffordableProductQuantity(input: {
   unitPriceCents: number;
   availableBalanceCents: number;

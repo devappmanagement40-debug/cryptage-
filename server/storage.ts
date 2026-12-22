@@ -45,11 +45,13 @@ import { getCustomerMarket, getMarketCurrency, isSupportedMarketCountryCode } fr
 import { formatUsdtWithdrawalAmount, parseUsdtWithdrawalAmount } from "@shared/withdrawal-fees";
 import {
   amountToXofCents,
+  calculateAverageCycleReturnCents,
   calculateDailyEarningsCents,
   calculateProductTotalReturnCents,
   calculatePurchaseDebitAllocation,
   parseProductPurchaseQuantity,
   resolveProductPurchaseAmountCents,
+  scaleCycleTotalReturnCents,
 } from "@shared/product-purchase-policy";
 import {
   getPlacementMaturity,
@@ -1177,16 +1179,34 @@ export class DatabaseStorage implements IStorage {
         requestedAmountCents: expectedUnitPriceCents,
         quantity,
       });
-      const dailyEarningsCents = product.dailyEarningsPercent == null
-        ? amountToXofCents(product.dailyEarnings)
-        : calculateDailyEarningsCents({
-            investedAmountCents: unitPriceCents,
-            dailyRateHundredths: amountToXofCents(product.dailyEarningsPercent),
-          });
-      const totalReturnCents = calculateProductTotalReturnCents({
-        cycleDays,
-        dailyEarningsCents,
-      });
+      let dailyEarningsCents: number;
+      let totalReturnCents: number;
+      if (product.productType === "placement") {
+        const configuredTotalCents = amountToXofCents(product.totalReturn);
+        const minimumPriceCents = amountToXofCents(product.price);
+        totalReturnCents = maximumPriceCents === null
+          ? configuredTotalCents
+          : scaleCycleTotalReturnCents({
+              minimumTotalCents: configuredTotalCents,
+              minimumInvestmentCents: minimumPriceCents,
+              investmentCents: unitPriceCents,
+            });
+        dailyEarningsCents = calculateAverageCycleReturnCents({
+          cycleTotalCents: totalReturnCents,
+          cycleDays,
+        });
+      } else {
+        dailyEarningsCents = product.dailyEarningsPercent == null
+          ? amountToXofCents(product.dailyEarnings)
+          : calculateDailyEarningsCents({
+              investedAmountCents: unitPriceCents,
+              dailyRateHundredths: amountToXofCents(product.dailyEarningsPercent),
+            });
+        totalReturnCents = calculateProductTotalReturnCents({
+          cycleDays,
+          dailyEarningsCents,
+        });
+      }
 
       const [activeOwnedCountRow] = await tx.select({
         count: sql<number>`count(*)::int`,
@@ -1749,6 +1769,7 @@ export class DatabaseStorage implements IStorage {
           if (current.productSnapshot?.currency?.toUpperCase() !== "USDT") return;
 
           const purchaseDate = new Date(current.purchaseDate);
+          const originalProductType = originalProduct.productType ?? currentProduct.productType;
           const lastEarning = current.lastEarningDate
             ? new Date(current.lastEarningDate)
             : purchaseDate;
@@ -1776,10 +1797,19 @@ export class DatabaseStorage implements IStorage {
           }
 
           const settlement = calculateProductEarningsSettlement({
-            productType: originalProduct.productType ?? currentProduct.productType,
+            productType: originalProductType,
             earningsMode: originalProduct.earningsMode,
             dailyEarnings: earningsPerCycle,
             cyclesToAccrue,
+            cycleTotalEarnings: originalProductType === "placement"
+              ? Number(originalProduct.totalReturn)
+              : undefined,
+            elapsedCyclesBefore: originalProductType === "placement"
+              ? Number(originalProduct.cycleDays) - current.daysRemaining
+              : undefined,
+            totalCycleDays: originalProductType === "placement"
+              ? Number(originalProduct.cycleDays)
+              : undefined,
             previousTotal,
             previousPending,
             cycleCompleted: cyclesToAccrue >= current.daysRemaining,
