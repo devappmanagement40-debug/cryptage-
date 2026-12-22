@@ -57,6 +57,14 @@ The homepage banner and the account ("Moi") banner are separate admin-managed im
 
 **How to apply:** Keep independent settings for the two lists, preserve each banner's own fallback images, and treat an explicitly saved empty list as hidden rather than restoring defaults.
 
+## Public landing hero artwork
+
+Keep the existing BIT CAPITAL phone-and-network illustration in the public landing hero. New visuals may supplement the landing page but must not replace or remove that original hero image.
+
+**Why:** The user explicitly corrected the landing redesign and asked to keep the first image in its original place.
+
+**How to apply:** Reuse the existing `bit-capital-network-phone.webp` in the hero; place any added imagery elsewhere on the landing page.
+
 ## Account-banner photo sourcing
 
 The DIAMANT profile carousel uses the user's real team photos; do not reintroduce the previously generated 3D diamond posters there unless the user asks. Preserve supplied photos as photographs and keep their original files unchanged.

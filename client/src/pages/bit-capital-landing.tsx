@@ -8,7 +8,7 @@ import { ArrowRight, Check, ChevronDown, Globe2, Menu, Share2, X } from "lucide-
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import bitCapitalIcon from "../assets/bit-capital-landing-icon.png";
 import bitCapitalWordmark from "../assets/bit-capital-landing-wordmark.png";
-import heroArtwork from "@assets/generated_images/bit-capital-hero-art.webp";
+import networkPhone from "../assets/bit-capital-network-phone.webp";
 import platformArtwork from "@assets/generated_images/bit-capital-platform-art.webp";
 import communityArtwork from "@assets/generated_images/bit-capital-community-art.webp";
 import { BitCapitalMarketTicker } from "./bit-capital-market-ticker";
@@ -48,7 +48,7 @@ const copy: Record<Lang, {
     intro: "Bit Capital is an online investment app where you can explore available offers, follow your account and invite new partners.",
     primary: "Join for free",
     how: "See how it works",
-    artworkAlt: "Abstract visual inspired by a connected financial landscape",
+    artworkAlt: "Illustration of the Bit Capital member platform",
     financialFreedom: "Build your financial freedom with Bit Capital.",
     sectionEyebrow: "Investing and networking",
     sectionTitle: "Build your network with Bit Capital.",
@@ -70,7 +70,7 @@ const copy: Record<Lang, {
     intro: "Découvrez des offres d’investissement en actions, en crypto-actifs et dans d’autres actifs. Suivez l’activité de votre compte, évaluez chaque offre et avancez selon vos objectifs financiers.",
     primary: "S’inscrire gratuitement",
     how: "Découvrir la plateforme",
-    artworkAlt: "Illustration abstraite inspirée d’un paysage financier connecté",
+    artworkAlt: "Illustration de la plateforme membre Bit Capital",
     financialFreedom: "Construisez votre liberté financière avec Bit Capital.",
     sectionEyebrow: "Une approche claire de l’investissement",
     sectionTitle: "Faites de vos ambitions financières un projet concret.",
@@ -92,7 +92,7 @@ const copy: Record<Lang, {
     intro: "Bit Capital تطبيق للاستثمار عبر الإنترنت يتيح لك استعراض العروض المتاحة ومتابعة حسابك ودعوة شركاء جدد.",
     primary: "إنشاء حساب مجانًا",
     how: "شاهد كيف يعمل",
-    artworkAlt: "تصميم تجريدي مستوحى من مشهد مالي مترابط",
+    artworkAlt: "رسم توضيحي لمنصة أعضاء Bit Capital",
     financialFreedom: "ابنِ حريتك المالية مع Bit Capital.",
     sectionEyebrow: "الاستثمار وبناء الشبكات",
     sectionTitle: "وسّع شبكتك مع Bit Capital.",
@@ -114,7 +114,7 @@ const copy: Record<Lang, {
     intro: "Bit Capital 是一款在线投资应用，可供你查看可用项目、跟踪账户并邀请新伙伴。",
     primary: "免费注册",
     how: "了解使用方式",
-    artworkAlt: "以互联金融格局为灵感的抽象视觉",
+    artworkAlt: "Bit Capital 会员平台示意图",
     financialFreedom: "与 Bit Capital 一起构建你的财务自由。",
     sectionEyebrow: "投资与网络拓展",
     sectionTitle: "与 Bit Capital 一起拓展你的网络。",
@@ -307,7 +307,7 @@ export default function BitCapitalLandingPage() {
           </div>
         </div>
         <figure className="bit-capital-artwork">
-          <img src={heroArtwork} alt={t.artworkAlt} />
+          <img src={networkPhone} alt={t.artworkAlt} />
           <figcaption>{t.financialFreedom}</figcaption>
         </figure>
         <span className="bit-capital-hero__marker" aria-hidden="true"><i />{lang === "fr" ? "votre position" : lang === "ar" ? "موقعك" : lang === "zh" ? "您的位置" : "your position"}</span>
