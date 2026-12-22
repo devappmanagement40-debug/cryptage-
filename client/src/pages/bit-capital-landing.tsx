@@ -20,7 +20,6 @@ import "./bit-capital-landing.css";
 const copy: Record<Lang, {
   signIn: string;
   join: string;
-  eyebrow: string;
   title: string;
   titleAccent: string;
   intro: string;
@@ -42,7 +41,6 @@ const copy: Record<Lang, {
   en: {
     signIn: "Sign in",
     join: "Join",
-    eyebrow: "Online investing and network growth",
     title: "Invest online.",
     titleAccent: "Grow your network.",
     intro: "Bit Capital is an online investment app where you can explore available offers, follow your account and invite new partners.",
@@ -64,7 +62,6 @@ const copy: Record<Lang, {
   fr: {
     signIn: "Connexion",
     join: "S’inscrire",
-    eyebrow: "Investissement en ligne, stratégie et réseau",
     title: "Donnez un cap",
     titleAccent: "à votre capital avec Bit Capital.",
     intro: "Découvrez des offres d’investissement en actions, en crypto-actifs et dans d’autres actifs. Suivez l’activité de votre compte, évaluez chaque offre et avancez selon vos objectifs financiers.",
@@ -86,7 +83,6 @@ const copy: Record<Lang, {
   ar: {
     signIn: "تسجيل الدخول",
     join: "إنشاء حساب",
-    eyebrow: "الاستثمار عبر الإنترنت وتوسيع الشبكة",
     title: "استثمر عبر الإنترنت.",
     titleAccent: "وسّع شبكتك.",
     intro: "Bit Capital تطبيق للاستثمار عبر الإنترنت يتيح لك استعراض العروض المتاحة ومتابعة حسابك ودعوة شركاء جدد.",
@@ -108,7 +104,6 @@ const copy: Record<Lang, {
   zh: {
     signIn: "登录",
     join: "注册",
-    eyebrow: "在线投资与拓展人脉",
     title: "在线投资。",
     titleAccent: "拓展你的网络。",
     intro: "Bit Capital 是一款在线投资应用，可供你查看可用项目、跟踪账户并邀请新伙伴。",
@@ -296,7 +291,6 @@ export default function BitCapitalLandingPage() {
       <section className="bit-capital-hero" aria-labelledby="bit-capital-title">
         <NetworkLines />
         <div className="bit-capital-hero__copy">
-          <p className="bit-capital-eyebrow"><span />{t.eyebrow}</p>
           <h1 id="bit-capital-title">{t.title}<br /><span>{t.titleAccent}</span></h1>
           <p className="bit-capital-hero__intro">{t.intro}</p>
           <div className="bit-capital-hero__actions">
