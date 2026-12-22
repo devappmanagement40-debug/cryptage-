@@ -1,15 +1,25 @@
+import { useState } from "react";
 import { currentLocale } from "@/lib/locale-types";
 import { useAuth } from "@/lib/auth";
-import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, ChevronLeft, Image as ImageIcon } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, ChevronLeft } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { rebrandText } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { withAdditionalLocales } from "@/lib/additional-locales";
 import { useLocation } from "wouter";
-import type { ReactNode } from "react";
 import { ProductOrderCard } from "@/components/product-order-card";
 import { formatProductCardAmount } from "@/components/product-card-frame";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+type PlacementRecord = {
+  id: number;
+  status: "active" | "claimable" | "claimed";
+  principalUsdt: string;
+};
+
+type OrdersTab = "active" | "expired";
 
 function isProductActive(product: any): boolean {
   return product.status === "active" && Number(product.daysRemaining) > 0;
@@ -40,16 +50,55 @@ function EmptyProductsIllustration() {
   );
 }
 
-export default function OrdersPage({ children }: { children?: ReactNode }) {
-  const { user } = useAuth();
+export default function OrdersPage() {
+  const { user, refreshUser } = useAuth();
   const { t, lang } = useI18n();
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [selectedTab, setSelectedTab] = useState<OrdersTab>("active");
 
-  const { data: userProducts = [], isLoading, isError, refetch } = useQuery<any[]>({
+  const {
+    data: userProducts = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<any[]>({
     queryKey: ["/api/user/products"],
     refetchInterval: 60_000,
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
+  });
+  const {
+    data: placementRecords = [],
+    isError: isPlacementError,
+    refetch: refetchPlacements,
+  } = useQuery<PlacementRecord[]>({
+    queryKey: ["/api/user/placements"],
+    refetchInterval: 60_000,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+  });
+
+  const claimMutation = useMutation({
+    mutationFn: async (placementId: number) => {
+      const response = await apiRequest("POST", `/api/user/placements/${placementId}/claim`);
+      return response.json() as Promise<{ success: true; amountUsdt: string }>;
+    },
+    onSuccess: async (result) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["/api/user/placements"] }),
+        queryClient.invalidateQueries({ queryKey: ["/api/user/products"] }),
+      ]);
+      await refreshUser();
+      toast({
+        title: t.taskCompleted,
+        description: `${formatProductCardAmount(Number(result.amountUsdt))} USDT`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({ title: error.message || t.errorOccurred, variant: "destructive" });
+    },
   });
 
   if (!user) return null;
@@ -60,15 +109,16 @@ export default function OrdersPage({ children }: { children?: ReactNode }) {
     ar: "مشترياتي",
     zh: "已购商品",
   })[lang];
-  const emptyLabel = withAdditionalLocales({
-    fr: "Aucun autre achat",
-    en: "No other purchases",
-    ar: "لا توجد مشتريات أخرى",
-    zh: "没有其他购买记录",
+  const expiredLabel = withAdditionalLocales({
+    fr: "Expirés",
+    en: "Expired",
+    ar: "منتهية",
+    zh: "已过期",
   })[lang];
-  const nonPlacementProducts = userProducts.filter(
-    (item: any) => item.product?.productType !== "placement",
-  );
+  const placementsByPurchaseId = new Map(placementRecords.map((placement) => [placement.id, placement]));
+  const activeProducts = userProducts.filter(isProductActive);
+  const expiredProducts = userProducts.filter((product) => !isProductActive(product));
+  const visibleProducts = selectedTab === "active" ? activeProducts : expiredProducts;
 
   return (
     <main className="flex min-h-screen flex-col bg-[#10121f]">
@@ -85,6 +135,49 @@ export default function OrdersPage({ children }: { children?: ReactNode }) {
       </header>
 
       <div className="flex-1 px-[18px] pb-[92px] pt-[18px]">
+        <div
+          className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#151a2b] p-1"
+          role="tablist"
+          aria-label={headerTitle}
+        >
+          {([
+            ["active", t.ordersOngoing, activeProducts.length],
+            ["expired", expiredLabel, expiredProducts.length],
+          ] as const).map(([tab, label, count]) => (
+            <button
+              key={tab}
+              type="button"
+              role="tab"
+              aria-selected={selectedTab === tab}
+              onClick={() => setSelectedTab(tab)}
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${
+                selectedTab === tab
+                  ? "bg-[#245ea5] text-white shadow-sm"
+                  : "text-slate-300 hover:bg-white/5"
+              }`}
+              data-testid={`orders-tab-${tab}`}
+            >
+              <span>{label}</span>
+              <span className="rounded-full bg-black/20 px-2 py-0.5 text-xs" aria-label={`${count}`}>
+                {count}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {isPlacementError && (
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-amber-400/30 bg-amber-950/30 px-3 py-2 text-sm text-amber-100" role="alert">
+            <span>{t.errorOccurred}</span>
+            <button
+              type="button"
+              className="shrink-0 font-semibold underline"
+              onClick={() => void refetchPlacements()}
+            >
+              {t.retry}
+            </button>
+          </div>
+        )}
+
         {isError ? (
           <div
             className="rounded-xl border border-white/15 px-5 py-7 text-center"
@@ -110,9 +203,9 @@ export default function OrdersPage({ children }: { children?: ReactNode }) {
               <Skeleton key={i} className="h-32 w-full rounded-xl" />
             ))}
           </div>
-        ) : nonPlacementProducts.length > 0 ? (
+        ) : visibleProducts.length > 0 ? (
           <div className="space-y-4">
-            {nonPlacementProducts.map((up: any) => {
+            {visibleProducts.map((up: any) => {
               const productIsActive = isProductActive(up);
               const daysCompleted = (up.product?.cycleDays || 0) - (up.daysRemaining || 0);
               const totalEarned = Number(up.totalEarned ?? daysCompleted * Number(up.product?.dailyEarnings || 0));
@@ -136,6 +229,15 @@ export default function OrdersPage({ children }: { children?: ReactNode }) {
                 imageUrl: null,
                 cardColor: null,
               };
+              const placement = placementsByPurchaseId.get(up.id);
+              const placementLabel = placement?.status === "claimable"
+                ? t.taskClaimable
+                : placement?.status === "claimed"
+                  ? t.ordersStatusDone
+                  : productIsActive
+                    ? t.ordersStatusActive
+                    : expiredLabel;
+              const claimPending = claimMutation.isPending && claimMutation.variables === up.id;
               const productCurrency = "USDT";
               const details = [
                 {
@@ -177,28 +279,35 @@ export default function OrdersPage({ children }: { children?: ReactNode }) {
                   displayName={rebrandText(product.name || t.noProducts)}
                   details={details}
                   active={productIsActive}
-                  statusLabel={productIsActive ? t.ordersOngoing : t.ordersStatusDone}
+                  statusLabel={placementLabel}
+                  action={placement?.status === "claimable" ? (
+                    <button
+                      type="button"
+                      className="min-h-8 rounded-md bg-[#245ea5] px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-[#1d4f8d] disabled:cursor-wait disabled:opacity-60"
+                      disabled={claimMutation.isPending}
+                      onClick={() => claimMutation.mutate(up.id)}
+                      aria-label={`${t.taskClaim}: ${rebrandText(product.name || t.noProducts)} · ${formatProductCardAmount(Number(placement.principalUsdt))} USDT`}
+                      data-testid={`button-claim-placement-${up.id}`}
+                    >
+                      {claimPending ? t.taskWaiting : t.taskClaim}
+                    </button>
+                  ) : undefined}
                   rootTestId={`order-card-${up.id}`}
                 />
               );
             })}
           </div>
-        ) : userProducts.length > 0 || children ? null : (
+        ) : (
           <div
             className="flex min-h-[364px] flex-col items-center justify-center rounded-xl border px-5 py-8 text-center"
             style={{ backgroundColor: "#25283a", borderColor: "#2c548b" }}
             data-testid="orders-empty-state"
           >
             <EmptyProductsIllustration />
-            <p className="mt-5 text-[15px] font-semibold text-white">{emptyLabel}</p>
+            <p className="mt-5 text-[15px] font-semibold text-white">{t.ordersNone}</p>
           </div>
         )}
       </div>
-      {children && (
-        <div className="bc-catalog-page orders-placement-holdings">
-          {children}
-        </div>
-      )}
     </main>
   );
 }

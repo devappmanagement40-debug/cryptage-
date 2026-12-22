@@ -14,6 +14,7 @@ interface ProductOrderCardProps {
   details: ProductOrderCardDetail[];
   statusLabel: string;
   active: boolean;
+  action?: ReactNode;
   rootTestId?: string;
 }
 
@@ -23,6 +24,7 @@ export function ProductOrderCard({
   details,
   statusLabel,
   active,
+  action,
   rootTestId,
 }: ProductOrderCardProps) {
   return (
@@ -38,12 +40,15 @@ export function ProductOrderCard({
         </div>
       ))}
       footer={
-        <span
-          className={`diamant-order-status${active ? "" : " is-complete"}`}
-          role="status"
-        >
-          {statusLabel}
-        </span>
+        <div className={`flex w-full items-center gap-2 ${action ? "justify-between" : "justify-end"}`}>
+          <span
+            className={`diamant-order-status${active ? "" : " is-complete"}${action ? " ms-0" : ""}`}
+            role="status"
+          >
+            {statusLabel}
+          </span>
+          {action}
+        </div>
       }
     />
   );
