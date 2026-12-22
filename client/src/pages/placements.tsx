@@ -8,6 +8,7 @@ import { apiRequest } from "@/lib/queryClient";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
+import "./products.css";
 import "./placements.css";
 
 type PlacementStatus = "active" | "claimable" | "claimed";
