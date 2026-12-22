@@ -116,6 +116,10 @@ import {
 import { createApiOriginGuard, isSameOriginRequest } from "./request-origin";
 import { isPendingWithdrawalDecision } from "./withdrawal-decision-policy";
 
+function hasCentPrecision(value: unknown): boolean {
+  return /^\d+(?:\.\d{1,2})?$/.test(String(value ?? "").trim());
+}
+
 /**
  * Résout les paramètres WestPay.
  * Le secret du webhook utilise TOUJOURS la variable d'environnement en priorité
@@ -4543,8 +4547,8 @@ export async function registerRoutes(
         (maxPriceNum !== null && (!Number.isFinite(maxPriceNum) || maxPriceNum <= priceNum)) ||
         (productType === "placement"
           ? maxPriceNum !== null
-            ? !Number.isFinite(Number(cycleTotalPercent)) || Number(cycleTotalPercent) <= 0
-            : !Number.isFinite(Number(cycleTotal)) || Number(cycleTotal) <= 0
+            ? !hasCentPrecision(cycleTotalPercent) || !Number.isFinite(Number(cycleTotalPercent)) || Number(cycleTotalPercent) <= 0
+            : !hasCentPrecision(cycleTotal) || !Number.isFinite(Number(cycleTotal)) || Number(cycleTotal) <= 0
           : (maxPriceNum !== null && (dailyRateNum === null || !Number.isFinite(dailyRateNum) || dailyRateNum <= 0)) ||
             (maxPriceNum === null && dailyRateNum !== null) ||
             !Number.isFinite(dailyNum) || dailyNum <= 0) ||
@@ -4628,12 +4632,22 @@ export async function registerRoutes(
           body.dailyEarningsPercent = String(dailyRate);
         }
       }
+      for (const key of ["cycleTotal", "cycleTotalPercent"] as const) {
+        if (body[key] !== undefined && body[key] !== null && body[key] !== "") {
+          const configuredValue = Number(body[key]);
+          if (!hasCentPrecision(body[key]) || !Number.isFinite(configuredValue) || configuredValue <= 0) {
+            return res.status(400).json({ message: "Le total des gains doit être positif et comporter au plus deux décimales." });
+          }
+          body[key] = String(configuredValue);
+        }
+      }
       // Normalize numeric fields when present
       if (body.maxOwned !== undefined) body.maxOwned = parseInt(body.maxOwned) || 0;
       if (body.stockPercentage !== undefined) body.stockPercentage = Math.min(100, Math.max(0, parseInt(body.stockPercentage) || 0));
       const id = parseInt(req.params.id as string);
       const existingProduct = await storage.getProduct(id);
       if (!existingProduct) return res.status(404).json({ message: "Produit introuvable." });
+      const effectiveProductType = body.productType ?? existingProduct.productType;
       const effectiveMinimumPrice = Number(body.price ?? existingProduct.price);
       const effectiveMaximumPrice = body.maxPrice !== undefined
         ? body.maxPrice === null ? null : Number(body.maxPrice)
@@ -4649,11 +4663,44 @@ export async function registerRoutes(
         "maxPrice",
         "dailyEarnings",
         "dailyEarningsPercent",
+        "cycleTotal",
+        "cycleTotalPercent",
         "cycleDays",
       ].some((key) => body[key] !== undefined);
       if (financialTermsChanged) {
         const price = effectiveMinimumPrice;
         const cycleDays = Number(body.cycleDays ?? existingProduct.cycleDays);
+        if (effectiveProductType === "placement") {
+          let totalCents = Number.NaN;
+          try {
+            if (effectiveMaximumPrice === null) {
+              totalCents = amountToXofCents(
+                body.cycleTotal ?? existingProduct.totalReturn,
+              );
+            } else {
+              const existingTotalPercent = Number(existingProduct.totalReturn) / Number(existingProduct.price) * 100;
+              const totalPercent = Number(body.cycleTotalPercent ?? existingTotalPercent);
+              totalCents = calculateCycleTotalReturnCents({
+                investedAmountCents: amountToXofCents(String(price)),
+                totalRateHundredths: amountToXofCents(String(totalPercent)),
+              });
+            }
+            const averageCents = calculateAverageCycleReturnCents({
+              cycleTotalCents: totalCents,
+              cycleDays,
+            });
+            body.dailyEarnings = String((averageCents / 100).toFixed(2));
+            body.dailyEarningsPercent = null;
+            body.totalReturn = String((totalCents / 100).toFixed(2));
+          } catch (error: any) {
+            return res.status(400).json({ message: error.message || "Le total des gains configuré est invalide." });
+          }
+          if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(cycleDays) || cycleDays <= 0) {
+            return res.status(400).json({ message: "Vérifiez le prix minimum et la durée du placement." });
+          }
+          body.market = "international";
+          body.currency = "USDT";
+        } else {
         const dailyRateValue = body.dailyEarningsPercent !== undefined
           ? body.dailyEarningsPercent
           : existingProduct.dailyEarningsPercent;
@@ -4682,7 +4729,10 @@ export async function registerRoutes(
         body.currency = "USDT";
         body.dailyEarnings = String(dailyEarnings);
         body.totalReturn = String(Number((dailyEarnings * cycleDays).toFixed(2)));
+        }
       }
+      delete body.cycleTotal;
+      delete body.cycleTotalPercent;
       if (body.isActive === true) {
         const price = Number(body.price ?? existingProduct.price);
         const dailyEarnings = Number(body.dailyEarnings ?? existingProduct.dailyEarnings);
@@ -4691,20 +4741,27 @@ export async function registerRoutes(
           ? body.dailyEarningsPercent
           : existingProduct.dailyEarningsPercent;
         const dailyRate = dailyRateValue === null ? null : Number(dailyRateValue);
+        const activeProductType = body.productType ?? existingProduct.productType;
+        const totalReturn = Number(body.totalReturn ?? existingProduct.totalReturn);
         const willBeUsdt = body.currency === "USDT" || existingProduct.currency === "USDT";
         if (
           !willBeUsdt ||
           !Number.isFinite(price) ||
           price <= 0 ||
-          !Number.isFinite(dailyEarnings) ||
-          dailyEarnings <= 0 ||
+          (activeProductType === "placement"
+            ? !Number.isFinite(totalReturn) || totalReturn <= 0
+            : !Number.isFinite(dailyEarnings) || dailyEarnings <= 0) ||
           !Number.isInteger(cycleDays) ||
           cycleDays <= 0 ||
           existingProduct.isUnavailable
         ) {
           return res.status(400).json({ message: "Configurez d’abord le prix et les gains en USDT, puis rendez le plan disponible avant de l’activer." });
         }
-        if (effectiveMaximumPrice !== null && (dailyRate === null || !Number.isFinite(dailyRate) || dailyRate <= 0)) {
+        if (
+          activeProductType !== "placement" &&
+          effectiveMaximumPrice !== null &&
+          (dailyRate === null || !Number.isFinite(dailyRate) || dailyRate <= 0)
+        ) {
           return res.status(400).json({ message: "Configurez un taux journalier positif avant d’activer une offre à fourchette." });
         }
       }

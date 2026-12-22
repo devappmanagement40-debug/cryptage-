@@ -239,10 +239,13 @@ export default function OrdersPage() {
                     : expiredLabel;
               const claimPending = claimMutation.isPending && claimMutation.variables === up.id;
               const productCurrency = "USDT";
+              const averageDailyEarnings = product.productType === "placement"
+                ? Number(product.totalReturn || 0) / Math.max(1, Number(product.cycleDays) || 0)
+                : Number(product.dailyEarnings || 0);
               const details = [
                 {
                   label: t.ordersDailyLbl,
-                  value: <>{formatProductCardAmount(Number(product.dailyEarnings || 0))} <small>{productCurrency}</small></>,
+                  value: <>{averageDailyEarnings.toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 6 })} <small>{productCurrency}</small></>,
                 },
                 {
                   label: t.ordersCycleLbl,

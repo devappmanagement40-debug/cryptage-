@@ -1365,7 +1365,9 @@ export class DatabaseStorage implements IStorage {
           productSnapshot: {
             ...product,
             price: (unitPriceCents / 100).toFixed(2),
-            dailyEarnings: (dailyEarningsCents / 100).toFixed(2),
+            dailyEarnings: product.productType === "placement"
+              ? ((totalReturnCents / 100) / cycleDays).toFixed(8)
+              : (dailyEarningsCents / 100).toFixed(2),
             totalReturn: (totalReturnCents / 100).toFixed(2),
             earningsMode: "daily_24h" as const,
           },
@@ -1770,6 +1772,7 @@ export class DatabaseStorage implements IStorage {
 
           const purchaseDate = new Date(current.purchaseDate);
           const originalProductType = originalProduct.productType ?? currentProduct.productType;
+          const originalCycleDays = Number(originalProduct.cycleDays ?? currentProduct.cycleDays);
           const lastEarning = current.lastEarningDate
             ? new Date(current.lastEarningDate)
             : purchaseDate;
@@ -1802,13 +1805,13 @@ export class DatabaseStorage implements IStorage {
             dailyEarnings: earningsPerCycle,
             cyclesToAccrue,
             cycleTotalEarnings: originalProductType === "placement"
-              ? Number(originalProduct.totalReturn)
+              ? Number(originalProduct.totalReturn ?? currentProduct.totalReturn)
               : undefined,
             elapsedCyclesBefore: originalProductType === "placement"
-              ? Number(originalProduct.cycleDays) - current.daysRemaining
+              ? originalCycleDays - current.daysRemaining
               : undefined,
             totalCycleDays: originalProductType === "placement"
-              ? Number(originalProduct.cycleDays)
+              ? originalCycleDays
               : undefined,
             previousTotal,
             previousPending,

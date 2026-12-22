@@ -78,6 +78,70 @@ test("new purchases of every product type pay after each full 24-hour period", (
   }
 });
 
+test("placement daily installments add up exactly to the admin-configured cycle total", () => {
+  const first = calculateProductEarningsSettlement({
+    productType: "placement",
+    earningsMode: "daily_24h",
+    dailyEarnings: 0.33,
+    cyclesToAccrue: 1,
+    cycleTotalEarnings: 1,
+    elapsedCyclesBefore: 0,
+    totalCycleDays: 3,
+    previousTotal: 0,
+    previousPending: 0,
+    cycleCompleted: false,
+    collectAtEnd: false,
+  });
+  const second = calculateProductEarningsSettlement({
+    productType: "placement",
+    earningsMode: "daily_24h",
+    dailyEarnings: 0.33,
+    cyclesToAccrue: 1,
+    cycleTotalEarnings: 1,
+    elapsedCyclesBefore: 1,
+    totalCycleDays: 3,
+    previousTotal: first.totalEarned,
+    previousPending: 0,
+    cycleCompleted: false,
+    collectAtEnd: false,
+  });
+  const final = calculateProductEarningsSettlement({
+    productType: "placement",
+    earningsMode: "daily_24h",
+    dailyEarnings: 0.33,
+    cyclesToAccrue: 1,
+    cycleTotalEarnings: 1,
+    elapsedCyclesBefore: 2,
+    totalCycleDays: 3,
+    previousTotal: second.totalEarned,
+    previousPending: 0,
+    cycleCompleted: true,
+    collectAtEnd: false,
+  });
+
+  assert.deepEqual([first.payout, second.payout, final.payout], [0.33, 0.34, 0.33]);
+  assert.equal(final.totalEarned, 1);
+});
+
+test("placement catches up multiple elapsed days without exceeding its configured total", () => {
+  const result = calculateProductEarningsSettlement({
+    productType: "placement",
+    earningsMode: "daily_24h",
+    dailyEarnings: 0.33,
+    cyclesToAccrue: 2,
+    cycleTotalEarnings: 1,
+    elapsedCyclesBefore: 0,
+    totalCycleDays: 3,
+    previousTotal: 0,
+    previousPending: 0,
+    cycleCompleted: false,
+    collectAtEnd: false,
+  });
+
+  assert.equal(result.payout, 0.67);
+  assert.equal(result.totalEarned, 0.67);
+});
+
 test("new daily purchases do not pay previously credited totals again at cycle end", () => {
   const result = calculateProductEarningsSettlement({
     productType: "wellness",

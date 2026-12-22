@@ -338,7 +338,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
           </p>
           {isPlacement && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Gain journalier moyen : {(dailyAtMinimumCents / 100).toLocaleString(currentLocale())} {currency}. Le capital est réclamable séparément à la fin du cycle.
+              Gain journalier moyen : {(((totalAtMinimumCents ?? 0) / 100) / cycleDays).toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 6 })} {currency}. Le capital est réclamable séparément à la fin du cycle.
             </p>
           )}
         </div>
@@ -787,7 +787,7 @@ export default function AdminProducts() {
                     <p className="text-muted-foreground">{product.productType === "placement" ? "Gain journalier moyen (USDT)" : product.dailyEarningsPercent != null ? "Gain journalier" : "Gains/jour (USDT)"}</p>
                     <p className="font-medium text-foreground">
                       {product.productType === "placement"
-                        ? (Number(product.totalReturn) / Math.max(1, product.cycleDays)).toLocaleString(currentLocale())
+                        ? (Number(product.totalReturn) / Math.max(1, product.cycleDays)).toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 6 })
                         : product.dailyEarningsPercent != null
                         ? `${Number(product.dailyEarningsPercent).toLocaleString(currentLocale())}% / jour`
                         : Number(product.dailyEarnings).toLocaleString(currentLocale())}

@@ -73,13 +73,17 @@ export function calculateProductEarningsSettlement({
     (!earningsMode && isLegacyExploreType(productType));
   const isDaily = isDailyProductEarnings({ productType, earningsMode });
   let accrued: number;
-  if (
-    isDaily &&
-    Number.isFinite(cycleTotalEarnings) &&
-    Number.isSafeInteger(elapsedCyclesBefore) &&
-    Number.isSafeInteger(totalCycleDays) &&
-    (totalCycleDays ?? 0) > 0
-  ) {
+  if (isDaily && cycleTotalEarnings !== undefined) {
+    if (
+      !Number.isFinite(cycleTotalEarnings) || cycleTotalEarnings <= 0 ||
+      !Number.isSafeInteger(elapsedCyclesBefore) || !Number.isSafeInteger(totalCycleDays) ||
+      Number(totalCycleDays) <= 0 ||
+      Number(elapsedCyclesBefore) < 0 ||
+      Number(elapsedCyclesBefore) > Number(totalCycleDays) ||
+      !Number.isSafeInteger(cyclesToAccrue) || cyclesToAccrue < 0
+    ) {
+      throw new Error("Les conditions de rendement total du cycle sont invalides.");
+    }
     const totalCents = Math.round(Number(cycleTotalEarnings) * 100);
     const cycleDays = Number(totalCycleDays);
     const elapsed = Number(elapsedCyclesBefore);

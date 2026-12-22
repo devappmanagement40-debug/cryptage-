@@ -9,6 +9,12 @@ function formatCatalogAmount(value: number) {
     : "—";
 }
 
+function formatAverageAmount(value: number) {
+  return Number.isFinite(value)
+    ? value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })
+    : "—";
+}
+
 interface ProductCatalogCardProps {
   product: Product;
   displayName: string;
@@ -56,12 +62,26 @@ export function ProductCatalogCard({
             <dt>{labels.daily}</dt>
             <dd>
               {isConfiguredForUsdt
-                ? product.dailyEarningsPercent != null
+                ? product.productType === "placement"
+                  ? <>{formatAverageAmount(Number(product.totalReturn) / Math.max(1, product.cycleDays))} <small>USDT</small></>
+                  : product.dailyEarningsPercent != null
                   ? <>{formatProductCardAmount(Number(product.dailyEarningsPercent))}<small>%</small></>
                   : <>{formatProductCardAmount(Number(product.dailyEarnings))} <small>USDT</small></>
                 : "—"}
             </dd>
           </div>
+          {product.productType === "placement" && (
+            <div>
+              <dt>{labels.total}</dt>
+              <dd>
+                {isConfiguredForUsdt
+                  ? product.maxPrice != null
+                    ? <>{formatProductCardAmount((Number(product.totalReturn) / Math.max(0.01, Number(product.price))) * 100)}<small>%</small></>
+                    : <>{formatProductCardAmount(Number(product.totalReturn))} <small>USDT</small></>
+                  : "—"}
+              </dd>
+            </div>
+          )}
           <div className="bc-product-price-range">
             <dt>{labels.priceLabel}</dt>
             <dd>

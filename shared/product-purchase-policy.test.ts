@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   amountToXofCents,
+  calculateAverageCycleReturnCents,
+  calculateCycleTotalReturnCents,
   calculateDailyEarningsCents,
   calculatePurchaseDebitAllocation,
   calculateProductTotalReturnCents,
@@ -9,6 +11,7 @@ import {
   MAX_PRODUCT_UNITS_PER_PURCHASE,
   parseProductPurchaseQuantity,
   resolveProductPurchaseAmountCents,
+  scaleCycleTotalReturnCents,
 } from "./product-purchase-policy";
 
 test("purchase quantity defaults to one for existing clients", () => {
@@ -75,6 +78,24 @@ test("daily percentage earnings round half-up to cents and reject invalid inputs
   assert.equal(calculateDailyEarningsCents({ investedAmountCents: 25, dailyRateHundredths: 200 }), 1);
   assert.throws(() => calculateDailyEarningsCents({ investedAmountCents: 0, dailyRateHundredths: 200 }));
   assert.throws(() => calculateDailyEarningsCents({ investedAmountCents: 100, dailyRateHundredths: 0 }));
+});
+
+test("placement cycle totals scale from the configured percentage", () => {
+  const minimumTotal = calculateCycleTotalReturnCents({
+    investedAmountCents: 5_000,
+    totalRateHundredths: amountToXofCents("30"),
+  });
+  assert.equal(minimumTotal, 1_500);
+  assert.equal(scaleCycleTotalReturnCents({
+    minimumTotalCents: minimumTotal,
+    minimumInvestmentCents: 5_000,
+    investmentCents: 12_345,
+  }), 3_704);
+  assert.equal(calculateAverageCycleReturnCents({ cycleTotalCents: 1_500, cycleDays: 200 }), 8);
+  assert.throws(() => calculateCycleTotalReturnCents({
+    investedAmountCents: 5_000,
+    totalRateHundredths: 0,
+  }));
 });
 
 test("paid products require a positive duration, daily gain, and safe total", () => {

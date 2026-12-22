@@ -168,37 +168,6 @@ export function calculateAverageCycleReturnCents(input: {
   return Number(average);
 }
 
-export function calculateCycleEarningInstallmentCents(input: {
-  cycleTotalCents: number;
-  cycleDays: number;
-  elapsedCycles: number;
-  cyclesToAccrue: number;
-}): number {
-  const { cycleTotalCents, cycleDays, elapsedCycles, cyclesToAccrue } = input;
-  if (!Number.isSafeInteger(cycleTotalCents) || cycleTotalCents <= 0) {
-    throw new Error("Le gain total du cycle doit être positif.");
-  }
-  if (!Number.isSafeInteger(cycleDays) || cycleDays <= 0) {
-    throw new Error("La durée du produit doit être un nombre entier positif.");
-  }
-  if (
-    !Number.isSafeInteger(elapsedCycles) || elapsedCycles < 0 || elapsedCycles > cycleDays ||
-    !Number.isSafeInteger(cyclesToAccrue) || cyclesToAccrue < 0 ||
-    elapsedCycles + cyclesToAccrue > cycleDays
-  ) {
-    throw new Error("La période de versement est invalide.");
-  }
-
-  const total = BigInt(cycleTotalCents);
-  const denominator = BigInt(cycleDays);
-  const roundedCumulativeCents = (elapsed: number) =>
-    (total * BigInt(elapsed) + denominator / BigInt(2)) / denominator;
-  return Number(
-    roundedCumulativeCents(elapsedCycles + cyclesToAccrue) -
-    roundedCumulativeCents(elapsedCycles),
-  );
-}
-
 export function getMaxAffordableProductQuantity(input: {
   unitPriceCents: number;
   availableBalanceCents: number;

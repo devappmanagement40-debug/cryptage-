@@ -146,7 +146,13 @@ export default function MyProductsPage() {
                     >
                       <InfoRow label={`${t.price}:`} value={`USDT ${Number(product.price || 0).toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`} />
                       <InfoRow label={`${t.duration}:`} value={`${cycleDays} ${t.myProductsDays}`} />
-                      <InfoRow label={`${t.dailyRevenue}:`} value={`USDT ${Number(product.dailyEarnings || 0).toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`} />
+                      <InfoRow
+                        label={`${t.dailyRevenue}:`}
+                        value={`USDT ${(product.productType === "placement"
+                          ? Number(product.totalReturn || 0) / Math.max(1, cycleDays)
+                          : Number(product.dailyEarnings || 0)
+                        ).toLocaleString(localeForLang(lang), { minimumFractionDigits: 2, maximumFractionDigits: 8 })}`}
+                      />
                       <InfoRow label={`${t.totalRevenue}:`} value={`USDT ${Number(product.totalReturn || 0).toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`} />
                       <InfoRow label={`${t.myProductsRevenueReceived}:`} value={`USDT ${earned.toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`} />
                     </div>
