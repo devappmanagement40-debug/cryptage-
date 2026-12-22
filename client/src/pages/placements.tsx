@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, BadgeCheck, CalendarClock, Check, CircleDollarSign, LockKeyhole, WalletCards } from "lucide-react";
+import { AlertCircle, BadgeCheck, CalendarClock, Check, CircleDollarSign, WalletCards } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { localeForLang, useI18n, type Lang } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
@@ -27,14 +27,11 @@ type Placement = {
 };
 
 type PlacementCopy = {
-  eyebrow: string;
   title: string;
-  subtitle: string;
   secure: string;
   invested: string;
   readyToClaim: string;
   positions: string;
-  portfolio: string;
   all: string;
   active: string;
   claimable: string;
@@ -53,23 +50,18 @@ type PlacementCopy = {
   loadError: string;
   retry: string;
   emptyTitle: string;
-  emptyDescription: string;
   emptyFiltered: string;
-  footer: string;
   unknownDate: string;
   claimFailure: string;
 };
 
 const COPY: Record<Lang, PlacementCopy> = {
   fr: {
-    eyebrow: "Espace membre · BIT CAPITAL",
     title: "Mes placements",
-    subtitle: "Suivez vos investissements à terme, leurs échéances et les montants disponibles au retrait.",
     secure: "Compte membre sécurisé",
     invested: "Capital en placement",
     readyToClaim: "Disponible à réclamer",
     positions: "Placements",
-    portfolio: "Vos positions",
     all: "Tous",
     active: "En cours",
     claimable: "À réclamer",
@@ -88,21 +80,16 @@ const COPY: Record<Lang, PlacementCopy> = {
     loadError: "Vos placements ne peuvent pas être chargés pour le moment.",
     retry: "Réessayer",
     emptyTitle: "Aucun placement pour le moment",
-    emptyDescription: "Vos achats à terme apparaîtront ici avec leur capital et leur date d’échéance.",
     emptyFiltered: "Aucun placement ne correspond à ce filtre.",
-    footer: "Les dates et montants affichés reflètent les informations enregistrées pour chaque placement.",
     unknownDate: "Date indisponible",
     claimFailure: "La réclamation n’a pas abouti. Veuillez réessayer.",
   },
   en: {
-    eyebrow: "Member area · BIT CAPITAL",
     title: "My placements",
-    subtitle: "Track your term investments, maturity dates and amounts ready to claim.",
     secure: "Secure member account",
     invested: "Capital on term",
     readyToClaim: "Ready to claim",
     positions: "Placements",
-    portfolio: "Your positions",
     all: "All",
     active: "Active",
     claimable: "Claimable",
@@ -121,21 +108,16 @@ const COPY: Record<Lang, PlacementCopy> = {
     loadError: "Your placements could not be loaded right now.",
     retry: "Try again",
     emptyTitle: "No placements yet",
-    emptyDescription: "Your term purchases will appear here with their principal and maturity dates.",
     emptyFiltered: "No placements match this filter.",
-    footer: "Dates and amounts shown reflect the recorded details for each placement.",
     unknownDate: "Date unavailable",
     claimFailure: "The claim could not be completed. Please try again.",
   },
   ar: {
-    eyebrow: "حساب العضو · BIT CAPITAL",
     title: "استثماراتي",
-    subtitle: "تابع استثماراتك محددة المدة وتواريخ الاستحقاق والمبالغ المتاحة للمطالبة.",
     secure: "حساب عضو آمن",
     invested: "رأس المال المستثمر",
     readyToClaim: "متاح للمطالبة",
     positions: "الاستثمارات",
-    portfolio: "استثماراتك",
     all: "الكل",
     active: "نشط",
     claimable: "متاح",
@@ -154,21 +136,16 @@ const COPY: Record<Lang, PlacementCopy> = {
     loadError: "تعذر تحميل استثماراتك في الوقت الحالي.",
     retry: "إعادة المحاولة",
     emptyTitle: "لا توجد استثمارات بعد",
-    emptyDescription: "ستظهر مشترياتك محددة المدة هنا مع رأس المال وتواريخ الاستحقاق.",
     emptyFiltered: "لا توجد استثمارات تطابق هذا التصفية.",
-    footer: "تعكس التواريخ والمبالغ التفاصيل المسجلة لكل استثمار.",
     unknownDate: "التاريخ غير متاح",
     claimFailure: "تعذرت المطالبة. يرجى المحاولة مرة أخرى.",
   },
   zh: {
-    eyebrow: "会员中心 · BIT CAPITAL",
     title: "我的投资",
-    subtitle: "查看定期投资、到期日期以及可领取的金额。",
     secure: "安全会员账户",
     invested: "定期投资本金",
     readyToClaim: "可领取金额",
     positions: "笔投资",
-    portfolio: "您的投资",
     all: "全部",
     active: "进行中",
     claimable: "可领取",
@@ -187,21 +164,16 @@ const COPY: Record<Lang, PlacementCopy> = {
     loadError: "暂时无法加载您的投资。",
     retry: "重试",
     emptyTitle: "暂无投资",
-    emptyDescription: "您的定期购买及本金和到期日期将在此显示。",
     emptyFiltered: "没有符合此筛选条件的投资。",
-    footer: "显示的日期和金额以每笔投资的记录信息为准。",
     unknownDate: "日期不可用",
     claimFailure: "领取未能完成，请重试。",
   },
   es: {
-    eyebrow: "Área de miembros · BIT CAPITAL",
     title: "Mis inversiones",
-    subtitle: "Consulta tus inversiones a plazo, fechas de vencimiento y fondos disponibles.",
     secure: "Cuenta de miembro segura",
     invested: "Capital invertido",
     readyToClaim: "Disponible para reclamar",
     positions: "Inversiones",
-    portfolio: "Tus posiciones",
     all: "Todas",
     active: "Activas",
     claimable: "Disponibles",
@@ -220,21 +192,16 @@ const COPY: Record<Lang, PlacementCopy> = {
     loadError: "No se pudieron cargar tus inversiones ahora.",
     retry: "Reintentar",
     emptyTitle: "Aún no tienes inversiones",
-    emptyDescription: "Tus compras a plazo aparecerán aquí con su capital y vencimiento.",
     emptyFiltered: "Ninguna inversión coincide con este filtro.",
-    footer: "Las fechas y los importes reflejan los datos registrados para cada inversión.",
     unknownDate: "Fecha no disponible",
     claimFailure: "No se pudo completar la reclamación. Inténtalo de nuevo.",
   },
   pt: {
-    eyebrow: "Área de membros · BIT CAPITAL",
     title: "Meus investimentos",
-    subtitle: "Acompanhe seus investimentos a prazo, vencimentos e valores disponíveis.",
     secure: "Conta de membro segura",
     invested: "Capital aplicado",
     readyToClaim: "Disponível para resgate",
     positions: "Investimentos",
-    portfolio: "Suas posições",
     all: "Todos",
     active: "Ativos",
     claimable: "Disponíveis",
@@ -253,21 +220,16 @@ const COPY: Record<Lang, PlacementCopy> = {
     loadError: "Não foi possível carregar seus investimentos agora.",
     retry: "Tentar novamente",
     emptyTitle: "Nenhum investimento ainda",
-    emptyDescription: "Suas compras a prazo aparecerão aqui com capital e vencimento.",
     emptyFiltered: "Nenhum investimento corresponde a este filtro.",
-    footer: "As datas e os valores exibidos refletem os dados registrados de cada investimento.",
     unknownDate: "Data indisponível",
     claimFailure: "Não foi possível concluir o resgate. Tente novamente.",
   },
   de: {
-    eyebrow: "Mitgliederbereich · BIT CAPITAL",
     title: "Meine Anlagen",
-    subtitle: "Behalten Sie Laufzeitanlagen, Fälligkeitstermine und verfügbare Beträge im Blick.",
     secure: "Geschütztes Mitgliederkonto",
     invested: "Angelegtes Kapital",
     readyToClaim: "Zur Auszahlung bereit",
     positions: "Anlagen",
-    portfolio: "Ihre Positionen",
     all: "Alle",
     active: "Aktiv",
     claimable: "Auszahlbar",
@@ -286,21 +248,16 @@ const COPY: Record<Lang, PlacementCopy> = {
     loadError: "Ihre Anlagen konnten gerade nicht geladen werden.",
     retry: "Erneut versuchen",
     emptyTitle: "Noch keine Anlagen",
-    emptyDescription: "Ihre Laufzeitkäufe erscheinen hier mit Kapital und Fälligkeit.",
     emptyFiltered: "Keine Anlage entspricht diesem Filter.",
-    footer: "Angezeigte Termine und Beträge entsprechen den gespeicherten Anlagedaten.",
     unknownDate: "Datum nicht verfügbar",
     claimFailure: "Die Auszahlung konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
   },
   sw: {
-    eyebrow: "Eneo la mwanachama · BIT CAPITAL",
     title: "Uwekezaji wangu",
-    subtitle: "Fuatilia uwekezaji wa muda maalum, tarehe za ukomavu na fedha zinazoweza kudaiwa.",
     secure: "Akaunti salama ya mwanachama",
     invested: "Mtaji uliowekezwa",
     readyToClaim: "Tayari kudaiwa",
     positions: "Uwekezaji",
-    portfolio: "Nafasi zako",
     all: "Zote",
     active: "Unaendelea",
     claimable: "Unaodaiwa",
@@ -319,9 +276,7 @@ const COPY: Record<Lang, PlacementCopy> = {
     loadError: "Uwekezaji wako hauwezi kupakiwa kwa sasa.",
     retry: "Jaribu tena",
     emptyTitle: "Bado hakuna uwekezaji",
-    emptyDescription: "Ununuzi wako wa muda utaonekana hapa pamoja na mtaji na tarehe ya ukomavu.",
     emptyFiltered: "Hakuna uwekezaji unaolingana na kichujio hiki.",
-    footer: "Tarehe na kiasi kinachoonyeshwa kinaakisi taarifa zilizorekodiwa kwa kila uwekezaji.",
     unknownDate: "Tarehe haipatikani",
     claimFailure: "Dai halijakamilika. Tafadhali jaribu tena.",
   },
@@ -410,12 +365,11 @@ export default function PlacementsPage() {
         <section className="bit-placements__intro" aria-labelledby="placements-title">
           <div>
             <h1 className="bit-placements__title" id="placements-title">{copy.title}</h1>
-            <p className="bit-placements__subtitle">{copy.subtitle}</p>
           </div>
         </section>
 
         {!isLoading && !isError && (
-          <section className="bit-placements__summary" aria-label={copy.portfolio}>
+          <section className="bit-placements__summary" aria-label={copy.title}>
             <div className="bit-placements__metric">
               <span className="bit-placements__metric-label">{copy.invested}</span>
               <strong className="bit-placements__metric-value">
@@ -458,13 +412,10 @@ export default function PlacementsPage() {
           </div>
         )}
 
-        <section aria-labelledby="placements-list-title">
-          <div className="bit-placements__toolbar bc-catalog-intro">
-            <div>
-              <h2 className="bit-placements__section-title" id="placements-list-title">{copy.portfolio}</h2>
-            </div>
-            {!isLoading && !isError && placements.length > 0 && (
-              <div className="bit-placements__filters" role="group" aria-label={copy.portfolio}>
+        <section aria-label={copy.title}>
+          {!isLoading && !isError && placements.length > 0 && (
+            <div className="bit-placements__toolbar bc-catalog-intro">
+              <div className="bit-placements__filters" role="group" aria-label={copy.title}>
                 {(["all", "active", "claimable", "claimed"] as Filter[]).map((option) => (
                   <button
                     key={option}
@@ -477,8 +428,8 @@ export default function PlacementsPage() {
                   </button>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           {isLoading ? (
             <div className="bit-placements__list" role="status" aria-label={t.loading} aria-busy="true">
@@ -511,7 +462,6 @@ export default function PlacementsPage() {
             <div className="bit-placements__empty" data-testid="placements-empty-state">
               <div className="bit-placements__empty-mark"><WalletCards size={24} aria-hidden="true" /></div>
               <h2>{copy.emptyTitle}</h2>
-              <p>{copy.emptyDescription}</p>
             </div>
           ) : visiblePlacements.length === 0 ? (
             <div className="bit-placements__empty" data-testid="placements-filter-empty">
@@ -571,9 +521,8 @@ export default function PlacementsPage() {
                         )}
                       </dl>
                     </div>
-                    <div className="bit-placements__action">
-                      {placement.status === "claimable" ? (
-                        <>
+                    {placement.status === "claimable" && (
+                      <div className="bit-placements__action">
                           <button
                             type="button"
                             className="bit-placements__claim"
@@ -588,24 +537,14 @@ export default function PlacementsPage() {
                             {pending ? copy.claiming : <><CircleDollarSign size={15} aria-hidden="true" />{copy.claim}</>}
                           </button>
                           <span className="bit-placements__claim-caption">{copy.claimHint}</span>
-                        </>
-                      ) : placement.status === "claimed" ? (
-                        <span className="bit-placements__claim-caption">{copy.claimed}</span>
-                      ) : (
-                        <span className="bit-placements__claim-caption">{copy.remaining}: {days} {days === 1 ? copy.day : copy.days}</span>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </article>
                 );
               })}
             </div>
           )}
         </section>
-
-        <p className="bit-placements__footnote">
-          <LockKeyhole size={14} aria-hidden="true" />
-          <span>{copy.footer}</span>
-        </p>
       </div>
         <FloatingSupport placement="home" />
       </div>
