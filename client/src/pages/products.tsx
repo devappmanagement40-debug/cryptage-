@@ -25,7 +25,7 @@ import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./products.css";
 
 const INVEST_COPY: Record<Lang, {
-  genericProduct: string; investNow: string; soldOut: string; unavailable: string;
+  genericProduct: string; soldOut: string; unavailable: string;
   purchaseHint: string; multipleHint: string; purchaseLimit: string; unlimitedPurchases: string;
   quantity: string; maxQuantity: string; increaseQuantity: string; decreaseQuantity: string;
   purchaseLimitReached: string; totalAmount: string; unitPrice: string; paymentBreakdown: string;
@@ -33,7 +33,7 @@ const INVEST_COPY: Record<Lang, {
 }> = withAdditionalLocales({
   fr: {
     ...PRODUCT_CARD_COPY.fr, genericProduct: "Produit",
-    investNow: "Investir", soldOut: "Épuisé", unavailable: "Bientôt disponible",
+    soldOut: "Épuisé", unavailable: "Bientôt disponible",
     purchaseHint: "Les gains sont crédités selon les conditions affichées pour ce produit.",
     multipleHint: "Vous pouvez acheter plusieurs unités de ce produit.",
     purchaseLimit: "Maximum d’achats par membre : {0}", unlimitedPurchases: "Illimité",
@@ -44,7 +44,7 @@ const INVEST_COPY: Record<Lang, {
   },
   en: {
     ...PRODUCT_CARD_COPY.en, genericProduct: "Product",
-    investNow: "Invest", soldOut: "Sold out", unavailable: "Unavailable",
+    soldOut: "Sold out", unavailable: "Unavailable",
     purchaseHint: "Earnings are credited according to the terms shown for this product.",
     multipleHint: "You can purchase multiple units of this product.",
     purchaseLimit: "Maximum purchases per member: {0}", unlimitedPurchases: "Unlimited",
@@ -55,7 +55,7 @@ const INVEST_COPY: Record<Lang, {
   },
   ar: {
     ...PRODUCT_CARD_COPY.ar, genericProduct: "منتج",
-    investNow: "استثمر", soldOut: "نفد المخزون", unavailable: "غير متاح",
+    soldOut: "نفد المخزون", unavailable: "غير متاح",
     purchaseHint: "تُضاف الأرباح وفق الشروط الموضحة لهذا المنتج.",
     multipleHint: "يمكنك شراء وحدات متعددة من هذا المنتج.",
     purchaseLimit: "الحد الأقصى للمشتريات لكل عضو: {0}", unlimitedPurchases: "غير محدود",
@@ -66,7 +66,7 @@ const INVEST_COPY: Record<Lang, {
   },
   zh: {
     ...PRODUCT_CARD_COPY.zh, genericProduct: "产品",
-    investNow: "投资", soldOut: "已售罄", unavailable: "暂不可用",
+    soldOut: "已售罄", unavailable: "暂不可用",
     purchaseHint: "收益将按照此产品显示的条款入账。",
     multipleHint: "您可以购买此产品的多个单位。",
     purchaseLimit: "每位成员最多购买：{0}", unlimitedPurchases: "不限",
@@ -284,9 +284,9 @@ export default function ProductsPage({ vipOnly = false }: { vipOnly?: boolean })
                 product={product}
                 displayName={name}
                 labels={PRODUCT_CARD_COPY[lang]}
-                actionLabel={vipOnly ? VIP_BUY_COPY[lang] : copy.investNow}
+                actionLabel={VIP_BUY_COPY[lang]}
                 actionStatusLabel={status}
-                actionAriaLabel={`${status ?? (vipOnly ? VIP_BUY_COPY[lang] : copy.investNow)}: ${name}`}
+                actionAriaLabel={`${status ?? VIP_BUY_COPY[lang]}: ${name}`}
                 onAction={() => openPurchase(product)}
                 onCardClick={!blocked && !purchaseMutation.isPending ? () => openPurchase(product) : undefined}
                 disabled={blocked || purchaseMutation.isPending}
