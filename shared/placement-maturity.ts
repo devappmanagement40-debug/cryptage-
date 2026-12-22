@@ -48,3 +48,22 @@ export function parsePlacementReturnProductId(description: string): number | nul
   const id = Number(match[1]);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
+
+export function calculatePlacementMaturityCreditCents(input: {
+  principalCents: number;
+  gainsCents: number;
+}): number {
+  if (
+    !Number.isSafeInteger(input.principalCents) ||
+    input.principalCents < 0 ||
+    !Number.isSafeInteger(input.gainsCents) ||
+    input.gainsCents < 0
+  ) {
+    throw new Error("Les montants du crédit à l’échéance sont invalides.");
+  }
+  const totalCents = input.principalCents + input.gainsCents;
+  if (!Number.isSafeInteger(totalCents)) {
+    throw new Error("Le total du crédit à l’échéance est invalide.");
+  }
+  return totalCents;
+}

@@ -11,6 +11,7 @@ import { withAdditionalLocales } from "@/lib/additional-locales";
 import { LanguagePicker } from "@/components/language-picker";
 import { FloatingSupport } from "@/components/floating-support";
 import { ProductCatalogCard } from "@/components/product-catalog-card";
+import { PLACEMENT_PAYOUT_COPY } from "@/lib/placement-payout-copy";
 import { PRODUCT_CARD_COPY } from "@/lib/product-card-copy";
 import { getProductImageUrl } from "@/lib/product-visuals";
 import { rebrandText } from "@/lib/content";
@@ -303,6 +304,7 @@ export default function ProductsPage({
   }
 
   const displayName = (product: Product) => rebrandText(product.name);
+  const placementPayoutCopy = PLACEMENT_PAYOUT_COPY[lang];
   const depositDebit = allocation?.depositDebitCents ?? 0;
   const earningsDebit = allocation?.earningsDebitCents ?? 0;
   const shortfall = allocation?.shortfallCents ?? 0;
@@ -351,6 +353,7 @@ export default function ProductsPage({
               return <ProductCatalogCard
                 key={product.id}
                 product={product}
+                lang={lang}
                 displayName={name}
                 labels={PRODUCT_CARD_COPY[lang]}
                 actionLabel={VIP_BUY_COPY[lang]}
@@ -440,10 +443,20 @@ export default function ProductsPage({
                 <div className="diamant-purchase-stats">
                   {[
                     { value: `${Number(confirmProduct.cycleDays)} ${t.ordersDaysLbl}`, label: t.duration },
-                    { value: `${formatAverageMoney(selectedDailyReturnAmount ?? 0)} USDT`, label: t.dailyRevenue },
-                    { value: `${formatMoney((selectedTotalReturnCents ?? 0) / 100)} USDT`, label: t.totalRevenue },
+                    ...(confirmProduct.productType === "placement"
+                      ? [{ value: placementPayoutCopy.timingValue, label: placementPayoutCopy.timingLabel }]
+                      : [{ value: `${formatAverageMoney(selectedDailyReturnAmount ?? 0)} USDT`, label: t.dailyRevenue }]),
+                    {
+                      value: `${formatMoney((selectedTotalReturnCents ?? 0) / 100)} USDT`,
+                      label: confirmProduct.productType === "placement" ? placementPayoutCopy.totalLabel : t.totalRevenue,
+                    },
                   ].map((stat) => <div key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
                 </div>
+                {confirmProduct.productType === "placement" && (
+                  <p className="mt-3 rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs leading-relaxed text-white/75" data-testid="placement-payout-notice">
+                    {placementPayoutCopy.notice}
+                  </p>
+                )}
               </div>
               <div className="diamant-purchase-actions">
                 <button type="button" onClick={closePurchase} data-testid="button-cancel-purchase">{local.cancel}</button>

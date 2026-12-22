@@ -12,6 +12,7 @@ import { ProductOrderCard } from "@/components/product-order-card";
 import { formatProductCardAmount } from "@/components/product-card-frame";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { PLACEMENT_PAYOUT_COPY } from "@/lib/placement-payout-copy";
 
 type PlacementRecord = {
   id: number;
@@ -53,6 +54,7 @@ function EmptyProductsIllustration() {
 export default function OrdersPage() {
   const { user, refreshUser } = useAuth();
   const { t, lang } = useI18n();
+  const placementPayoutCopy = PLACEMENT_PAYOUT_COPY[lang];
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -208,7 +210,19 @@ export default function OrdersPage() {
             {visibleProducts.map((up: any) => {
               const productIsActive = isProductActive(up);
               const daysCompleted = (up.product?.cycleDays || 0) - (up.daysRemaining || 0);
-              const totalEarned = Number(up.totalEarned ?? daysCompleted * Number(up.product?.dailyEarnings || 0));
+              const product = up.productSnapshot ?? up.product ?? {
+                price: "0",
+                currency: "USDT",
+                imageUrl: null,
+                cardColor: null,
+              };
+              const isCycleEndPlacement = product.productType === "placement" &&
+                product.earningsMode === "placement_cycle_end_total";
+              const totalEarned = Number(up.totalEarned ?? (
+                isCycleEndPlacement
+                  ? Number(up.daysRemaining) <= 0 ? Number(product.totalReturn || 0) : 0
+                  : daysCompleted * Number(product.dailyEarnings || 0)
+              ));
               const purchaseDateTime = up.purchasedAt ? new Date(up.purchasedAt) : null;
               const purchaseDate = purchaseDateTime ? purchaseDateTime.toLocaleDateString(currentLocale()) : '-';
               const purchaseTime = purchaseDateTime ? purchaseDateTime.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '-';
@@ -223,12 +237,6 @@ export default function OrdersPage() {
               const expirationTime = expirationDateTime
                 ? expirationDateTime.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
                 : "";
-              const product = up.productSnapshot ?? up.product ?? {
-                price: "0",
-                currency: "USDT",
-                imageUrl: null,
-                cardColor: null,
-              };
               const placement = placementsByPurchaseId.get(up.id);
               const placementLabel = placement?.status === "claimable"
                 ? t.taskClaimable
@@ -239,20 +247,22 @@ export default function OrdersPage() {
                     : expiredLabel;
               const claimPending = claimMutation.isPending && claimMutation.variables === up.id;
               const productCurrency = "USDT";
-              const averageDailyEarnings = product.productType === "placement"
-                ? Number(product.totalReturn || 0) / Math.max(1, Number(product.cycleDays) || 0)
-                : Number(product.dailyEarnings || 0);
               const details = [
-                {
-                  label: t.ordersDailyLbl,
-                  value: <>{averageDailyEarnings.toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 6 })} <small>{productCurrency}</small></>,
-                },
+                ...(product.productType === "placement"
+                  ? [{
+                      label: placementPayoutCopy.timingLabel,
+                      value: placementPayoutCopy.payoutSummary,
+                    }]
+                  : [{
+                      label: t.ordersDailyLbl,
+                      value: <>{Number(product.dailyEarnings || 0).toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 6 })} <small>{productCurrency}</small></>,
+                    }]),
                 {
                   label: t.ordersCycleLbl,
                   value: `${product.cycleDays || 0} ${t.ordersDaysLbl}`,
                 },
                 {
-                  label: t.totalRevenue,
+                  label: product.productType === "placement" ? placementPayoutCopy.totalLabel : t.totalRevenue,
                   value: <>{formatProductCardAmount(Number(product.totalReturn || 0))} <small>{productCurrency}</small></>,
                 },
                 ...(productIsActive ? [{

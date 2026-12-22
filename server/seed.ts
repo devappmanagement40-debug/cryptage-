@@ -197,7 +197,7 @@ export async function seed() {
               jsonb_set(
                 CASE
                   WHEN COALESCE(up."product_snapshot", '{}'::jsonb)->>'earningsMode'
-                    IN ('daily_24h', 'legacy_explore_daily', 'legacy_cycle_end')
+                    IN ('daily_24h', 'legacy_explore_daily', 'legacy_cycle_end', 'placement_cycle_end_total')
                   THEN COALESCE(up."product_snapshot", '{}'::jsonb)
                   ELSE jsonb_set(
                     COALESCE(up."product_snapshot", '{}'::jsonb),

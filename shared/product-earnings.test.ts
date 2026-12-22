@@ -59,8 +59,8 @@ test("active Explore releases previously accrued gains even before another 24 ho
   assert.equal(result.pendingEarnings, 0);
 });
 
-test("new purchases of every product type pay after each full 24-hour period", () => {
-  for (const productType of ["stability", "wellness", "activity", "vip", "placement"]) {
+test("new daily purchases pay after each full 24-hour period", () => {
+  for (const productType of ["stability", "wellness", "activity", "vip"]) {
     const result = calculateProductEarningsSettlement({
       productType,
       earningsMode: "daily_24h",
@@ -78,13 +78,13 @@ test("new purchases of every product type pay after each full 24-hour period", (
   }
 });
 
-test("placement daily installments add up exactly to the admin-configured cycle total", () => {
-  const first = calculateProductEarningsSettlement({
+test("new Placement purchases do not credit gains before the full cycle ends", () => {
+  const result = calculateProductEarningsSettlement({
     productType: "placement",
-    earningsMode: "daily_24h",
+    earningsMode: "placement_cycle_end_total",
     dailyEarnings: 0.33,
     cyclesToAccrue: 1,
-    cycleTotalEarnings: 1,
+    cycleTotalEarnings: 12.5,
     elapsedCyclesBefore: 0,
     totalCycleDays: 3,
     previousTotal: 0,
@@ -92,54 +92,51 @@ test("placement daily installments add up exactly to the admin-configured cycle 
     cycleCompleted: false,
     collectAtEnd: false,
   });
-  const second = calculateProductEarningsSettlement({
+
+  assert.deepEqual(result, {
+    accrued: 0,
+    totalEarned: 0,
+    pendingEarnings: 0,
+    payout: 0,
+    isExplore: false,
+    isDaily: false,
+  });
+});
+
+test("new Placement purchases credit the configured gains once at cycle end", () => {
+  const atMaturity = calculateProductEarningsSettlement({
     productType: "placement",
-    earningsMode: "daily_24h",
+    earningsMode: "placement_cycle_end_total",
     dailyEarnings: 0.33,
-    cyclesToAccrue: 1,
+    cyclesToAccrue: 3,
     cycleTotalEarnings: 1,
-    elapsedCyclesBefore: 1,
+    elapsedCyclesBefore: 0,
     totalCycleDays: 3,
-    previousTotal: first.totalEarned,
+    previousTotal: 0,
     previousPending: 0,
-    cycleCompleted: false,
+    cycleCompleted: true,
     collectAtEnd: false,
   });
-  const final = calculateProductEarningsSettlement({
+  const repeatedRun = calculateProductEarningsSettlement({
     productType: "placement",
-    earningsMode: "daily_24h",
+    earningsMode: "placement_cycle_end_total",
     dailyEarnings: 0.33,
-    cyclesToAccrue: 1,
+    cyclesToAccrue: 0,
     cycleTotalEarnings: 1,
-    elapsedCyclesBefore: 2,
+    elapsedCyclesBefore: 3,
     totalCycleDays: 3,
-    previousTotal: second.totalEarned,
+    previousTotal: atMaturity.totalEarned,
     previousPending: 0,
     cycleCompleted: true,
     collectAtEnd: false,
   });
 
-  assert.deepEqual([first.payout, second.payout, final.payout], [0.33, 0.34, 0.33]);
-  assert.equal(final.totalEarned, 1);
-});
-
-test("placement catches up multiple elapsed days without exceeding its configured total", () => {
-  const result = calculateProductEarningsSettlement({
-    productType: "placement",
-    earningsMode: "daily_24h",
-    dailyEarnings: 0.33,
-    cyclesToAccrue: 2,
-    cycleTotalEarnings: 1,
-    elapsedCyclesBefore: 0,
-    totalCycleDays: 3,
-    previousTotal: 0,
-    previousPending: 0,
-    cycleCompleted: false,
-    collectAtEnd: false,
-  });
-
-  assert.equal(result.payout, 0.67);
-  assert.equal(result.totalEarned, 0.67);
+  assert.equal(atMaturity.accrued, 1);
+  assert.equal(atMaturity.totalEarned, 1);
+  assert.equal(atMaturity.payout, 1);
+  assert.equal(atMaturity.isDaily, false);
+  assert.equal(repeatedRun.accrued, 0);
+  assert.equal(repeatedRun.payout, 0);
 });
 
 test("new daily purchases do not pay previously credited totals again at cycle end", () => {
@@ -259,10 +256,25 @@ test("converted purchase snapshots preserve their original payout schedules", ()
     cycleCompleted: false,
     collectAtEnd: false,
   });
+  const existingPlacement = calculateProductEarningsSettlement({
+    productType: "placement",
+    earningsMode: "daily_24h",
+    dailyEarnings: 0.5,
+    cyclesToAccrue: 1,
+    cycleTotalEarnings: 1.5,
+    elapsedCyclesBefore: 0,
+    totalCycleDays: 3,
+    previousTotal: 0,
+    previousPending: 0,
+    cycleCompleted: false,
+    collectAtEnd: false,
+  });
 
   assert.equal(legacyExplore.payout, 0.5);
   assert.equal(legacyExplore.isDaily, true);
   assert.equal(legacyCycleEnd.payout, 0);
   assert.equal(legacyCycleEnd.isDaily, false);
   assert.equal(legacyCycleEnd.pendingEarnings, 1.5);
+  assert.equal(existingPlacement.payout, 0.5);
+  assert.equal(existingPlacement.isDaily, true);
 });

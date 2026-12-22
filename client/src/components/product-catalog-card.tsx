@@ -1,6 +1,8 @@
 import { Loader2 } from "lucide-react";
 import type { Product } from "@shared/schema";
 import type { ProductCardCopy } from "@/lib/product-card-copy";
+import type { Lang } from "@/lib/locale-types";
+import { PLACEMENT_PAYOUT_COPY } from "@/lib/placement-payout-copy";
 import { formatProductCardAmount, ProductCardFrame } from "@/components/product-card-frame";
 
 function formatCatalogAmount(value: number) {
@@ -9,14 +11,9 @@ function formatCatalogAmount(value: number) {
     : "—";
 }
 
-function formatAverageAmount(value: number) {
-  return Number.isFinite(value)
-    ? value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })
-    : "—";
-}
-
 interface ProductCatalogCardProps {
   product: Product;
+  lang: Lang;
   displayName: string;
   labels: ProductCardCopy;
   actionLabel: string;
@@ -33,6 +30,7 @@ interface ProductCatalogCardProps {
 
 export function ProductCatalogCard({
   product,
+  lang,
   displayName,
   labels,
   actionLabel,
@@ -47,6 +45,8 @@ export function ProductCatalogCard({
   actionTestId,
 }: ProductCatalogCardProps) {
   const isConfiguredForUsdt = product.currency === "USDT";
+  const isPlacement = product.productType === "placement";
+  const placementCopy = PLACEMENT_PAYOUT_COPY[lang];
 
   return (
     <ProductCardFrame
@@ -58,21 +58,27 @@ export function ProductCatalogCard({
       details={
         <>
           <div><dt>{labels.term}</dt><dd>{product.cycleDays} {labels.days}</dd></div>
-          <div>
-            <dt>{labels.daily}</dt>
-            <dd>
-              {isConfiguredForUsdt
-                ? product.productType === "placement"
-                  ? <>{formatAverageAmount(Number(product.totalReturn) / Math.max(1, product.cycleDays))} <small>USDT</small></>
-                  : product.dailyEarningsPercent != null
-                  ? <>{formatProductCardAmount(Number(product.dailyEarningsPercent))}<small>%</small></>
-                  : <>{formatProductCardAmount(Number(product.dailyEarnings))} <small>USDT</small></>
-                : "—"}
-            </dd>
-          </div>
-          {product.productType === "placement" && (
+          {!isPlacement && (
             <div>
-              <dt>{labels.total}</dt>
+              <dt>{labels.daily}</dt>
+              <dd>
+                {isConfiguredForUsdt
+                  ? product.dailyEarningsPercent != null
+                    ? <>{formatProductCardAmount(Number(product.dailyEarningsPercent))}<small>%</small></>
+                    : <>{formatProductCardAmount(Number(product.dailyEarnings))} <small>USDT</small></>
+                  : "—"}
+              </dd>
+            </div>
+          )}
+          {isPlacement && (
+            <div>
+              <dt>{placementCopy.timingLabel}</dt>
+              <dd>{placementCopy.timingValue}</dd>
+            </div>
+          )}
+          {isPlacement && (
+            <div>
+              <dt>{product.maxPrice != null ? placementCopy.variableTotalLabel : placementCopy.totalLabel}</dt>
               <dd>
                 {isConfiguredForUsdt
                   ? product.maxPrice != null

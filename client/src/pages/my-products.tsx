@@ -6,6 +6,7 @@ import { getProductImageUrl } from "@/lib/product-visuals";
 import { isUsdtProductPurchase } from "@/lib/usdt-records";
 import { localeForLang, useI18n } from "@/lib/i18n";
 import { rebrandText } from "@/lib/content";
+import { PLACEMENT_PAYOUT_COPY } from "@/lib/placement-payout-copy";
 import { DiamantBrand } from "@/components/diamant-brand";
 
 const MEMBER_ACCENT = "#0061c8";
@@ -76,6 +77,7 @@ function PageHeader() {
 export default function MyProductsPage() {
   const { user } = useAuth();
   const { t, lang } = useI18n();
+  const placementPayoutCopy = PLACEMENT_PAYOUT_COPY[lang];
   const { data: userProducts = [], isLoading } = useQuery<any[]>({
     queryKey: ["/api/user/products"],
     refetchInterval: 60_000,
@@ -146,14 +148,18 @@ export default function MyProductsPage() {
                     >
                       <InfoRow label={`${t.price}:`} value={`USDT ${Number(product.price || 0).toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`} />
                       <InfoRow label={`${t.duration}:`} value={`${cycleDays} ${t.myProductsDays}`} />
+                      {product.productType === "placement" ? (
+                        <InfoRow label={`${placementPayoutCopy.timingLabel}:`} value={placementPayoutCopy.payoutSummary} />
+                      ) : (
+                        <InfoRow
+                          label={`${t.dailyRevenue}:`}
+                          value={`USDT ${Number(product.dailyEarnings || 0).toLocaleString(localeForLang(lang), { minimumFractionDigits: 2, maximumFractionDigits: 8 })}`}
+                        />
+                      )}
                       <InfoRow
-                        label={`${t.dailyRevenue}:`}
-                        value={`USDT ${(product.productType === "placement"
-                          ? Number(product.totalReturn || 0) / Math.max(1, cycleDays)
-                          : Number(product.dailyEarnings || 0)
-                        ).toLocaleString(localeForLang(lang), { minimumFractionDigits: 2, maximumFractionDigits: 8 })}`}
+                        label={`${product.productType === "placement" ? placementPayoutCopy.totalLabel : t.totalRevenue}:`}
+                        value={`USDT ${Number(product.totalReturn || 0).toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`}
                       />
-                      <InfoRow label={`${t.totalRevenue}:`} value={`USDT ${Number(product.totalReturn || 0).toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`} />
                       <InfoRow label={`${t.myProductsRevenueReceived}:`} value={`USDT ${earned.toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`} />
                     </div>
                     <div className="mt-3 h-1.5 w-[82%] max-w-[350px] overflow-hidden rounded-full bg-white/25">

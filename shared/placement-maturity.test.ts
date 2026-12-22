@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  calculatePlacementMaturityCreditCents,
   getPlacementMaturity,
   parsePlacementReturnProductId,
   placementReturnDescription,
@@ -56,4 +57,15 @@ test("placement return descriptions identify the exact purchase", () => {
   assert.equal(parsePlacementReturnProductId(placementReturnDescription(42)), 42);
   assert.equal(parsePlacementReturnProductId("Capital récupéré — placement #0"), null);
   assert.equal(parsePlacementReturnProductId("Capital récupéré — placement #42 · autre"), null);
+});
+
+test("cycle-end placement credit adds principal and gains as exact cents", () => {
+  assert.equal(calculatePlacementMaturityCreditCents({
+    principalCents: 5_000,
+    gainsCents: 1_234,
+  }), 6_234);
+  assert.throws(() => calculatePlacementMaturityCreditCents({
+    principalCents: 5_000,
+    gainsCents: Number.NaN,
+  }));
 });

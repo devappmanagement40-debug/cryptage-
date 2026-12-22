@@ -171,7 +171,7 @@ export type ProductSnapshot = typeof products.$inferSelect & {
    * Payout policy is snapshotted independently from the single catalog type so
    * converting old product categories cannot rewrite existing payment timing.
    */
-  earningsMode?: "daily_24h" | "legacy_explore_daily" | "legacy_cycle_end";
+  earningsMode?: "daily_24h" | "legacy_explore_daily" | "legacy_cycle_end" | "placement_cycle_end_total";
 };
 
 // User products (investments)

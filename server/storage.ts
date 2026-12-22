@@ -54,6 +54,7 @@ import {
   scaleCycleTotalReturnCents,
 } from "@shared/product-purchase-policy";
 import {
+  calculatePlacementMaturityCreditCents,
   getPlacementMaturity,
   parsePlacementReturnProductId,
   placementReturnDescription,
@@ -1369,7 +1370,9 @@ export class DatabaseStorage implements IStorage {
               ? ((totalReturnCents / 100) / cycleDays).toFixed(8)
               : (dailyEarningsCents / 100).toFixed(2),
             totalReturn: (totalReturnCents / 100).toFixed(2),
-            earningsMode: "daily_24h" as const,
+            earningsMode: product.productType === "placement"
+              ? "placement_cycle_end_total" as const
+              : "daily_24h" as const,
           },
           daysRemaining: product.cycleDays,
           assignedByAdmin: false,
@@ -1828,8 +1831,24 @@ export class DatabaseStorage implements IStorage {
             ? new Date(lastEarning.getTime() + cyclesToAccrue * dayInMilliseconds)
             : lastEarning;
           const payout = settlement.payout;
+          const automaticPlacementReturn = completedAt !== null &&
+            originalProductType === "placement" &&
+            originalProduct.earningsMode === "placement_cycle_end_total";
+          const principalCents = automaticPlacementReturn
+            ? parseUsdtAmountCents(originalProduct.price)
+            : 0;
+          if (automaticPlacementReturn && (principalCents === null || principalCents <= 0)) {
+            throw new Error(`Capital invalide pour le placement arrivé à échéance ${current.id}`);
+          }
+          const principalPayout = automaticPlacementReturn ? Number(principalCents) / 100 : 0;
+          const combinedPayout = automaticPlacementReturn
+            ? calculatePlacementMaturityCreditCents({
+                principalCents: Number(principalCents),
+                gainsCents: Math.round(payout * 100),
+              }) / 100
+            : payout;
 
-          if (payout > 0) {
+          if (combinedPayout > 0) {
             const [user] = await tx.select()
               .from(users)
               .where(eq(users.id, current.userId))
@@ -1844,21 +1863,35 @@ export class DatabaseStorage implements IStorage {
             }
 
             await tx.update(users).set(earningCurrency === "USDT" ? {
-              totalEarningsUsdt: (totalEarnings + payout).toFixed(2),
-              todayEarningsUsdt: (todayEarnings + payout).toFixed(2),
+              totalEarningsUsdt: (totalEarnings + combinedPayout).toFixed(2),
+              todayEarningsUsdt: (todayEarnings + combinedPayout).toFixed(2),
             } : {
-              totalEarnings: (totalEarnings + payout).toFixed(2),
-              todayEarnings: (todayEarnings + payout).toFixed(2),
+              totalEarnings: (totalEarnings + combinedPayout).toFixed(2),
+              todayEarnings: (todayEarnings + combinedPayout).toFixed(2),
             }).where(eq(users.id, current.userId));
-            await tx.insert(transactions).values({
-              userId: current.userId,
-              type: "earning",
-              amount: payout.toFixed(2),
-              currency: earningCurrency,
-              description: protectTransactionDescription(settlement.isDaily
-                ? `Crédit automatique — gains journaliers ${originalProduct.name}`
-                : `Crédit automatique — fin du cycle ${originalProduct.name}`),
-            });
+            if (payout > 0) {
+              await tx.insert(transactions).values({
+                userId: current.userId,
+                type: "earning",
+                amount: payout.toFixed(2),
+                currency: earningCurrency,
+                description: protectTransactionDescription(settlement.isDaily
+                  ? `Crédit automatique — gains journaliers ${originalProduct.name}`
+                  : `Crédit automatique — gains de fin du cycle ${originalProduct.name}`),
+              });
+            }
+            if (principalPayout > 0) {
+              const principalAmount = principalPayout.toFixed(2);
+              await tx.insert(transactions).values(prepareTransactionForStorage({
+                userId: current.userId,
+                type: PLACEMENT_RETURN_TRANSACTION_TYPE,
+                amount: principalAmount,
+                amountUsdt: principalAmount,
+                currency: "USDT",
+                description: placementReturnDescription(current.id),
+                createdAt: completedAt ?? new Date(),
+              }) as any);
+            }
           }
 
           await tx.update(userProducts).set({
@@ -1913,9 +1946,25 @@ export class DatabaseStorage implements IStorage {
           if (!Number.isFinite(unpaidEarnings) || unpaidEarnings < 0) {
             throw new Error(`Montant de gain invalide pour l'achat ${current.id}`);
           }
+          const automaticPlacementReturn =
+            originalProduct.productType === "placement" &&
+            originalProduct.earningsMode === "placement_cycle_end_total";
+          const principalCents = automaticPlacementReturn
+            ? parseUsdtAmountCents(originalProduct.price)
+            : 0;
+          if (automaticPlacementReturn && (principalCents === null || principalCents <= 0)) {
+            throw new Error(`Capital invalide pour le placement arrivé à échéance ${current.id}`);
+          }
+          const principalPayout = automaticPlacementReturn ? Number(principalCents) / 100 : 0;
+          const combinedPayout = automaticPlacementReturn
+            ? calculatePlacementMaturityCreditCents({
+                principalCents: Number(principalCents),
+                gainsCents: Math.round(unpaidEarnings * 100),
+              }) / 100
+            : unpaidEarnings;
 
           const settledAt = new Date();
-          if (unpaidEarnings > 0) {
+          if (combinedPayout > 0) {
             const [user] = await tx.select()
               .from(users)
               .where(eq(users.id, current.userId))
@@ -1930,21 +1979,35 @@ export class DatabaseStorage implements IStorage {
             }
 
             await tx.update(users).set(earningCurrency === "USDT" ? {
-              totalEarningsUsdt: (totalEarnings + unpaidEarnings).toFixed(2),
-              todayEarningsUsdt: (todayEarnings + unpaidEarnings).toFixed(2),
+              totalEarningsUsdt: (totalEarnings + combinedPayout).toFixed(2),
+              todayEarningsUsdt: (todayEarnings + combinedPayout).toFixed(2),
             } : {
-              totalEarnings: (totalEarnings + unpaidEarnings).toFixed(2),
-              todayEarnings: (todayEarnings + unpaidEarnings).toFixed(2),
+              totalEarnings: (totalEarnings + combinedPayout).toFixed(2),
+              todayEarnings: (todayEarnings + combinedPayout).toFixed(2),
             }).where(eq(users.id, current.userId));
-            await tx.insert(transactions).values({
-              userId: current.userId,
-              type: "earning",
-              amount: unpaidEarnings.toFixed(2),
-              currency: earningCurrency,
-              description: protectTransactionDescription(isDailySnapshot
-                ? `Crédit automatique — gains journaliers ${originalProduct.name}`
-                : `Crédit automatique — fin du cycle ${originalProduct.name}`),
-            });
+            if (unpaidEarnings > 0) {
+              await tx.insert(transactions).values({
+                userId: current.userId,
+                type: "earning",
+                amount: unpaidEarnings.toFixed(2),
+                currency: earningCurrency,
+                description: protectTransactionDescription(isDailySnapshot
+                  ? `Crédit automatique — gains journaliers ${originalProduct.name}`
+                  : `Crédit automatique — gains de fin du cycle ${originalProduct.name}`),
+              });
+            }
+            if (principalPayout > 0) {
+              const principalAmount = principalPayout.toFixed(2);
+              await tx.insert(transactions).values(prepareTransactionForStorage({
+                userId: current.userId,
+                type: PLACEMENT_RETURN_TRANSACTION_TYPE,
+                amount: principalAmount,
+                amountUsdt: principalAmount,
+                currency: "USDT",
+                description: placementReturnDescription(current.id),
+                createdAt: settledAt,
+              }) as any);
+            }
           }
 
           await tx.update(userProducts).set({

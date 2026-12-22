@@ -1,7 +1,8 @@
 export type ProductEarningsMode =
   | "daily_24h"
   | "legacy_explore_daily"
-  | "legacy_cycle_end";
+  | "legacy_cycle_end"
+  | "placement_cycle_end_total";
 
 export type ProductEarningsSettlementInput = {
   productType: unknown;
@@ -40,6 +41,7 @@ export function getUnpaidProductEarnings({
   collectAtEnd: boolean;
 }): number {
   if (earningsMode === "daily_24h") return previousPending;
+  if (earningsMode === "placement_cycle_end_total") return previousPending;
   return collectAtEnd ? previousTotal : previousPending;
 }
 
@@ -52,7 +54,7 @@ export function isDailyProductEarnings({
   earningsMode,
 }: Pick<ProductEarningsSettlementInput, "productType" | "earningsMode">): boolean {
   if (earningsMode === "daily_24h" || earningsMode === "legacy_explore_daily") return true;
-  if (earningsMode === "legacy_cycle_end") return false;
+  if (earningsMode === "legacy_cycle_end" || earningsMode === "placement_cycle_end_total") return false;
   return isLegacyExploreType(productType);
 }
 
@@ -73,7 +75,40 @@ export function calculateProductEarningsSettlement({
     (!earningsMode && isLegacyExploreType(productType));
   const isDaily = isDailyProductEarnings({ productType, earningsMode });
   let accrued: number;
-  if (isDaily && cycleTotalEarnings !== undefined) {
+  if (earningsMode === "placement_cycle_end_total") {
+    if (
+      !Number.isFinite(cycleTotalEarnings) ||
+      Number(cycleTotalEarnings) <= 0 ||
+      !Number.isSafeInteger(cyclesToAccrue) ||
+      cyclesToAccrue < 0 ||
+      !Number.isSafeInteger(elapsedCyclesBefore) ||
+      !Number.isSafeInteger(totalCycleDays) ||
+      Number(totalCycleDays) <= 0 ||
+      Number(elapsedCyclesBefore) < 0 ||
+      Number(elapsedCyclesBefore) > Number(totalCycleDays) ||
+      Number(cyclesToAccrue) > Number(totalCycleDays) - Number(elapsedCyclesBefore)
+    ) {
+      throw new Error("Le total des gains du placement est invalide.");
+    }
+    const shouldBeCompleted =
+      Number(elapsedCyclesBefore) + Number(cyclesToAccrue) >= Number(totalCycleDays);
+    if (cycleCompleted !== shouldBeCompleted) {
+      throw new Error("L’échéance du placement ne correspond pas à sa durée.");
+    }
+    const configuredTotalCents = Math.round(Number(cycleTotalEarnings) * 100);
+    const previousTotalCents = Math.round(previousTotal * 100);
+    if (
+      !Number.isSafeInteger(configuredTotalCents) ||
+      !Number.isSafeInteger(previousTotalCents) ||
+      previousTotalCents < 0 ||
+      previousTotalCents > configuredTotalCents
+    ) {
+      throw new Error("Les montants de fin de cycle du placement sont invalides.");
+    }
+    accrued = cycleCompleted
+      ? (configuredTotalCents - previousTotalCents) / 100
+      : 0;
+  } else if (isDaily && cycleTotalEarnings !== undefined) {
     if (
       !Number.isFinite(cycleTotalEarnings) || cycleTotalEarnings <= 0 ||
       !Number.isSafeInteger(elapsedCyclesBefore) || !Number.isSafeInteger(totalCycleDays) ||
