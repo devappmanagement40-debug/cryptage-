@@ -33,6 +33,12 @@ import {
 } from "@shared/axiom-presentation-content";
 import { normalizeProductCardColor } from "@shared/product-card-color";
 import { isDailyProductEarnings } from "@shared/product-earnings";
+import {
+  getPlacementMaturity,
+  parsePlacementReturnProductId,
+  PLACEMENT_RETURN_TRANSACTION_TYPE,
+} from "@shared/placement-maturity";
+import { parseUsdtAmountCents } from "@shared/vip-progress";
 import { isValidTogoUssdTemplate } from "@shared/togo-ussd";
 import { validateTogoTransactionId } from "@shared/togo-transaction-id";
 import { parseReferralCommissionRate } from "@shared/referral-commission-settings";
@@ -1402,6 +1408,95 @@ export async function registerRoutes(
       res.json(formattedProducts);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/user/placements", requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.userId!;
+      await storage.processEarningsForUser(userId);
+      const [purchases, returnedCapital] = await Promise.all([
+        storage.getAllUserProducts(userId),
+        storage.getUserTransactionsByType(userId, PLACEMENT_RETURN_TRANSACTION_TYPE),
+      ]);
+      const claimedAtByPurchaseId = new Map<number, Date>();
+      for (const transaction of returnedCapital) {
+        const purchaseId = parsePlacementReturnProductId(transaction.description);
+        if (purchaseId !== null && !claimedAtByPurchaseId.has(purchaseId)) {
+          claimedAtByPurchaseId.set(purchaseId, transaction.createdAt);
+        }
+      }
+
+      const now = new Date();
+      const placements = purchases.flatMap(({ userProduct, product }) => {
+        if (userProduct.assignedByAdmin) return [];
+        const snapshot = userProduct.productSnapshot ?? product;
+        if (
+          snapshot.currency?.toUpperCase() !== "USDT" ||
+          snapshot.isFree
+        ) return [];
+        const principalCents = parseUsdtAmountCents(snapshot.price);
+        const maturity = getPlacementMaturity({
+          purchasedAt: userProduct.purchaseDate,
+          cycleDays: Number(snapshot.cycleDays),
+          now,
+        });
+        if (principalCents === null || principalCents <= 0 || !maturity) return [];
+
+        const claimedAt = claimedAtByPurchaseId.get(userProduct.id) ?? null;
+        return [{
+          id: userProduct.id,
+          productId: userProduct.productId,
+          productName: snapshot.name,
+          imageUrl: snapshot.imageUrl || product.imageUrl || null,
+          cardColor: product.cardColor || snapshot.cardColor || null,
+          principalUsdt: (principalCents / 100).toFixed(2),
+          purchasedAt: userProduct.purchaseDate,
+          maturesAt: maturity.maturesAt,
+          daysRemaining: maturity.daysRemaining,
+          status: claimedAt ? "claimed" : maturity.isMature ? "claimable" : "active",
+          claimedAt,
+        }];
+      });
+
+      res.json(placements);
+    } catch (error: any) {
+      console.error("User placements error:", error);
+      res.status(500).json({ message: "Impossible de charger les placements." });
+    }
+  });
+
+  app.post("/api/user/placements/:id/claim", requireAuth, requireSameOrigin, async (req, res) => {
+    const userProductId = Number(req.params.id);
+    if (!Number.isSafeInteger(userProductId) || userProductId <= 0) {
+      return res.status(400).json({ message: "Identifiant de placement invalide." });
+    }
+
+    try {
+      const userId = req.session.userId!;
+      await storage.processEarningsForUser(userId);
+      const result = await storage.claimUserPlacement(userId, userProductId);
+      if (result.status === "not_found") {
+        return res.status(404).json({ message: "Placement introuvable ou non admissible." });
+      }
+      if (result.status === "not_mature") {
+        return res.status(409).json({ message: "La durée de ce placement n’est pas encore terminée." });
+      }
+      if (result.status === "already_claimed") {
+        return res.status(409).json({ message: "Le capital de ce placement a déjà été récupéré." });
+      }
+      if (result.status !== "claimed") {
+        throw new Error("Résultat de récupération du placement invalide.");
+      }
+
+      return res.json({
+        success: true,
+        amountUsdt: result.amountUsdt,
+        claimedAt: result.claimedAt,
+      });
+    } catch (error) {
+      console.error("Placement capital return error:", error);
+      return res.status(500).json({ message: "Impossible de récupérer le capital pour le moment." });
     }
   });
 

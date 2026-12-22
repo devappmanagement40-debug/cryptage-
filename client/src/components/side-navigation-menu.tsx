@@ -20,6 +20,7 @@ import {
   Network,
   Package,
   ReceiptText,
+  RotateCcw,
   Send,
   ScrollText,
   ShieldCheck,
@@ -57,6 +58,7 @@ type MenuCopy = {
   country: string;
   dashboard: string;
   products: string;
+  placements: string;
   vip: string;
   team: string;
   deposit: string;
@@ -186,6 +188,7 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     country: "Pays",
     dashboard: "Dashboard",
     products: "Mes investissements",
+    placements: "Placement",
     vip: "VIP",
     team: "Équipe",
     deposit: "Recharger",
@@ -211,6 +214,7 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     country: "Country",
     dashboard: "Home",
     products: "My investments",
+    placements: "Placements",
     vip: "VIP",
     team: "Team",
     deposit: "Deposit",
@@ -236,6 +240,7 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     country: "البلد",
     dashboard: "الرئيسية",
     products: "استثماراتي",
+    placements: "الاستحقاقات",
     vip: "VIP",
     team: "الفريق",
     deposit: "إيداع",
@@ -261,6 +266,7 @@ const COPY: Record<Lang, MenuCopy> = withAdditionalLocales({
     country: "国家/地区",
     dashboard: "首页",
     products: "我的投资",
+    placements: "到期领取",
     vip: "VIP",
     team: "团队",
     deposit: "充值",
@@ -283,6 +289,7 @@ type MenuLink = { key: keyof MenuCopy; path: string; Icon: LucideIcon };
 const MAIN_LINKS: MenuLink[] = [
   { key: "dashboard", path: "/", Icon: House },
   { key: "products", path: "/orders", Icon: Package },
+  { key: "placements", path: "/placements", Icon: RotateCcw },
   { key: "vip", path: "/vip", Icon: Award },
   { key: "leaderSalary", path: "/salary-bonus", Icon: BadgeDollarSign },
   { key: "team", path: "/team", Icon: Network },

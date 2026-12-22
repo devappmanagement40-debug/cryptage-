@@ -34,6 +34,15 @@ function formatTransactionAmount(value: number, currency: string | null | undefi
 function formatTransactionDescription(description: string | null | undefined, lang: Lang) {
   const patterns = [
     {
+      pattern: /^Capital récupéré — placement #(\d+)$/,
+      labels: {
+        fr: "Capital récupéré — placement #{name}",
+        en: "Principal returned — placement #{name}",
+        ar: "استرداد رأس المال — الاستثمار رقم {name}",
+        zh: "已返还本金 — 投资 #{name}",
+      },
+    },
+    {
       pattern: /^Crédit automatique — gains journaliers Explore (.+)$/,
       labels: {
         fr: "Crédit automatique — gains journaliers Explore : {name}",

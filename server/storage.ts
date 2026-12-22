@@ -52,6 +52,12 @@ import {
   resolveProductPurchaseAmountCents,
 } from "@shared/product-purchase-policy";
 import {
+  getPlacementMaturity,
+  parsePlacementReturnProductId,
+  placementReturnDescription,
+  PLACEMENT_RETURN_TRANSACTION_TYPE,
+} from "@shared/placement-maturity";
+import {
   prepareAdminAuditForStorage,
   prepareDepositForStorage,
   prepareShareReportForStorage,
@@ -205,6 +211,13 @@ export interface IStorage {
   // User Products
   getUserProducts(userId: number): Promise<(UserProduct & { product: Product })[]>;
   getAllUserProducts(userId: number): Promise<{ userProduct: UserProduct; product: Product }[]>;
+  claimUserPlacement(
+    userId: number,
+    userProductId: number,
+  ): Promise<
+    | { status: "claimed"; amountUsdt: string; claimedAt: Date }
+    | { status: "not_found" | "not_mature" | "already_claimed" }
+  >;
   purchaseProduct(userId: number, productId: number, assignedByAdmin?: boolean): Promise<UserProduct>;
   purchaseProducts(
     userId: number,
@@ -1018,6 +1031,82 @@ export class DatabaseStorage implements IStorage {
       const dateA = a.userProduct.purchaseDate ? new Date(a.userProduct.purchaseDate).getTime() : 0;
       const dateB = b.userProduct.purchaseDate ? new Date(b.userProduct.purchaseDate).getTime() : 0;
       return dateB - dateA;
+    });
+  }
+
+  async claimUserPlacement(
+    userId: number,
+    userProductId: number,
+  ): Promise<
+    | { status: "claimed"; amountUsdt: string; claimedAt: Date }
+    | { status: "not_found" | "not_mature" | "already_claimed" }
+  > {
+    return db.transaction(async (tx) => {
+      const [purchase] = await tx.select()
+        .from(userProducts)
+        .where(and(
+          eq(userProducts.id, userProductId),
+          eq(userProducts.userId, userId),
+        ))
+        .for("update");
+      if (!purchase || purchase.assignedByAdmin) return { status: "not_found" as const };
+
+      const [catalogProduct] = await tx.select()
+        .from(products)
+        .where(eq(products.id, purchase.productId));
+      const snapshot = purchase.productSnapshot ?? catalogProduct;
+      if (!snapshot || snapshot.currency?.toUpperCase() !== "USDT") {
+        return { status: "not_found" as const };
+      }
+
+      const principalCents = parseUsdtAmountCents(snapshot.price);
+      const maturity = getPlacementMaturity({
+        purchasedAt: purchase.purchaseDate,
+        cycleDays: Number(snapshot.cycleDays),
+      });
+      if (principalCents === null || principalCents <= 0 || !maturity) {
+        return { status: "not_found" as const };
+      }
+      if (!maturity.isMature) return { status: "not_mature" as const };
+
+      const existingReturns = await tx.select()
+        .from(transactions)
+        .where(and(
+          eq(transactions.userId, userId),
+          eq(transactions.type, PLACEMENT_RETURN_TRANSACTION_TYPE),
+        ));
+      const alreadyReturned = existingReturns
+        .map(revealTransaction)
+        .some((transaction) => (
+          parsePlacementReturnProductId(transaction.description) === userProductId
+        ));
+      if (alreadyReturned) return { status: "already_claimed" as const };
+
+      const [user] = await tx.select()
+        .from(users)
+        .where(eq(users.id, userId))
+        .for("update");
+      if (!user) return { status: "not_found" as const };
+
+      const amountUsdt = (principalCents / 100).toFixed(2);
+      await tx.update(users)
+        .set({
+          totalEarningsUsdt: sql`(COALESCE(${users.totalEarningsUsdt}, 0)::numeric + ${amountUsdt}::numeric)::numeric(15, 8)`,
+        })
+        .where(eq(users.id, userId));
+
+      const claimedAt = new Date();
+      await tx.insert(transactions).values(prepareTransactionForStorage({
+        userId,
+        type: PLACEMENT_RETURN_TRANSACTION_TYPE,
+        amount: amountUsdt,
+        amountUsdt,
+        currency: "USDT",
+        description: placementReturnDescription(userProductId),
+        createdAt: claimedAt,
+      }) as any);
+
+      return { status: "claimed" as const, amountUsdt, claimedAt };
     });
   }
 

@@ -54,6 +54,7 @@ const HomePage = lazy(() => import("@/pages/ielp-home"));
 const TasksPage = lazy(() => import("@/pages/tasks"));
 const ProductsPage = lazy(() => import("@/pages/products"));
 const OrdersPage = lazy(() => import("@/pages/orders"));
+const PlacementsPage = lazy(() => import("@/pages/placements"));
 const TeamPage = lazy(() => import("@/pages/team"));
 const ShareInformationPage = lazy(() => import("@/pages/share-information"));
 const AccountPage = lazy(() => import("@/pages/account"));
@@ -324,6 +325,13 @@ function RouterComponent() {
         <ProtectedRoute>
           <AppLayout>
             <OrdersPage />
+          </AppLayout>
+        </ProtectedRoute>
+      </Route>
+      <Route path="/placements">
+        <ProtectedRoute>
+          <AppLayout>
+            <PlacementsPage />
           </AppLayout>
         </ProtectedRoute>
       </Route>
