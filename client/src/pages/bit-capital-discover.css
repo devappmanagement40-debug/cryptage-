@@ -113,7 +113,8 @@
 .bc-discover__section-head h2 { color: #143657; }
 .bc-discover__section-head > p:last-child { max-width: 610px; margin: 20px 0 0; color: #536b81; font-size: 15px; line-height: 1.75; }
 .bc-discover__asset-list { border-top: 1px solid #b9c9d7; }
-.bc-discover__asset-row { display: grid; grid-template-columns: 58px minmax(150px, .7fr) minmax(0, 1.3fr) 25px; align-items: center; gap: 20px; min-height: 128px; padding: 22px 7px; border-bottom: 1px solid #b9c9d7; color: #173a5c; }
+.bc-discover__asset-row { display: grid; grid-template-columns: 132px 42px minmax(150px, .7fr) minmax(0, 1.3fr) 25px; align-items: center; gap: 20px; min-height: 128px; padding: 18px 7px; border-bottom: 1px solid #b9c9d7; color: #173a5c; }
+.bc-discover__asset-image { display: block; width: 132px; height: 88px; object-fit: cover; background: #d4dfe8; filter: saturate(.72) contrast(1.02); }
 .bc-discover__asset-index { align-self: start; padding-top: 7px; color: #7590a8; font-size: 10px; letter-spacing: .12em; }
 .bc-discover__asset-row h3 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.04em; }
 .bc-discover__asset-row p { max-width: 520px; margin: 0; color: #536c82; font-size: 13px; line-height: 1.7; }
@@ -267,10 +268,13 @@
   .bc-discover__approach-stamp { display: none; }
   .bc-discover__approach-content > p { font-size: 14px; }
   .bc-discover__section-head { margin-bottom: 31px; }
-  .bc-discover__asset-row { grid-template-columns: 31px 1fr 18px; gap: 10px; padding: 19px 0; }
+  .bc-discover__asset-row { grid-template-columns: 72px 31px minmax(0, 1fr) 18px; gap: 10px; padding: 17px 0; }
+  .bc-discover__asset-image { grid-column: 1; grid-row: 1 / span 2; width: 72px; height: 72px; }
+  .bc-discover__asset-index { grid-column: 2; grid-row: 1; }
+  .bc-discover__asset-row h3 { grid-column: 3; grid-row: 1; }
   .bc-discover__asset-row h3 { font-size: 20px; }
-  .bc-discover__asset-row p { grid-column: 2 / 4; font-size: 12px; }
-  .bc-discover__asset-mark { grid-column: 3; grid-row: 1; }
+  .bc-discover__asset-row p { grid-column: 2 / 5; font-size: 12px; }
+  .bc-discover__asset-mark { grid-column: 4; grid-row: 1; }
   .bc-discover__read, .bc-discover__platform, .bc-discover__planning, .bc-discover__withdrawal { grid-template-columns: 1fr; gap: 37px; }
   .bc-discover__offer-callout { min-height: 220px; }
   .bc-discover__platform-photo { grid-row: 1; }

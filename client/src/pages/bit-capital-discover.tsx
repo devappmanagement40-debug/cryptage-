@@ -16,7 +16,12 @@ import heroImage from "../assets/discover/hero.webp";
 import planningImage from "../assets/discover/planning.webp";
 import technologyImage from "../assets/discover/technology.webp";
 import conversationImage from "../assets/discover/conversation.webp";
+import marketAssetImage from "@assets/generated_images/bit-capital-markets.webp";
+import cryptoAssetImage from "@assets/generated_images/bit-capital-digital-assets.webp";
+import otherAssetImage from "@assets/generated_images/bit-capital-investment.webp";
 import "./bit-capital-discover.css";
+
+const assetClassImages = [marketAssetImage, cryptoAssetImage, otherAssetImage] as const;
 
 export default function BitCapitalDiscoverPage() {
   const { lang, setLang } = useI18n();
@@ -198,6 +203,13 @@ export default function BitCapitalDiscoverPage() {
           </div>
           <div className="bc-discover__asset-list">
             {t.assetClasses.items.map((item, index) => <article className="bc-discover__asset-row" key={item.index} data-reveal style={{ transitionDelay: `${index * 90}ms` }}>
+              <img
+                className="bc-discover__asset-image"
+                src={assetClassImages[index] ?? marketAssetImage}
+                alt={item.title}
+                loading="lazy"
+                decoding="async"
+              />
               <span className="bc-discover__asset-index">{item.index}</span>
               <h3>{item.title}</h3><p>{item.body}</p><span className="bc-discover__asset-mark" aria-hidden="true">↗</span>
             </article>)}
