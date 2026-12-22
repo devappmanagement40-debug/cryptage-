@@ -13,6 +13,10 @@ export interface AutomaticStartupJobs {
   cleanupDepositScreenshots: () => void;
 }
 
+export function isFinancialProcessingEnabled(nodeEnv: string | undefined): boolean {
+  return nodeEnv !== "development";
+}
+
 export async function runStartupDatabaseMaintenance(
   nodeEnv: string | undefined,
   actions: StartupDatabaseActions,
@@ -29,7 +33,7 @@ export function scheduleAutomaticStartupJobs(
   jobs: AutomaticStartupJobs,
   scheduler: StartupJobScheduler = globalThis,
 ): boolean {
-  if (nodeEnv === "development") return false;
+  if (!isFinancialProcessingEnabled(nodeEnv)) return false;
 
   scheduler.setTimeout(jobs.processFinancials, 5_000);
   scheduler.setInterval(jobs.processFinancials, 5 * 60 * 1_000);

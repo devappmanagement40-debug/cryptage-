@@ -12,6 +12,7 @@ import {
   type SupportChatAttachmentType, type SupportChatConversation, type ProductMarket, type ProductSnapshot
 } from "@shared/schema";
 import { db, pool } from "./db";
+import { isFinancialProcessingEnabled } from "./startup-safety";
 import { eq, and, asc, desc, sql, gte, gt, lt, lte, or, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import {
   canClaimTask,
@@ -2039,6 +2040,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async processEarningsForUser(userId: number): Promise<void> {
+    if (!isFinancialProcessingEnabled(process.env.NODE_ENV)) return;
+
     const activeProducts = await db.select({
       userProduct: userProducts,
       product: products,

@@ -2,10 +2,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {
+  isFinancialProcessingEnabled,
   runStartupDatabaseMaintenance,
   scheduleAutomaticStartupJobs,
   type StartupJobScheduler,
 } from "./startup-safety";
+
+test("development requests cannot trigger financial settlement as a read side effect", () => {
+  assert.equal(isFinancialProcessingEnabled("development"), false);
+  assert.equal(isFinancialProcessingEnabled("production"), true);
+  assert.equal(isFinancialProcessingEnabled(undefined), true);
+});
 
 test("the development command does not run database schema pushes", async () => {
   const packageJson = JSON.parse(
