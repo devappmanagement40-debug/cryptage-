@@ -3,8 +3,8 @@
  * Envoie le fichier au serveur via POST /api/admin/upload et retourne l'URL publique.
  * Pas de base64, pas de lien manuel à saisir.
  */
-import { useRef, useState } from "react";
-import { ImagePlus, X, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Image as ImageIcon, ImagePlus, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
@@ -36,6 +36,11 @@ export default function ImageUploader({
   const { toast } = useToast();
   const fileRef  = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
+  const [previewFailed, setPreviewFailed] = useState(false);
+
+  useEffect(() => {
+    setPreviewFailed(false);
+  }, [value]);
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -87,7 +92,19 @@ export default function ImageUploader({
           className="relative w-full rounded-xl border border-border overflow-hidden bg-secondary/30"
           style={{ height: previewHeight }}
         >
-          <img src={value} alt="Aperçu" className="w-full h-full object-contain" />
+          {previewFailed ? (
+            <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-sm text-muted-foreground">
+              <ImageIcon className="h-7 w-7" aria-hidden="true" />
+              <span>L’image ne peut pas être affichée. Vous pouvez la remplacer ou la supprimer.</span>
+            </div>
+          ) : (
+            <img
+              src={value}
+              alt="Aperçu"
+              onError={() => setPreviewFailed(true)}
+              className="w-full h-full object-contain"
+            />
+          )}
           <button
             type="button"
             onClick={() => onChange("")}

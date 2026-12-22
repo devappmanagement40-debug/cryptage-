@@ -1,5 +1,5 @@
 import { currentLocale } from "@/lib/locale-types";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -89,6 +89,32 @@ function ImageUploadField({
           <FormMessage />
         </FormItem>
       )}
+    />
+  );
+}
+
+function ProductAdminImage({ src, name }: { src: string | null; name: string }) {
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => setLoadFailed(false), [src]);
+
+  if (!src?.trim() || loadFailed) {
+    return (
+      <div
+        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground"
+        title={loadFailed ? "L’image n’a pas pu être chargée" : "Aucune image configurée"}
+      >
+        <ImageIcon className="h-6 w-6" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src.trim()}
+      alt={`Image de ${rebrandText(name)}`}
+      onError={() => setLoadFailed(true)}
+      className="h-16 w-16 shrink-0 rounded-xl border border-border bg-muted/30 object-contain p-1.5"
+      loading="lazy"
     />
   );
 }
@@ -319,15 +345,24 @@ export default function AdminProducts() {
   const promptText = useTextPromptDialog();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [catalogFilter, setCatalogFilter] = useState<"all" | "stability" | "placement">("all");
 
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/admin/products/all"],
   });
-  const visibleProducts = (products || []).filter(
+  const catalogProducts = (products || []).filter(
     (product) =>
       product.market === "international" &&
       product.currency?.toUpperCase() === "USDT",
   );
+  const catalogCounts = {
+    all: catalogProducts.length,
+    stability: catalogProducts.filter((product) => product.productType !== "placement").length,
+    placement: catalogProducts.filter((product) => product.productType === "placement").length,
+  };
+  const visibleProducts = catalogFilter === "all"
+    ? catalogProducts
+    : catalogProducts.filter((product) => product.productType === catalogFilter);
   const { data: legacyPositionSummary } = useQuery<{ activeCount: number }>({
     queryKey: ["/api/admin/currency-migration/summary"],
   });
@@ -482,13 +517,50 @@ export default function AdminProducts() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Catalogues Investissement et Placement · USDT</p>
+        <div>
+          <h3 className="font-semibold text-foreground">Catalogue des produits USDT</h3>
+          <p className="text-sm text-muted-foreground">Gère les produits, leurs images et leur catalogue d’affichage.</p>
+        </div>
         <div className="flex items-center gap-3">
-          <p className="text-sm text-muted-foreground">{visibleProducts.length} plan(s)</p>
-          <Button onClick={() => { setShowCreateForm(true); createForm.reset(defaultValues); }} data-testid="button-add-product">
+          <p className="text-sm text-muted-foreground">
+            {visibleProducts.length} {visibleProducts.length === 1 ? "produit" : "produits"}
+          </p>
+          <Button
+            onClick={() => {
+              setShowCreateForm(true);
+              createForm.reset({
+                ...defaultValues,
+                productType: catalogFilter === "placement" ? "placement" : "stability",
+              });
+            }}
+            data-testid="button-add-product"
+          >
             <Plus className="w-4 h-4 mr-2" />Nouveau plan USDT
           </Button>
         </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2 rounded-xl border border-border bg-muted/20 p-2" role="group" aria-label="Filtrer les produits par catalogue">
+        {([
+          ["all", "Tous"],
+          ["stability", "Investissement"],
+          ["placement", "Placement"],
+        ] as const).map(([value, label]) => (
+          <Button
+            key={value}
+            type="button"
+            size="sm"
+            variant={catalogFilter === value ? "default" : "outline"}
+            aria-pressed={catalogFilter === value}
+            onClick={() => setCatalogFilter(value)}
+            data-testid={`filter-product-catalog-${value}`}
+          >
+            {label}
+            <span className="ml-2 rounded-full bg-background/20 px-1.5 py-0.5 text-[11px]">
+              {catalogCounts[value]}
+            </span>
+          </Button>
+        ))}
       </div>
 
       {legacyPositionSummary && legacyPositionSummary.activeCount > 0 && (
@@ -528,20 +600,7 @@ export default function AdminProducts() {
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  {product.imageUrl?.trim() ? (
-                    <img
-                      src={product.imageUrl.trim()}
-                      alt={`Image de ${rebrandText(product.name)}`}
-                      className="w-12 h-12 rounded-lg object-cover border border-border"
-                    />
-                  ) : (
-                    <div
-                      className="w-12 h-12 rounded-lg border border-dashed border-border bg-muted/50 flex items-center justify-center text-muted-foreground"
-                      title="Aucune image configurée"
-                    >
-                      <ImageIcon className="w-5 h-5" aria-hidden="true" />
-                    </div>
-                  )}
+                  <ProductAdminImage src={product.imageUrl} name={product.name} />
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-medium text-foreground">{rebrandText(product.name)}</p>
@@ -644,7 +703,11 @@ export default function AdminProducts() {
           </Card>
         ))
       ) : (
-        <div className="text-center py-8 text-muted-foreground">Aucun produit</div>
+        <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-muted-foreground">
+          <ImageIcon className="mx-auto mb-2 h-7 w-7 opacity-70" aria-hidden="true" />
+          <p className="font-medium text-foreground">Aucun produit dans ce catalogue</p>
+          <p className="mt-1 text-sm">Crée un produit ou change son catalogue pour le faire apparaître ici.</p>
+        </div>
       )}
 
       {/* Create Dialog */}
