@@ -5,6 +5,7 @@ import {
   buildInvitationUrl,
   buildIndexRouteUrl,
   getCanonicalInitialUrl,
+  getSearchFromLocation,
   internalPathFromLocation,
   toIndexPath,
   toInternalRoute,
@@ -42,9 +43,10 @@ test("index URLs preserve readable dynamic routes, identifiers, and query string
   assert.equal(buildIndexRouteUrl("https://example.test", "/"), "https://example.test/index");
 });
 
-test("index invitation links open registration and prefill invite", () => {
+test("invitation links open the landing page and keep the code for signup", () => {
   const location = { pathname: "/", search: "?invite=ABCD", hash: "" };
-  assert.equal(internalPathFromLocation(location), "/register");
+  assert.equal(internalPathFromLocation(location), "/");
+  assert.equal(getSearchFromLocation(location), "?invite=ABCD");
   assert.equal(getCanonicalInitialUrl(location), "/index?invite=ABCD");
   assert.equal(
     buildInvitationUrl("https://example.test", "ABCD"),
@@ -52,13 +54,21 @@ test("index invitation links open registration and prefill invite", () => {
   );
   assert.equal(
     internalPathFromLocation({ pathname: "/index", search: "?invite=ABCD", hash: "" }),
+    "/",
+  );
+  assert.equal(
+    toIndexPath(`/register${getSearchFromLocation(location)}`),
+    "/index/register?invite=ABCD",
+  );
+  assert.equal(
+    internalPathFromLocation({ pathname: "/index/register", search: "?invite=ABCD", hash: "" }),
     "/register",
   );
   for (const legacyKey of ["invitation_code", "invite_code", "ref", "money", "reg"]) {
     assert.equal(
       internalPathFromLocation({ pathname: "/", search: `?${legacyKey}=OLD`, hash: "" }),
-      "/register",
-      `${legacyKey} should keep opening registration`,
+      "/",
+      `${legacyKey} should keep the visitor on the landing page`,
     );
   }
 });

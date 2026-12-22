@@ -54,7 +54,6 @@ const LEGACY_ROUTE_ALIASES: Record<string, string> = {
   "/my-products": "/orders",
 };
 
-const INVITATION_QUERY_KEYS = ["invite", "invitation_code", "invite_code", "ref", "money", "reg"];
 const INDEX_ROUTE_PREFIX = "/index";
 
 function normalizePath(path: string): string {
@@ -128,17 +127,10 @@ export function toIndexPath(value: string): string {
   return `${INDEX_ROUTE_PREFIX}${path}${suffix}`;
 }
 
-function hasInvitationCode(search: string): boolean {
-  const params = new URLSearchParams(search);
-  return INVITATION_QUERY_KEYS.some((key) => Boolean(params.get(key)?.trim()));
-}
-
 export function internalPathFromLocation(location: BrowserRouteLocation): string {
   const routeSource = location.hash ? location.hash.slice(1) : location.pathname;
   const { path } = splitRouteAndSuffix(toInternalRoute(routeSource));
-  const routeSearch = getSearchFromLocation(location) || location.search;
 
-  if (path === "/" && hasInvitationCode(routeSearch)) return "/register";
   return path;
 }
 
