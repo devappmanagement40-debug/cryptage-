@@ -75,8 +75,6 @@
 .bit-capital-artwork::before { position: absolute; inset: 8% 3% 4%; border: 1px solid rgba(180,207,232,.15); border-radius: 48% 52% 43% 57% / 45% 43% 57% 55%; content: ""; transform: rotate(-7deg); }
 .bit-capital-artwork img { position: relative; display: block; width: 100%; aspect-ratio: 1.12; object-fit: cover; border-radius: 46% 54% 44% 56% / 51% 43% 57% 49%; filter: drop-shadow(0 24px 34px rgba(0,0,0,.28)); }
 .bit-capital-artwork figcaption { position: relative; margin: 16px 3% 0; color: #aabbd0; font-size: 12px; line-height: 1.45; text-align: end; }
-.bit-capital-hero__marker { position: absolute; z-index: 3; top: 78%; left: 57%; display: flex; align-items: center; gap: 8px; color: #c5d3e3; font-size: 10px; font-weight: 700; white-space: nowrap; }
-.bit-capital-hero__marker i { width: 12px; height: 12px; border: 2px solid #aac8e8; border-radius: 50%; box-shadow: 0 0 0 5px rgba(119,164,212,.13); }
 
 .bit-capital-followup { position: relative; min-height: 700px; overflow: hidden; color: var(--bc-ink); background: var(--bc-paper); }
 .bit-capital-followup > .bit-capital-network { color: rgba(31,86,141,.09); }
@@ -182,7 +180,6 @@
 .bit-capital-footer__access:hover, .bit-capital-footer__support:hover { background: rgba(255,255,255,.08); }
 .bit-capital-footer__bottom { display: flex; width: min(100%,1120px); align-items: center; justify-content: space-between; gap: 16px; margin: 43px auto 0; padding-top: 17px; border-top: 1px solid rgba(222,234,248,.13); color: #8799ad; font-size: 10px; line-height: 1.5; }
 .bit-capital-footer__seal { display: block; width: 35px; height: 35px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; background: #fff; }
-[dir="rtl"].bit-capital-landing .bit-capital-hero__marker { right: 57%; left: auto; }
 [dir="rtl"].bit-capital-landing .bit-capital-eyebrow { letter-spacing: .04em; }
 [dir="rtl"].bit-capital-landing .bit-capital-hero h1, [dir="rtl"].bit-capital-landing .bit-capital-followup h2, [dir="rtl"].bit-capital-landing .bit-capital-hero__intro, [dir="rtl"].bit-capital-landing .bit-capital-followup__inner > p { letter-spacing: 0; }
 
@@ -220,7 +217,6 @@
   .bit-capital-artwork { width: min(100%,470px); margin: 0 auto; }
   .bit-capital-artwork img { aspect-ratio: 1.25; border-radius: 40% 60% 42% 58% / 49% 44% 56% 51%; }
   .bit-capital-artwork figcaption { margin-top: 10px; text-align: center; }
-  .bit-capital-hero__marker { top: 66%; left: auto; right: 8%; font-size: 9px; }
   .bit-capital-followup__inner { width: calc(100% - 38px); padding: 58px 0 62px; }
   .bit-capital-market-ticker { margin-bottom: 52px; }
   .bit-capital-followup h2 { font-size: clamp(38px,9vw,54px); }

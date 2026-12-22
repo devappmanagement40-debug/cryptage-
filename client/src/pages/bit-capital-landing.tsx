@@ -304,7 +304,6 @@ export default function BitCapitalLandingPage() {
           <img src={networkPhone} alt={t.artworkAlt} />
           <figcaption>{t.financialFreedom}</figcaption>
         </figure>
-        <span className="bit-capital-hero__marker" aria-hidden="true"><i />{lang === "fr" ? "votre position" : lang === "ar" ? "موقعك" : lang === "zh" ? "您的位置" : "your position"}</span>
       </section>
 
       <section className="bit-capital-followup" id="community" aria-labelledby="bit-capital-followup-title">
