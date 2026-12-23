@@ -58,7 +58,7 @@ const productSchema = z.object({
   }
   if (data.productType === "placement") {
     if (dailyEarnings === null || !Number.isFinite(dailyEarnings) || dailyEarnings <= 0) {
-      context.addIssue({ code: "custom", path: ["dailyEarnings"], message: "Saisissez un gain journalier indicatif positif en USDT." });
+      context.addIssue({ code: "custom", path: ["dailyEarnings"], message: "Saisissez un gain journalier positif en USDT." });
     }
     if (cycleTotal === null || !Number.isFinite(cycleTotal) || cycleTotal <= 0) {
       context.addIssue({ code: "custom", path: ["cycleTotal"], message: "Saisissez le total des gains en USDT." });
@@ -259,9 +259,8 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
           <>
           <FormField control={form.control} name="dailyEarnings" render={({ field }) => (
             <FormItem>
-              <FormLabel>Gain journalier affiché ({currency})</FormLabel>
+              <FormLabel>Gain journalier ({currency})</FormLabel>
               <FormControl><Input {...field} type="number" min="0.01" step="0.01" placeholder="Ex. 2" /></FormControl>
-              <p className="text-[10px] text-muted-foreground">Indicatif seulement : il n’est pas crédité chaque jour.</p>
               <FormMessage />
             </FormItem>
           )} />
@@ -308,7 +307,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
         <div className="bg-primary/10 rounded-lg p-3 text-sm">
           {isPlacement && (
             <p className="text-muted-foreground">
-              Gain journalier affiché : <strong>{(dailyAtMinimumCents / 100).toLocaleString(currentLocale())} {currency}</strong> — indicatif, non crédité chaque jour.
+              Gain journalier : <strong>{(dailyAtMinimumCents / 100).toLocaleString(currentLocale())} {currency}</strong>
             </p>
           )}
           <p className="mt-1 text-muted-foreground">{isPlacement ? "Total des gains versé à l’échéance :" : "Retour total estimé au montant minimum :"}</p>
@@ -346,7 +345,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
         <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
           <p className="text-sm font-semibold text-blue-900">Versement à la fin du cycle</p>
           <p className="mt-0.5 text-[11px] text-blue-800">
-            À l’échéance, le capital et le total des gains configuré sont crédités ensemble au solde des gains. Le gain journalier reste indicatif. Les achats antérieurs gardent leurs conditions.
+            À l’échéance, le capital et le total des gains configuré sont crédités ensemble au solde des gains. Les achats antérieurs gardent leurs conditions.
           </p>
         </div>
       ) : (
@@ -703,7 +702,7 @@ export default function AdminProducts() {
                            {Number(product.price).toLocaleString(currentLocale())}
                            {product.productType !== "placement" && product.maxPrice != null ? `–${Number(product.maxPrice).toLocaleString(currentLocale())}` : ""}
                             {" USDT — "}{product.productType === "placement"
-                                ? `${Number(product.totalReturn).toLocaleString(currentLocale())} USDT au total; gain journalier indicatif ${Number(product.dailyEarnings).toLocaleString(currentLocale())} USDT`
+                                ? `${Number(product.totalReturn).toLocaleString(currentLocale())} USDT au total; gain journalier ${Number(product.dailyEarnings).toLocaleString(currentLocale())} USDT`
                              : product.dailyEarningsPercent != null
                             ? `${Number(product.dailyEarningsPercent).toLocaleString(currentLocale())}%/jour`
                             : `${Number(product.dailyEarnings).toLocaleString(currentLocale())} USDT/jour`}
@@ -771,7 +770,7 @@ export default function AdminProducts() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-muted-foreground">{product.productType === "placement" ? "Gain journalier indicatif (USDT)" : product.dailyEarningsPercent != null ? "Gain journalier" : "Gains/jour (USDT)"}</p>
+                    <p className="text-muted-foreground">{product.productType === "placement" ? "Gain journalier (USDT)" : product.dailyEarningsPercent != null ? "Gain journalier" : "Gains/jour (USDT)"}</p>
                     <p className="font-medium text-foreground">
                       {product.productType === "placement"
                         ? Number(product.dailyEarnings).toLocaleString(currentLocale())
