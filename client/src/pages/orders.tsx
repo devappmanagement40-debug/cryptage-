@@ -249,10 +249,16 @@ export default function OrdersPage() {
               const productCurrency = "USDT";
               const details = [
                 ...(product.productType === "placement"
-                  ? [{
+                  ? [
+                    {
+                      label: placementPayoutCopy.dailyLabel,
+                      value: <>{Number(product.dailyEarnings || 0).toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 6 })} <small>{productCurrency}</small></>,
+                    },
+                    {
                       label: placementPayoutCopy.timingLabel,
                       value: placementPayoutCopy.payoutSummary,
-                    }]
+                    },
+                  ]
                   : [{
                       label: t.ordersDailyLbl,
                       value: <>{Number(product.dailyEarnings || 0).toLocaleString(currentLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 6 })} <small>{productCurrency}</small></>,

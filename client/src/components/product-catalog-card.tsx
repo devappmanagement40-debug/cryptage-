@@ -72,18 +72,20 @@ export function ProductCatalogCard({
           )}
           {isPlacement && (
             <div>
-              <dt>{placementCopy.timingLabel}</dt>
-              <dd>{placementCopy.timingValue}</dd>
+              <dt>{placementCopy.dailyLabel}</dt>
+              <dd>
+                {isConfiguredForUsdt
+                  ? <>{formatProductCardAmount(Number(product.dailyEarnings))} <small>USDT</small></>
+                  : "—"}
+              </dd>
             </div>
           )}
           {isPlacement && (
             <div>
-              <dt>{product.maxPrice != null ? placementCopy.variableTotalLabel : placementCopy.totalLabel}</dt>
+              <dt>{placementCopy.totalLabel}</dt>
               <dd>
                 {isConfiguredForUsdt
-                  ? product.maxPrice != null
-                    ? <>{formatProductCardAmount((Number(product.totalReturn) / Math.max(0.01, Number(product.price))) * 100)}<small>%</small></>
-                    : <>{formatProductCardAmount(Number(product.totalReturn))} <small>USDT</small></>
+                  ? <>{formatProductCardAmount(Number(product.totalReturn))} <small>USDT</small></>
                   : "—"}
               </dd>
             </div>
@@ -92,7 +94,7 @@ export function ProductCatalogCard({
             <dt>{labels.priceLabel}</dt>
             <dd>
               {isConfiguredForUsdt
-                ? product.maxPrice != null
+                ? !isPlacement && product.maxPrice != null
                   ? <>{formatCatalogAmount(Number(product.price))}–{formatCatalogAmount(Number(product.maxPrice))} <small>USDT</small></>
                   : <>{formatCatalogAmount(Number(product.price))} <small>USDT</small></>
                 : "—"}

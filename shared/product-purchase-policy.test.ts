@@ -7,9 +7,11 @@ import {
   calculateDailyEarningsCents,
   calculatePurchaseDebitAllocation,
   calculateProductTotalReturnCents,
+  getProductMaximumPriceCents,
   getMaxAffordableProductQuantity,
   MAX_PRODUCT_UNITS_PER_PURCHASE,
   parseProductPurchaseQuantity,
+  resolvePlacementPurchaseTerms,
   resolveProductPurchaseAmountCents,
   scaleCycleTotalReturnCents,
 } from "./product-purchase-policy";
@@ -53,6 +55,39 @@ test("fixed-price products keep the old purchase behavior", () => {
   const fixed = { minimumPriceCents: 1_000, maximumPriceCents: null, quantity: 2 };
   assert.equal(resolveProductPurchaseAmountCents(fixed), 1_000);
   assert.throws(() => resolveProductPurchaseAmountCents({ ...fixed, requestedAmountCents: 1_001 }));
+});
+
+test("placement products always use a fixed purchase amount, even with legacy range data", () => {
+  assert.equal(getProductMaximumPriceCents("placement", "99"), null);
+  assert.equal(getProductMaximumPriceCents("placement", null), null);
+  assert.equal(getProductMaximumPriceCents("stability", "99"), 9_900);
+  assert.equal(getProductMaximumPriceCents("stability", null), null);
+  assert.equal(resolveProductPurchaseAmountCents({
+    minimumPriceCents: 5_000,
+    maximumPriceCents: getProductMaximumPriceCents("placement", "99"),
+    requestedAmountCents: 5_000,
+    quantity: 2,
+  }), 5_000);
+  assert.throws(() => resolveProductPurchaseAmountCents({
+    minimumPriceCents: 5_000,
+    maximumPriceCents: getProductMaximumPriceCents("placement", "99"),
+    requestedAmountCents: 9_900,
+    quantity: 1,
+  }));
+});
+
+test("placement daily display and cycle-end total remain independently configured", () => {
+  assert.deepEqual(resolvePlacementPurchaseTerms({
+    dailyEarnings: "3.50",
+    totalReturn: "125.00",
+  }), {
+    dailyEarningsCents: 350,
+    totalReturnCents: 12_500,
+  });
+  assert.throws(() => resolvePlacementPurchaseTerms({
+    dailyEarnings: 0,
+    totalReturn: "125.00",
+  }));
 });
 
 test("daily percentage earnings scale from the confirmed investment amount", () => {

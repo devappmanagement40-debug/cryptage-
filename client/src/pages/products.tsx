@@ -18,16 +18,15 @@ import { rebrandText } from "@/lib/content";
 import type { Product } from "@shared/schema";
 import {
   amountToXofCents,
-  calculateAverageCycleReturnCents,
   calculateDailyEarningsCents,
   calculatePurchaseDebitAllocation,
   getMaxAffordableProductQuantity,
-  scaleCycleTotalReturnCents,
 } from "@shared/product-purchase-policy";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./products.css";
 
 const INVEST_COPY: Record<Lang, {
+  daily: string;
   genericProduct: string; soldOut: string; unavailable: string;
   purchaseHint: string; multipleHint: string; purchaseLimit: string; unlimitedPurchases: string;
   quantity: string; maxQuantity: string; increaseQuantity: string; decreaseQuantity: string;
@@ -132,19 +131,11 @@ function safeUsdtCents(value: number): number | null {
 function safeDailyEarningsCents(investedAmountCents: number, dailyRateHundredths: number): number | null {
   try { return calculateDailyEarningsCents({ investedAmountCents, dailyRateHundredths }); } catch { return null; }
 }
-function safePlacementTotalCents(product: ProductWithOwnership, amountCents: number, quantity: number): number | null {
+function safePlacementTotalCents(product: ProductWithOwnership, _amountCents: number, quantity: number): number | null {
   try {
-    const minimumCents = safeUsdtCents(Number(product.price));
     const configuredTotalCents = safeUsdtCents(Number(product.totalReturn));
-    if (minimumCents === null || configuredTotalCents === null) return null;
-    const unitTotalCents = product.maxPrice == null
-      ? configuredTotalCents
-      : scaleCycleTotalReturnCents({
-          minimumTotalCents: configuredTotalCents,
-          minimumInvestmentCents: minimumCents,
-          investmentCents: amountCents,
-        });
-    return unitTotalCents * quantity;
+    if (configuredTotalCents === null) return null;
+    return configuredTotalCents * quantity;
   } catch {
     return null;
   }
@@ -208,7 +199,9 @@ export default function ProductsPage({
   const depositBalanceCents = safeUsdtCents(Math.max(0, depositBalance)) ?? 0;
   const earningsBalanceCents = safeUsdtCents(Math.max(0, earningsBalance)) ?? 0;
   const availableBalanceCents = depositBalanceCents + earningsBalanceCents;
-  const productIsRange = !!confirmProduct && confirmProduct.maxPrice != null;
+  const productIsRange = !!confirmProduct &&
+    confirmProduct.productType !== "placement" &&
+    confirmProduct.maxPrice != null;
   const amountCents = /^\d+(?:\.\d{1,2})?$/.test(rangeAmount.trim()) ? Math.round(Number(rangeAmount) * 100) : null;
   const rangeMinCents = confirmProduct ? safeUsdtCents(Number(confirmProduct.price)) : null;
   const rangeMaxCents = confirmProduct?.maxPrice != null ? safeUsdtCents(Number(confirmProduct.maxPrice)) : null;
@@ -224,16 +217,7 @@ export default function ProductsPage({
     ? safePlacementTotalCents(confirmProduct, selectedUnitCents, selectedQuantity)
     : null;
   const selectedDailyEarningsCents = confirmProduct?.productType === "placement" && selectedPlacementTotalCents !== null && confirmProduct
-    ? (() => {
-        try {
-          return calculateAverageCycleReturnCents({
-            cycleTotalCents: selectedPlacementTotalCents,
-            cycleDays: confirmProduct.cycleDays,
-          });
-        } catch {
-          return null;
-        }
-      })()
+    ? (safeUsdtCents(Number(confirmProduct.dailyEarnings)) ?? 0) * selectedQuantity
     : productIsRange
     ? rangeValid && amountCents !== null && dailyRateHundredths !== null
       ? safeDailyEarningsCents(amountCents, dailyRateHundredths)
@@ -248,9 +232,7 @@ export default function ProductsPage({
     : confirmProduct
       ? (safeUsdtCents(Number(confirmProduct.totalReturn)) ?? 0) * selectedQuantity
       : null;
-  const selectedDailyReturnAmount = confirmProduct?.productType === "placement" && selectedTotalReturnCents !== null && confirmProduct
-    ? selectedTotalReturnCents / 100 / Math.max(1, confirmProduct.cycleDays)
-    : selectedDailyEarningsCents === null
+  const selectedDailyReturnAmount = selectedDailyEarningsCents === null
       ? null
       : selectedDailyEarningsCents / 100;
   const allocation = selectedUnitCents !== null ? calculatePurchaseDebitAllocation({
@@ -443,9 +425,10 @@ export default function ProductsPage({
                 <div className="diamant-purchase-stats">
                   {[
                     { value: `${Number(confirmProduct.cycleDays)} ${t.ordersDaysLbl}`, label: t.duration },
-                    ...(confirmProduct.productType === "placement"
-                      ? [{ value: placementPayoutCopy.timingValue, label: placementPayoutCopy.timingLabel }]
-                      : [{ value: `${formatAverageMoney(selectedDailyReturnAmount ?? 0)} USDT`, label: t.dailyRevenue }]),
+                    {
+                      value: `${formatAverageMoney(selectedDailyReturnAmount ?? 0)} USDT`,
+                      label: confirmProduct.productType === "placement" ? placementPayoutCopy.dailyLabel : copy.daily,
+                    },
                     {
                       value: `${formatMoney((selectedTotalReturnCents ?? 0) / 100)} USDT`,
                       label: confirmProduct.productType === "placement" ? placementPayoutCopy.totalLabel : t.totalRevenue,

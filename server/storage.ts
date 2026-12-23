@@ -46,13 +46,13 @@ import { getCustomerMarket, getMarketCurrency, isSupportedMarketCountryCode } fr
 import { formatUsdtWithdrawalAmount, parseUsdtWithdrawalAmount } from "@shared/withdrawal-fees";
 import {
   amountToXofCents,
-  calculateAverageCycleReturnCents,
   calculateDailyEarningsCents,
   calculateProductTotalReturnCents,
   calculatePurchaseDebitAllocation,
+  getProductMaximumPriceCents,
   parseProductPurchaseQuantity,
+  resolvePlacementPurchaseTerms,
   resolveProductPurchaseAmountCents,
-  scaleCycleTotalReturnCents,
 } from "@shared/product-purchase-policy";
 import {
   calculatePlacementMaturityCreditCents,
@@ -1172,9 +1172,7 @@ export class DatabaseStorage implements IStorage {
         throw new Error("Ce produit n’a pas de durée valide et ne peut pas être acheté.");
       }
       const minimumPriceCents = amountToXofCents(product.price);
-      const maximumPriceCents = product.maxPrice == null
-        ? null
-        : amountToXofCents(product.maxPrice);
+      const maximumPriceCents = getProductMaximumPriceCents(product.productType, product.maxPrice);
       const unitPriceCents = resolveProductPurchaseAmountCents({
         minimumPriceCents,
         maximumPriceCents,
@@ -1184,19 +1182,10 @@ export class DatabaseStorage implements IStorage {
       let dailyEarningsCents: number;
       let totalReturnCents: number;
       if (product.productType === "placement") {
-        const configuredTotalCents = amountToXofCents(product.totalReturn);
-        const minimumPriceCents = amountToXofCents(product.price);
-        totalReturnCents = maximumPriceCents === null
-          ? configuredTotalCents
-          : scaleCycleTotalReturnCents({
-              minimumTotalCents: configuredTotalCents,
-              minimumInvestmentCents: minimumPriceCents,
-              investmentCents: unitPriceCents,
-            });
-        dailyEarningsCents = calculateAverageCycleReturnCents({
-          cycleTotalCents: totalReturnCents,
-          cycleDays,
-        });
+        ({ dailyEarningsCents, totalReturnCents } = resolvePlacementPurchaseTerms({
+          dailyEarnings: product.dailyEarnings,
+          totalReturn: product.totalReturn,
+        }));
       } else {
         dailyEarningsCents = product.dailyEarningsPercent == null
           ? amountToXofCents(product.dailyEarnings)
@@ -1367,9 +1356,7 @@ export class DatabaseStorage implements IStorage {
           productSnapshot: {
             ...product,
             price: (unitPriceCents / 100).toFixed(2),
-            dailyEarnings: product.productType === "placement"
-              ? ((totalReturnCents / 100) / cycleDays).toFixed(8)
-              : (dailyEarningsCents / 100).toFixed(2),
+            dailyEarnings: (dailyEarningsCents / 100).toFixed(2),
             totalReturn: (totalReturnCents / 100).toFixed(2),
             earningsMode: product.productType === "placement"
               ? "placement_cycle_end_total" as const

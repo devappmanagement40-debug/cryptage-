@@ -36,6 +36,28 @@ export function amountToXofCents(value: unknown): number {
   return cents;
 }
 
+export function getProductMaximumPriceCents(
+  productType: "stability" | "placement",
+  maximumPrice: unknown,
+): number | null {
+  if (productType === "placement" || maximumPrice === undefined || maximumPrice === null || maximumPrice === "") {
+    return null;
+  }
+  return amountToXofCents(maximumPrice);
+}
+
+export function resolvePlacementPurchaseTerms(input: {
+  dailyEarnings: unknown;
+  totalReturn: unknown;
+}): { dailyEarningsCents: number; totalReturnCents: number } {
+  const dailyEarningsCents = amountToXofCents(input.dailyEarnings);
+  const totalReturnCents = amountToXofCents(input.totalReturn);
+  if (dailyEarningsCents <= 0 || totalReturnCents <= 0) {
+    throw new Error("Les gains configurés du placement doivent être positifs.");
+  }
+  return { dailyEarningsCents, totalReturnCents };
+}
+
 export function resolveProductPurchaseAmountCents(input: {
   minimumPriceCents: number;
   maximumPriceCents: number | null;

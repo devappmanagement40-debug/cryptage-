@@ -148,13 +148,12 @@ export default function MyProductsPage() {
                     >
                       <InfoRow label={`${t.price}:`} value={`USDT ${Number(product.price || 0).toLocaleString(localeForLang(lang), { maximumFractionDigits: 8 })}`} />
                       <InfoRow label={`${t.duration}:`} value={`${cycleDays} ${t.myProductsDays}`} />
-                      {product.productType === "placement" ? (
+                      <InfoRow
+                        label={`${product.productType === "placement" ? placementPayoutCopy.dailyLabel : t.dailyRevenue}:`}
+                        value={`USDT ${Number(product.dailyEarnings || 0).toLocaleString(localeForLang(lang), { minimumFractionDigits: 2, maximumFractionDigits: 8 })}`}
+                      />
+                      {product.productType === "placement" && (
                         <InfoRow label={`${placementPayoutCopy.timingLabel}:`} value={placementPayoutCopy.payoutSummary} />
-                      ) : (
-                        <InfoRow
-                          label={`${t.dailyRevenue}:`}
-                          value={`USDT ${Number(product.dailyEarnings || 0).toLocaleString(localeForLang(lang), { minimumFractionDigits: 2, maximumFractionDigits: 8 })}`}
-                        />
                       )}
                       <InfoRow
                         label={`${product.productType === "placement" ? placementPayoutCopy.totalLabel : t.totalRevenue}:`}
