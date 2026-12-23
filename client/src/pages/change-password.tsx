@@ -90,7 +90,7 @@ export default function ChangePasswordPage() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      navigate("/account");
+      navigate("/");
     },
     onError: (error: Error) => {
       toast({ title: error.message || t.errorOccurred, variant: "destructive" });
@@ -153,7 +153,7 @@ export default function ChangePasswordPage() {
         <header className="axiom-password-header">
           <button
             type="button"
-            onClick={() => navigate("/account")}
+            onClick={() => navigate("/")}
             className="axiom-password-header__back"
             aria-label={copy.back}
             data-testid="button-back"

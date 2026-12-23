@@ -165,7 +165,7 @@ export default function GiftCodePage() {
       setShowHistory(false);
       return;
     }
-    navigate("/account");
+    navigate("/");
   };
 
   return (

@@ -38,7 +38,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-secondary px-4 py-4 flex items-center gap-4 sticky top-0 z-50">
-        <Button size="icon" variant="ghost" onClick={() => navigate("/account")} data-testid="button-back">
+        <Button size="icon" variant="ghost" onClick={() => navigate("/")} data-testid="button-back">
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <h1 className="text-xl font-bold text-secondary-foreground" data-testid="text-admin-title">{t.adminPanel}</h1>

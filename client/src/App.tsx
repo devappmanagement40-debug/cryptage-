@@ -56,7 +56,6 @@ const ProductsPage = lazy(() => import("@/pages/products"));
 const OrdersPage = lazy(() => import("@/pages/orders"));
 const TeamPage = lazy(() => import("@/pages/team"));
 const ShareInformationPage = lazy(() => import("@/pages/share-information"));
-const AccountPage = lazy(() => import("@/pages/account"));
 const ADMIN_PAGE_RETRY_KEY = "admin-page-import-retried";
 const loadAdminPage = async () => {
   try {
@@ -253,7 +252,6 @@ function RouterComponent() {
       "/",
       "/invest",
       "/team",
-      "/account",
     ]).has(path);
     const enabled = !outsideScope && !fullIelpIdentity;
 
@@ -351,13 +349,6 @@ function RouterComponent() {
       <Route path="/my-products">
         <Redirect to="/orders" />
       </Route>
-      <Route path="/account">
-        <ProtectedRoute>
-          <AppLayout home>
-            <AccountPage />
-          </AppLayout>
-        </ProtectedRoute>
-      </Route>
       <Route path="/deposit">
         <ProtectedRoute>
           <AppLayout>
@@ -422,7 +413,7 @@ function RouterComponent() {
         </ProtectedRoute>
       </Route>
       <Route path="/support-chat">
-        <Redirect to="/account" />
+        <Redirect to="/" />
       </Route>
       <Route path="/wallet">
         <ProtectedRoute>
@@ -500,7 +491,7 @@ function RouterComponent() {
         </ProtectedRoute>
       </Route>
       <Route path="/support-agent">
-        <Redirect to="/account" />
+        <Redirect to="/" />
       </Route>
       <Route path="/admin">
         <AdminRoute>

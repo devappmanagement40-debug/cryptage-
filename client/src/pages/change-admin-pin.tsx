@@ -110,7 +110,7 @@ export default function ChangeAdminPinPage() {
   const [confirmPin, setConfirmPin] = useState("");
 
   useEffect(() => {
-    if (user && !user.isAdmin) navigate("/account");
+    if (user && !user.isAdmin) navigate("/");
   }, [user, navigate]);
 
   const changePinMutation = useMutation({
@@ -133,7 +133,7 @@ export default function ChangeAdminPinPage() {
       setNewPin("");
       setConfirmPin("");
       toast({ title: copy.success });
-      navigate("/account");
+      navigate("/");
     },
     onError: (error: ApiError) => {
       const message = error.code === "INVALID_ACCOUNT_PASSWORD"
@@ -181,7 +181,7 @@ export default function ChangeAdminPinPage() {
       <header className="flex items-center px-4 py-4" style={{ background: ACCENT_VIOLET }}>
         <button
           type="button"
-          onClick={() => navigate("/account")}
+          onClick={() => navigate("/")}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 active:opacity-70"
           aria-label={t.back}
           data-testid="button-back-change-admin-pin"

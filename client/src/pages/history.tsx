@@ -231,7 +231,7 @@ export default function HistoryPage() {
         <header className="financial-history-header">
           <button
             type="button"
-            onClick={() => navigate("/account")}
+            onClick={() => navigate("/")}
             aria-label={copy.back}
             data-testid="button-back"
           >

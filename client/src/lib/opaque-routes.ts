@@ -20,7 +20,7 @@ export const LEGACY_OPAQUE_ROUTES: readonly RouteMapping[] = [
   { internal: "/orders", opaque: "/a0bb9ffba1b949059b8131df7fc087ab" },
   { internal: "/team", opaque: "/4ed8166b02044e6cbcfdbc5c3491956c" },
   { internal: "/share-information", opaque: "/d1f8785e91b242eca7e8761fde5997aa" },
-  { internal: "/account", opaque: "/d059945635e743228ef6123f87543b17" },
+  { internal: "/", opaque: "/d059945635e743228ef6123f87543b17" },
   { internal: "/deposit", opaque: "/c3b1e06d176b42188410a50e36cffdcf" },
   { internal: "/deposit-issue", opaque: "/85937dd387a44638bf966ba3af75845d" },
   { internal: "/withdrawal", opaque: "/8797f8e518ca4a4c996d7f068496c746" },
@@ -52,6 +52,7 @@ const LEGACY_ROUTE_ALIASES: Record<string, string> = {
   "/invitation": "/register",
   "/rejoindre": "/register",
   "/my-products": "/orders",
+  "/account": "/",
 };
 
 const INDEX_ROUTE_PREFIX = "/index";

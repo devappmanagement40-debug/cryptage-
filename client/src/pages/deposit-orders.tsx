@@ -53,7 +53,7 @@ export default function DepositOrdersPage() {
     >
       {/* Header */}
       <header className="sticky top-0 z-20 flex h-[58px] shrink-0 items-center gap-2 border-b border-white/15 bg-gradient-to-r from-[#050923] to-[#09235d] px-4 shadow-[0_2px_8px_rgba(0,5,30,.28)]">
-        <Link href="/account">
+        <Link href="/">
           <button className="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/10" aria-label="Retour" data-testid="button-back">
             <ChevronLeft className="h-5 w-5" />
           </button>

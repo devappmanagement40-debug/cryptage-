@@ -28,6 +28,11 @@ test("readable routes remain readable and legacy paths map to their current page
   assert.equal(toInternalRoute("/invitation"), "/register");
   assert.equal(toInternalRoute("/rejoindre"), "/register");
   assert.equal(toInternalRoute("/my-products"), "/orders");
+  assert.equal(toInternalRoute("/account"), "/");
+  assert.equal(
+    toInternalRoute("/d059945635e743228ef6123f87543b17"),
+    "/",
+  );
 });
 
 test("index URLs preserve readable dynamic routes, identifiers, and query strings", () => {

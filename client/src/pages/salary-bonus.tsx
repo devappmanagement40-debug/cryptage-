@@ -85,7 +85,7 @@ export default function SalaryBonusPage() {
       {/* ── Header ── */}
       <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/10 px-4 pb-4 pt-6 shadow-sm" style={{ background: "#10131f" }}>
         <button
-          onClick={() => navigate("/account")}
+          onClick={() => navigate("/")}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#004a99]"
           data-testid="button-back"
         >

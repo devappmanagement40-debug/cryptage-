@@ -88,7 +88,7 @@ export default function ShareInformationPage() {
       <header className="flex h-[139px] items-center gap-[22px] bg-[#f5f5f5] px-7 pt-[31px]">
         <button
           type="button"
-          onClick={() => navigate("/account")}
+          onClick={() => navigate("/")}
           className="flex h-10 w-8 shrink-0 items-center justify-center active:scale-95"
           aria-label="Back"
           data-testid="button-share-information-back"

@@ -32,12 +32,12 @@ const errorMessages: Partial<Record<string, Partial<Record<Lang, string>>>> = {
     en: "Google sign-in is not configured on this server.",
   },
   login_required: {
-    fr: "Connectez-vous d’abord avec vos identifiants, puis associez Google dans Mon compte.",
-    en: "Sign in with your existing credentials first, then connect Google from My account.",
+    fr: "Connectez-vous d’abord avec vos identifiants existants.",
+    en: "Sign in with your existing credentials first.",
   },
   link_required: {
-    fr: "Cette adresse existe déjà. Connectez-vous avec vos identifiants, puis associez Google dans Mon compte.",
-    en: "This email already has an account. Sign in with your existing credentials, then connect Google from My account.",
+    fr: "Cette adresse existe déjà. Connectez-vous avec vos identifiants existants.",
+    en: "This email already has an account. Sign in with your existing credentials.",
   },
   account_not_found: {
     fr: "Aucun compte Google n’est lié. Inscrivez-vous avec Google.",

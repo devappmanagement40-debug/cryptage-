@@ -72,7 +72,7 @@ export default function RewardsPage() {
       <div className="flex-1 overflow-y-auto pb-16">
 
         <div className="relative px-4 pt-4 pb-6" style={{ background: "#000000" }}>
-          <button onClick={() => navigate("/account")} className="mb-3" data-testid="button-back">
+          <button onClick={() => navigate("/")} className="mb-3" data-testid="button-back">
             <ArrowLeft className="w-6 h-6 text-gray-700" />
           </button>
           <h1 className="text-xl font-bold text-gray-900 mb-4">{t.rewardsTitle}</h1>

@@ -59,7 +59,6 @@ const COPY: Record<Lang, {
   navLevels: string;
   navInvest: string;
   navTeam: string;
-  navAccount: string;
   chooseDate: string;
   clearDate: string;
   selectionPeriod: string;
@@ -90,7 +89,6 @@ const COPY: Record<Lang, {
     navLevels: "Niveau",
     navInvest: "Investir",
     navTeam: "Mon équipe",
-    navAccount: "Mon compte",
     chooseDate: "Choisissez une date",
     clearDate: "Effacer la date",
     selectionPeriod: "Période de sélection",
@@ -121,7 +119,6 @@ const COPY: Record<Lang, {
     navLevels: "Level",
     navInvest: "Invest",
     navTeam: "My team",
-    navAccount: "My account",
     chooseDate: "Choose a date",
     clearDate: "Clear date",
     selectionPeriod: "Selected period",
@@ -152,7 +149,6 @@ const COPY: Record<Lang, {
     navLevels: "المستوى",
     navInvest: "استثمر",
     navTeam: "فريقي",
-    navAccount: "حسابي",
     chooseDate: "اختر تاريخًا",
     clearDate: "مسح التاريخ",
     selectionPeriod: "الفترة المحددة",
@@ -183,7 +179,6 @@ const COPY: Record<Lang, {
     navLevels: "级别",
     navInvest: "投资",
     navTeam: "我的团队",
-    navAccount: "我的账户",
     chooseDate: "选择日期",
     clearDate: "清除日期",
     selectionPeriod: "所选期间",

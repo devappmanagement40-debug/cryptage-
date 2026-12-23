@@ -81,7 +81,7 @@ export default function RulesPage() {
   return (
     <div className="ielp-rules-page flex min-h-screen flex-col">
       <header className="ielp-rules-header">
-        <Link href="/account" className="ielp-rules-back" data-testid="button-back" aria-label="Retour à mon compte">
+        <Link href="/" className="ielp-rules-back" data-testid="button-back" aria-label="Retour à l’accueil">
           <ChevronLeft aria-hidden="true" />
           <span>Retour</span>
         </Link>

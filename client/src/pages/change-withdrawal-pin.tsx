@@ -58,7 +58,7 @@ export default function ChangeWithdrawalPinPage() {
         queryKey: ["/api/auth/transaction-pin-status", user?.id],
       });
       toast({ title: t.withdrawalPinChangeSuccess });
-      navigate("/account");
+      navigate("/");
     },
     onError: (error: Error) => {
       const code = (error as Error & { code?: string }).code;
@@ -112,7 +112,7 @@ export default function ChangeWithdrawalPinPage() {
       >
         <button
           type="button"
-          onClick={() => navigate("/account")}
+          onClick={() => navigate("/")}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 active:opacity-70"
           aria-label={t.back}
           data-testid="button-back-change-withdrawal-pin"

@@ -424,7 +424,7 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 function googleAuthReturnPath(mode: "login" | "register" | "link"): string {
-  if (mode === "link") return "/account";
+  if (mode === "link") return "/";
   return mode === "register" ? "/register" : "/login";
 }
 
@@ -724,7 +724,7 @@ export async function registerRoutes(
         ? "link"
         : "login";
     if (mode !== "link" && req.session.userId) {
-      return res.redirect("/account");
+      return res.redirect("/");
     }
     const config = getGoogleOAuthConfig();
     if (!config) {
@@ -847,7 +847,7 @@ export async function registerRoutes(
           return redirectGoogleAuthError(res, "login", user?.isBanned ? "account_suspended" : "login_required");
         }
         await storage.linkUserAuthProvider(user.id, "google", identity.providerUserId);
-        return res.redirect("/account?google_linked=1");
+        return res.redirect("/?google_linked=1");
       }
 
       const linkedUser = await storage.getUserByAuthProvider("google", identity.providerUserId);
@@ -863,7 +863,7 @@ export async function registerRoutes(
             country: linkedUser.country,
           });
         }
-        return res.redirect("/account");
+        return res.redirect("/");
       }
 
       const emailMatches = await storage.getUsersByEmail(identity.email);
@@ -911,7 +911,7 @@ export async function registerRoutes(
         userId: user.id,
         country: user.country,
       });
-      return res.redirect("/account");
+      return res.redirect("/");
     } catch (error) {
       if (error instanceof AuthProviderAlreadyLinkedError || (error as any)?.code === "23505") {
         return redirectGoogleAuthError(res, mode, "google_already_linked");
