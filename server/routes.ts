@@ -4686,7 +4686,7 @@ export async function registerRoutes(
             body.dailyEarningsPercent = null;
             body.totalReturn = String((totalCents / 100).toFixed(2));
           } catch (error: any) {
-            return res.status(400).json({ message: error.message || "Les gains configurés sont invalides." });
+            return res.status(400).json({ message: error.message || "Les gains sont invalides." });
           }
           if (
             !Number.isFinite(price) || price <= 0 ||

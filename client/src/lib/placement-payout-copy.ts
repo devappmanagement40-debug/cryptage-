@@ -12,14 +12,14 @@ export const PLACEMENT_PAYOUT_COPY: Record<Lang, {
     timingLabel: "Versement",
     payoutSummary: "Capital + gains à l’échéance",
     totalLabel: "Gains totaux à l’échéance",
-    notice: "À l’échéance, le capital et les gains totaux configurés seront crédités ensemble sur votre solde de gains.",
+    notice: "À l’échéance, le capital et les gains totaux seront crédités ensemble sur votre solde de gains.",
   },
   en: {
     dailyLabel: "Daily gain",
     timingLabel: "Payout",
     payoutSummary: "Capital + gains at maturity",
     totalLabel: "Total gains at maturity",
-    notice: "At maturity, the principal and configured total gains are credited together to your earnings balance.",
+    notice: "At maturity, the principal and total gains are credited together to your earnings balance.",
   },
   ar: {
     dailyLabel: "الربح اليومي",

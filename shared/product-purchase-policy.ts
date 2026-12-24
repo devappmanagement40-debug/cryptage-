@@ -53,7 +53,7 @@ export function resolvePlacementPurchaseTerms(input: {
   const dailyEarningsCents = amountToXofCents(input.dailyEarnings);
   const totalReturnCents = amountToXofCents(input.totalReturn);
   if (dailyEarningsCents <= 0 || totalReturnCents <= 0) {
-    throw new Error("Les gains configurés du placement doivent être positifs.");
+    throw new Error("Les gains du placement doivent être positifs.");
   }
   return { dailyEarningsCents, totalReturnCents };
 }

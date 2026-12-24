@@ -345,7 +345,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
         <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
           <p className="text-sm font-semibold text-blue-900">Versement à la fin du cycle</p>
           <p className="mt-0.5 text-[11px] text-blue-800">
-            À l’échéance, le capital et le total des gains configuré sont crédités ensemble au solde des gains. Les achats antérieurs gardent leurs conditions.
+            À l’échéance, le capital et le total des gains sont crédités ensemble au solde des gains. Les achats antérieurs gardent leurs conditions.
           </p>
         </div>
       ) : (
