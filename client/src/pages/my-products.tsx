@@ -1,8 +1,8 @@
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ChevronLeft, Image as ImageIcon, Loader2 } from "lucide-react";
-import { getProductImageUrl } from "@/lib/product-visuals";
+import { ChevronLeft, Loader2 } from "lucide-react";
+import { ProductVisualImage } from "@/components/product-visual-image";
 import { isUsdtProductPurchase } from "@/lib/usdt-records";
 import { localeForLang, useI18n } from "@/lib/i18n";
 import { rebrandText } from "@/lib/content";
@@ -114,7 +114,6 @@ export default function MyProductsPage() {
               const completedDays = Math.max(0, cycleDays - daysRemaining);
               const progress = cycleDays > 0 ? Math.min(100, Math.round((completedDays / cycleDays) * 100)) : 0;
               const earned = Number(userProduct.totalEarned || 0);
-              const image = getProductImageUrl(product.imageUrl);
               const displayName = getDisplayName(product.name, index);
 
               return (
@@ -124,19 +123,13 @@ export default function MyProductsPage() {
                   style={product.cardColor ? { borderBottomColor: product.cardColor } : undefined}
                   data-testid={`product-card-${userProduct.id}`}
                 >
-                  {image ? (
-                    <img
-                      src={image}
-                      alt={displayName}
-                      className="absolute inset-0 h-full w-full object-cover"
-                      style={{ objectPosition: "center 54%" }}
-                    />
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center text-white/30" aria-hidden="true">
-                      <ImageIcon className="h-14 w-14" />
-                    </div>
-                  )}
-                  <div className={`absolute inset-0 ${image ? "bg-gradient-to-r from-black/70 via-black/45 to-black/10" : "bg-black/30"}`} />
+                  <ProductVisualImage
+                    src={product.imageUrl}
+                    name={displayName}
+                    cardColor={product.cardColor}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-black/10" />
                   {product.cardColor && (
                     <div className="absolute inset-x-0 top-0 z-10 h-1.5" style={{ backgroundColor: product.cardColor }} />
                   )}

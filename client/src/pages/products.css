@@ -440,7 +440,8 @@
   box-shadow: none;
 }
 
-.diamant-invest-page .is-catalog .diamant-invest-product-visual img {
+.diamant-invest-page .is-catalog .diamant-invest-product-visual img,
+.diamant-invest-page .is-catalog .diamant-invest-product-visual svg {
   object-fit: contain;
 }
 
@@ -772,7 +773,8 @@
   box-shadow: 0 4px 10px rgba(18, 30, 69, .16);
 }
 
-.diamant-invest-product-visual img {
+.diamant-invest-product-visual img,
+.diamant-invest-product-visual svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -1282,6 +1284,7 @@
   background: #0b1424;
 }
 .bc-purchase-dialog .diamant-purchase-dialog__visual img { width: 100%; height: 100%; object-fit: cover; }
+.bc-purchase-dialog .diamant-purchase-dialog__visual svg { display: block; width: 100%; height: 100%; }
 .bc-product-image-empty { display: grid; height: 100%; place-items: center; color: #637995; }
 .bc-purchase-dialog .diamant-purchase-dialog__body { padding: 16px 19px 0; }
 .bc-purchase-dialog .diamant-purchase-dialog__heading {

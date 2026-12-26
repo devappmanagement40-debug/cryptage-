@@ -23,7 +23,7 @@
 - [DIAMANT product earnings schedule](tgood-product-earnings-collection.md) — new Placement purchases credit gains and principal together at maturity; keep existing purchase snapshots unchanged.
 - [DIAMANT purchase snapshots](diamant-purchase-snapshots.md) — existing purchases keep their purchase-time terms; catalog edits or removal must not rewrite or revoke them.
 - [DIAMANT product sections](diamant-product-sections.md) — keep Placement as a separate catalog; show purchased placements and claims under My Investments.
-- [DIAMANT admin-managed product images](diamant-admin-product-images.md) — reuse existing 3D product images by product name; keep name-derived card colors editable in admin.
+- [DIAMANT admin-managed product images](diamant-admin-product-images.md) — no image means a 3D foil pack like Starter, in an admin-editable color; never phones or flat art.
 - [BIT CAPITAL product-tier coexistence](diamant-product-tier-coexistence.md) — add 2%/5%/8% daily investment tiers without hiding existing products; keep rates and durations admin-editable.
 - [DIAMANT admin configurability](diamant-admin-configurability.md) — business values and their live customer-facing explanations must come from admin settings, not fixed UI copies.
 - [Plesk runtime configuration](plesk-runtime-config.md) — set the public URL through Plesk, never a hard-coded fallback; Search Console is needed to identify the Safe Browsing issue.

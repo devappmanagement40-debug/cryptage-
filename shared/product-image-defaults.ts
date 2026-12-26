@@ -1,48 +1,26 @@
-const DEFAULT_PRODUCT_IMAGES = [
-  {
-    url: "/images/leader-salary/phone.webp",
-    terms: ["phone", "telephone", "smartphone", "iphone", "samsung", "galaxy", "mobile"],
-  },
-  {
-    url: "/images/leader-salary/computer.webp",
-    terms: ["computer", "ordinateur", "laptop", "notebook", "pc"],
-  },
-  {
-    url: "/images/leader-salary/motorcycle.webp",
-    terms: ["motorcycle", "motorbike", "moto", "yamaha", "kawasaki", "suzuki"],
-  },
-  {
-    url: "/images/leader-salary/tesla.webp",
-    terms: ["tesla", "electric car", "voiture electrique"],
-  },
-  {
-    url: "/images/leader-salary/toyota.webp",
-    terms: ["toyota", "car", "voiture", "vehicle", "vehicule", "suv", "corolla", "rav4"],
-  },
-] as const;
+export const DEFAULT_PRODUCT_IMAGE_URL = "/images/product-pack-template.jpg";
 
-function normalizeProductName(name: string): string {
-  return name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Earlier automatic defaults that may already be saved on a product record.
+const RETIRED_DEFAULT_PATTERN =
+  /^(\/images\/leader-salary\/(phone|computer|motorcycle|toyota|tesla)\.webp|\/uploads\/generated-product-[^/]+\.svg)$/;
+
+/** True when the product has no custom image and should use the branded pack. */
+export function isDefaultProductImageUrl(imageUrl: unknown): boolean {
+  if (typeof imageUrl !== "string" || !imageUrl.trim()) return true;
+  const url = imageUrl.trim();
+  return url === DEFAULT_PRODUCT_IMAGE_URL || RETIRED_DEFAULT_PATTERN.test(url);
 }
 
-function productNameHash(name: string): number {
-  let hash = 2166136261;
-  for (const character of normalizeProductName(name)) {
-    hash ^= character.codePointAt(0) ?? 0;
-    hash = Math.imul(hash, 16777619);
+/** Splits a product name into at most two short lines for the pack label. */
+export function getProductPackLines(name: string): string[] {
+  const label = name.replace(/^\s*bit\s*capital\s*/i, "").trim().toUpperCase() || "PRODUCT";
+  const lines: string[] = [];
+  for (const word of label.split(/\s+/)) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && `${last} ${word}`.length <= 12) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
   }
-  return hash >>> 0;
-}
-
-export function getDefaultProductImage(name: string): string {
-  const normalizedName = normalizeProductName(name);
-  const matchingImage = DEFAULT_PRODUCT_IMAGES.find(({ terms }) =>
-    terms.some((term) => normalizedName.includes(term)),
-  );
-  return matchingImage?.url ?? DEFAULT_PRODUCT_IMAGES[productNameHash(name) % DEFAULT_PRODUCT_IMAGES.length].url;
-}
-
-export function isDefaultProductImageUrl(imageUrl: unknown): imageUrl is string {
-  return typeof imageUrl === "string" &&
-    DEFAULT_PRODUCT_IMAGES.some(({ url }) => url === imageUrl.trim());
+  const visible = lines.slice(0, 2);
+  if (lines.length > 2) visible[1] = `${visible[1].slice(0, 11)}…`;
+  return visible.map((line) => (line.length > 14 ? `${line.slice(0, 13)}…` : line));
 }

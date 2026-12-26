@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, CircleHelp, Image as ImageIcon, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
+import { AlertTriangle, CircleHelp, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -13,7 +13,7 @@ import { FloatingSupport } from "@/components/floating-support";
 import { ProductCatalogCard } from "@/components/product-catalog-card";
 import { PLACEMENT_PAYOUT_COPY } from "@/lib/placement-payout-copy";
 import { PRODUCT_CARD_COPY } from "@/lib/product-card-copy";
-import { getProductImageUrl } from "@/lib/product-visuals";
+import { ProductVisualImage } from "@/components/product-visual-image";
 import { rebrandText } from "@/lib/content";
 import type { Product } from "@shared/schema";
 import {
@@ -360,9 +360,7 @@ export default function ProductsPage({
             <DialogContent className="diamant-purchase-dialog bc-purchase-dialog">
               <DialogTitle className="sr-only">{t.investConfirmDesc} — {displayName(confirmProduct)}</DialogTitle>
               <div className="diamant-purchase-dialog__visual">
-                {getProductImageUrl(confirmProduct.imageUrl)
-                  ? <img src={getProductImageUrl(confirmProduct.imageUrl)!} alt={displayName(confirmProduct)} />
-                  : <div className="bc-product-image-empty"><ImageIcon size={40} aria-hidden="true" /></div>}
+                <ProductVisualImage src={confirmProduct.imageUrl} name={displayName(confirmProduct)} cardColor={confirmProduct.cardColor} />
               </div>
               <div className="diamant-purchase-dialog__body">
                 <div className="diamant-purchase-dialog__heading">

@@ -37,7 +37,7 @@ import {
   normalizeProductCardColor,
 } from "@shared/product-card-color";
 import {
-  getDefaultProductImage,
+  DEFAULT_PRODUCT_IMAGE_URL,
   isDefaultProductImageUrl,
 } from "@shared/product-image-defaults";
 import { isDailyProductEarnings } from "@shared/product-earnings";
@@ -4565,7 +4565,7 @@ export async function registerRoutes(
         normalizeProductCardColor(cardColor) ?? getGeneratedProductCardColor(productName);
       let productImageUrl = typeof imageUrl === "string" ? imageUrl.trim() || null : null;
       if (!productImageUrl) {
-        productImageUrl = getDefaultProductImage(productName);
+        productImageUrl = DEFAULT_PRODUCT_IMAGE_URL;
       }
       const product: Product = await storage.createProduct({
         name: productName,
@@ -4771,11 +4771,8 @@ export async function registerRoutes(
       delete body.cycleTotal;
       delete body.cycleTotalPercent;
       const requestedImageUrl = body.imageUrl === undefined ? existingProduct.imageUrl : body.imageUrl;
-      if (
-        !requestedImageUrl ||
-        (isDefaultProductImageUrl(requestedImageUrl) && effectiveProductName !== existingProduct.name)
-      ) {
-        body.imageUrl = getDefaultProductImage(effectiveProductName);
+      if (isDefaultProductImageUrl(requestedImageUrl)) {
+        body.imageUrl = DEFAULT_PRODUCT_IMAGE_URL;
       }
       if (body.isActive === true) {
         const price = Number(body.price ?? existingProduct.price);

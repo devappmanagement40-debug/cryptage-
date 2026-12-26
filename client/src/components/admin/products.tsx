@@ -86,10 +86,12 @@ function ImageUploadField({
   form,
   onUploadingChange,
   name,
+  cardColor,
 }: {
   form: any;
   onUploadingChange: (uploading: boolean) => void;
   name: string;
+  cardColor: string;
 }) {
   const currentValue: string = form.watch("imageUrl") || "";
   const automaticImage = !currentValue || isDefaultProductImageUrl(currentValue);
@@ -97,18 +99,18 @@ function ImageUploadField({
     <div className="space-y-3">
       {automaticImage && (
         <div className="space-y-2">
-          <FormLabel>Aperçu de l’image 3D par défaut</FormLabel>
+          <FormLabel>Aperçu du sachet 3D automatique</FormLabel>
           <div className="h-36 overflow-hidden rounded-xl border border-border bg-[#151b2a] p-2">
             <ProductVisualImage
               src={currentValue}
               name={name || "Nouveau produit"}
-              preferDefaultPreview
+              cardColor={cardColor}
               className="h-full w-full rounded-lg object-contain"
               loading="eager"
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            Une image 3D déjà présente sera choisie selon le nom du produit si aucune image personnalisée n’est envoyée.
+            Sans image personnalisée, le produit reçoit ce sachet avec son nom et la couleur choisie ci-dessus.
           </p>
         </div>
       )}
@@ -136,11 +138,12 @@ function ImageUploadField({
   );
 }
 
-function ProductAdminImage({ src, name }: { src: string | null; name: string }) {
+function ProductAdminImage({ src, name, cardColor }: { src: string | null; name: string; cardColor: string | null }) {
   return (
     <ProductVisualImage
       src={src}
       name={name}
+      cardColor={cardColor}
       className="h-16 w-16 shrink-0 rounded-xl border border-border bg-muted/30 object-contain p-1.5"
     />
   );
@@ -471,6 +474,7 @@ function ProductFormFields({ form, isPending, submitLabel, currency, autoColorFr
         form={form}
         onUploadingChange={setIsImageUploading}
         name={productName}
+        cardColor={cardColor}
       />
 
       <Button type="submit" className="w-full" disabled={isPending || isImageUploading} data-testid="button-save-product">
@@ -753,7 +757,7 @@ export default function AdminProducts() {
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <ProductAdminImage src={product.imageUrl} name={product.name} />
+                  <ProductAdminImage src={product.imageUrl} name={product.name} cardColor={product.cardColor} />
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-medium text-foreground">{rebrandText(product.name)}</p>

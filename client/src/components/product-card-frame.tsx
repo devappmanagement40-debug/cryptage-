@@ -64,6 +64,7 @@ export function ProductCardFrame({
             <ProductVisualImage
               src={product.imageUrl}
               name={productName}
+              cardColor={cardColor}
               className="h-full w-full object-contain"
             />
           </div>
@@ -90,6 +91,7 @@ export function ProductCardFrame({
             <ProductVisualImage
               src={product.imageUrl}
               name={productName}
+              cardColor={cardColor}
               className="h-full w-full object-contain"
             />
             <span>BIT CAPITAL</span>

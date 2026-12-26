@@ -1,20 +1,24 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getDefaultProductImage, isDefaultProductImageUrl } from "./product-image-defaults";
+import {
+  DEFAULT_PRODUCT_IMAGE_URL,
+  getProductPackLines,
+  isDefaultProductImageUrl,
+} from "./product-image-defaults";
 
-describe("default product images", () => {
-  it("reuses the existing 3D image that matches the product name", () => {
-    assert.equal(getDefaultProductImage("Téléphone premium"), "/images/leader-salary/phone.webp");
-    assert.equal(getDefaultProductImage("Ordinateur"), "/images/leader-salary/computer.webp");
-    assert.equal(getDefaultProductImage("Moto sport"), "/images/leader-salary/motorcycle.webp");
-    assert.equal(getDefaultProductImage("Voiture Tesla"), "/images/leader-salary/tesla.webp");
-    assert.equal(getDefaultProductImage("Toyota SUV"), "/images/leader-salary/toyota.webp");
+describe("default product pack", () => {
+  it("applies to missing and retired automatic images, not custom ones", () => {
+    assert.equal(isDefaultProductImageUrl(null), true);
+    assert.equal(isDefaultProductImageUrl(DEFAULT_PRODUCT_IMAGE_URL), true);
+    assert.equal(isDefaultProductImageUrl("/images/leader-salary/phone.webp"), true);
+    assert.equal(isDefaultProductImageUrl("/images/bit-capital-starter.jpg"), false);
+    assert.equal(isDefaultProductImageUrl("/uploads/custom.webp"), false);
   });
 
-  it("chooses a stable existing 3D image when no type name matches", () => {
-    const image = getDefaultProductImage("BIT CAPITAL STARTER");
-    assert.equal(image, getDefaultProductImage("BIT CAPITAL STARTER"));
-    assert.equal(isDefaultProductImageUrl(image), true);
-    assert.equal(isDefaultProductImageUrl("/uploads/custom-image.webp"), false);
+  it("fits the product name on the pack label", () => {
+    assert.deepEqual(getProductPackLines("BIT CAPITAL MASTER"), ["MASTER"]);
+    assert.deepEqual(getProductPackLines("VIP 6"), ["VIP 6"]);
+    assert.equal(getProductPackLines("Placement Démo 30 jours").length, 2);
+    assert.ok(getProductPackLines("x".repeat(100))[0].length <= 14);
   });
 });
