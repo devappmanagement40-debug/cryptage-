@@ -1,4 +1,4 @@
-onlyBuiltDependencies:
-  - bcrypt
-  - bufferutil
-  - esbuild
+allowBuilds:
+  bcrypt: true
+  bufferutil: true
+  esbuild: true
