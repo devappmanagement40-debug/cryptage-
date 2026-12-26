@@ -1,5 +1,5 @@
 import { currentLocale } from "@/lib/locale-types";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,10 +20,16 @@ import { Edit, Image as ImageIcon, Loader2, Plus, Trash2, ShoppingBag } from "lu
 import type { Product } from "@shared/schema";
 import { DEFAULT_EXPLORE_CYCLE_DAYS } from "@shared/product-settings";
 import {
+  getGeneratedProductCardColor,
+  getProductCardColor,
+} from "@shared/product-card-color";
+import { isGeneratedProductArtworkUrl } from "@shared/product-artwork";
+import {
   amountToXofCents,
   calculateDailyEarningsCents,
 } from "@shared/product-purchase-policy";
 import ImageUploader from "@/components/admin/image-uploader";
+import { ProductVisualImage } from "@/components/product-visual-image";
 
 const productSchema = z.object({
   name: z.string().min(2, "Nom requis"),
@@ -35,6 +41,7 @@ const productSchema = z.object({
   cycleTotal: z.string().optional(),
   cycleDays: z.string().min(1, "Durée requise"),
   imageUrl: z.string().optional(),
+  cardColor: z.string().regex(/^#[0-9a-f]{6}$/i, "Choisissez une couleur valide."),
   maxOwned: z.string().optional(),
   stockPercentage: z.number().min(0).max(100).optional(),
 }).superRefine((data, context) => {
@@ -78,20 +85,44 @@ type ProductForm = z.infer<typeof productSchema>;
 function ImageUploadField({
   form,
   onUploadingChange,
+  name,
+  cardColor,
 }: {
   form: any;
   onUploadingChange: (uploading: boolean) => void;
+  name: string;
+  cardColor: string;
 }) {
   const currentValue: string = form.watch("imageUrl") || "";
+  const generatedImage = isGeneratedProductArtworkUrl(currentValue);
   return (
-    <FormField
-      control={form.control}
-      name="imageUrl"
-      render={() => (
-        <FormItem>
-          <FormLabel>Image <span className="text-muted-foreground font-normal">(optionnel)</span></FormLabel>
+    <div className="space-y-3">
+      {(!currentValue || generatedImage) && (
+        <div className="space-y-2">
+          <FormLabel>Aperçu du visuel automatique</FormLabel>
+          <div className="h-36 overflow-hidden rounded-xl border border-border bg-[#151b2a] p-2">
+            <ProductVisualImage
+              src={currentValue}
+              name={name || "Nouveau produit"}
+              cardColor={cardColor}
+              preferGeneratedPreview
+              className="h-full w-full rounded-lg object-contain"
+              loading="eager"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Le serveur Plesk créera ce visuel automatiquement si aucune image personnalisée n’est envoyée.
+          </p>
+        </div>
+      )}
+      <FormField
+        control={form.control}
+        name="imageUrl"
+        render={() => (
+          <FormItem>
+            <FormLabel>Image personnalisée <span className="text-muted-foreground font-normal">(facultative)</span></FormLabel>
           <ImageUploader
-            value={currentValue}
+            value={generatedImage ? "" : currentValue}
             onChange={(url) => form.setValue("imageUrl", url, { shouldValidate: true, shouldDirty: true })}
             onUploadingChange={onUploadingChange}
             purpose="product"
@@ -101,34 +132,20 @@ function ImageUploadField({
             previewHeight={112}
           />
           <FormMessage />
-        </FormItem>
-      )}
-    />
+          </FormItem>
+        )}
+      />
+    </div>
   );
 }
 
-function ProductAdminImage({ src, name }: { src: string | null; name: string }) {
-  const [loadFailed, setLoadFailed] = useState(false);
-  useEffect(() => setLoadFailed(false), [src]);
-
-  if (!src?.trim() || loadFailed) {
-    return (
-      <div
-        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-border bg-muted/40 text-muted-foreground"
-        title={loadFailed ? "L’image n’a pas pu être chargée" : "Aucune image configurée"}
-      >
-        <ImageIcon className="h-6 w-6" aria-hidden="true" />
-      </div>
-    );
-  }
-
+function ProductAdminImage({ src, name, cardColor }: { src: string | null; name: string; cardColor: string | null }) {
   return (
-    <img
-      src={src.trim()}
-      alt={`Image de ${rebrandText(name)}`}
-      onError={() => setLoadFailed(true)}
+    <ProductVisualImage
+      src={src}
+      name={name}
+      cardColor={cardColor}
       className="h-16 w-16 shrink-0 rounded-xl border border-border bg-muted/30 object-contain p-1.5"
-      loading="lazy"
     />
   );
 }
@@ -139,11 +156,14 @@ interface ProductFormFieldsProps {
   isPending: boolean;
   submitLabel: string;
   currency: "USDT";
+  autoColorFromName?: boolean;
   onSubmit: (data: ProductForm) => void;
 }
 
-function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }: ProductFormFieldsProps) {
+function ProductFormFields({ form, isPending, submitLabel, currency, autoColorFromName = false, onSubmit }: ProductFormFieldsProps) {
   const [isImageUploading, setIsImageUploading] = useState(false);
+  const productName = form.watch("name") || "";
+  const cardColor = form.watch("cardColor") || getGeneratedProductCardColor(productName);
   const isPlacement = form.watch("productType") === "placement";
   const hasVariableAmount = !isPlacement && Boolean(form.watch("maxPrice")?.trim());
   const minimum = Number(form.watch("price") || 0);
@@ -185,7 +205,20 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
       <FormField control={form.control} name="name" render={({ field }) => (
         <FormItem>
           <FormLabel>Nom du produit</FormLabel>
-          <FormControl><Input {...field} placeholder="Ex. Produit 1" /></FormControl>
+          <FormControl>
+            <Input
+              {...field}
+              placeholder="Ex. Produit 1"
+              onChange={(event) => {
+                field.onChange(event);
+                if (autoColorFromName && !form.getFieldState("cardColor").isDirty) {
+                  form.setValue("cardColor", getGeneratedProductCardColor(event.target.value), {
+                    shouldValidate: true,
+                  });
+                }
+              }}
+            />
+          </FormControl>
           <FormMessage />
         </FormItem>
       )} />
@@ -401,8 +434,49 @@ function ProductFormFields({ form, isPending, submitLabel, currency, onSubmit }:
         )} />
       </div>
 
+      <FormField control={form.control} name="cardColor" render={({ field }) => (
+        <FormItem>
+          <FormLabel>Couleur du produit</FormLabel>
+          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
+            <FormControl>
+              <input
+                type="color"
+                value={field.value || getGeneratedProductCardColor(productName)}
+                onChange={field.onChange}
+                className="h-11 w-14 cursor-pointer rounded border-0 bg-transparent p-0"
+                aria-label="Choisir la couleur du produit"
+                data-testid="input-product-card-color"
+              />
+            </FormControl>
+            <span className="font-mono text-sm uppercase">{cardColor}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="ms-auto"
+              onClick={() => form.setValue("cardColor", getGeneratedProductCardColor(productName), {
+                shouldDirty: true,
+                shouldValidate: true,
+              })}
+              data-testid="button-product-auto-color"
+            >
+              Couleur automatique
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            La teinte est dérivée du nom du produit et peut être modifiée ici.
+          </p>
+          <FormMessage />
+        </FormItem>
+      )} />
+
       {/* Image */}
-      <ImageUploadField form={form} onUploadingChange={setIsImageUploading} />
+      <ImageUploadField
+        form={form}
+        onUploadingChange={setIsImageUploading}
+        name={productName}
+        cardColor={cardColor}
+      />
 
       <Button type="submit" className="w-full" disabled={isPending || isImageUploading} data-testid="button-save-product">
         {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : submitLabel}
@@ -442,7 +516,7 @@ export default function AdminProducts() {
 
   const defaultValues: ProductForm = {
     name: "", productType: "stability", price: "", maxPrice: "", dailyEarnings: "", dailyEarningsPercent: "", cycleTotal: "", cycleDays: String(DEFAULT_EXPLORE_CYCLE_DAYS),
-    imageUrl: "", maxOwned: "0", stockPercentage: 0,
+    imageUrl: "", cardColor: getGeneratedProductCardColor(""), maxOwned: "0", stockPercentage: 0,
   };
 
   const editForm = useForm<ProductForm>({ resolver: zodResolver(productSchema), defaultValues });
@@ -495,6 +569,7 @@ export default function AdminProducts() {
           ? undefined
           : parseFloat((parseFloat(data.dailyEarnings || "0") * parseInt(data.cycleDays)).toFixed(2)),
         imageUrl: data.imageUrl || null,
+        cardColor: data.cardColor,
         maxOwned: parseInt(data.maxOwned || "0") || 0,
         stockPercentage: Math.min(100, Math.max(0, data.stockPercentage ?? 0)),
       };
@@ -591,6 +666,7 @@ export default function AdminProducts() {
       cycleTotal: product.productType === "placement" ? Number(product.totalReturn).toFixed(2) : "",
       cycleDays: product.cycleDays.toString(),
       imageUrl: product.imageUrl || "",
+      cardColor: getProductCardColor(product.name, product.cardColor),
       maxOwned: String(product.maxOwned ?? 0),
       stockPercentage: product.stockPercentage ?? 0,
     });
@@ -682,7 +758,7 @@ export default function AdminProducts() {
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <ProductAdminImage src={product.imageUrl} name={product.name} />
+                  <ProductAdminImage src={product.imageUrl} name={product.name} cardColor={product.cardColor} />
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-medium text-foreground">{rebrandText(product.name)}</p>
@@ -814,6 +890,9 @@ export default function AdminProducts() {
                 className="h-auto min-h-12 px-1 text-[10px] leading-tight"
                 onClick={() => {
                   createForm.setValue("name", tier.name, { shouldDirty: true });
+                  if (!createForm.getFieldState("cardColor").isDirty) {
+                    createForm.setValue("cardColor", getGeneratedProductCardColor(tier.name), { shouldValidate: true });
+                  }
                   createForm.setValue("price", tier.minimum, { shouldDirty: true });
                   createForm.setValue("maxPrice", tier.maximum, { shouldDirty: true });
                   createForm.setValue("dailyEarnings", "", { shouldDirty: true });
@@ -834,6 +913,7 @@ export default function AdminProducts() {
               isPending={createMutation.isPending}
               submitLabel="Créer"
               currency="USDT"
+              autoColorFromName
               onSubmit={(d) => createMutation.mutate(d)}
             />
           </Form>

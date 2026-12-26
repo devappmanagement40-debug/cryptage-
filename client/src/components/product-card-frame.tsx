@@ -1,10 +1,10 @@
 import { type ReactNode } from "react";
-import { Image as ImageIcon } from "lucide-react";
 import type { Product } from "@shared/schema";
-import { getProductImageUrl } from "@/lib/product-visuals";
+import { getProductCardColor } from "@shared/product-card-color";
+import { ProductVisualImage } from "@/components/product-visual-image";
 import "@/pages/products.css";
 
-type ProductCardAppearance = Pick<Product, "imageUrl" | "cardColor">;
+type ProductCardAppearance = Pick<Product, "imageUrl" | "cardColor"> & { name?: string | null };
 
 interface ProductCardFrameProps {
   product: ProductCardAppearance;
@@ -33,24 +33,25 @@ export function ProductCardFrame({
   onCardClick,
   rootTestId,
 }: ProductCardFrameProps) {
-  const imageUrl = getProductImageUrl(product.imageUrl);
+  const productName = product.name?.trim() || displayName;
+  const cardColor = getProductCardColor(productName, product.cardColor);
 
   return (
     <article
       className={`diamant-invest-product-card${catalogLayout ? " is-catalog" : ""}${compact ? " is-order-compact" : ""}${onCardClick ? " is-card-clickable" : ""}`}
-      data-card-colored={!!product.cardColor}
-      style={product.cardColor ? {
+      data-card-colored="true"
+      style={{
         backgroundColor: catalogLayout
-          ? `color-mix(in srgb, ${product.cardColor} 14%, #25283a)`
-          : `color-mix(in srgb, ${product.cardColor} 38%, #f5f7ff)`,
+          ? `color-mix(in srgb, ${cardColor} 14%, #25283a)`
+          : `color-mix(in srgb, ${cardColor} 38%, #f5f7ff)`,
         borderColor: catalogLayout
-          ? `color-mix(in srgb, ${product.cardColor} 58%, #3f5a60)`
-          : `color-mix(in srgb, ${product.cardColor} 62%, #7885ac)`,
+          ? `color-mix(in srgb, ${cardColor} 58%, #3f5a60)`
+          : `color-mix(in srgb, ${cardColor} 62%, #7885ac)`,
         ...(catalogLayout ? {} : {
           borderInlineStartWidth: 5,
-          borderInlineStartColor: product.cardColor,
+          borderInlineStartColor: cardColor,
         }),
-      } : undefined}
+      }}
       data-testid={rootTestId}
       onClick={onCardClick}
     >
@@ -58,15 +59,14 @@ export function ProductCardFrame({
         {catalogLayout && (
           <div
             className="diamant-invest-product-visual"
-            style={product.cardColor ? { borderColor: `color-mix(in srgb, ${product.cardColor} 65%, #3f5a60)` } : undefined}
+            style={{ borderColor: `color-mix(in srgb, ${cardColor} 65%, #3f5a60)` }}
           >
-            {imageUrl ? (
-              <img src={imageUrl} alt={displayName} loading="lazy" />
-            ) : (
-              <div className="flex h-full items-center justify-center text-white/55" aria-label="Aucune image configurée">
-                <ImageIcon size={30} aria-hidden="true" />
-              </div>
-            )}
+            <ProductVisualImage
+              src={product.imageUrl}
+              name={productName}
+              cardColor={cardColor}
+              className="h-full w-full object-contain"
+            />
           </div>
         )}
         <div className="diamant-invest-product-copy">
@@ -86,15 +86,14 @@ export function ProductCardFrame({
         {!catalogLayout && (
           <div
             className="diamant-invest-product-visual"
-            style={product.cardColor ? { borderColor: `color-mix(in srgb, ${product.cardColor} 65%, #7784aa)` } : undefined}
+            style={{ borderColor: `color-mix(in srgb, ${cardColor} 65%, #7784aa)` }}
           >
-            {imageUrl ? (
-              <img src={imageUrl} alt={displayName} loading="lazy" />
-            ) : (
-              <div className="flex h-full items-center justify-center text-[#42668b]" aria-label="Aucune image configurée">
-                <ImageIcon size={34} aria-hidden="true" />
-              </div>
-            )}
+            <ProductVisualImage
+              src={product.imageUrl}
+              name={productName}
+              cardColor={cardColor}
+              className="h-full w-full object-contain"
+            />
             <span>BIT CAPITAL</span>
           </div>
         )}

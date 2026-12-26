@@ -9,7 +9,7 @@ export interface ProductOrderCardDetail {
 }
 
 interface ProductOrderCardProps {
-  product: Pick<Product, "imageUrl" | "cardColor">;
+  product: Pick<Product, "imageUrl" | "cardColor" | "name">;
   displayName: string;
   details: ProductOrderCardDetail[];
   statusLabel: string;

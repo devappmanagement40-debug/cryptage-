@@ -23,7 +23,7 @@ import {
   leaderSalaryTierUpdateSchema,
 } from "@shared/leader-salary-validation";
 import bcrypt from "bcryptjs";
-import { PRODUCT_MARKETS, registerSchema, loginSchema, type PaymentNumber } from "@shared/schema";
+import { PRODUCT_MARKETS, registerSchema, loginSchema, type PaymentNumber, type Product } from "@shared/schema";
 import { hasMinimumPasswordLength } from "@shared/password-strength";
 import { getInternationalCryptoMethod } from "@shared/international-crypto";
 import {
@@ -31,7 +31,16 @@ import {
   DEFAULT_AXIOM_PRESENTATION_CONTENT,
   parseAxiomPresentationContent,
 } from "@shared/axiom-presentation-content";
-import { normalizeProductCardColor } from "@shared/product-card-color";
+import {
+  getGeneratedProductCardColor,
+  getProductCardColor,
+  normalizeProductCardColor,
+} from "@shared/product-card-color";
+import {
+  isGeneratedProductArtwork,
+  removeGeneratedProductArtwork,
+  saveGeneratedProductArtwork,
+} from "./product-artwork-storage";
 import { isDailyProductEarnings } from "@shared/product-earnings";
 import {
   getPlacementMaturity,
@@ -4492,6 +4501,10 @@ export async function registerRoutes(
         stockPercentage,
         productType: requestedProductType,
       } = req.body;
+      if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
+        return res.status(400).json({ message: "Le nom du produit doit contenir de 2 à 100 caractères." });
+      }
+      const productName = name.trim();
       if (
         requestedProductType !== undefined &&
         requestedProductType !== "stability" &&
@@ -4500,7 +4513,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Catégorie de produit invalide." });
       }
       const productType = requestedProductType === "placement" ? "placement" : "stability";
-      if (!name || !price || !cycleDays) {
+      if (!price || !cycleDays) {
         return res.status(400).json({ message: "Champs requis manquants" });
       }
       const priceNum = parseFloat(price);
@@ -4546,8 +4559,33 @@ export async function registerRoutes(
       ) {
         return res.status(400).json({ message: "Vérifiez le prix, le gain journalier, le total des gains et la durée." });
       }
-      const product = await storage.createProduct({
-        name,
+      const productColor =
+        normalizeProductCardColor(cardColor) ?? getGeneratedProductCardColor(productName);
+      let productImageUrl = typeof imageUrl === "string" ? imageUrl.trim() || null : null;
+      let generatedArtworkFile: string | null = null;
+      if (!productImageUrl) {
+        if (process.env.NODE_ENV !== "production") {
+          return res.status(409).json({
+            message: "Créez ce produit depuis le panel publié sur Plesk pour enregistrer son visuel sur le serveur.",
+          });
+        }
+        try {
+          const generated = await saveGeneratedProductArtwork(
+            path.join(process.cwd(), "client", "public", "uploads"),
+            productName,
+            productColor,
+          );
+          productImageUrl = generated.url;
+          generatedArtworkFile = generated.filePath;
+        } catch (error) {
+          console.error("[products] Could not generate product artwork:", error instanceof Error ? error.message : "Unknown error");
+          return res.status(500).json({ message: "Impossible de créer l’image du produit." });
+        }
+      }
+      let product: Product;
+      try {
+        product = await storage.createProduct({
+        name: productName,
         productType,
         market: "international",
         currency: "USDT",
@@ -4557,8 +4595,8 @@ export async function registerRoutes(
         dailyEarningsPercent: productType === "placement" ? null : dailyRateNum === null ? null : String(dailyRateNum),
         cycleDays: cycleInt,
         totalReturn: String(totalReturnNum.toFixed(2)),
-        imageUrl: imageUrl || null,
-        cardColor: normalizeProductCardColor(cardColor),
+        imageUrl: productImageUrl,
+        cardColor: productColor,
         isFree: false,
         isActive: true,
         seriesId: null,
@@ -4569,6 +4607,10 @@ export async function registerRoutes(
         collectAtEnd: false,
         stockPercentage: Math.min(100, Math.max(0, parseInt(stockPercentage) || 0)),
       });
+      } catch (error) {
+        if (generatedArtworkFile) await removeGeneratedProductArtwork(generatedArtworkFile);
+        throw error;
+      }
       await storage.logAdminAction(req.session.userId!, "create_product", null, `Produit ${product.name} créé`);
       res.json(product);
     } catch (error: any) {
@@ -4592,6 +4634,16 @@ export async function registerRoutes(
       // Product invitation gates are retired; ignore stale clients that still
       // submit the legacy field.
       delete body.minInviteCount;
+      if (body.name !== undefined) {
+        if (typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 100) {
+          return res.status(400).json({ message: "Le nom du produit doit contenir de 2 à 100 caractères." });
+        }
+        body.name = body.name.trim();
+      }
+      if (body.imageUrl !== undefined && body.imageUrl !== null && typeof body.imageUrl !== "string") {
+        return res.status(400).json({ message: "L’image du produit est invalide." });
+      }
+      if (typeof body.imageUrl === "string") body.imageUrl = body.imageUrl.trim() || null;
       if (body.cardColor !== undefined) {
         try {
           body.cardColor = normalizeProductCardColor(body.cardColor);
@@ -4637,6 +4689,12 @@ export async function registerRoutes(
       const id = parseInt(req.params.id as string);
       const existingProduct = await storage.getProduct(id);
       if (!existingProduct) return res.status(404).json({ message: "Produit introuvable." });
+      const effectiveProductName = typeof body.name === "string" ? body.name : existingProduct.name;
+      const effectiveCardColor = getProductCardColor(
+        effectiveProductName,
+        body.cardColor === undefined ? existingProduct.cardColor : body.cardColor,
+      );
+      if (body.cardColor !== undefined || !existingProduct.cardColor) body.cardColor = effectiveCardColor;
       const effectiveProductType = body.productType ?? existingProduct.productType;
       const placementFinancialTermsChanged = effectiveProductType === "placement" && [
         "productType",
@@ -4733,6 +4791,31 @@ export async function registerRoutes(
       }
       delete body.cycleTotal;
       delete body.cycleTotalPercent;
+      const requestedImageUrl = body.imageUrl === undefined ? existingProduct.imageUrl : body.imageUrl;
+      const generatedImageUrl = isGeneratedProductArtwork(requestedImageUrl);
+      const productVisualChanged =
+        effectiveProductName !== existingProduct.name ||
+        effectiveCardColor !== getProductCardColor(existingProduct.name, existingProduct.cardColor);
+      let generatedArtworkFile: string | null = null;
+      if (!requestedImageUrl || (generatedImageUrl && productVisualChanged)) {
+        if (process.env.NODE_ENV !== "production") {
+          return res.status(409).json({
+            message: "Modifiez le visuel automatique depuis le panel publié sur Plesk.",
+          });
+        }
+        try {
+          const generated = await saveGeneratedProductArtwork(
+            path.join(process.cwd(), "client", "public", "uploads"),
+            effectiveProductName,
+            effectiveCardColor,
+          );
+          body.imageUrl = generated.url;
+          generatedArtworkFile = generated.filePath;
+        } catch (error) {
+          console.error("[products] Could not regenerate product artwork:", error instanceof Error ? error.message : "Unknown error");
+          return res.status(500).json({ message: "Impossible de créer l’image du produit." });
+        }
+      }
       if (body.isActive === true) {
         const price = Number(body.price ?? existingProduct.price);
         const dailyEarnings = Number(body.dailyEarnings ?? existingProduct.dailyEarnings);
@@ -4765,7 +4848,13 @@ export async function registerRoutes(
           return res.status(400).json({ message: "Configurez un taux journalier positif avant d’activer une offre à fourchette." });
         }
       }
-      const product = await storage.updateProduct(id, body);
+      let product: Product;
+      try {
+        product = await storage.updateProduct(id, body);
+      } catch (error) {
+        if (generatedArtworkFile) await removeGeneratedProductArtwork(generatedArtworkFile);
+        throw error;
+      }
       await storage.logAdminAction(req.session.userId!, "update_product", null, `Produit ${product.id} modifié`);
       res.json(product);
     } catch (error: any) {

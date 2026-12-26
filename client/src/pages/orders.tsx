@@ -211,6 +211,7 @@ export default function OrdersPage() {
               const productIsActive = isProductActive(up);
               const daysCompleted = (up.product?.cycleDays || 0) - (up.daysRemaining || 0);
               const product = up.productSnapshot ?? up.product ?? {
+                name: "",
                 price: "0",
                 currency: "USDT",
                 imageUrl: null,
