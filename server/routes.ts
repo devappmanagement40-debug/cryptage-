@@ -37,10 +37,9 @@ import {
   normalizeProductCardColor,
 } from "@shared/product-card-color";
 import {
-  isGeneratedProductArtwork,
-  removeGeneratedProductArtwork,
-  saveGeneratedProductArtwork,
-} from "./product-artwork-storage";
+  getDefaultProductImage,
+  isDefaultProductImageUrl,
+} from "@shared/product-image-defaults";
 import { isDailyProductEarnings } from "@shared/product-earnings";
 import {
   getPlacementMaturity,
@@ -4504,6 +4503,9 @@ export async function registerRoutes(
       if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
         return res.status(400).json({ message: "Le nom du produit doit contenir de 2 à 100 caractères." });
       }
+      if (imageUrl !== undefined && imageUrl !== null && typeof imageUrl !== "string") {
+        return res.status(400).json({ message: "L’image du produit est invalide." });
+      }
       const productName = name.trim();
       if (
         requestedProductType !== undefined &&
@@ -4562,29 +4564,10 @@ export async function registerRoutes(
       const productColor =
         normalizeProductCardColor(cardColor) ?? getGeneratedProductCardColor(productName);
       let productImageUrl = typeof imageUrl === "string" ? imageUrl.trim() || null : null;
-      let generatedArtworkFile: string | null = null;
       if (!productImageUrl) {
-        if (process.env.NODE_ENV !== "production") {
-          return res.status(409).json({
-            message: "Créez ce produit depuis le panel publié sur Plesk pour enregistrer son visuel sur le serveur.",
-          });
-        }
-        try {
-          const generated = await saveGeneratedProductArtwork(
-            path.join(process.cwd(), "client", "public", "uploads"),
-            productName,
-            productColor,
-          );
-          productImageUrl = generated.url;
-          generatedArtworkFile = generated.filePath;
-        } catch (error) {
-          console.error("[products] Could not generate product artwork:", error instanceof Error ? error.message : "Unknown error");
-          return res.status(500).json({ message: "Impossible de créer l’image du produit." });
-        }
+        productImageUrl = getDefaultProductImage(productName);
       }
-      let product: Product;
-      try {
-        product = await storage.createProduct({
+      const product: Product = await storage.createProduct({
         name: productName,
         productType,
         market: "international",
@@ -4607,10 +4590,6 @@ export async function registerRoutes(
         collectAtEnd: false,
         stockPercentage: Math.min(100, Math.max(0, parseInt(stockPercentage) || 0)),
       });
-      } catch (error) {
-        if (generatedArtworkFile) await removeGeneratedProductArtwork(generatedArtworkFile);
-        throw error;
-      }
       await storage.logAdminAction(req.session.userId!, "create_product", null, `Produit ${product.name} créé`);
       res.json(product);
     } catch (error: any) {
@@ -4792,29 +4771,11 @@ export async function registerRoutes(
       delete body.cycleTotal;
       delete body.cycleTotalPercent;
       const requestedImageUrl = body.imageUrl === undefined ? existingProduct.imageUrl : body.imageUrl;
-      const generatedImageUrl = isGeneratedProductArtwork(requestedImageUrl);
-      const productVisualChanged =
-        effectiveProductName !== existingProduct.name ||
-        effectiveCardColor !== getProductCardColor(existingProduct.name, existingProduct.cardColor);
-      let generatedArtworkFile: string | null = null;
-      if (!requestedImageUrl || (generatedImageUrl && productVisualChanged)) {
-        if (process.env.NODE_ENV !== "production") {
-          return res.status(409).json({
-            message: "Modifiez le visuel automatique depuis le panel publié sur Plesk.",
-          });
-        }
-        try {
-          const generated = await saveGeneratedProductArtwork(
-            path.join(process.cwd(), "client", "public", "uploads"),
-            effectiveProductName,
-            effectiveCardColor,
-          );
-          body.imageUrl = generated.url;
-          generatedArtworkFile = generated.filePath;
-        } catch (error) {
-          console.error("[products] Could not regenerate product artwork:", error instanceof Error ? error.message : "Unknown error");
-          return res.status(500).json({ message: "Impossible de créer l’image du produit." });
-        }
+      if (
+        !requestedImageUrl ||
+        (isDefaultProductImageUrl(requestedImageUrl) && effectiveProductName !== existingProduct.name)
+      ) {
+        body.imageUrl = getDefaultProductImage(effectiveProductName);
       }
       if (body.isActive === true) {
         const price = Number(body.price ?? existingProduct.price);
@@ -4848,13 +4809,7 @@ export async function registerRoutes(
           return res.status(400).json({ message: "Configurez un taux journalier positif avant d’activer une offre à fourchette." });
         }
       }
-      let product: Product;
-      try {
-        product = await storage.updateProduct(id, body);
-      } catch (error) {
-        if (generatedArtworkFile) await removeGeneratedProductArtwork(generatedArtworkFile);
-        throw error;
-      }
+      const product: Product = await storage.updateProduct(id, body);
       await storage.logAdminAction(req.session.userId!, "update_product", null, `Produit ${product.id} modifié`);
       res.json(product);
     } catch (error: any) {

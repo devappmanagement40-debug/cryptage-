@@ -1,44 +1,41 @@
 import { useEffect, useState } from "react";
 import {
-  isGeneratedProductArtworkUrl,
-  productArtworkDataUrl,
-} from "@shared/product-artwork";
-import { getProductCardColor } from "@shared/product-card-color";
+  getDefaultProductImage,
+  isDefaultProductImageUrl,
+} from "@shared/product-image-defaults";
 import { getProductImageUrl } from "@/lib/product-visuals";
 
 interface ProductVisualImageProps {
   src: string | null | undefined;
   name: string;
-  cardColor: string | null | undefined;
   className: string;
   loading?: "eager" | "lazy";
-  preferGeneratedPreview?: boolean;
+  preferDefaultPreview?: boolean;
 }
 
 export function ProductVisualImage({
   src,
   name,
-  cardColor,
   className,
   loading = "lazy",
-  preferGeneratedPreview = false,
+  preferDefaultPreview = false,
 }: ProductVisualImageProps) {
-  const imageUrl = getProductImageUrl(src);
-  const color = getProductCardColor(name, cardColor);
+  const savedImageUrl = getProductImageUrl(src);
+  const imageUrl = preferDefaultPreview && isDefaultProductImageUrl(savedImageUrl)
+    ? getDefaultProductImage(name)
+    : savedImageUrl || getDefaultProductImage(name);
   const [loadFailed, setLoadFailed] = useState(false);
-  const showGeneratedPreview = !imageUrl ||
-    loadFailed ||
-    (preferGeneratedPreview && isGeneratedProductArtworkUrl(imageUrl));
+  const resolvedImageUrl = loadFailed ? getDefaultProductImage(name) : imageUrl;
 
   useEffect(() => {
     setLoadFailed(false);
-  }, [imageUrl, name, color]);
+  }, [imageUrl, name]);
 
   return (
     <img
-      src={showGeneratedPreview ? productArtworkDataUrl(name, color) : imageUrl}
+      src={resolvedImageUrl}
       alt={`Image de ${name}`}
-      onError={() => setLoadFailed(true)}
+      onError={() => setLoadFailed(resolvedImageUrl !== getDefaultProductImage(name))}
       className={className}
       loading={loading}
     />

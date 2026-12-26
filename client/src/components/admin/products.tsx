@@ -23,7 +23,7 @@ import {
   getGeneratedProductCardColor,
   getProductCardColor,
 } from "@shared/product-card-color";
-import { isGeneratedProductArtworkUrl } from "@shared/product-artwork";
+import { isDefaultProductImageUrl } from "@shared/product-image-defaults";
 import {
   amountToXofCents,
   calculateDailyEarningsCents,
@@ -86,32 +86,29 @@ function ImageUploadField({
   form,
   onUploadingChange,
   name,
-  cardColor,
 }: {
   form: any;
   onUploadingChange: (uploading: boolean) => void;
   name: string;
-  cardColor: string;
 }) {
   const currentValue: string = form.watch("imageUrl") || "";
-  const generatedImage = isGeneratedProductArtworkUrl(currentValue);
+  const automaticImage = !currentValue || isDefaultProductImageUrl(currentValue);
   return (
     <div className="space-y-3">
-      {(!currentValue || generatedImage) && (
+      {automaticImage && (
         <div className="space-y-2">
-          <FormLabel>Aperçu du visuel automatique</FormLabel>
+          <FormLabel>Aperçu de l’image 3D par défaut</FormLabel>
           <div className="h-36 overflow-hidden rounded-xl border border-border bg-[#151b2a] p-2">
             <ProductVisualImage
               src={currentValue}
               name={name || "Nouveau produit"}
-              cardColor={cardColor}
-              preferGeneratedPreview
+              preferDefaultPreview
               className="h-full w-full rounded-lg object-contain"
               loading="eager"
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            Le serveur Plesk créera ce visuel automatiquement si aucune image personnalisée n’est envoyée.
+            Une image 3D déjà présente sera choisie selon le nom du produit si aucune image personnalisée n’est envoyée.
           </p>
         </div>
       )}
@@ -122,7 +119,7 @@ function ImageUploadField({
           <FormItem>
             <FormLabel>Image personnalisée <span className="text-muted-foreground font-normal">(facultative)</span></FormLabel>
           <ImageUploader
-            value={generatedImage ? "" : currentValue}
+            value={automaticImage ? "" : currentValue}
             onChange={(url) => form.setValue("imageUrl", url, { shouldValidate: true, shouldDirty: true })}
             onUploadingChange={onUploadingChange}
             purpose="product"
@@ -139,12 +136,11 @@ function ImageUploadField({
   );
 }
 
-function ProductAdminImage({ src, name, cardColor }: { src: string | null; name: string; cardColor: string | null }) {
+function ProductAdminImage({ src, name }: { src: string | null; name: string }) {
   return (
     <ProductVisualImage
       src={src}
       name={name}
-      cardColor={cardColor}
       className="h-16 w-16 shrink-0 rounded-xl border border-border bg-muted/30 object-contain p-1.5"
     />
   );
@@ -475,7 +471,6 @@ function ProductFormFields({ form, isPending, submitLabel, currency, autoColorFr
         form={form}
         onUploadingChange={setIsImageUploading}
         name={productName}
-        cardColor={cardColor}
       />
 
       <Button type="submit" className="w-full" disabled={isPending || isImageUploading} data-testid="button-save-product">
@@ -758,7 +753,7 @@ export default function AdminProducts() {
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <ProductAdminImage src={product.imageUrl} name={product.name} cardColor={product.cardColor} />
+                  <ProductAdminImage src={product.imageUrl} name={product.name} />
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="font-medium text-foreground">{rebrandText(product.name)}</p>

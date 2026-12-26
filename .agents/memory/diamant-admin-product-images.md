@@ -1,10 +1,10 @@
 ---
 name: DIAMANT admin-managed product images
-description: Keep catalog product images editable in the administration panel and out of hardcoded source mappings.
+description: Reuse the existing 3D product images when a catalog entry has no custom image.
 ---
 
-Catalog images belong to each product record and remain editable in the admin panel; do not map visuals to product IDs or categories in client code. When an admin omits an image, generate a branded SVG on the Plesk server from the product name and its saved accent color. Derive a repeatable varied starting color from each product name, save it in the product record, and expose a color picker plus an automatic-color reset in admin. Keep uploaded images replaceable. Replit preview and Plesk share a database, so do not save generated file URLs from development; generate and persist those files only on the published Plesk server. Homepage “Popular Products” must use the same product card as the catalog, including its image, color, details, and layout.
+Catalog images remain editable in the admin panel. If no custom image is uploaded, reuse the existing 3D phone, computer, motorcycle, Toyota, or Tesla images, choosing a matching image from the product name and a stable existing image for other names. Do not generate substitute SVG artwork or new image styles. Derive a repeatable varied starting card color from each product name, save it with the product, and keep the color picker and automatic-color reset. Keep uploaded images replaceable. Homepage “Popular Products” must use the same product card as the catalog, including its image, color, details, and layout.
 
-**Why:** The user now wants products without uploaded images to receive matching automatic artwork, with varied colors that remain editable in the admin panel.
+**Why:** The user explicitly corrected the automatic-image approach: use the original 3D product images already in the project, not newly invented artwork.
 
-**How to apply:** Keep one shared product visual across the catalog, purchased-product cards, and admin previews. Store generated SVG files beside existing public product uploads so Plesk serves them after builds. If an admin changes a generated product's name or color, regenerate its server asset; custom uploaded images remain untouched.
+**How to apply:** Keep one shared product visual across the catalog, purchased-product cards, and admin previews. The existing 3D image assets are bundled with the app and can be referenced by the shared database safely. If an admin changes a default-image product’s name, select the matching existing 3D image; custom uploaded images remain untouched.
