@@ -20,3 +20,9 @@ The Investment catalog remains the default category, and retired legacy categori
 **Why:** The user later clarified that Placement must be a distinct category of purchasable products, independently configured in admin and displayed like VIP, while purchased placements appear alongside other purchases in My investments. They then specified fixed purchase amounts, a display-only daily gain, and a separately configured total paid with principal at maturity. Earlier removal of legacy category controls still applies to those retired categories.
 
 **How to apply:** Keep legacy product types and VIP settings in data and purchase logic. Let admins select Investment or Placement for each product. Filter customer catalogs by that selection, exclude Placement items from VIP, show purchased Placement holdings and claims under My investments, preserve old purchase snapshots, and retain existing financial validations and debit order. Treat any legacy Placement range as a fixed purchase at its stored price; do not alter historical purchase snapshots.
+
+The per-user purchase limit is lifetime-based for each product: completed purchases still count, and zero means unlimited. Admin-assigned products do not count as purchases.
+
+**Why:** The user clarified that a product configured for one purchase per user must remain limited to one purchase per user.
+
+**How to apply:** Count all customer purchases for that product, regardless of active or completed status, while excluding admin-assigned holdings. Enforce the count in the server transaction and use the same count in the customer catalog so the limit cannot be bypassed after an order expires.

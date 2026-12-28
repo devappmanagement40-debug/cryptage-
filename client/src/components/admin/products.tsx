@@ -27,6 +27,7 @@ import { isDefaultProductImageUrl } from "@shared/product-image-defaults";
 import {
   amountToXofCents,
   calculateDailyEarningsCents,
+  parseProductPurchaseLimit,
 } from "@shared/product-purchase-policy";
 import ImageUploader from "@/components/admin/image-uploader";
 import { ProductVisualImage } from "@/components/product-visual-image";
@@ -42,7 +43,14 @@ const productSchema = z.object({
   cycleDays: z.string().min(1, "Durée requise"),
   imageUrl: z.string().optional(),
   cardColor: z.string().regex(/^#[0-9a-f]{6}$/i, "Choisissez une couleur valide."),
-  maxOwned: z.string().optional(),
+  maxOwned: z.string().optional().refine((value) => {
+    try {
+      parseProductPurchaseLimit(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Le maximum d’achats doit être un entier positif ou 0."),
   stockPercentage: z.number().min(0).max(100).optional(),
 }).superRefine((data, context) => {
   const minimum = Number(data.price);
@@ -364,9 +372,9 @@ function ProductFormFields({ form, isPending, submitLabel, currency, autoColorFr
             <FormItem>
               <FormLabel className="text-xs">Max achats / utilisateur</FormLabel>
               <FormControl>
-                <Input {...field} type="number" min="0" placeholder="0 = illimité" />
+                <Input {...field} type="number" min="0" step="1" placeholder="0 = illimité" />
               </FormControl>
-              <p className="text-[10px] text-muted-foreground">0 = illimité</p>
+              <p className="text-[10px] text-muted-foreground">0 = illimité. Chaque achat compte, même après échéance.</p>
               <FormMessage />
             </FormItem>
           )} />
@@ -525,6 +533,7 @@ export default function AdminProducts() {
     mutationFn: async (data: ProductForm) => {
       const res = await apiRequest("POST", "/api/admin/products", {
         ...data,
+        maxOwned: parseProductPurchaseLimit(data.maxOwned),
         maxPrice: data.productType === "placement" ? null : data.maxPrice?.trim() ? parseFloat(data.maxPrice) : null,
         dailyEarnings: parseFloat(data.dailyEarnings || ""),
         dailyEarningsPercent: data.productType === "placement" ? null : data.dailyEarningsPercent?.trim() ? parseFloat(data.dailyEarningsPercent) : null,
@@ -569,7 +578,7 @@ export default function AdminProducts() {
           : parseFloat((parseFloat(data.dailyEarnings || "0") * parseInt(data.cycleDays)).toFixed(2)),
         imageUrl: data.imageUrl || null,
         cardColor: data.cardColor,
-        maxOwned: parseInt(data.maxOwned || "0") || 0,
+        maxOwned: parseProductPurchaseLimit(data.maxOwned),
         stockPercentage: Math.min(100, Math.max(0, data.stockPercentage ?? 0)),
       };
       const res = await apiRequest("PATCH", `/api/admin/products/${id}`, payload);

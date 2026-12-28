@@ -21,6 +21,7 @@ import {
   calculateDailyEarningsCents,
   calculatePurchaseDebitAllocation,
   getMaxAffordableProductQuantity,
+  getRemainingProductPurchaseLimit,
 } from "@shared/product-purchase-policy";
 import bitCapitalIcon from "@/assets/bit-capital-landing-icon.png";
 import "./products.css";
@@ -243,7 +244,7 @@ export default function ProductsPage({
   }) : null;
   const configuredLimit = Math.max(0, Number(confirmProduct?.maxOwned) || 0);
   const ownedCount = Math.max(0, Number(confirmProduct?.ownedCount) || 0);
-  const remainingLimit = configuredLimit > 0 ? Math.max(0, configuredLimit - ownedCount) : null;
+  const remainingLimit = getRemainingProductPurchaseLimit(configuredLimit, ownedCount);
   const maxSelectableQuantity = fixedUnitPriceCents !== null ? getMaxAffordableProductQuantity({
     unitPriceCents: fixedUnitPriceCents,
     availableBalanceCents,

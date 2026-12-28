@@ -22,6 +22,35 @@ export function parseProductPurchaseQuantity(value: unknown): number {
   return quantity;
 }
 
+export function parseProductPurchaseLimit(value: unknown): number {
+  if (value === undefined || value === null || (typeof value === "string" && value.trim() === "")) {
+    return 0;
+  }
+
+  const limit = typeof value === "number"
+    ? value
+    : typeof value === "string"
+      ? Number(value)
+      : Number.NaN;
+
+  if (!Number.isSafeInteger(limit) || limit < 0) {
+    throw new Error("Le maximum d’achats doit être un entier positif ou 0.");
+  }
+
+  return limit;
+}
+
+export function getRemainingProductPurchaseLimit(maxOwned: number, purchasedCount: number): number | null {
+  if (!Number.isSafeInteger(maxOwned) || maxOwned < 0) {
+    throw new Error("Le maximum d’achats doit être un entier positif ou 0.");
+  }
+  if (!Number.isSafeInteger(purchasedCount) || purchasedCount < 0) {
+    throw new Error("Le nombre d’achats effectués est invalide.");
+  }
+
+  return maxOwned === 0 ? null : Math.max(0, maxOwned - purchasedCount);
+}
+
 export function amountToXofCents(value: unknown): number {
   const amount = Number(value);
   if (!Number.isFinite(amount) || amount < 0) {

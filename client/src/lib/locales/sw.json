@@ -1008,6 +1008,8 @@
   "Masquer la confirmation du mot de passe": "Ficha uthibitishaji wa nenosiri",
   "Masquer le code PIN": "Ficha msimbo wa PIN",
   "Masquer le mot de passe": "Ficha nenosiri",
+  "Chaque achat compte, même après échéance.": "Kila ununuzi huhesabiwa, hata baada ya muda kuisha.",
+  "Le maximum d’achats doit être un entier positif ou 0.": "Kikomo cha ununuzi lazima kiwe nambari kamili chanya au 0.",
   "Max achats / utilisateur": "Upeo wa manunuzi / mtumiaji",
   "Max. achats par utilisateur : {0}": "Upeo wa manunuzi kwa mtumiaji: {0}",
   "Maximum 2 captures par partage.": "Upeo wa picha 2 za skrini kwa kila kushiriki.",

@@ -9,7 +9,9 @@ import {
   calculateProductTotalReturnCents,
   getProductMaximumPriceCents,
   getMaxAffordableProductQuantity,
+  getRemainingProductPurchaseLimit,
   MAX_PRODUCT_UNITS_PER_PURCHASE,
+  parseProductPurchaseLimit,
   parseProductPurchaseQuantity,
   resolvePlacementPurchaseTerms,
   resolveProductPurchaseAmountCents,
@@ -28,6 +30,19 @@ test("purchase quantity accepts only safe positive integers within the per-reque
     assert.throws(() => parseProductPurchaseQuantity(value));
   }
   assert.equal(parseProductPurchaseQuantity(MAX_PRODUCT_UNITS_PER_PURCHASE), 100);
+});
+
+test("per-user product purchase limits count completed purchases for the lifetime of the product", () => {
+  assert.equal(parseProductPurchaseLimit(undefined), 0);
+  assert.equal(parseProductPurchaseLimit(""), 0);
+  assert.equal(parseProductPurchaseLimit("1"), 1);
+  assert.equal(getRemainingProductPurchaseLimit(0, 50), null);
+  assert.equal(getRemainingProductPurchaseLimit(1, 0), 1);
+  assert.equal(getRemainingProductPurchaseLimit(1, 1), 0);
+  assert.equal(getRemainingProductPurchaseLimit(3, 2), 1);
+  assert.throws(() => parseProductPurchaseLimit("-1"));
+  assert.throws(() => parseProductPurchaseLimit("1.5"));
+  assert.throws(() => getRemainingProductPurchaseLimit(1, -1));
 });
 
 test("XOF values are converted to exact cents", () => {

@@ -1008,6 +1008,8 @@
   "Masquer la confirmation du mot de passe": "Passwortbestätigung ausblenden",
   "Masquer le code PIN": "PIN-Code ausblenden",
   "Masquer le mot de passe": "Passwort ausblenden",
+  "Chaque achat compte, même après échéance.": "Jeder Kauf zählt, auch nach Ablauf.",
+  "Le maximum d’achats doit être un entier positif ou 0.": "Das Kauflimit muss eine positive ganze Zahl oder 0 sein.",
   "Max achats / utilisateur": "Max. Käufe / Benutzer",
   "Max. achats par utilisateur : {0}": "Max. Käufe pro Benutzer: {0}",
   "Maximum 2 captures par partage.": "Maximal 2 Screenshots pro Freigabe.",

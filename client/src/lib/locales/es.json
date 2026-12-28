@@ -1008,6 +1008,8 @@
   "Masquer la confirmation du mot de passe": "Ocultar confirmación de contraseña",
   "Masquer le code PIN": "Ocultar código PIN",
   "Masquer le mot de passe": "Ocultar contraseña",
+  "Chaque achat compte, même après échéance.": "Cada compra cuenta, incluso después del vencimiento.",
+  "Le maximum d’achats doit être un entier positif ou 0.": "El límite de compras debe ser un número entero positivo o 0.",
   "Max achats / utilisateur": "Máx. compras / usuario",
   "Max. achats par utilisateur : {0}": "Máx. compras por usuario: {0}",
   "Maximum 2 captures par partage.": "Máximo 2 capturas por compartición.",

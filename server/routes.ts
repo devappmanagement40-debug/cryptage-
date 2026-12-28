@@ -106,6 +106,7 @@ import {
 import {
   amountToXofCents,
   calculateDailyEarningsCents,
+  parseProductPurchaseLimit,
   parseProductPurchaseQuantity,
 } from "@shared/product-purchase-policy";
 import { notifyAdminTelegram } from "./telegram-admin";
@@ -1293,13 +1294,9 @@ export async function registerRoutes(
       const currentMarketProducts = products.filter(
         (product) => product.currency?.toUpperCase() === marketCurrency,
       );
-      const userProductsList = allUserProducts.filter(
-        ({ userProduct }) => userProduct.productSnapshot?.currency?.toUpperCase() === marketCurrency,
-      );
-      
       const productCounts = new Map<number, number>();
-      userProductsList.forEach(({ userProduct }) => {
-        if (userProduct.isActive) {
+      allUserProducts.forEach(({ userProduct }) => {
+        if (!userProduct.assignedByAdmin) {
           productCounts.set(userProduct.productId, (productCounts.get(userProduct.productId) || 0) + 1);
         }
       });
@@ -4586,7 +4583,7 @@ export async function registerRoutes(
         minInviteCount: 0,
         requiredVipLevel: 0,
         requiredInvestmentUsdt: "0.00",
-        maxOwned: parseInt(maxOwned) || 0,
+        maxOwned: parseProductPurchaseLimit(maxOwned),
         collectAtEnd: false,
         stockPercentage: Math.min(100, Math.max(0, parseInt(stockPercentage) || 0)),
       });
@@ -4663,7 +4660,7 @@ export async function registerRoutes(
         }
       }
       // Normalize numeric fields when present
-      if (body.maxOwned !== undefined) body.maxOwned = parseInt(body.maxOwned) || 0;
+      if (body.maxOwned !== undefined) body.maxOwned = parseProductPurchaseLimit(body.maxOwned);
       if (body.stockPercentage !== undefined) body.stockPercentage = Math.min(100, Math.max(0, parseInt(body.stockPercentage) || 0));
       const id = parseInt(req.params.id as string);
       const existingProduct = await storage.getProduct(id);

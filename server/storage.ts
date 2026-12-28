@@ -49,6 +49,7 @@ import {
   calculateDailyEarningsCents,
   calculateProductTotalReturnCents,
   calculatePurchaseDebitAllocation,
+  getRemainingProductPurchaseLimit,
   getProductMaximumPriceCents,
   parseProductPurchaseQuantity,
   resolvePlacementPurchaseTerms,
@@ -1199,19 +1200,19 @@ export class DatabaseStorage implements IStorage {
         });
       }
 
-      const [activeOwnedCountRow] = await tx.select({
+      const [purchasedCountRow] = await tx.select({
         count: sql<number>`count(*)::int`,
       })
         .from(userProducts)
         .where(and(
           eq(userProducts.userId, userId),
           eq(userProducts.productId, productId),
-          eq(userProducts.isActive, true),
+          eq(userProducts.assignedByAdmin, false),
         ));
-      const activeOwnedCount = Number(activeOwnedCountRow?.count) || 0;
+      const purchasedCount = Number(purchasedCountRow?.count) || 0;
       const maxOwned = Math.max(0, Number(product.maxOwned) || 0);
-      if (maxOwned > 0 && quantity > maxOwned - activeOwnedCount) {
-        const remaining = Math.max(0, maxOwned - activeOwnedCount);
+      const remaining = getRemainingProductPurchaseLimit(maxOwned, purchasedCount);
+      if (remaining !== null && quantity > remaining) {
         throw new Error(
           remaining > 0
             ? `Vous pouvez encore acheter ${remaining} unité(s) de ce produit (maximum ${maxOwned}).`
