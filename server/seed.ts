@@ -131,6 +131,33 @@ export async function seed() {
   console.log("Seeding database...");
 
   // ─── Schema migrations (run FIRST, before any table access) ─────────────────
+  // Email-only accounts store an empty phone. Keep real phone/country pairs
+  // unique without rejecting additional email accounts from the same country.
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(1196444238, 1)`);
+    await tx.execute(sql`
+      DO $$
+      BEGIN
+        IF EXISTS (
+          SELECT 1
+          FROM pg_constraint
+          WHERE conname = 'users_phone_country_unique'
+            AND conrelid = 'users'::regclass
+        ) THEN
+          ALTER TABLE "users" DROP CONSTRAINT "users_phone_country_unique";
+        ELSIF to_regclass('public.users_phone_country_unique') IS NOT NULL THEN
+          DROP INDEX "users_phone_country_unique";
+        END IF;
+      END
+      $$
+    `);
+    await tx.execute(sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS "users_phone_country_nonempty_unique"
+      ON "users" ("phone", "country")
+      WHERE "phone" <> ''
+    `);
+  });
+
   // Product series table
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS "product_series" (

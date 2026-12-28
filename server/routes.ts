@@ -1018,14 +1018,20 @@ export async function registerRoutes(
       if (error?.name === "CountryNotAvailableError") {
         return res.status(400).json({ message: error.message });
       }
-      if (error?.code === "23505") {
+      const databaseErrorCode = error?.code ?? error?.cause?.code;
+      if (databaseErrorCode === "23505") {
         return res.status(400).json({
           message: req.body?.method === "email"
             ? "Cette adresse e-mail est déjà utilisée"
             : "Ce numéro est déjà utilisé pour ce pays",
         });
       }
-      console.error("Registration error:", error);
+      // Drizzle/Postgres errors may include SQL parameters such as password
+      // hashes and account identifiers. Log only non-sensitive diagnostics.
+      console.error("Registration error", {
+        errorName: typeof error?.name === "string" ? error.name : "UnknownError",
+        databaseErrorCode: typeof databaseErrorCode === "string" ? databaseErrorCode : undefined,
+      });
       res.status(500).json({ message: "Impossible de créer le compte pour le moment" });
     }
   });

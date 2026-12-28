@@ -58,7 +58,11 @@ export const users = pgTable("users", {
   telegram: text("telegram"),
   transactionPassword: text("transaction_password"),
   mustResetTransactionPassword: boolean("must_reset_transaction_password").notNull().default(false),
-});
+}, (table) => [
+  uniqueIndex("users_phone_country_nonempty_unique")
+    .on(table.phone, table.country)
+    .where(sql`${table.phone} <> ''`),
+]);
 
 // Searchable HMAC indexes keep exact account lookups possible without leaving
 // email addresses or phone numbers in plaintext beside the encrypted profile.
