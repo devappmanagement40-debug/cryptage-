@@ -946,6 +946,7 @@ export async function registerRoutes(
   });
 
   app.post("/api/auth/register", async (req, res) => {
+    let registrationStage = "captcha_validation";
     try {
       const captcha = (req.session as any).registrationCaptcha as { code: string; expiresAt: number } | undefined;
       delete (req.session as any).registrationCaptcha;
@@ -960,13 +961,16 @@ export async function registerRoutes(
         });
       }
 
+      registrationStage = "payload_validation";
       const data = registerSchema.parse(req.body);
       if (data.method === "email") {
+        registrationStage = "email_lookup";
         const existingUsers = await storage.getUsersByEmail(data.email!);
         if (existingUsers.length > 0) {
           return res.status(400).json({ message: "Cette adresse e-mail est déjà utilisée" });
         }
       } else {
+        registrationStage = "phone_lookup";
         const existing = await storage.getUserByPhone(data.phone, data.country);
         if (existing) {
           return res.status(400).json({ message: "Ce numéro est déjà utilisé" });
@@ -975,6 +979,7 @@ export async function registerRoutes(
 
       let referredBy: string | undefined;
       if (data.invitationCode && data.invitationCode.trim()) {
+        registrationStage = "referral_lookup";
         const cleanCode = data.invitationCode.trim().toUpperCase();
         const referrer = await storage.getUserByReferralCode(cleanCode);
         if (!referrer) {
@@ -983,6 +988,7 @@ export async function registerRoutes(
         referredBy = cleanCode;
       }
 
+      registrationStage = "create_user";
       const user = await storage.createUser({
         fullName: data.fullName,
         email: data.email,
@@ -995,17 +1001,26 @@ export async function registerRoutes(
           : undefined,
         telegram: data.telegram || undefined,
       });
-      notifyAdminTelegram({
-        kind: "signup",
-        userId: user.id,
-        country: user.country,
-      });
+      registrationStage = "notify_admin";
+      try {
+        notifyAdminTelegram({
+          kind: "signup",
+          userId: user.id,
+          country: user.country,
+        });
+      } catch {
+        console.warn("[telegram-admin] Signup notification could not be queued.");
+      }
 
+      registrationStage = "assign_session";
       req.session.userId = user.id;
-      const currentUser = await storage.getUser(user.id);
+      // createUser returns the complete database row after decryption already.
+      // A second query here could fail after the account was committed and
+      // incorrectly tell the member that account creation failed.
+      registrationStage = "send_response";
       res.json({
         user: {
-          ...(currentUser || user),
+          ...user,
           password: undefined,
           transactionPassword: undefined,
           adminPin: undefined,
@@ -1018,7 +1033,22 @@ export async function registerRoutes(
       if (error?.name === "CountryNotAvailableError") {
         return res.status(400).json({ message: error.message });
       }
-      const databaseErrorCode = error?.code ?? error?.cause?.code;
+      const errorChain: any[] = [];
+      const visitedErrors = new Set<object>();
+      let currentError: unknown = error;
+      while (
+        typeof currentError === "object" &&
+        currentError !== null &&
+        !visitedErrors.has(currentError) &&
+        errorChain.length < 6
+      ) {
+        visitedErrors.add(currentError);
+        errorChain.push(currentError);
+        currentError = (currentError as { cause?: unknown }).cause;
+      }
+      const databaseErrorCode = errorChain
+        .map((entry) => entry.code)
+        .find((code) => typeof code === "string");
       if (databaseErrorCode === "23505") {
         return res.status(400).json({
           message: req.body?.method === "email"
@@ -1026,11 +1056,27 @@ export async function registerRoutes(
             : "Ce numéro est déjà utilisé pour ce pays",
         });
       }
+      const errorMessages = errorChain
+        .map((entry) => typeof entry.message === "string" ? entry.message.toLowerCase() : "")
+        .join(" ");
+      const errorKind = /duplicate key|unique constraint/.test(errorMessages)
+        ? "unique_constraint"
+        : /customer_data_encryption_key|encryption key/.test(errorMessages)
+          ? "encryption_configuration"
+          : /relation .* does not exist|column .* does not exist/.test(errorMessages)
+            ? "schema_mismatch"
+            : /timeout|connection refused|connection terminated|econn/.test(errorMessages)
+              ? "database_connection"
+              : /permission denied/.test(errorMessages)
+                ? "database_permission"
+                : "unexpected";
       // Drizzle/Postgres errors may include SQL parameters such as password
-      // hashes and account identifiers. Log only non-sensitive diagnostics.
+      // hashes and account identifiers. Log only the stage and safe categories.
       console.error("Registration error", {
+        stage: registrationStage,
         errorName: typeof error?.name === "string" ? error.name : "UnknownError",
         databaseErrorCode: typeof databaseErrorCode === "string" ? databaseErrorCode : undefined,
+        errorKind,
       });
       res.status(500).json({ message: "Impossible de créer le compte pour le moment" });
     }
