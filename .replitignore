@@ -1,3 +1,5 @@
 /uploads/home-videos/
 /uploads/home-video-staging/
 /generated-artifacts/
+/.dist-build-staging/
+/.dist-previous/
